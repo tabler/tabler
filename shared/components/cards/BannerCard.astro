@@ -14,7 +14,7 @@ interface Props {
   /** color of the icon tile */
   color?: string
   title: string
-  /** text-{titleColor} on the title, for a status */
+  /** fg-{titleColor} on the title, for a status */
   titleColor?: string | undefined
   description?: string
   /** label of the button at the end */
@@ -35,7 +35,7 @@ interface Props {
 const { icon, color = 'primary', title, titleColor, description, action, actionColor, href, size, cardColor, light = false, gradient, gradientPosition, class: className } = Astro.props
 
 const solid = Boolean(cardColor) && !light
-const titleClass = [description && 'mb-1', titleColor && `text-${titleColor}`].filter(Boolean).join(' ')
+const titleClass = [description && 'mb-1', titleColor && `fg-${titleColor}`].filter(Boolean).join(' ')
 ---
 
 <Card as={href ? 'a' : 'div'} {...(href ? { href } : {})} link={Boolean(href)} size={size} color={cardColor} light={light} gradient={gradient} gradientPosition={gradientPosition} class={className}>
@@ -47,7 +47,7 @@ const titleClass = [description && 'mb-1', titleColor && `text-${titleColor}`].f
       </div>
       <div class="col">
         <CardTitle {...(titleClass ? { class: titleClass } : {})}>{title}</CardTitle>
-        {description && <div class={solid ? 'opacity-75' : 'text-secondary'}>{description}</div>}
+        {description && <div class={solid ? 'opacity-75' : 'fg-secondary'}>{description}</div>}
       </div>
       <div class="col-auto">
         <slot name="actions">

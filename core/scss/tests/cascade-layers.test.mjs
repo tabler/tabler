@@ -78,14 +78,14 @@ describe('utilities', () => {
   it('sit in the utilities layer and carry no !important', () => {
     const found = {}
     root.walkRules((rule) => {
-      for (const selector of ['.d-none', '.mt-3', '.text-primary', '.bg-primary-lt', '.shadow-sm', '.w-100', '.divide-y > :not(template) ~ :not(template)']) {
+      for (const selector of ['.d-none', '.mt-3', '.fg-primary', '.bg-primary-lt', '.shadow-sm', '.w-100', '.divide-y > :not(template) ~ :not(template)']) {
         if (rule.selector !== selector) continue
         let parent = rule.parent
         while (parent.type !== 'root' && !(parent.type === 'atrule' && parent.name === 'layer')) parent = parent.parent
         found[selector] = { layer: parent.params, important: rule.some((node) => node.type === 'decl' && node.important) }
       }
     })
-    for (const selector of ['.d-none', '.mt-3', '.text-primary', '.bg-primary-lt', '.shadow-sm', '.w-100']) {
+    for (const selector of ['.d-none', '.mt-3', '.fg-primary', '.bg-primary-lt', '.shadow-sm', '.w-100']) {
       expect(found[selector], selector).toEqual({ layer: 'utilities', important: false })
     }
   })

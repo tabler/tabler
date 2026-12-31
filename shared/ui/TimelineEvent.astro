@@ -6,7 +6,7 @@ import CardBody from './CardBody.astro'
 // One event of a Timeline: an icon on the line and a card with the time, a title and the details.
 interface Props {
   icon: string
-  /** bg-{color} on the icon, with text-{color}-fg; a `-lt` color keeps the default icon color */
+  /** bg-{color} on the icon, with fg-contrast-{color}; a `-lt` color keeps the default icon color */
   color?: string | undefined
   title: string
   /** heading level of the title; use h3 under a card title */
@@ -20,15 +20,15 @@ interface Props {
 
 const { icon, color, title, titleAs: Title = 'h2', time, pending, class: className } = Astro.props
 
-const iconClasses = ['timeline-event-icon', color && `bg-${color}`, color && !color.endsWith('-lt') && `text-${color}-fg`]
+const iconClasses = ['timeline-event-icon', color && `bg-${color}`, color && !color.endsWith('-lt') && `fg-contrast-${color}`]
 ---
 
 <li class:list={['timeline-event', className]}>
   <div class:list={iconClasses}><Icon name={icon} /></div>
   <Card class="timeline-event-card">
     <CardBody>
-      {time && <div class="text-secondary float-end">{time}</div>}
-      <Title class:list={['h4', pending && 'text-secondary']}>{title}</Title>
+      {time && <div class="fg-secondary float-end">{time}</div>}
+      <Title class:list={['h4', pending && 'fg-secondary']}>{title}</Title>
       <slot />
     </CardBody>
   </Card>

@@ -9,8 +9,8 @@ import DocsLink from '@ui/DocsLink.astro'
 
 const textColors = ['primary', 'secondary', 'success', 'warning', 'danger', 'info']
 const surfaces = [
-  { class: 'bg-primary text-primary-fg', name: '.bg-primary' },
-  { class: 'bg-dark text-dark-fg', name: '.bg-dark' },
+  { class: 'bg-primary fg-contrast-primary', name: '.bg-primary' },
+  { class: 'bg-dark fg-contrast-dark', name: '.bg-dark' },
   { class: 'bg-primary-lt', name: '.bg-primary-lt' },
   { class: 'bg-danger-lt', name: '.bg-danger-lt' },
   { class: 'bg-surface-secondary', name: '.bg-surface-secondary' },
@@ -37,9 +37,9 @@ const alertColors = ['success', 'warning', 'danger', 'info'] as const
       <Card>
         <CardBody>
           <CardTitle>Text colors</CardTitle>
-          <CardSubtitle>Inside a <code>.text-*</code> class the code follows the color of the text.</CardSubtitle>
+          <CardSubtitle>Inside a <code>.fg-*</code> class the code follows the color of the text.</CardSubtitle>
           <div class="vstack gap-2">
-            {textColors.map((color) => <div class={`text-${color}`}>Colored with <code>.text-{color}</code></div>)}
+            {textColors.map((color) => <div class={`fg-${color}`}>Colored with <code>.fg-{color}</code></div>)}
           </div>
         </CardBody>
       </Card>
@@ -95,7 +95,7 @@ const alertColors = ['success', 'warning', 'danger', 'info'] as const
             <div class="h1 mb-0">Heading with <code>.h1</code></div>
             <div class="h3 mb-0">Heading with <code>.h3</code></div>
             <div>Body text with <code>code</code></div>
-            <div class="small text-secondary">Small secondary text with <code>.small</code></div>
+            <div class="small fg-secondary">Small secondary text with <code>.small</code></div>
             <div>
               <strong>Bold text with <code>strong</code></strong>
             </div>

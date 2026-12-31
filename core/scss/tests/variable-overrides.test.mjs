@@ -155,7 +155,7 @@ describe('variables', () => {
 
     expect(valuesOf(root, ':root', '--brand')).toContain('#123456')
     expect(valuesOf(root, ':root', '--brand-rgb')).toEqual(['18, 52, 86'])
-    for (const selector of ['.btn-brand', '.btn-outline-brand', '.bg-brand', '.text-brand', '.border-brand']) {
+    for (const selector of ['.btn-brand', '.btn-outline-brand', '.bg-brand', '.fg-brand', '.border-brand']) {
       expect(selectors, selector).toContain(selector)
     }
   })

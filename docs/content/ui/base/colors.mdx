@@ -13,7 +13,7 @@ import site from '@data/site.json'
 
 ## Base colors
 
-The palette has the following base colors. Each one has `bg-*` and `text-*` utilities, and the components use the same names for their color variants.
+The palette has the following base colors. Each one has `bg-*` and `fg-*` utilities, and the components use the same names for their color variants.
 
 <Colors colors={site.colors} />
 
@@ -25,27 +25,54 @@ Every base color also has a light shade with the `-lt` suffix. It works as a bac
 
 ## Text colors
 
-A base color is picked to work as a background, so it can be too light for text. Every base and theme color has a darker shade for text in the `--tblr-{color}-text` variable. The `text-*` and `link-*` utilities use it, and so does the text inside a `bg-*-lt` background. In dark mode the shade is lighter than the color.
+A base color is picked to work as a background, so it can be too light for text. Every base and theme color has a darker shade for text in the `--tblr-{color}-text` variable. The `fg-*` and `link-*` utilities use it, and so does the text inside a `bg-*-lt` background. In dark mode the shade is lighter than the color.
 
 <Example>
 <div class="d-flex flex-wrap align-items-center gap-3">
-  <span class="text-green">text-green</span>
-  <span class="text-yellow">text-yellow</span>
+  <span class="fg-green">fg-green</span>
+  <span class="fg-yellow">fg-yellow</span>
   <a href="#" class="link-azure">link-azure</a>
   <span class="bg-green-lt px-2 py-1 rounded">bg-green-lt</span>
   <span class="bg-yellow-lt px-2 py-1 rounded">bg-yellow-lt</span>
 </div>
 </Example>
 
-For text on a solid color, use the `--tblr-{color}-fg` variable or the `text-*-fg` utility. The browser works it out from the color: light text on every color where it reaches a 3:1 contrast ratio, and dark text on a brighter color such as `yellow`.
+For text on a solid color, use the `--tblr-{color}-fg` variable or the `fg-contrast-*` utility. The browser works it out from the color: light text on every color where it reaches a 3:1 contrast ratio, and dark text on a brighter color such as `yellow`.
 
 <Example>
 <div class="d-flex flex-wrap gap-2">
-  <span class="bg-blue text-blue-fg px-2 py-1 rounded">text-blue-fg</span>
-  <span class="bg-green text-green-fg px-2 py-1 rounded">text-green-fg</span>
-  <span class="bg-yellow text-yellow-fg px-2 py-1 rounded">text-yellow-fg</span>
+  <span class="bg-blue fg-contrast-blue px-2 py-1 rounded">fg-contrast-blue</span>
+  <span class="bg-green fg-contrast-green px-2 py-1 rounded">fg-contrast-green</span>
+  <span class="bg-yellow fg-contrast-yellow px-2 py-1 rounded">fg-contrast-yellow</span>
 </div>
 </Example>
+
+### Neutral text
+
+`fg-body` is the default text color. `fg-1`, `fg-2` and `fg-3` go from the strongest to the faintest neutral text, and `fg-reset` takes the color of the parent.
+
+<Example>
+<div class="d-flex flex-wrap gap-3">
+  <span class="fg-body">fg-body</span>
+  <span class="fg-1">fg-1</span>
+  <span class="fg-2">fg-2</span>
+  <span class="fg-3">fg-3</span>
+</div>
+</Example>
+
+### Text opacity
+
+Add `fg-opacity-*` next to a text color to make it lighter. The steps are 10 to 100 in tens, and 25 and 75.
+
+<Example>
+<div class="d-flex flex-wrap gap-3">
+  <span class="fg-primary">fg-primary</span>
+  <span class="fg-primary fg-opacity-75">fg-opacity-75</span>
+  <span class="fg-primary fg-opacity-50">fg-opacity-50</span>
+</div>
+</Example>
+
+### Change a color
 
 The browser works out both colors from the base color. When you change a color with a CSS variable on the root element, its `-fg` color and its text shade follow:
 
@@ -63,9 +90,9 @@ The `warning` color is darker than `yellow`, so it carries light text. Use `bg-w
 
 <Example>
 <div class="d-flex flex-wrap gap-2">
-  <span class="bg-success text-success-fg px-2 py-1 rounded">bg-success</span>
-  <span class="bg-warning text-warning-fg px-2 py-1 rounded">bg-warning</span>
-  <span class="bg-yellow text-yellow-fg px-2 py-1 rounded">bg-yellow</span>
+  <span class="bg-success fg-contrast-success px-2 py-1 rounded">bg-success</span>
+  <span class="bg-warning fg-contrast-warning px-2 py-1 rounded">bg-warning</span>
+  <span class="bg-yellow fg-contrast-yellow px-2 py-1 rounded">bg-yellow</span>
 </div>
 </Example>
 
@@ -111,14 +138,14 @@ The gray scale is used for backgrounds, borders and muted text. Tabler ships sev
 Every shade of the gray palette has a background and a text utility, from `50` to `950`. Use `bg-gray-*` for surfaces and `text-gray-*` for muted text, and pick a pair with enough contrast between them.
 
 <Example>
-<div class="bg-gray-100 text-gray-700 p-3 rounded mb-2">Light surface with dark text</div>
-<div class="bg-gray-800 text-gray-100 p-3 rounded mb-2">Dark surface with light text</div>
-<p class="text-gray-500 mb-0">Muted paragraph with text-gray-500</p>
+<div class="bg-gray-100 fg-gray-700 p-3 rounded mb-2">Light surface with dark text</div>
+<div class="bg-gray-800 fg-gray-100 p-3 rounded mb-2">Dark surface with light text</div>
+<p class="fg-gray-500 mb-0">Muted paragraph with fg-gray-500</p>
 </Example>
 
 ## Accessibility
 
-- A color name isn't a meaning. `text-red` looks like an error to most users, but a screen reader announces nothing, so keep the meaning in the text.
+- A color name isn't a meaning. `fg-red` looks like an error to most users, but a screen reader announces nothing, so keep the meaning in the text.
 - Body text needs a contrast ratio of at least 4.5:1, and large text at least 3:1. The lighter `-lt` variants are backgrounds for dark text, not text colors. The [Color contrast](https://preview.tabler.io/colors-contrast.html) page shows the ratio of every pairing.
 - Check both color modes. A pair that passes in light can fail in dark, and Tabler switches many tokens with `light-dark()`.
 - The social colors are brand colors. They are picked to be recognizable, not readable. Don't use them for text on a white background without checking.

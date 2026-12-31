@@ -77,16 +77,16 @@ Match the avatar to the height of the text block beside it: one line of text tak
 | a name and a role, stacked and centred in a card | `avatar-xl` with `mb-3` | | |
 
 - In a `.list-group` the pair is built from the item slots (see [patterns.md](patterns.md)): the avatar in `list-group-item-media`, the text in `list-group-item-content`. Outside a list group it is a `.row` with the avatar in `.col-auto` and the text in `.col`. Use `d-flex` with a margin on the avatar only inside a table cell or a sentence.
-- The name is `fw-medium` when a description follows it, and plain when it stands alone. The description is `text-secondary` at the same size: no `small`, no `mt-n1`. Two lines are then exactly as high as the default avatar.
+- The name is `fw-medium` when a description follows it, and plain when it stands alone. The description is `fg-secondary` at the same size: no `small`, no `mt-n1`. Two lines are then exactly as high as the default avatar.
 - Long text beside an avatar is cut, not wrapped. The list item slots do it themselves; in a `.row` put `text-truncate` on the text column and on each line. Wrap only text that has to be read in full, such as a comment: `align-items-start` on the item and `text-wrap` on the description.
-- A person presented in a card: `card-body text-center`, `avatar avatar-xl mb-3`, the name as a heading with `m-0 mb-1`, the role as `text-secondary`.
+- A person presented in a card: `card-body text-center`, `avatar avatar-xl mb-3`, the name as a heading with `m-0 mb-1`, the role as `fg-secondary`.
 
 ```html
 <div class="row align-items-center">
   <div class="col-auto"><span class="avatar">PK</span></div>
   <div class="col text-truncate">
     <div class="fw-medium text-truncate">Paweł Kuna</div>
-    <div class="text-secondary text-truncate">UI Designer</div>
+    <div class="fg-secondary text-truncate">UI Designer</div>
   </div>
   <div class="col-auto"><button type="button" class="btn btn-sm">Follow</button></div>
 </div>
@@ -105,8 +105,8 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 
 - All cards in one `.row-cards` have the same size class.
 - Do not use `card-md` or `card-lg` to make a dashboard card "more spacious". Dashboards use the default.
-- A stat card is a default card: a `.subheader` label, then the value as `.h1.mb-0`, then an optional `text-secondary` line. Use `.h3.m-0` for the value only in a `card-sm` tile that has an icon or an avatar beside it. The rules for both are in [patterns.md](patterns.md).
-- A change next to the value is coloured text with an icon, `text-success d-inline-flex align-items-center lh-1`, on the same baseline as the value, with a `visually-hidden` "Increased by" before it. A fall is `text-danger`, no change `text-secondary`. Not a badge, and not the palette names `text-green`, `text-red` or `text-muted`.
+- A stat card is a default card: a `.subheader` label, then the value as `.h1.mb-0`, then an optional `fg-secondary` line. Use `.h3.m-0` for the value only in a `card-sm` tile that has an icon or an avatar beside it. The rules for both are in [patterns.md](patterns.md).
+- A change next to the value is coloured text with an icon, `fg-success d-inline-flex align-items-center lh-1`, on the same baseline as the value, with a `visually-hidden` "Increased by" before it. A fall is `fg-danger`, no change `fg-secondary`. Not a badge, and not the palette names `fg-green`, `fg-red` or `fg-muted`.
 
 ## Tables and lists
 
@@ -118,8 +118,8 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 
 - A table that fills a card is `table card-table` inside `.table-responsive`, placed directly in `.card`. Its first and last columns align with the card padding.
 - Add `table-vcenter` as soon as a row holds an avatar, a button or a badge.
-- Secondary columns get `text-secondary`. Numbers get `text-end`.
-- The name of a row links to its detail page with `class="text-reset"`, so it reads as text. The link colour is for links that leave the row: an email address, an external URL.
+- Secondary columns get `fg-secondary`. Numbers get `text-end`.
+- The name of a row links to its detail page with `class="fg-reset"`, so it reads as text. The link colour is for links that leave the row: an email address, an external URL.
 - An avatar and its name share one cell: `d-flex align-items-center`, the avatar with `me-2`. Do not give the avatar its own column. With one line of text the avatar is `avatar-xs`, so the row keeps the height of a text row.
 - A progress bar in a row is `progress progress-sm`, with the percentage as text beside it. The other rules for bars are in [patterns.md](patterns.md).
 - A status in a row is a `badge bg-*-lt` with its text; an empty `.badge` is not a status. The other rules for badges are in [patterns.md](patterns.md).

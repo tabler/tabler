@@ -267,7 +267,7 @@ const activity = [
           <Rail class="mb-0">
             {deploy.map((step) => <RailItem color={step.color} hollow={step.hollow}>
               <div class="fw-medium">{step.title}</div>
-              <div class="text-secondary">{step.text}</div>
+              <div class="fg-secondary">{step.text}</div>
             </RailItem>)}
           </Rail>
         </CardBody>
@@ -313,7 +313,7 @@ const activity = [
             {review.map((step) => <RailItem nodeId={step.id} parents={step.parents} color={step.color}>
               <Avatar slot="node" person={step.person} />
               <div class="fw-medium">{step.name}</div>
-              <div class="text-secondary">{step.text}</div>
+              <div class="fg-secondary">{step.text}</div>
             </RailItem>)}
           </Rail>
         </CardBody>
@@ -373,7 +373,7 @@ const activity = [
               {order.map((step) => <RailItem class="list-group-item" state={step.state} aria-current={step.state === 'current' ? 'step' : undefined}>
                 <Icon slot="node" name={step.icon} />
                 <div class="fw-medium">{step.title}</div>
-                <div class="text-secondary">{step.text}</div>
+                <div class="fg-secondary">{step.text}</div>
               </RailItem>)}
             </Rail>
           </Card>
@@ -389,7 +389,7 @@ const activity = [
                 <Icon slot="node" name={job.icon} />
                 <div class="d-flex gap-2">
                   <span class="fw-medium">{job.title}</span>
-                  <span class="ms-auto text-secondary">{job.text}</span>
+                  <span class="ms-auto fg-secondary">{job.text}</span>
                 </div>
               </RailItem>)}
             </Rail>
@@ -405,7 +405,7 @@ const activity = [
               {itinerary.map((stop) => <RailItem class="list-group-item" line={stop.layover ? 'dashed' : undefined} hollow={!stop.icon}>
                 {stop.icon && <Icon slot="node" name={stop.icon} />}
                 <div class="fw-medium">{stop.place}</div>
-                <div class="text-secondary">{stop.text}</div>
+                <div class="fg-secondary">{stop.text}</div>
               </RailItem>)}
             </Rail>
           </Card>
@@ -434,10 +434,10 @@ const activity = [
                   <td>
                     {commit.branch && <Badge text={commit.branch} color={commit.color ?? 'blue'} light class="me-1" />}
                     {commit.message}
-                    <div class="text-secondary font-monospace small">{commit.hash}</div>
+                    <div class="fg-secondary font-monospace small">{commit.hash}</div>
                   </td>
-                  <td class="text-secondary">{commit.author}</td>
-                  <td class="text-secondary">{commit.date}</td>
+                  <td class="fg-secondary">{commit.author}</td>
+                  <td class="fg-secondary">{commit.date}</td>
                 </RailItem>)}
               </tbody>
             </Table>
@@ -461,7 +461,7 @@ const activity = [
                 {activity.map((event) => <RailItem as="tr" nodeId={event.id} parents={event.parents} color={event.color}>
                   <Avatar slot="node" person={event.person} />
                   <td><span class="fw-medium">{event.person?.full_name}</span> {event.text}</td>
-                  <td class="text-secondary">{event.date}</td>
+                  <td class="fg-secondary">{event.date}</td>
                 </RailItem>)}
               </tbody>
             </Table>

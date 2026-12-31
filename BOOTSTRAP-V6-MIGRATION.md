@@ -184,8 +184,9 @@ findings from our a11y audit) · Floating UI (already in progress on
 the `md:` prefix syntax (decided 2026-09-10, phase 8).
 
 **Skip or defer:**
-the `$spacers` and `.rounded-*` remapping ·
-`.text-*` → `.fg-*`.
+the `$spacers` and `.rounded-*` remapping.
+
+**Taken after all (decided 2026-12-31):** the `.text-*` colour utilities → `.fg-*`, with no aliases.
 
 **Cannot be taken halfway:**
 `oklch()` + `color-mix()` and the death of `--*-rgb` — they are the foundation of the `.theme-*`

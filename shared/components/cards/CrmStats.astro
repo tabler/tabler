@@ -8,7 +8,7 @@ import Trending from '@ui/Trending.astro'
 interface Props {
   color?: string
   icon?: string
-  /** light avatar background (bg-{color}-lt) instead of bg-{color} text-{color}-fg */
+  /** light avatar background (bg-{color}-lt) instead of bg-{color} fg-contrast-{color} */
   lt?: boolean
   title?: string
   description?: string
@@ -24,7 +24,7 @@ interface Props {
 const { color, icon, lt, title = '1700', description = 'Users', changeValue, changeValueUnit, changeInverted, class: className } = Astro.props
 
 // Avatar has a prop for the tint only, so the solid background is a class
-const solidClass = color && !lt ? `bg-${color} text-${color}-fg` : undefined
+const solidClass = color && !lt ? `bg-${color} fg-contrast-${color}` : undefined
 ---
 
 <Card size="sm" class={className}>

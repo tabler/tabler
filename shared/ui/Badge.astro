@@ -33,7 +33,7 @@ const { text, color, size, light, pill, notification, blink, class: className, i
 
 const Element = href ? 'a' : 'span'
 
-const classes = ['badge', size && `badge-${size}`, color && (light ? `bg-${color}-lt` : `bg-${color} text-${color}-fg`), pill && 'badge-pill', notification && 'badge-notification', iconOnly && 'badge-icononly', blink && 'badge-blink', className]
+const classes = ['badge', size && `badge-${size}`, color && (light ? `bg-${color}-lt` : `bg-${color} fg-contrast-${color}`), pill && 'badge-pill', notification && 'badge-notification', iconOnly && 'badge-icononly', blink && 'badge-blink', className]
 ---
 
 <Element class:list={classes} href={href} {...rest}>{icon && <Icon name={icon} />}{text ?? <slot />}{iconEnd && <Icon name={iconEnd} />}</Element>

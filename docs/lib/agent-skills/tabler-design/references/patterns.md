@@ -85,12 +85,12 @@ Menus, counts and small actions:
 ## A table in a card
 
 - The classes are always `table card-table table-vcenter`, in a `.table-responsive` directly in the card. `card-table` lines the first and the last column up with the card title.
-- The first column names the row and stays in the text colour, together with numbers and statuses. Descriptive columns (client, date, email) are `text-secondary`.
+- The first column names the row and stays in the text colour, together with numbers and statuses. Descriptive columns (client, date, email) are `fg-secondary`.
 - Amounts, counts and percentages get `text-end` on the `td` and on the `th`.
 - Dates, numbers of documents and amounts get `text-nowrap`. Descriptive text wraps. `text-nowrap` on the whole table is only for a wide data table that scrolls anyway.
 - The actions column has a `th.w-1` with the label in a `visually-hidden` span, not a visible "Actions" header.
 - Rows are separated by lines. `table-striped` is only for a wide table of numbers, and never together with `table-selectable`.
-- A missing value is a dash: `<span class="text-secondary">—</span>`. Do not leave the cell empty.
+- A missing value is a dash: `<span class="fg-secondary">—</span>`. Do not leave the cell empty.
 
 ## A group of cards with a title
 
@@ -151,7 +151,7 @@ How many options there are, and whether they need a description, decides the con
         <div class="me-3"><span class="form-selectgroup-check"></span></div>
         <div class="text-start">
           <div class="fw-medium">Standard</div>
-          <div class="text-secondary">3–5 business days · Free</div>
+          <div class="fg-secondary">3–5 business days · Free</div>
         </div>
       </div>
     </label>
@@ -233,7 +233,7 @@ A single switch among the fields of a form stays a `form-check form-switch` with
 ## Dialog frame
 
 - Every dialog is a `<dialog class="dialog dialog-blur">`, in the middle of the window. The header, the body and the footer are its direct children.
-- The header holds the title and the close button, nothing else. A sentence that explains the dialog is the first paragraph of the body, as `text-secondary`.
+- The header holds the title and the close button, nothing else. A sentence that explains the dialog is the first paragraph of the body, as `fg-secondary`.
 - Every dialog has a `.btn-close`. Without a header it is the first element of the `.dialog`, where it sits in the corner.
 
 ## A form in a dialog
@@ -258,7 +258,7 @@ A confirmation or a result message with no form fields is a `dialog-sm` with a `
   <div class="dialog-status bg-danger"></div>
   <div class="dialog-body text-center py-4">
     <h3 id="delete-files-title">Are you sure?</h3>
-    <div class="text-secondary">This removes 84 files. It cannot be undone.</div>
+    <div class="fg-secondary">This removes 84 files. It cannot be undone.</div>
   </div>
   <div class="dialog-footer">
     <div class="w-100">
@@ -276,7 +276,7 @@ A confirmation or a result message with no form fields is a `dialog-sm` with a `
 A footer closes a form (the submit row), a list (pagination, a link to the full list) or tells something about the data (when it was updated). It is always the plain `.card-footer`: no `bg-transparent`, no `card-footer-transparent`, no `mt-auto`. The card body stretches, so the footer is at the bottom of equal-height cards without help.
 
 - A link to the full list: a plain link, at the start. `<div class="card-footer"><a href="#">View all invoices</a></div>`. Not centred, and not in the card header.
-- A text about the data: `card-footer text-secondary`, at the normal text size.
+- A text about the data: `card-footer fg-secondary`, at the normal text size.
 - A text and an action: `card-footer d-flex align-items-center`, the text first, `ms-auto` on the action.
 - Buttons have the default size, in a `.btn-list.justify-content-end`.
 - Two equal actions of a tile in a grid (a person, a contact: "Email" and "Profile") are `card-btn` links in a `d-flex` after the body. Everywhere else the footer holds a `.btn-list`.
@@ -284,7 +284,7 @@ A footer closes a form (the submit row), a list (pagination, a link to the full 
 
 ## KPI cards
 
-A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the change beside it, and an optional `text-secondary` line (see [sizing-density.md](sizing-density.md)). A row of compact counters, each about a different object, may use tiles with an icon instead.
+A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the change beside it, and an optional `fg-secondary` line (see [sizing-density.md](sizing-density.md)). A row of compact counters, each about a different object, may use tiles with an icon instead.
 
 ```html
 <div class="card card-sm">
@@ -298,7 +298,7 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
         <div class="h3 m-0">1,284</div>
       </div>
       <div class="col-auto">
-        <span class="text-success d-inline-flex align-items-center lh-1"><span class="visually-hidden">Increased by </span>12%<!-- icon --></span>
+        <span class="fg-success d-inline-flex align-items-center lh-1"><span class="visually-hidden">Increased by </span>12%<!-- icon --></span>
       </div>
     </div>
   </div>
@@ -306,14 +306,14 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
 ```
 
 - The stat card is the default. Tiles with an icon are only a compact row of counters above the rest of the page, each about a different object. One row holds one kind.
-- The icon of a tile is a `bg-*-lt avatar avatar-square`. Not a solid `bg-*` with `text-white`.
+- The icon of a tile is a `bg-*-lt avatar avatar-square`. Not a solid `bg-*` with `fg-white`.
 - A tile separates the label and the value: `subheader`, then `h3 m-0`, the change in a `col-auto` at the end. Not the number written into the label ("132 Sales").
 - At most four KPIs in a row, each with an `h1`. Six are two rows of three (`lg:col-4`), or the less important ones move to a table. Do not shrink the value to `h2` to fit more cards.
 - A number is written in full with thousands separators up to 999,999. From a million it is abbreviated with one decimal, a capital letter and no space: "$2.4M", "1.9M".
 - A short unit is part of the value, at the same size: "$4,300", "68%", "182 ms". A unit that is a word goes into the label: "Storage, GB".
-- The comparison period is said once, short, in the `text-secondary` line under the value: "vs last month".
-- The colour of a change follows its meaning, the arrow its direction. Fewer errors is `text-success` with a downward arrow; more churn is `text-danger` with an upward one.
-- A KPI with a target shows the value, then the target in `text-secondary` ("75% of $10,000 goal") and a `progress progress-sm mt-2` with an `aria-label`.
+- The comparison period is said once, short, in the `fg-secondary` line under the value: "vs last month".
+- The colour of a change follows its meaning, the arrow its direction. Fewer errors is `fg-success` with a downward arrow; more churn is `fg-danger` with an upward one.
+- A KPI with a target shows the value, then the target in `fg-secondary` ("75% of $10,000 goal") and a `progress progress-sm mt-2` with an `aria-label`.
 - The label is a noun of one to three words, in sentence case, without "Total": "Users", "Active users". An abbreviation only when the product uses it everywhere (MRR).
 - The label is a `div.subheader`, not a heading: it names a value, not a section of the page.
 
@@ -339,9 +339,9 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
 - A chart of parts of a whole is a donut in a `row align-items-center`: the donut in a `col-auto`, a `legend-list legend-list-vertical` with a `legend-value` per part in a `col`.
 - A donut shows two to five parts. Six or more are a list of horizontal bars, sorted from the largest.
 - One series is `primary`. The same series for the previous period is `gray-400`. Categories take the palette colours in a fixed order. Green and red only when they mean good and bad.
-- The period of a small KPI card is a text `menu-toggle text-secondary` at the end of the `subheader` row, with an `aria-label`. A chart card with a header uses a `nav-segmented nav-sm` in `.card-actions`.
+- The period of a small KPI card is a text `menu-toggle fg-secondary` at the end of the `subheader` row, with an `aria-label`. A chart card with a header uses a `nav-segmented nav-sm` in `.card-actions`.
 - Every chart has `role="img"` and an `aria-label` with its name and its conclusion ("Revenue, up 8% in the last 7 days"). The key number also stands as text in the card.
-- A period without data shows "No data for this period" in `text-secondary`, centred in the area of the chart and at its height, with no legend. No empty axes and no full empty state.
+- A period without data shows "No data for this period" in `fg-secondary`, centred in the area of the chart and at its height, with no legend. No empty axes and no full empty state.
 
 ## Card variants
 
@@ -353,7 +353,7 @@ A card is the plain `card` with its border and the surface background. The modif
     <a class="card card-link" href="#">
       <div class="card-body">
         <div class="fw-medium">Website redesign</div>
-        <div class="text-secondary">12 tasks · due Dec 20</div>
+        <div class="fg-secondary">12 tasks · due Dec 20</div>
       </div>
     </a>
   </div>
@@ -375,7 +375,7 @@ A card is the plain `card` with its border and the surface background. The modif
 - A list that fills a card is a `.list-group.list-group-flush` directly in the card, so the lines reach the card edges. `.divide-y` is for a list that is one of several blocks inside a `.card-body`.
 - A row is built from the item slots, not from a `.row` with columns: `list-group-item-media` (avatar, icon, checkbox), `list-group-item-content` with `list-group-item-title` and `list-group-item-description`, `list-group-item-meta` (a time, a count), `list-group-item-actions` (buttons, a switch). Only the content slot is required. The slots bring the 16px gap, the grey description and the ellipsis.
 - The title gets `fw-medium` when a description follows it.
-- A row that leads to a page and has no other control is a link: `a.list-group-item.list-group-item-action`. A row with a button or a switch stays a `div`, with a `text-reset` link on the title.
+- A row that leads to a page and has no other control is a link: `a.list-group-item.list-group-item-action`. A row with a button or a switch stays a `div`, with a `fg-reset` link on the title.
 - Actions are always visible. `list-group-hoverable` hides the actions slot until the pointer is over the row, so use it only on a list without that slot, or put `show` on the slot.
 - A time or a count at the end is plain text in the meta slot. A badge there is only for a status (`badge bg-*-lt` with a text) or a number of unread items.
 - Groups inside one list (letters, dates) are `div.list-group-header` between the items. Use separate cards only when each group has its own actions.
@@ -434,7 +434,7 @@ A table and a list of records are always paginated. "Load more" is only for a st
 ## Progress
 
 - A bar is `progress progress-sm` (4px) everywhere in the content of an app. The default 8px is for a bar that is the main content of the view: an upload, an import. No `progress-lg`, no `progress-xl` and no `h-*` on a bar.
-- A bar that stands alone has a row above it: the name at the start, the value in `text-secondary` at the end, `mb-2`. In a table or list row the value stands beside the bar.
+- A bar that stands alone has a row above it: the name at the start, the value in `fg-secondary` at the end, `mb-2`. In a table or list row the value stands beside the bar.
 - A limit shows amounts with the unit: "3.8 of 10 GB". The progress of a task shows a percentage.
 - The bar is a plain `progress-bar`, which is already the primary colour. No `bg-primary`.
 - The colour changes only for a limit: `bg-yellow` from 90%, `bg-red` at 100%. The progress of a task is always primary; green does not mean "going well".
@@ -449,19 +449,19 @@ A table and a list of records are always paginated. "Load more" is only for a st
 ```html
 <div class="d-flex justify-content-between mb-2">
   <div>Storage</div>
-  <div class="text-secondary">3.8 of 10 GB</div>
+  <div class="fg-secondary">3.8 of 10 GB</div>
 </div>
 <div class="progress progress-sm">
   <div class="progress-bar" style="width: 38%" role="progressbar" aria-label="Storage used" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100"></div>
 </div>
 ```
 
-The steps of a wizard are a `progress-steps` at the top of the card, in one row with the step count: "Step 2 of 4" in `text-secondary` at the start, the `progress-steps` in a `col-3` at the end, and the title of the step under that row. The steps before the current one and the current one have `bg-primary`. No bar with "Step 2 of 4" in the footer.
+The steps of a wizard are a `progress-steps` at the top of the card, in one row with the step count: "Step 2 of 4" in `fg-secondary` at the start, the `progress-steps` in a `col-3` at the end, and the title of the step under that row. The steps before the current one and the current one have `bg-primary`. No bar with "Step 2 of 4" in the footer.
 
 ```html
 <div class="card-body">
   <div class="row align-items-center mb-3">
-    <div class="col text-secondary">Step 2 of 4</div>
+    <div class="col fg-secondary">Step 2 of 4</div>
     <div class="col-3">
       <ol class="progress-steps">
         <li class="progress-steps-item bg-primary"><span class="visually-hidden">Step 1</span></li>
@@ -502,7 +502,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - An activity feed ("who did what", across many records) is a list in a card: a `list-group list-group-flush` with avatars, see Lists. A `timeline` is only for the history of one record (an invoice, an order), when its events have a description.
 - The timeline sits in one card with a title. Each event is a plain `div.timeline-event-card`, not a `card` of its own.
 - The icon is grey by default. `bg-success-lt` or `bg-danger-lt` on `timeline-event-icon` only for an event that means something (a payment received, a payment failed). No solid colours, no brand colours.
-- The event title and its time share one `d-flex`: the title `fw-medium`, the time `ms-auto text-secondary text-nowrap ps-2`. The description is `text-secondary` under it. No heading and no `float-end`.
+- The event title and its time share one `d-flex`: the title `fw-medium`, the time `ms-auto fg-secondary text-nowrap ps-2`. The description is `fg-secondary` under it. No heading and no `float-end`.
 - Time is relative up to seven days ("2 hours ago", "Yesterday"), then a date ("Dec 1", with the year when it is not the current one). It is always a `<time datetime="…">`, with a tooltip that gives the full date (see Dates, times and numbers).
 
 ```html
@@ -515,9 +515,9 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
         <div class="timeline-event-card">
           <div class="d-flex">
             <div class="fw-medium">Payment received</div>
-            <time class="ms-auto text-secondary text-nowrap ps-2" datetime="2026-12-05T10:12">2 hours ago</time>
+            <time class="ms-auto fg-secondary text-nowrap ps-2" datetime="2026-12-05T10:12">2 hours ago</time>
           </div>
-          <div class="text-secondary">$8,400.00 by bank transfer.</div>
+          <div class="fg-secondary">$8,400.00 by bank transfer.</div>
         </div>
       </li>
       <li class="timeline-event">
@@ -525,9 +525,9 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
         <div class="timeline-event-card">
           <div class="d-flex">
             <div class="fw-medium">Reminder sent</div>
-            <time class="ms-auto text-secondary text-nowrap ps-2" datetime="2026-12-03">Dec 3</time>
+            <time class="ms-auto fg-secondary text-nowrap ps-2" datetime="2026-12-03">Dec 3</time>
           </div>
-          <div class="text-secondary">Sent to billing@skyline.example.</div>
+          <div class="fg-secondary">Sent to billing@skyline.example.</div>
         </div>
       </li>
     </ul>
@@ -546,7 +546,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - A stat card keeps its label and has a `placeholder` inside the `.h1` of the value, so the line keeps its height.
 - A skeleton of an image or an avatar has the size of the real one: `avatar placeholder`, `ratio ratio-21x9 card-img-top placeholder`.
 - When a table that already shows rows loads again (another page, a sort, a filter), the old rows stay and are dimmed: `dimmer active` with a `.loader`, the table in the `.dimmer-content`. A skeleton is only for the first load.
-- A field that loads suggestions shows a `spinner-border spinner-border-sm text-secondary` in its `.input-icon-addon`. This is the only place for a spinner.
+- A field that loads suggestions shows a `spinner-border spinner-border-sm fg-secondary` in its `.input-icon-addon`. This is the only place for a spinner.
 - `text-shimmer` and `animated-dots` are for content that is being made right now: an answer of an assistant, someone typing. Not for loading data.
 - A page loader (logo, a line of text, the indeterminate bar) is only for the start of the app. Going from page to page shows the real page header and skeletons of the cards.
 - When loading fails, the place of the content shows an `.empty` with a title, one sentence and a plain `btn` "Try again", without an icon. An alert is for an error where the content is still on the screen.
@@ -664,7 +664,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 - A badge always has the default size and shape: no `badge-sm`, `badge-lg`, `badge-pill`, `badge-outline` or `badge-blink`.
 - A badge is a `<span>` and is never a link. Filtering belongs to the controls above the table.
 - A badge is read-only. A `tag` is a value the user added and can remove (an active filter, a label), always with its `btn-close` (see Tags).
-- A table cell shows at most two badges in a `.badge-list`; the rest is a "+3" in `text-secondary`.
+- A table cell shows at most two badges in a `.badge-list`; the rest is a "+3" in `fg-secondary`.
 - A count beside a tab or a title is the number alone in a `badge bg-secondary-lt ms-2`. `bg-primary-lt` is for new or unread items. No word in the badge ("4 new") and no number in brackets.
 - A count of notifications or unread items stops at "99+". A count of records shows the whole number.
 - "New" or "Popular" is a `badge bg-primary-lt ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
@@ -721,7 +721,7 @@ A tooltip names a thing that shows no name. A popover explains, on click, someth
 - The text of a tooltip is one to four words with no period, a verb for an action ("Copy link"), and the same as the `aria-label`. Plain text only: no `data-bs-html`.
 - No `data-bs-placement`. The tooltip stands above the element and moves below it near the top edge of the window, in a navbar too.
 - A data mark (a tracking block, a chart point, a stacked avatar) may have a tooltip without being focusable, when the same information stands next to it as text ("99.7% uptime, 1 incident in 30 days"). Do not give each mark a `tabindex`.
-- A disabled action shows its reason as visible text next to it, for example a `text-secondary` line at the start of the card footer. Only an icon-only button in a toolbar gets a tooltip, on a `span.d-inline-block` with `tabindex="0"` around the disabled button.
+- A disabled action shows its reason as visible text next to it, for example a `fg-secondary` line at the start of the card footer. Only an icon-only button in a toolbar gets a tooltip, on a `span.d-inline-block` with `tabindex="0"` around the disabled button.
 - The hint of a field is a `.form-text` under it. A `.form-help` with a popover is only for extra detail that the user does not need to fill the field in: two sentences or more, or a link.
 - A popover opens on click: no `data-bs-trigger`. Its content is a `popover-body` only, with one or two short paragraphs and at most one link at the end; no title.
 - A popover only explains. A menu of actions is a `menu`, a form is a dialog.
@@ -759,7 +759,7 @@ Label and value pairs of one record (an invoice, a customer, a server) are a `da
       </div>
       <div class="datagrid-item">
         <dt class="datagrid-title">Paid on</dt>
-        <dd class="datagrid-content"><span class="text-secondary">—</span></dd>
+        <dd class="datagrid-content"><span class="fg-secondary">—</span></dd>
       </div>
     </dl>
   </div>
@@ -772,7 +772,7 @@ Label and value pairs of one record (an invoice, a customer, a server) are a `da
 - Keep the built-in 24px between the items. Do not change `--tblr-datagrid-padding` or another datagrid variable in a `style` attribute.
 - A value is read-only: text, a link, a badge, a person. No switch, checkbox, input or progress bar; write the state as text ("Enabled", "68%").
 - A person is an `avatar avatar-xs me-2` and the name in a `d-flex align-items-center`. A larger avatar makes the item higher than its neighbours.
-- A missing value keeps its item and shows `<span class="text-secondary">—</span>`, the same as an empty table cell. Do not hide the item: the grid would change from record to record.
+- A missing value keeps its item and shows `<span class="fg-secondary">—</span>`, the same as an empty table cell. Do not hide the item: the grid would change from record to record.
 - A value that people copy (a key, an ID, a URL) is a `code.text-truncate` and a `btn btn-sm btn-icon btn-action` with `data-bs-toggle="clipboard"` and an `aria-label`, in a `d-flex align-items-center gap-2`. Other values have no button.
 - A long value wraps. Do not put `text-truncate` on a fact: the datagrid is the one place that shows it in full. A string with no place to break (a hash, a token) gets `text-break`.
 - All values have the same weight. No `strong` on one of them; a number that must stand out belongs to the page header or to a stat card.
@@ -796,7 +796,7 @@ Write every value the way `Intl` formats it for `en-US`, so examples and real da
 - A date field is the Tabler datepicker in an `.input-icon` with a calendar icon, and no placeholder. It shows the date in the format of the browser language. Set `data-bs-date-format` only when the app needs one format for everyone.
 
 ```html
-<time class="text-secondary" datetime="2026-12-05T09:30" data-bs-toggle="tooltip" title="Dec 5, 2026, 9:30 AM">2 hours ago</time>
+<time class="fg-secondary" datetime="2026-12-05T09:30" data-bs-toggle="tooltip" title="Dec 5, 2026, 9:30 AM">2 hours ago</time>
 ```
 
 ### Numbers and money
@@ -806,7 +806,7 @@ Write every value the way `Intl` formats it for `en-US`, so examples and real da
 - Every value in one column has the same number of decimals.
 - "K" and "M" only in a KPI and on a chart axis, as `notation: "compact"` writes them: a capital letter, at most one decimal, no ".0": "339K", "46.2K", "1.9M". A table shows the full number.
 - A percentage has no space before "%" and no decimals. Use one decimal only when the values differ by less than one point, such as a conversion rate: "2.4%".
-- A missing value is `<span class="text-secondary">—</span>`, in a table as in a datagrid. Not "N/A", "None", "-" or an empty cell.
+- A missing value is `<span class="fg-secondary">—</span>`, in a table as in a datagrid. Not "N/A", "None", "-" or an empty cell.
 
 ## Empty state in a card
 
@@ -820,7 +820,7 @@ A card with nothing to show keeps its header and gets an `.empty` directly in th
   <div class="empty">
     <div class="empty-icon"><!-- icon --></div>
     <p class="empty-title">No invoices yet</p>
-    <p class="empty-subtitle text-secondary">Create your first invoice to see it here.</p>
+    <p class="empty-subtitle fg-secondary">Create your first invoice to see it here.</p>
     <div class="empty-action">
       <a href="#" class="btn btn-primary">New invoice</a>
     </div>
@@ -832,4 +832,4 @@ A card with nothing to show keeps its header and gets an `.empty` directly in th
 
 Menu items have no icons by default. If one item of a menu has an icon, every item of that menu has one.
 
-A destructive item is `menu-item text-danger`, the last one, after a `.menu-divider`. A menu with only two items has no divider.
+A destructive item is `menu-item fg-danger`, the last one, after a `.menu-divider`. A menu with only two items has no divider.

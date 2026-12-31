@@ -57,7 +57,7 @@ const deliveries = [
               </div>
               <div class="col">
                 <div class="fw-medium">{line.name}</div>
-                <div class="text-secondary">{line.variant} · {money(line.price)} each</div>
+                <div class="fg-secondary">{line.variant} · {money(line.price)} each</div>
                 {line.quantity >= line.stock && <Badge text="Last in stock" color="orange" light class="mt-1" />}
               </div>
               <div class="col-12 sm:col-auto d-flex align-items-center gap-3">
@@ -91,7 +91,7 @@ const deliveries = [
             </InputGroup>
           </FormGroup>
           <div class="d-flex align-items-center gap-2" id="cart-promo-applied">
-            <span class="text-secondary">Applied:</span>
+            <span class="fg-secondary">Applied:</span>
             <TagList>
               <Tag icon="rosette-discount" text="SPRING20" badge={`−${money(discount)}`} />
             </TagList>
@@ -106,13 +106,13 @@ const deliveries = [
         </CardBody>
         <CardBody>
           <dl class="row mb-0 text-tabular">
-            <dt class="col-7 fw-normal text-secondary">Subtotal</dt>
+            <dt class="col-7 fw-normal fg-secondary">Subtotal</dt>
             <dd class="col-5 text-end">{money(subtotal)}</dd>
-            <dt class="col-7 fw-normal text-secondary">Discount</dt>
-            <dd class="col-5 text-end text-success">−{money(discount)}</dd>
-            <dt class="col-7 fw-normal text-secondary">Shipping</dt>
+            <dt class="col-7 fw-normal fg-secondary">Discount</dt>
+            <dd class="col-5 text-end fg-success">−{money(discount)}</dd>
+            <dt class="col-7 fw-normal fg-secondary">Shipping</dt>
             <dd class="col-5 text-end">{shipping === 0 ? 'Free' : money(shipping)}</dd>
-            <dt class="col-7 fw-normal text-secondary">Tax (8%)</dt>
+            <dt class="col-7 fw-normal fg-secondary">Tax (8%)</dt>
             <dd class="col-5 text-end mb-0">{money(tax)}</dd>
           </dl>
           <hr class="my-3" />
@@ -120,7 +120,7 @@ const deliveries = [
             <div class="h3 mb-0">Total</div>
             <div class="h3 mb-0 ms-auto text-tabular">{money(total)}</div>
           </div>
-          <div class="text-secondary mt-1">Includes {money(tax)} tax. Standard delivery is free on orders over {money(freeShippingFrom)}.</div>
+          <div class="fg-secondary mt-1">Includes {money(tax)} tax. Standard delivery is free on orders over {money(freeShippingFrom)}.</div>
         </CardBody>
         <CardBody>
           <Button text="Proceed to checkout" href="./checkout.html" color="primary" block class="mb-3" />
@@ -129,7 +129,7 @@ const deliveries = [
               <Payment payment={provider} size="sm" ariaLabel={paymentProviderName(provider)} />
             ))}
           </div>
-          <div class="text-secondary text-center mt-3 d-flex align-items-center justify-content-center gap-1">
+          <div class="fg-secondary text-center mt-3 d-flex align-items-center justify-content-center gap-1">
             <Icon name="lock" size="sm" />
             Secure checkout, 30-day returns
           </div>

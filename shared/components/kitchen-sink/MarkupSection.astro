@@ -39,7 +39,7 @@ import Table from '@ui/Table.astro'
         {orders.slice(0, 5).map((order) => <tr>
           <td><a href="#">#{order.id}</a></td>
           <td>{order.customer.full_name}</td>
-          <td class="text-secondary">{formatOrderDate(order.date)}</td>
+          <td class="fg-secondary">{formatOrderDate(order.date)}</td>
           <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
           <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
         </tr>)}

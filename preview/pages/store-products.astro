@@ -103,13 +103,13 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
           <td>
             <div class="d-flex align-items-center gap-2">
               <Avatar src={`static/products/${product.image}`} size="sm" />
-              <a href="./store-product-edit.html" class="fw-medium text-reset">
+              <a href="./store-product-edit.html" class="fw-medium fg-reset">
                 {product.name}
               </a>
             </div>
           </td>
-          <td class="text-secondary">{product.sku}</td>
-          <td class="text-secondary">{product.category}</td>
+          <td class="fg-secondary">{product.sku}</td>
+          <td class="fg-secondary">{product.category}</td>
           <td>
             <div class="d-flex align-items-center gap-2">
               <StatusDot color={stockColors[stockLevel(product.stock)]} />
@@ -138,7 +138,7 @@ const tabs = [{ title: 'All', count: products.length }, ...(Object.keys(statuses
     <CardFooter>
       <div class="row g-2 justify-content-center sm:justify-content-between">
         <div class="col-auto d-flex align-items-center">
-          <p class="m-0 text-secondary">Showing <strong>1 to {products.length}</strong> of <strong>{totalProducts} products</strong></p>
+          <p class="m-0 fg-secondary">Showing <strong>1 to {products.length}</strong> of <strong>{totalProducts} products</strong></p>
         </div>
         <div class="col-auto">
           <Pagination count={Math.ceil(totalProducts / products.length)} ariaLabel="Products pagination" />

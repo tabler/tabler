@@ -18,7 +18,7 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 
 ## Kept from Bootstrap v5 — the public contract
 
-- Class names: `.btn-primary`, `.text-*`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the component parity with v6 — see below.
+- Class names: `.btn-primary`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, and the component parity with v6 — see below.
 - `data-bs-*` attributes and their values (`data-bs-toggle="tooltip"`), with the `data-tblr-*` alias still working.
 - Event names (`shown.bs.tooltip`), JavaScript plugin names and methods (`Tooltip.getInstance`, `show`, `hide`, `dispose`).
 - The **values** behind existing utilities: `$spacers`, `.rounded-N`, `.fs-N`, breakpoints and container widths do not change silently.
@@ -52,10 +52,11 @@ Applies to every change on `v2-dev`. The plan, phases and open questions live in
 ## Not adopted from v6
 
 - The `dark:` prefix. v6 emits it inside `@media (prefers-color-scheme: dark)`, while our colour mode is attribute-driven (`[data-bs-theme='dark']`), so it would ignore the theme toggle.
-- Renames: `.fg-*`, `.bg-1`…`.bg-4`, `.fs-xs`…`.fs-6xl`, `.max-w-*`, `.underline-*`.
+- Renames: `.bg-1`…`.bg-4`, `.fs-xs`…`.fs-6xl`, `.max-w-*`, `.underline-*`.
 - The Menu is an exception (decided 2026-12-30): the dropdown takes the v6 names. `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `*.bs.menu` events and the `Menu` export replace `.dropdown-menu`, `.dropdown-item`, `.dropup`/`.dropend`/`.dropstart`, `.dropdown-menu-end` and `Dropdown`, with no aliases. `.menu-toggle` is Tabler's name for the caret class, because v6 has none.
 - The Dialog is an exception too (decided 2026-12-30): the modal takes the v6 names. `<dialog class="dialog">` with `.dialog-header`, `.dialog-body` and `.dialog-footer` directly inside, `data-bs-toggle="dialog"`, `data-bs-dismiss="dialog"`, `*.bs.dialog` events, the `--dialog-*` tokens and the `Dialog` export replace `.modal`, `.modal-dialog`, `.modal-content`, `.modal-*` and `Modal`, with no aliases. `.dialog-status`, `.dialog-blur`, `.dialog-full-width` and `.dialog-top` are Tabler's own.
 - So is the Drawer (decided 2026-12-30): the offcanvas takes the v6 names. `<dialog class="drawer">` with `.drawer-header`, `.drawer-body` and `.drawer-footer`, `.lg:drawer`, `data-bs-toggle="drawer"`, `data-bs-dismiss="drawer"`, `*.bs.drawer` events, the `--drawer-*` tokens and the `Drawer` export replace `.offcanvas`, `.offcanvas-*` and `Offcanvas`, with no aliases. The theme setting is `data-bs-drawer-style`. `.drawer-narrow`, `.drawer-floating` and `.drawer-inset` are Tabler's own.
+- And so are the text colours (decided 2026-12-31): `.fg-{color}`, `.fg-contrast-{color}` (text on a solid `.bg-{color}`), `.fg-emphasis-{color}`, `.fg-1`…`.fg-3`, `.fg-opacity-*` and `.fg-reset` replace every `.text-*` class that sets a colour, with no aliases. `.text-bg-{color}` is `.bg-{color} .fg-contrast-{color}`. The other `.text-*` classes (alignment, wrapping, case, decoration, truncation) stay. The palette names, the grays and the steps 25 and 75 of `.fg-opacity-*` are Tabler's own.
 - The v6 remaps of `$spacers` (0–9) and `.rounded-*`.
 - Removing `.form-select` — it stays untouched in 2.0.
 

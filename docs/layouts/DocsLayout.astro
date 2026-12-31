@@ -29,7 +29,7 @@ interface Props {
 	title: string;
 	/** front matter: optional SEO title override */
 	seoTitle?: string | undefined;
-	/** front matter: lead below the title (p.text-secondary.fs-3.lh-lg) */
+	/** front matter: lead below the title (p.fg-secondary.fs-3.lh-lg) */
 	summary?: string | undefined;
 	/** repo-relative path of the file implementing the component, linked next to the edit link */
 	sourcePath?: string | undefined;
@@ -428,7 +428,7 @@ const relatedPages = await Promise.all(
 										}
 									</div>
 
-									<p class="docs-page-lead text-secondary fs-3 lh-lg">{summary}</p>
+									<p class="docs-page-lead fg-secondary fs-3 lh-lg">{summary}</p>
 
 									{/* Page must supply headings with ids (MDX does this by default). */}
 									<slot />
@@ -468,7 +468,7 @@ const relatedPages = await Promise.all(
 						<!-- BEGIN FOOTER -->
 						<footer class="docs-footer">
 							<nav class="md:d-none mb-3" aria-label="Tabler sites">
-								<ul class="list-inline list-inline-dots mb-0 text-secondary">
+								<ul class="list-inline list-inline-dots mb-0 fg-secondary">
 									{docsLinks.map((link) => (
 										<li class="list-inline-item">
 											<a href={link.url} class="link-secondary" target="_blank" rel="noopener noreferrer">
@@ -480,7 +480,7 @@ const relatedPages = await Promise.all(
 							</nav>
 
 							<nav aria-label="Documentation sections">
-								<ul class="list-inline list-inline-dots mb-0 text-secondary">
+								<ul class="list-inline list-inline-dots mb-0 fg-secondary">
 									{[
 										{ title: 'Getting started', url: '/ui/getting-started' },
 										{ title: 'UI components', url: '/ui/components' },
@@ -501,7 +501,7 @@ const relatedPages = await Promise.all(
 
 							<div class="mt-4">
 								<div class="row">
-									<div class="col-12 sm:col text-secondary">
+									<div class="col-12 sm:col fg-secondary">
 										© {year} Tabler. All rights reserved.
 									</div>
 

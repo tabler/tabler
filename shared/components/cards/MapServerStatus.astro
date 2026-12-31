@@ -44,7 +44,7 @@ const regions: { name: string; code: string; state: keyof typeof states; latency
     </thead>
     <tbody>
       {regions.map((region) => <tr>
-        <td>{region.name} <span class="text-secondary">{region.code}</span></td>
+        <td>{region.name} <span class="fg-secondary">{region.code}</span></td>
         <td>
           <StatusDot color={states[region.state].color} animated={region.state !== 'ok'} class="me-2" />
           {states[region.state].label}

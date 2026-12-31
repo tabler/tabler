@@ -34,7 +34,7 @@ grep -nE '[0-9.]+(px|rem)' <scss files> | grep -vE '\b(1|2|4|6|8|12|16|20|24|28|
 grep -nE '^\s*--[a-z-]+:' <scss files> | grep -v 'light-dark(' | grep -vE ':\s*var\('
 # inline styles, forbidden classes, Title Case in markup
 grep -nE 'style="' <astro/mdx files>
-grep -nE 'fw-bold|text-muted|text-uppercase|shadow-(lg|xl)|btn-outline-secondary|badge-(outline|primary)' <astro/mdx files>  # the last two are AGENTS.md rules, cite that
+grep -nE 'fw-bold|fg-muted|text-uppercase|shadow-(lg|xl)|btn-outline-secondary|badge-(outline|primary)' <astro/mdx files>  # the last two are AGENTS.md rules, cite that
 grep -nE '<(CardTitle|Subheader|h[1-6]|a|button|Button)[^>]*>[^<]*\b[A-Z][a-z]+ [A-Z][a-z]+|(title|pageHeader|label)="[^"]*\b[A-Z][a-z]+ [A-Z][a-z]+' <astro/mdx files>
 # hand-rolled gaps where a list wrapper exists (class="…", class={`…`} and class:list alike)
 grep -nE '(class="|class=\{`|class:list=)[^>]*\b(btn|badge|avatar)\b[^>]*\bme-[1-3]\b' <astro/mdx files>
@@ -51,7 +51,7 @@ Then check by reading, because grep cannot:
 - **States.** Hover, active, focus and disabled use the five recipes in section 6 (`$hover-bg`, `--active-bg`, `@include focus-ring()`). Any bespoke `:hover` colour or a second focus style is a finding.
 - **Surfaces.** Flat surface: 1px translucent border + `xs` shadow. Floating surface: `overlay` (dropdown) or `lg` / `md`. Radius: control 6px, container 8px, small control 4px.
 - **Type.** Content text 14px; weights only 400 / 500 / 600; sentence case; no `letter-spacing`.
-- **Markup.** `btn-list` / `badge-list` / `avatar-list` wrappers, `text-secondary`, `.empty` for empty states, no card inside a card body, a list in a card is `card-list-group` and a table is `card-table`, `mb-3` rhythm inside a card.
+- **Markup.** `btn-list` / `badge-list` / `avatar-list` wrappers, `fg-secondary`, `.empty` for empty states, no card inside a card body, a list in a card is `card-list-group` and a table is `card-table`, `mb-3` rhythm inside a card.
 - **Section 9.** If the change touches a known deviation, report it under its number with its recorded decision ("known deviation #3, decision: `btn-sm` → 32px in 2.0"), and say whether the change moves toward or away from that decision. Do not count it as a new finding. A change that implements a decision must also carry the section 5 entry the table asks for.
 
 ## 3. Visual check (when a page changed)

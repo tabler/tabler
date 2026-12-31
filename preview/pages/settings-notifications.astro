@@ -57,7 +57,7 @@ const groups: NotificationGroup[] = [
 
 <SettingsLayout active="settings-notifications" title="Notification settings">
   <CardBody>
-    <p class="text-secondary mb-3">Choose what you want to hear about and where we should send it. Changes are saved right away.</p>
+    <p class="fg-secondary mb-3">Choose what you want to hear about and where we should send it. Changes are saved right away.</p>
 
     <div class="row row-cards">
       {groups.map((group) => <div class="col-12">
@@ -75,7 +75,7 @@ const groups: NotificationGroup[] = [
               {group.settings.map((setting) => <tr>
                 <td>
                   <div class="fw-medium">{setting.title}</div>
-                  <div class="text-secondary">{setting.description}</div>
+                  <div class="fg-secondary">{setting.description}</div>
                 </td>
                 {channels.map((channel) => <td class="text-center">
                   <Check switch ariaLabel={`${setting.title}: ${channel.title}`} checked={setting[channel.key]} />

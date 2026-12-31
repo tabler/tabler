@@ -35,7 +35,7 @@ const data = tasksData as unknown as { columns: Column[] }
               <CardTitle>{task.name}</CardTitle>
 
               {/* Description may contain markup (e.g. <a>#tag</a>) — rendered with set:html */}
-              {task.description && <div class="text-secondary" set:html={task.description} />}
+              {task.description && <div class="fg-secondary" set:html={task.description} />}
 
               {task.image && <div class="ratio ratio-16x9">
                 <img src={`./${task.image}`} class="rounded object-cover" alt={task.name} />
@@ -52,7 +52,7 @@ const data = tasksData as unknown as { columns: Column[] }
                     </a>
                   </div>}
 
-                  <div class="col-auto text-secondary">
+                  <div class="col-auto fg-secondary">
                     <SwitchIcon icon="heart" variant="scale" active={task.favorite} ariaLabel="Mark as favorite" />
                     {task.likes ? task.likes : ''}
                   </div>
@@ -79,7 +79,7 @@ const data = tasksData as unknown as { columns: Column[] }
                   {subtask.done ? (
                     <Fragment>
                       <Icon name="check" inline color="secondary" />
-                      <span class="text-secondary text-decoration-line-through">{subtask.name}</span>
+                      <span class="fg-secondary text-decoration-line-through">{subtask.name}</span>
                     </Fragment>
                   ) : (
                     <Fragment>
