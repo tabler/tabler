@@ -1,6 +1,7 @@
 ---
 import Icon from '@ui/Icon.astro'
 import DocsLogo from './DocsLogo.astro'
+import DocsSearch from './DocsSearch.astro'
 import docs from '@data/docs.json'
 import { site } from '@shared/lib/site'
 
@@ -14,21 +15,31 @@ const changelogUrl = 'https://tabler.io/changelog'
 <nav class="navbar navbar-expand" aria-label="Docs">
   <div class="container-fluid">
     <div class="d-flex align-items-center flex-fill gap-2">
-      <button type="button" class="btn btn-icon btn-ghost-secondary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#docs-menu-offcanvas" aria-controls="docs-menu-offcanvas" aria-label="Open documentation menu">
-        <Icon name="menu-2" />
-      </button>
-      <a href="/" class="navbar-brand navbar-brand-autodark me-2" aria-label="Tabler">
-        <DocsLogo />
-      </a>
-      <span class="badge d-none d-sm-inline-block">v{site.version}</span>
-      <div class="ms-auto d-flex align-items-center gap-2">
-        <nav class="d-none d-md-flex align-items-center me-1" aria-label="Tabler sites">
+      <div class="docs-navbar-start">
+        <button type="button" class="btn btn-icon btn-ghost d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#docs-menu-offcanvas" aria-controls="docs-menu-offcanvas" aria-label="Open documentation menu">
+          <Icon name="menu-2" />
+        </button>
+        <a href="/" class="navbar-brand navbar-brand-autodark me-2" aria-label="Tabler">
+          <DocsLogo />
+        </a>
+        <span class="badge d-none d-sm-inline-block">v{site.version}</span>
+      </div>
+      <DocsSearch />
+      <div class="docs-navbar-end">
+        <nav class="d-none d-xl-flex align-items-center me-1" aria-label="Tabler sites">
           {productLinks.map((link) => <a href={link.url} class="nav-link docs-navbar-link" target="_blank" rel="noopener noreferrer">
             {link.title}
           </a>)}
           <a href={changelogUrl} class="nav-link docs-navbar-link" target="_blank" rel="noopener noreferrer">Changelog</a>
         </nav>
-        <a href={site.githubUrl} class="btn btn-icon btn-ghost-secondary" target="_blank" rel="noopener noreferrer" aria-label="Tabler on GitHub">
+        {/* One click between light and dark; the footer switcher also offers the system setting. */}
+        <a href="?theme=dark" class="btn btn-icon btn-ghost hide-theme-dark" data-bs-theme-value="dark" aria-label="Enable dark mode">
+          <Icon name="moon" />
+        </a>
+        <a href="?theme=light" class="btn btn-icon btn-ghost hide-theme-light" data-bs-theme-value="light" aria-label="Enable light mode">
+          <Icon name="sun" />
+        </a>
+        <a href={site.githubUrl} class="btn btn-icon btn-ghost" target="_blank" rel="noopener noreferrer" aria-label="Tabler on GitHub">
           <Icon name="brand-github" />
         </a>
       </div>

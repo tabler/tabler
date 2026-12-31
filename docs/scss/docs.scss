@@ -3,12 +3,82 @@
 // copy-assets serves it as /css/docs.css. Tabler variables are written with
 // their public `--tblr-` prefix here.
 
+// Search trigger in the navbar: a button that looks like a field from `md` up, and a
+// plain icon button on a phone.
+.docs-search {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  margin-inline-start: auto;
+  color: var(--tblr-secondary);
+  text-align: start;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--tblr-border-radius);
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+
+  .icon {
+    width: 1rem;
+    height: 1rem;
+    stroke-width: 2;
+  }
+
+  &:hover {
+    color: var(--tblr-body-color);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 var(--tblr-focus-ring-width, 0.25rem) var(--tblr-focus-ring-color);
+  }
+
+  @media (max-width: 767.98px) {
+    .docs-search-label,
+    .docs-search-kbd {
+      display: none;
+    }
+
+    .icon {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    gap: 0.5rem;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 24rem;
+    padding-inline: 0.75rem 0.5rem;
+    margin-inline: auto;
+    background: var(--tblr-bg-surface-secondary);
+    border-color: var(--tblr-border-color);
+
+    &:hover {
+      border-color: var(--tblr-border-active-color);
+    }
+  }
+}
+
+.docs-search-label {
+  flex: 1 1 auto;
+}
+
+.docs-search-kbd {
+  color: var(--tblr-secondary);
+  background: var(--tblr-bg-surface);
+  border: 1px solid var(--tblr-border-color);
+}
+
 // Search dialog (components/DocsSearch.astro): a native <dialog>, so the top
 // layer, the focus trap and Escape come from the browser.
 .docs-search-dialog {
-  // the sidebar that holds the dialog is `visibility: hidden` while its
-  // offcanvas is closed on small screens; the shortcut must still open it
-  visibility: visible;
   width: min(40rem, calc(100vw - 2rem));
   max-height: min(36rem, calc(100dvh - 6rem));
   margin-top: 4rem;
@@ -19,6 +89,12 @@
   border: var(--tblr-border-width) solid var(--tblr-border-color);
   border-radius: var(--tblr-border-radius-lg);
   box-shadow: var(--tblr-shadow-dropdown);
+
+  // Opened from the keyboard many times a day, so it appears at once.
+  &,
+  &::backdrop {
+    transition: none;
+  }
 
   &[open] {
     display: flex;
@@ -32,7 +108,17 @@
 }
 
 .docs-search-dialog-header {
-  padding: 0.75rem;
+  padding: 0.25rem;
+
+  // The only field of the dialog, focused all the time: the caret is enough.
+  .form-control,
+  .form-control:focus {
+    background: transparent;
+    border-color: transparent;
+    outline: 0;
+    box-shadow: none;
+  }
+
   border-bottom: var(--tblr-border-width) solid var(--tblr-border-color);
 }
 
@@ -154,8 +240,6 @@
 // and `.astro-code` from markdown fences. The surface is Tabler's own `pre`.
 .shiki,
 .astro-code {
-  border: 1px solid var(--tblr-border-color);
-
   span {
     color: light-dark(var(--shiki-light), var(--shiki-dark));
   }
@@ -189,6 +273,25 @@ code {
 // would double the line.
 header > .navbar {
   background-color: var(--tblr-bg-surface);
+
+  .docs-navbar-start,
+  .docs-navbar-end {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    align-items: center;
+
+    // The logo and the links take the same share of the row, so the search field
+    // between them sits in the middle of the page.
+    @media (min-width: 992px) {
+      flex: 1 0 0;
+    }
+  }
+
+  .docs-navbar-end {
+    gap: 0.25rem;
+    justify-content: flex-end;
+  }
 
   // Quiet text links: secondary until hovered, like the sidebar navigation.
   .docs-navbar-link {
@@ -306,6 +409,16 @@ body {
     margin-inline-start: -0.25rem;
   }
 
+  // The scrollbar shows only while the pointer is over the menu.
+  @media (hover: hover) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+
+    &:hover {
+      scrollbar-color: var(--tblr-border-dark-color) transparent;
+    }
+  }
+
   // Section subheaders line up with the link text, not the pill edge.
   .subheader {
     padding-inline: 0.625rem;
@@ -347,31 +460,55 @@ body {
     font-weight: var(--tblr-font-weight-medium);
   }
 
+  // Pages inside a group hang on a rail, drawn like the one of the table of
+  // contents: quiet text, and a colored piece of the rail at the current page.
   .nav-vertical .nav {
-    padding-inline-start: 0.5rem;
+    padding-inline-start: 0;
+    margin-block: 0.125rem 0.5rem;
     margin-inline-start: 0.625rem;
+    border-inline-start: 1px solid var(--tblr-border-color);
+
+    .nav-link {
+      padding-block: 0.3125rem;
+      padding-inline-start: 0.875rem;
+      margin-inline-start: -1px;
+      color: var(--tblr-secondary);
+      border-inline-start: 2px solid transparent;
+      border-start-start-radius: 0;
+      border-end-start-radius: 0;
+
+      &:hover,
+      &:focus-visible {
+        color: var(--tblr-body-color);
+        background-color: transparent;
+      }
+    }
   }
 
-  // Expanded groups only switch weight; the tinted pill marks the current page.
+  // Expanded groups only switch weight; the color marks the current page.
   #menu .nav-link.active {
-    color: var(--tblr-body-color);
     background-color: transparent;
+  }
 
-    &:hover,
-    &:focus-visible {
-      background-color: color-mix(in srgb, var(--tblr-body-color) 6%, transparent);
-    }
+  #menu > div > .nav > div > .nav-link.active {
+    color: var(--tblr-body-color);
   }
 
   #menu .nav-link[aria-current='page'] {
     &,
     &:hover,
     &:focus-visible {
-      color: var(--tblr-primary);
-      background-color: color-mix(in srgb, var(--tblr-primary) 8%, transparent);
       font-weight: var(--tblr-font-weight-medium);
+      color: var(--tblr-link-color);
+      background-color: transparent;
+      border-inline-start-color: var(--tblr-link-color);
     }
   }
+}
+
+// Inline code that wraps keeps its padding and rounded ends on both lines.
+.docs-article .prose :not(pre) > code {
+  box-decoration-break: clone;
 }
 
 // Article typography. Docs pages are long-form reading, so the prose gets a
@@ -379,20 +516,35 @@ body {
 // core's _markdown.scss. Everything targets direct children of .prose — the
 // markdown output — so markup inside <Example> demos keeps the product styles.
 .docs-page-title {
-  font-size: 1.75rem;
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   text-wrap: balance;
+
+  @media (min-width: 768px) {
+    font-size: 2.25rem;
+  }
+}
+
+.docs-article .prose > .docs-page-lead {
+  margin-block: 0.75rem 2.5rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--tblr-secondary);
+  text-wrap: pretty;
 }
 
 .docs-article .prose {
   // Bleed: boxes and media step out of the text column, so the text keeps its
   // measure and an example, a code block or a picture gets more room. The
   // article has a 1.5rem gutter from 992px, with the menu rule right behind
-  // it, so the full 2rem only fits once the column is centered (1200px).
-  @media (min-width: 992px) {
+  // it, so the full 2rem only fits once the column is centered (1400px).
+  @media (min-width: 992px) and (max-width: 1199.98px) {
     --tblr-prose-bleed: 1rem;
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: 1400px) {
     --tblr-prose-bleed: 2rem;
   }
 
@@ -401,7 +553,7 @@ body {
   }
 
   // Core bleeds the media; the docs boxes follow it.
-  > :is(.docs-example, .docs-table, pre) {
+  > :is(.docs-example, .docs-table, .docs-code) {
     margin-inline: calc(var(--tblr-prose-bleed) * -1);
   }
 
@@ -414,13 +566,23 @@ body {
   // body text, so subsections disappear. Margin below grows from 8px, which
   // glued the heading to its section while 40px separated it from the last.
   > h2 {
+    margin-top: 3.5rem;
     margin-bottom: 1rem;
-    font-size: 1.375rem;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
   }
 
   > h3 {
+    margin-top: 2.5rem;
     margin-bottom: 0.75rem;
     font-size: 1.125rem;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+  }
+
+  > h2 + h3 {
+    margin-top: 1.5rem;
   }
 
   > p,
@@ -459,7 +621,7 @@ body {
     margin-bottom: 1.5rem;
     overflow-x: auto;
     border: 1px solid var(--tblr-border-color);
-    border-radius: var(--tblr-border-radius);
+    border-radius: var(--tblr-border-radius-lg);
 
     > table {
       width: 100%;
@@ -543,6 +705,35 @@ body {
   }
 }
 
+// Link to a section (components/DocsEnhancements.astro): shows on hover of the heading
+// and on keyboard focus. The sign is drawn in CSS, so it is never copied or read out.
+.docs-heading-link {
+  margin-inline-start: 0.375rem;
+  font-weight: var(--tblr-font-weight-normal);
+  color: var(--tblr-secondary);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+
+  &::before {
+    content: '#';
+  }
+
+  &:hover {
+    color: var(--tblr-link-color);
+    text-decoration: none;
+  }
+
+  &:focus-visible,
+  :is(h2, h3):hover > & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
 .docs-table-prose td:not(:last-child) code {
   white-space: nowrap;
 }
@@ -566,8 +757,8 @@ body {
     }
 
     &.active {
-      color: var(--tblr-primary);
-      border-inline-start-color: var(--tblr-primary);
+      color: var(--tblr-link-color);
+      border-inline-start-color: var(--tblr-link-color);
       font-weight: var(--tblr-font-weight-medium);
       background-color: transparent;
     }
@@ -576,6 +767,71 @@ body {
       padding-inline-start: 1.75rem;
     }
   }
+}
+
+// The same list below `xl`, where the rail has no room: folded under the lead.
+.docs-toc-inline {
+  margin-bottom: 2.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius-lg);
+
+  @media (min-width: 1200px) {
+    display: none;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    font-weight: var(--tblr-font-weight-medium);
+    cursor: pointer;
+    list-style: none;
+    border-radius: inherit;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 var(--tblr-focus-ring-width, 0.25rem) var(--tblr-focus-ring-color);
+    }
+  }
+
+  .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--tblr-secondary);
+    transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  &[open] .icon {
+    transform: rotate(180deg);
+  }
+
+  ul {
+    padding: 0 1rem 0.75rem;
+    margin: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding-block: 0.375rem;
+    color: var(--tblr-secondary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--tblr-body-color);
+    }
+  }
+}
+
+.docs-toc-inline-sub {
+  padding-inline-start: 1rem;
 }
 
 // Page tools under the table of contents: source, edit. One shape for both
@@ -683,55 +939,195 @@ body {
   }
 }
 
-// Related pages are roomy cards: the page icon (when the page has one) on top,
-// then a title that leads and a smaller description. Hover only firms up
-// the border, so a row of them stays quiet under the article.
-.docs-related {
-  .card {
-    border-radius: var(--tblr-border-radius-lg);
-    box-shadow: none;
-    transition: border-color 0.15s ease-in-out;
+// Cards that lead to another page (components/DocsCard.astro): the children of an index
+// page, with the icon beside the text, and the Related pages, with the icon on top. The
+// icon sits in a small tile, so a grid of sixty different glyphs still lines up. Hover
+// only firms up the border, so a page of them stays quiet.
+.docs-card {
+  flex-direction: row;
+  gap: 0.875rem;
+  padding: 1rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--tblr-border-radius-lg);
+  box-shadow: none;
+  transition: border-color 0.15s ease;
 
-    &:hover,
-    &:focus-visible {
-      border-color: var(--tblr-border-active-color);
+  &:is(a):hover,
+  &:focus-visible {
+    color: inherit;
+    text-decoration: none;
+    border-color: var(--tblr-border-active-color);
+
+    .docs-card-icon {
+      color: var(--tblr-link-color);
     }
   }
+}
 
-  .card-body {
-    padding: 1.5rem;
-  }
+.docs-card-stacked {
+  flex-direction: column;
+  padding: 1.25rem;
+}
+
+.docs-card-soon {
+  background: var(--tblr-bg-surface-secondary);
+}
+
+.docs-card-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--tblr-body-color);
+  background: var(--tblr-bg-surface-secondary);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+  transition: color 0.15s ease;
 
   .icon {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+.docs-card-content {
+  min-width: 0;
+}
+
+.docs-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.125rem;
+  font-size: 0.9375rem;
+  font-weight: var(--tblr-font-weight-medium);
+  line-height: 1.5;
+}
+
+.docs-card-text {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--tblr-secondary);
+  text-wrap: pretty;
+}
+
+// -----------------------------------------------------------------------------
+// Code blocks and examples. A code block is a bordered box around a scrolling `<pre>`;
+// an example puts the demo and its code in one frame, with a line between them.
+// -----------------------------------------------------------------------------
+.docs-code {
+  position: relative;
+  margin-block: 1.25rem;
+  background: var(--tblr-bg-surface-secondary);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius-lg);
+
+  pre {
+    padding: 1rem;
+    margin: 0;
+    background: transparent;
+    border-radius: inherit;
+  }
+}
+
+// The button floats over the code, so it is solid enough to cover the text under it.
+.docs-code-copy {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 1;
+  color: var(--tblr-secondary);
+  background: var(--tblr-bg-surface-secondary);
+
+  &:hover,
+  &:focus-visible {
     color: var(--tblr-body-color);
   }
 
-  .h3 {
-    margin-bottom: 0.25rem;
-    font-size: 1rem;
-    font-weight: var(--tblr-font-weight-medium);
-    color: var(--tblr-body-color);
+  // A pointer shows it when it reaches the block; touch and keyboard always can.
+  @media (hover: hover) {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+
+    .docs-code:hover > &,
+    &:focus-visible,
+    &.copied {
+      opacity: 1;
+    }
+  }
+}
+
+// A long block shows its first lines, fading out behind the "Expand code" button.
+.docs-code-folded pre {
+  overflow-y: hidden;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 8rem), transparent calc(100% - 3rem));
+}
+
+.docs-article .docs-code-expanded pre {
+  max-height: none;
+}
+
+.docs-code-toggle {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-start: 50%;
+  z-index: 1;
+  transform: translateX(-50%);
+
+  // Open, the button follows the reader to the end of the block.
+  .docs-code-expanded > & {
+    position: sticky;
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 0.75rem;
+    inset-inline-start: auto;
+    transform: none;
+  }
+}
+
+.docs-example {
+  background: var(--tblr-bg-surface);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius-lg);
+
+  // The frame must not clip: some demos open a dropdown past its edge. The parts
+  // round their own corners instead.
+  > * {
+    border-radius: 0;
   }
 
-  p {
-    font-size: 0.875rem;
+  > :first-child {
+    border-start-start-radius: calc(var(--tblr-border-radius-lg) - 1px);
+    border-start-end-radius: calc(var(--tblr-border-radius-lg) - 1px);
   }
-}
 
-// Example blocks: the demo and its code panel are two rounded boxes with a gap.
-.docs-example .example {
-  margin: 0;
-}
+  > :last-child {
+    border-end-start-radius: calc(var(--tblr-border-radius-lg) - 1px);
+    border-end-end-radius: calc(var(--tblr-border-radius-lg) - 1px);
+  }
 
-.docs-example-code .shiki {
-  margin: 0;
-  border-radius: var(--tblr-border-radius);
-}
+  .example {
+    margin: 0;
+  }
 
-.docs-example-code-attached {
-  margin-top: 0.5rem;
+  // The last element of a demo often ends in a margin, which would push it off center.
+  .example > div > :last-child {
+    margin-bottom: 0;
+  }
+
+  > .docs-code {
+    margin: 0;
+    border-width: 0;
+  }
+
+  > .example + .docs-code {
+    border-block-start-width: 1px;
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -813,14 +1209,19 @@ body {
 }
 
 // Anchors from the table of contents would otherwise land under the header.
+// The extra space keeps the heading from touching it.
 html {
-  scroll-padding-top: var(--docs-header-height);
+  scroll-padding-top: calc(var(--docs-header-height) + 1.5rem);
 }
 
 // Content column: capped and centered between the menu and the table of contents.
 .col-docs-content {
   max-width: 50rem;
   margin-inline: auto;
+}
+
+.col-docs-content-home {
+  max-width: 76rem;
 }
 
 // Table of contents rail: a fixed width, so the content column takes the rest.
@@ -836,6 +1237,216 @@ html {
   top: var(--docs-header-height);
   max-height: calc(100vh - var(--docs-header-height));
   overflow-y: auto;
+}
+
+// -----------------------------------------------------------------------------
+// Homepage: hero, product tiles, and lists of links to start from.
+// -----------------------------------------------------------------------------
+.docs-hero {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding-block: 1rem 2rem;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 5fr 6fr;
+    gap: 3rem;
+    padding-block: 2rem 3rem;
+  }
+}
+
+.docs-hero-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.docs-hero-lead {
+  max-width: 32rem;
+  margin-block: 1.25rem 2rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--tblr-secondary);
+  text-wrap: pretty;
+}
+
+.docs-hero-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.docs-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem;
+}
+
+.docs-product {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius-lg);
+  transition: border-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: inherit;
+    text-decoration: none;
+    border-color: var(--tblr-border-active-color);
+  }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 var(--tblr-focus-ring-width, 0.25rem) var(--tblr-focus-ring-color);
+  }
+}
+
+.docs-product-picture {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  height: 11rem;
+  padding: 1.25rem;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  background: var(--tblr-bg-surface-secondary);
+  border-block-end: 1px solid var(--tblr-border-color);
+}
+
+.docs-product-progress {
+  flex: 0 0 13rem;
+}
+
+// Fixed columns, so the last row is as full as the first.
+.docs-product-picture[data-product='icons'] {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+  gap: 1.25rem;
+
+  .icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    stroke-width: 1.5;
+  }
+}
+
+.docs-product-picture[data-product='payments'] {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+}
+
+.docs-product-picture[data-product='flags'] {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+}
+
+.docs-product-mail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+  align-self: flex-end;
+  width: 12rem;
+  padding: 1.25rem 1.25rem 2rem;
+  margin-block-end: -2.5rem;
+  background: var(--tblr-bg-surface);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius-lg);
+  box-shadow: var(--tblr-shadow-card);
+}
+
+.docs-product-mail-logo {
+  margin-block-end: 0.25rem;
+  color: var(--tblr-link-color);
+}
+
+.docs-product-mail-line {
+  width: 100%;
+  height: 0.5rem;
+  background: var(--tblr-border-color);
+  border-radius: var(--tblr-border-radius);
+}
+
+.docs-product-mail-line-short {
+  width: 70%;
+}
+
+.docs-product-mail-button {
+  width: 5rem;
+  height: 1.5rem;
+  margin-block-start: 0.5rem;
+  background: var(--tblr-primary);
+  border-radius: var(--tblr-border-radius-sm);
+}
+
+.docs-product-content {
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.docs-product-title {
+  margin-block-end: 0.125rem;
+  font-size: 1rem;
+  font-weight: var(--tblr-font-weight-medium);
+  line-height: 1.5;
+}
+
+.docs-product-text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--tblr-secondary);
+
+  p {
+    margin: 0;
+  }
+}
+
+.docs-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 2rem;
+
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: var(--tblr-font-weight-medium);
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    font-size: 0.9375rem;
+    list-style: none;
+  }
+
+  li + li {
+    margin-block-start: 0.375rem;
+  }
+
+  a {
+    color: var(--tblr-secondary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--tblr-link-color);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-toc-inline .icon,
+  .docs-pagination .icon {
+    transition: none;
+  }
 }
 
 // The copy button on a code block turns green while `.copied` is on it
