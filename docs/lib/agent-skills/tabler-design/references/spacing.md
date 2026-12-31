@@ -117,9 +117,9 @@ Correct:
 ```html
 <div class="card-body">
   <h2 class="card-title">Profile</h2>
-  <p class="text-secondary">…</p>
+  <p class="fg-secondary">…</p>
   <h2 class="card-title mt-4">Password</h2>
-  <p class="text-secondary">…</p>
+  <p class="fg-secondary">…</p>
 </div>
 ```
 

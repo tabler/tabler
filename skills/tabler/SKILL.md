@@ -90,7 +90,7 @@ Icons are inline SVGs from Tabler Icons (`https://tabler.io/icons`, also the `@t
 
 Set `data-bs-theme="dark"`, `"light"` or `"auto"` on `<html>` to pick the colour mode. `data-bs-theme-base`, `data-bs-theme-font`, `data-bs-theme-primary` and `data-bs-theme-radius` adjust the gray shade, font family, primary colour and corner radius. Details are at `https://docs.tabler.io/ui/getting-started/color-modes.md` and `https://docs.tabler.io/ui/getting-started/customize.md`.
 
-Colours are Bootstrap-style names: `primary`, `secondary`, `success`, `warning`, `danger`, `info` plus Tabler's palette (`blue`, `azure`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `cyan`). They work as `bg-{color}`, `text-{color}`, `btn-{color}`, `badge bg-{color}`, `alert-{color}` and so on.
+Colours are Bootstrap-style names: `primary`, `secondary`, `success`, `warning`, `danger`, `info` plus Tabler's palette (`blue`, `azure`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `cyan`). They work as `bg-{color}`, `fg-{color}`, `btn-{color}`, `badge bg-{color}`, `alert-{color}` and so on.
 
 ## Interactive components
 
@@ -98,7 +98,7 @@ Menus, dialogs, drawer, tooltips, popovers, toasts, tabs and collapse use the Bo
 
 ## Rules of thumb
 
-- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `text-secondary`, `fw-medium`).
+- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `fg-secondary`, `fw-medium`).
 - Which spacing step, control size or card size to use, and how a page is composed, is the subject of the `tabler-design` skill. Read it before laying out a page.
 - Forms use `.form-label`, `.form-control`, `.form-select`, `.form-check` and `.form-text`, the same as Bootstrap.
 - Tables use `.table` inside `.table-responsive`, often with `.card-table` when they fill a card.

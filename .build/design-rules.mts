@@ -515,7 +515,7 @@ export function checkSource(file: string, code: string, system: DesignSystem): F
 
     // Tokens
     const old = Object.keys(system.deprecated)
-    const deprecatedClass = (item: string) => old.find((token) => new RegExp(`^(?:text|bg|border|link)-${token}(?:-lt|-fg)?$`).test(item))
+    const deprecatedClass = (item: string) => old.find((token) => new RegExp(`^(?:fg(?:-contrast|-emphasis)?|bg|border|link)-${token}(?:-lt)?$`).test(item))
     for (const item of classes) {
       const token = deprecatedClass(item)
       if (token) report(offset, 'deprecated-token', item, `\`${item}\` uses the old token ${token}. Use \`${item.replace(token, system.deprecated[token] ?? '')}\`.`)

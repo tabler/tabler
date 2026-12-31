@@ -29,7 +29,7 @@ const createIcon = (icon: string | Element, variant: string): HTMLElement | null
   }
 
   const badge = document.createElement('span')
-  badge.className = `alert-dialog-icon text-${variant}`
+  badge.className = `alert-dialog-icon fg-${variant}`
 
   if (icon instanceof Element) {
     badge.append(icon.cloneNode(true))
@@ -75,7 +75,7 @@ const show = (input: string | AlertDialogOptions, withCancel: boolean): Promise<
     root.setAttribute('role', 'alertdialog')
     root.setAttribute('aria-labelledby', `${id}-title`)
     root.setAttribute('aria-describedby', `${id}-description`)
-    root.innerHTML = `<div class="dialog-body"><h3 id="${id}-title" class="alert-dialog-title"></h3><div id="${id}-description" class="text-secondary"></div><div class="alert-dialog-actions"><button type="button" class="btn" data-confirm></button>${cancel}</div></div>`
+    root.innerHTML = `<div class="dialog-body"><h3 id="${id}-title" class="alert-dialog-title"></h3><div id="${id}-description" class="fg-secondary"></div><div class="alert-dialog-actions"><button type="button" class="btn" data-confirm></button>${cancel}</div></div>`
 
     const set = (selector: string, text: string) => {
       root.querySelector(selector)!.textContent = text

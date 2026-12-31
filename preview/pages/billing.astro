@@ -63,7 +63,7 @@ const invoiceStatus = {
               <CardActions class="d-flex align-items-center gap-3">
                 <div class="d-flex align-items-baseline">
                   <span class="h1 m-0">$49</span>
-                  <span class="text-secondary">/month</span>
+                  <span class="fg-secondary">/month</span>
                 </div>
                 <Button text="Change plan" size="sm" />
               </CardActions>
@@ -73,11 +73,11 @@ const invoiceStatus = {
                 <div class="fw-medium">Monthly requests</div>
                 <div>
                   <strong>{usage.used.toLocaleString('en-US')}</strong>
-                  <span class="text-secondary">/ {usage.limit.toLocaleString('en-US')}</span>
+                  <span class="fg-secondary">/ {usage.limit.toLocaleString('en-US')}</span>
                 </div>
               </div>
               <Progress value={usagePercent} color="primary" size="sm" class="mb-2" />
-              <div class="text-secondary">{usagePercent}% of the included usage. The counter resets at the start of each billing period.</div>
+              <div class="fg-secondary">{usagePercent}% of the included usage. The counter resets at the start of each billing period.</div>
             </CardBody>
             <CardBody>
               <Datagrid>
@@ -86,7 +86,7 @@ const invoiceStatus = {
                 <DatagridItem title="Seats">
                   <div class="d-flex align-items-center gap-2">
                     <NumberInput size="sm" value={10} min={8} max={100} ariaLabel="Seats in the plan" />
-                    <span class="text-secondary">8 used</span>
+                    <span class="fg-secondary">8 used</span>
                   </div>
                 </DatagridItem>
               </Datagrid>
@@ -109,7 +109,7 @@ const invoiceStatus = {
                 <div class="row align-items-center g-3">
                   <div class="col-12 sm:col">
                     <div class="fw-medium">{invoice.date}</div>
-                    <div class="text-secondary">{invoice.number}</div>
+                    <div class="fg-secondary">{invoice.number}</div>
                   </div>
                   <div class="col-auto fw-medium">{invoice.amount}</div>
                   <div class="col-auto">
@@ -148,7 +148,7 @@ const invoiceStatus = {
                     <Payment payment={method.provider} size="sm" class="me-3" />
                     <div>
                       <div class="fw-medium">{method.title}</div>
-                      <div class="text-secondary">{method.description}</div>
+                      <div class="fg-secondary">{method.description}</div>
                     </div>
                   </div>
                   {method.isDefault && <Badge slot="end" text="Default" color="primary" light class="me-2" />}

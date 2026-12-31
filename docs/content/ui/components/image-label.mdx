@@ -26,7 +26,7 @@ classnames:
       desc: Moves the label to the bottom start corner
   color:
     - class: bg-{color}
-      desc: Any base color, for example bg-red, used with the matching text-red-fg
+      desc: Any base color, for example bg-red, used with the matching fg-contrast-red
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
@@ -87,21 +87,21 @@ A label can hold an icon, a text, or both. The icon is scaled down to match the 
 
 ## Colors
 
-Change the color with a background utility and its matching text color, for example `.bg-red` with `.text-red-fg`.
+Change the color with a background utility and its matching text color, for example `.bg-red` with `.fg-contrast-red`.
 
 <Example centered>
 <div class="d-flex flex-wrap gap-3">
   <div class="img-labeled">
     <img src={photoAt(74).src} class="rounded" width="160" alt={photoAt(74).title} />
-    <span class="img-label bg-primary text-primary-fg">New</span>
+    <span class="img-label bg-primary fg-contrast-primary">New</span>
   </div>
   <div class="img-labeled">
     <img src={photoAt(74).src} class="rounded" width="160" alt={photoAt(74).title} />
-    <span class="img-label bg-red text-red-fg">-20%</span>
+    <span class="img-label bg-red fg-contrast-red">-20%</span>
   </div>
   <div class="img-labeled">
     <img src={photoAt(74).src} class="rounded" width="160" alt={photoAt(74).title} />
-    <span class="img-label bg-green text-green-fg">Free</span>
+    <span class="img-label bg-green fg-contrast-green">Free</span>
   </div>
 </div>
 </Example>
@@ -113,7 +113,7 @@ Put several labels on one image, each in its own corner.
 <Example centered>
 <div class="img-labeled">
   <img src={photoAt(42).src} class="rounded" width="320" alt={photoAt(42).title} />
-  <span class="img-label img-label-top-start bg-red text-red-fg">Live</span>
+  <span class="img-label img-label-top-start bg-red fg-contrast-red">Live</span>
   <span class="img-label img-label-top-end"><Icon name="lock" /> Members</span>
   <span class="img-label">4K</span>
 </div>

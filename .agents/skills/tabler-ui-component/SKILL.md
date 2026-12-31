@@ -37,7 +37,7 @@ interface Props {
   text?: string
   color?: string
   size?: BadgeSize | undefined
-  /** -lt colour variant + text-{color}-lt-fg */
+  /** -lt colour variant + bg-{color}-lt */
   light?: boolean
   class?: string
   icon?: string

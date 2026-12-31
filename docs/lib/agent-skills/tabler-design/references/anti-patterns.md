@@ -48,13 +48,13 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
 | an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text; an empty badge is right only on an icon in a navbar `nav-link` and for presence on an avatar |
-| a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `text-success d-inline-flex align-items-center lh-1` |
-| a solid `bg-*` with `text-white` as the icon of a KPI tile | four loud squares compete with the numbers | `bg-*-lt avatar avatar-square` |
+| a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `fg-success d-inline-flex align-items-center lh-1` |
+| a solid `bg-*` with `fg-white` as the icon of a KPI tile | four loud squares compete with the numbers | `bg-*-lt avatar avatar-square` |
 | the number written into the label of a tile ("132 Sales") | label and value cannot be scanned apart | `subheader` and `h3 m-0` |
 | six KPI cards in a row with the value shrunk to `h2` | the numbers lose their weight | at most four per row; two rows of three |
 | "82.40K" or "1.88M" for numbers under a million, or two decimals | precision that nobody reads, and mixed formats | the full number up to 999,999; "1.9M" from a million |
 | a smaller grey unit beside the value | two sizes in one number | the unit at the value size; a word unit in the label |
-| a coloured line "+12% this week" under the value | the change and the period are mixed into one line | the change beside the value, "vs last week" in `text-secondary` |
+| a coloured line "+12% this week" under the value | the change and the period are mixed into one line | the change beside the value, "vs last week" in `fg-secondary` |
 | green for every rise and red for every fall | more errors would look good | the colour by meaning, the arrow by direction |
 | "Total" in a KPI label, or Title Case | words that add nothing; the subheader is uppercase anyway | "Users", "Active users" |
 | `h2.subheader` as the label of a KPI | every card becomes a heading in the outline of the page | `div.subheader` |
@@ -68,7 +68,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `me-1` on an icon in front of text | half the distance a button uses | `me-2` |
 | two copies of the page action, a full one from `sm` and an icon-only one for phones | duplicated markup, and a screen reader meets the action twice | one button with an icon and a text |
 | an avatar in its own table column | 24px to the name, and an empty column header | one cell: `d-flex align-items-center`, avatar with `me-2` |
-| a row name in the link colour | every row shouts | `class="text-reset"` on the link |
+| a row name in the link colour | every row shouts | `class="fg-reset"` on the link |
 | `form-check-inline` for a group of long or many options | the options wrap unevenly | stacked checks |
 | `div.form-check` with `id` and `label for` | more markup for the same result | `label.form-check` around the input |
 | `btn-check` in a `btn-group` for a value of a form | buttons do things; a value needs a select group | `form-selectgroup` |
@@ -92,8 +92,8 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a date, document number or amount that breaks in two lines | it no longer reads as one value | `text-nowrap` on that cell |
 | `text-nowrap` on a whole table with descriptive text | long names force a horizontal scroll | `text-nowrap` only on the short cells |
 | `table-striped` on an ordinary table | lines already separate the rows | no stripes |
-| every column in the text colour, or every column `text-secondary` | nothing leads the eye in a row | the row name, numbers and statuses in the text colour, descriptive columns `text-secondary` |
-| an empty cell for a missing value | it looks like a loading error | `<span class="text-secondary">—</span>` |
+| every column in the text colour, or every column `fg-secondary` | nothing leads the eye in a row | the row name, numbers and statuses in the text colour, descriptive columns `fg-secondary` |
+| an empty cell for a missing value | it looks like a loading error | `<span class="fg-secondary">—</span>` |
 | a placeholder that repeats the label, or holds the hint | it disappears when the user types | no placeholder; the hint in a `.form-text` |
 | a placeholder used instead of a label | the field has no name once it is filled | a `.form-label`; an `aria-label` for a search field |
 | a hint inside the label, in `.form-label-description` | that place is for a counter or a link | `.form-text` under the control |
@@ -104,7 +104,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a `.card-footer.text-end` with a bare button, or the submit button at the start of a card | three footers in one project | `.card-footer > .btn-list.justify-content-end`, primary last |
 | `bg-transparent`, `card-footer-transparent` or `mt-auto` on a `.card-footer` | a second kind of footer; the footer is at the bottom already | the plain `.card-footer` |
 | a "View all" link centred in the footer, or in the card header | it leaves the line of the title and the first column | a plain link at the start of the `.card-footer` |
-| `small` on the text of a card footer | text size is not a density tool | `card-footer text-secondary` |
+| `small` on the text of a card footer | text size is not a density tool | `card-footer fg-secondary` |
 | a `.row` with `.col` and `.col-auto` inside a `.card-footer` | an extra level for one line | `card-footer d-flex align-items-center`, `ms-auto` on the action |
 | `btn-sm` in a `.card-footer` | the footer closes a form with 40px fields | default buttons |
 | a footer that holds the only button of a content card | a footer is for forms, lists and data notes | the button in the `.card-body`, under the text |
@@ -114,7 +114,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a checkbox list where only the checkbox reacts | a 16px target in a 73px row | `label.list-group-item` with the checkbox in the media slot |
 | a fixed height with `overflow-auto` or `card-body-scrollable` on a list in a dashboard card | a scroll inside a scrolling page | five items and a "View all" link in the card footer |
 | `.divide-y` in a `.card-body` for a list that fills the card | the lines stop at the padding | `.list-group.list-group-flush` directly in the card |
-| `small` or `mt-n1` on the description under a name | the two lines no longer match the avatar height | plain `text-secondary` |
+| `small` or `mt-n1` on the description under a name | the two lines no longer match the avatar height | plain `fg-secondary` |
 | `me-2` or `g-2` next to a default (40px) avatar, `me-3` next to `avatar-xs` | the gap follows the avatar size | 8px up to `avatar-sm`, 16px from the default avatar up |
 | `align-items-center` on an avatar next to a comment or other long text | the avatar floats in the middle of the paragraph | no `align-items-*`, the avatar stays at the top |
 | a user icon in the avatar of a person | every person looks the same | initials |
@@ -176,7 +176,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | every card a different column width | the page loses its rhythm | one column pattern per row |
 | `btn-text` without `theme-danger` for a quiet action | a third weight nobody can tell from a plain button | plain `btn`, or `btn btn-action` for an icon; `btn-text` only with `theme-danger` |
 | `btn-primary` in a `.card-header` | a second main action beside the one in the page header | `btn btn-sm` |
-| a destructive menu item in the middle of the menu, or without `text-danger` | easy to hit by mistake | last, `text-danger`, after a `.menu-divider` |
+| a destructive menu item in the middle of the menu, or without `fg-danger` | easy to hit by mistake | last, `fg-danger`, after a `.menu-divider` |
 | "Cancel" on a preview with nothing to cancel | promises an undo that does not exist | "Close" |
 | "Next" and "Finish" in a wizard | says nothing about what happens | "Continue", and the name of the action on the last step |
 | "Load more" under a table | the user cannot jump or link to a page | pagination; "Load more" only in a stream |
@@ -196,7 +196,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a legend under the chart or pushed to the end | the series are named after they are read | `legend-list mb-3` under the title, at the start |
 | a donut with six or more parts | thin slices cannot be compared | horizontal bars sorted from the largest |
 | green and red for series without meaning | they read as good and bad | `primary`, `gray-400` for the previous period, the palette for categories |
-| `text-green`, `text-red` or `text-muted` for a trend | palette names instead of meaning | `text-success`, `text-danger`, `text-secondary` |
+| `fg-green`, `fg-red` or `fg-muted` for a trend | palette names instead of meaning | `fg-success`, `fg-danger`, `fg-secondary` |
 | an `aria-label` on a chart that only names it | a screen reader learns nothing from the chart | the name and the conclusion |
 | empty axes when a period has no data | it looks like a chart of zeros | "No data for this period" in the chart area |
 | a full bar with "100%" for a finished task | looks like a task that still runs | `badge bg-success-lt` "Done" |
@@ -209,7 +209,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `badge-pill`, `badge-outline`, `badge-sm` or `badge-lg` in an app page | a second badge style on one page | the default badge |
 | `<a class="badge">` that filters the list | a label that acts like a button | a filter above the table |
 | a `tag` without a `btn-close` as a read-only label | a tag promises it can be removed | `badge` |
-| four or five badges in a table cell | the row wraps and grows | two badges and "+3" in `text-secondary` |
+| four or five badges in a table cell | the row wraps and grows | two badges and "+3" in `fg-secondary` |
 | "4 new" or "(12)" beside a tab or a title | a sentence inside a counter | the number alone in `badge bg-secondary-lt ms-2` |
 | a `ribbon` on a card of an app page | decoration from a pricing table | `badge bg-primary-lt ms-2` beside the title |
 | a `btn` inside an alert | makes the alert taller and competes with the buttons of the page | one `.alert-action` link |
@@ -248,7 +248,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `style="--tblr-datagrid-padding: 1rem"` on a datagrid | every card gets its own rhythm | the built-in 24px |
 | a switch, an input or a progress bar as a datagrid value | facts turn into a form without a submit | text ("Enabled", "68%"); "Edit" in `.card-actions` |
 | `text-truncate` on a datagrid value | the fact cannot be read anywhere else | let it wrap; `text-break` for a hash or a token |
-| a datagrid item left out when the value is missing | the grid changes from record to record | `<span class="text-secondary">—</span>` |
+| a datagrid item left out when the value is missing | the grid changes from record to record | `<span class="fg-secondary">—</span>` |
 | a pencil button beside each fact | every item grows and the card fills with icons | one "Edit" as `btn btn-sm` in `.card-actions` |
 | a panel that opens another panel | the user loses track of the layers | one panel; only a confirmation dialog above it |
 | a column of filters above the table on a phone | the table starts below the fold | `lg:drawer`, opened by a "Filters" button |
@@ -275,7 +275,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a `timeline` for an activity feed | a line between unrelated events | `list-group list-group-flush` with avatars |
 | a `card` around each timeline event | a stack of boxes inside a box | `div.timeline-event-card` in one card |
 | a solid or brand colour on a timeline icon | every event shouts | grey; `bg-success-lt` or `bg-danger-lt` for events that mean something |
-| an `h2.h4` title and a `float-end` time in an event | headings for a log line; the float breaks on wrap | `d-flex` with `fw-medium` and `ms-auto text-secondary` |
+| an `h2.h4` title and a `float-end` time in an event | headings for a log line; the float breaks on wrap | `d-flex` with `fw-medium` and `ms-auto fg-secondary` |
 | "10 hrs ago" for an event from last month | the reader has to count | a date after seven days, in `<time datetime>` |
 | "January 01, 2024", "2024-01-01" or "01/01/2024" as a displayed date | a wide column, or a date read two ways | "Jan 1, 2024" |
 | a relative time ("3 weeks ago") in a table | dates cannot be compared or sorted by eye | a date; relative time only in a feed |
@@ -284,7 +284,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | "$49" in an invoice, "$887.50" in the same column | amounts do not line up | two decimals for every amount paid or to be paid |
 | "339.0k", "46.23k" | lower case, too many decimals | "339K", "46.2K"; the full number in a table |
 | a date field with placeholder "DD/MM/YYYY" or "Select a date" | the placeholder is an instruction | the datepicker in the browser format, no placeholder |
-| "N/A", "None" or an empty cell | each missing value looks different | `<span class="text-secondary">—</span>` |
+| "N/A", "None" or an empty cell | each missing value looks different | `<span class="fg-secondary">—</span>` |
 | an accordion for the sections of a form | required fields hide behind a click | sections with `card-title` or `subheader` headings |
 | `accordion-tabs` or `accordion-inverted` | a second and third accordion look | `accordion-flush` in a card, the default outside one |
 | a plus toggle or an icon before each accordion title | extra marks that say nothing | the default chevron, text only |
@@ -308,7 +308,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | an illustration and the error code in `.empty-header` together | two pictures for one message | the illustration when Tabler has one, otherwise the code |
 | an `.empty` of an error page inside a `card` | a frame around a whole page | the `.empty` straight in the `.container-tight` |
 | `border-top-wide border-primary` on the `body` of an error page | a frame no other page has | the logo above the `.empty`, as on the sign in page |
-| an exception message or a stack trace on an error page | means nothing to the user and shows the internals | "Error ID: `<code>…</code>`" in `p.text-secondary.small` |
+| an exception message or a stack trace on an error page | means nothing to the user and shows the internals | "Error ID: `<code>…</code>`" in `p.fg-secondary.small` |
 | "We'll be back shortly" on the maintenance page when the time is known | the user cannot plan around it | "We'll be back by 2:00 PM UTC." with a `<time datetime>` |
 | an error page that returns HTTP 200 | search engines and monitoring see a normal page | the real status: 404, 403, 500 or 503 |
 | a custom CSS class for spacing or sizing (`.my-card { padding: 24px }`) | bypasses the scale | utilities and component variants; a custom property when a component offers one |

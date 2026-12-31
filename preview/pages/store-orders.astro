@@ -87,16 +87,16 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
             <Check ariaLabel={`Select order ${order.id}`} class="table-selectable-check" />
           </td>
           <td>
-            <a href="./store-order.html" class="fw-medium text-reset"> #{order.id} </a>
+            <a href="./store-order.html" class="fw-medium fg-reset"> #{order.id} </a>
           </td>
-          <td class="text-secondary">{formatOrderDate(order.date)}</td>
+          <td class="fg-secondary">{formatOrderDate(order.date)}</td>
           <td>
             <div class="d-flex align-items-center gap-2">
               <Avatar person={order.customer} size="xs" />
               {order.customer.full_name}
             </div>
           </td>
-          <td class="text-end text-secondary text-tabular">{order.units}</td>
+          <td class="text-end fg-secondary text-tabular">{order.units}</td>
           <td>
             <div class="d-flex align-items-center gap-2">
               <Payment payment={order.payment_method} size="xs" ariaLabel={paymentProviderName(order.payment_method)} />
@@ -124,7 +124,7 @@ const tabs = [{ title: 'All', count: orders.length }, ...(Object.keys(orderStatu
     <CardFooter>
       <div class="row g-2 justify-content-center sm:justify-content-between">
         <div class="col-auto d-flex align-items-center">
-          <p class="m-0 text-secondary">Showing <strong>1 to {orders.length}</strong> of <strong>{totalOrders} orders</strong></p>
+          <p class="m-0 fg-secondary">Showing <strong>1 to {orders.length}</strong> of <strong>{totalOrders} orders</strong></p>
         </div>
         <div class="col-auto">
           <Pagination count={Math.ceil(totalOrders / orders.length)} offset={3} ariaLabel="Orders pagination" />

@@ -79,8 +79,8 @@ describe('AlertDialog', () => {
   it('renders a built-in icon in the color of the variant', async () => {
     const promise = AlertDialog.confirm({ title: 'Delete?', icon: 'trash', variant: 'danger' })
     const el = await shown()
-    expect(el.querySelector('.alert-dialog-icon.text-danger svg path')).not.toBeNull()
-    expect(el.querySelector('.dialog-body')?.firstElementChild?.className).toBe('alert-dialog-icon text-danger')
+    expect(el.querySelector('.alert-dialog-icon.fg-danger svg path')).not.toBeNull()
+    expect(el.querySelector('.dialog-body')?.firstElementChild?.className).toBe('alert-dialog-icon fg-danger')
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise
   })
@@ -129,7 +129,7 @@ describe('AlertDialog', () => {
     const promise = AlertDialog.confirm({ title: 'Hi', icon: 'trash', variant: 'x" onmouseover="alert(1)' as never })
     const el = await shown()
     expect(el.querySelector('[data-confirm]')?.className).toBe('btn btn-primary')
-    expect(el.querySelector('.alert-dialog-icon')?.className).toBe('alert-dialog-icon text-primary')
+    expect(el.querySelector('.alert-dialog-icon')?.className).toBe('alert-dialog-icon fg-primary')
     expect(el.querySelector('[onmouseover]')).toBeNull()
     el.querySelector<HTMLElement>('[data-cancel]')!.click()
     await promise

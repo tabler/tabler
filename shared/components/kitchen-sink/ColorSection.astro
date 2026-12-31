@@ -14,14 +14,14 @@ interface TextRole {
 
 // `--tblr-tertiary` has no class of its own, so it is set inline from the variable.
 const textRoles: TextRole[] = [
-  { name: 'body-color', text: 'Invoice #364355 was paid on June 2.', class: 'text-body' },
-  { name: 'secondary', text: 'Sent to 3 people, last opened an hour ago.', class: 'text-secondary' },
+  { name: 'body-color', text: 'Invoice #364355 was paid on June 2.', class: 'fg-body' },
+  { name: 'secondary', text: 'Sent to 3 people, last opened an hour ago.', class: 'fg-secondary' },
   { name: 'tertiary', text: 'Search invoices, customers or products', style: 'color: var(--tblr-tertiary)' },
-  { name: 'primary', text: 'View all invoices', class: 'text-primary' },
-  { name: 'success', text: 'Payment received', class: 'text-success' },
-  { name: 'warning', text: 'Expires in 3 days', class: 'text-warning' },
-  { name: 'danger', text: 'The card was declined', class: 'text-danger' },
-  { name: 'info', text: 'Your export is in progress', class: 'text-info' },
+  { name: 'primary', text: 'View all invoices', class: 'fg-primary' },
+  { name: 'success', text: 'Payment received', class: 'fg-success' },
+  { name: 'warning', text: 'Expires in 3 days', class: 'fg-warning' },
+  { name: 'danger', text: 'The card was declined', class: 'fg-danger' },
+  { name: 'info', text: 'Your export is in progress', class: 'fg-info' },
 ]
 
 // The translucent ones sit on a card, because that is where the product uses them.
@@ -86,7 +86,7 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
   <Cell title="Accent and status, as a fill" class="lg:col-6">
     <div class="row g-2">
       {fills.map((fill) =>
-        [`bg-${fill.name} text-${fill.name}-fg`, `bg-${fill.name}-lt`].map((className) => <div class="col-6">
+        [`bg-${fill.name} fg-contrast-${fill.name}`, `bg-${fill.name}-lt`].map((className) => <div class="col-6">
           <div class:list={['rounded p-2 d-flex align-items-center gap-2', className]}>
             <span class="me-auto" data-ks-contrast title={className}>{fill.text}</span>
             <Badge text="Low" color="danger" class="d-none" data-ks-low />
@@ -102,7 +102,7 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
       {grays.map(({ step, used }) => <div class="col">
         <div class="border rounded p-3" style={`background-color: var(--tblr-gray-${step})`} data-ks-swatch></div>
         <div class="small">gray-{step}</div>
-        <div class="small text-secondary" data-ks-hex></div>
+        <div class="small fg-secondary" data-ks-hex></div>
         {!used && <Badge text="Unused" color="warning" light />}
       </div>)}
     </div>
@@ -110,7 +110,7 @@ const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', 
       {extraColors.map((color) => <div class="col">
         <div class="rounded p-3" style={`background-color: var(--tblr-${color})`} data-ks-swatch></div>
         <div class="small">{color}</div>
-        <div class="small text-secondary" data-ks-hex></div>
+        <div class="small fg-secondary" data-ks-hex></div>
       </div>)}
     </div>
   </Cell>

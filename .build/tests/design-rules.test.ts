@@ -232,7 +232,7 @@ describe('the examples in the metadata', async () => {
 
 describe('tokens and colors', () => {
   it('reports an old token once, also on a component', () => {
-    expect(keys(page('<Button class="text-muted" />'))).toEqual(['deprecated-token text-muted'])
+    expect(keys(page('<Button class="fg-muted" />'))).toEqual(['deprecated-token fg-muted'])
     expect(keys(page('<Button color="muted" />'))).toEqual(['deprecated-token color=muted'])
     expect(keys(page('<i style="color: var(--tblr-muted)" />'))).toEqual(['deprecated-token --tblr-muted'])
     expect(page('<i class="breadcrumb-muted" />')).toEqual([])

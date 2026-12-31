@@ -11,7 +11,7 @@ interface Props {
   /** the numbers to draw, as an array or a comma-separated string */
   values: number[] | string
   type?: SparklineType
-  /** text-{color} on the element; the chart draws with currentColor */
+  /** fg-{color} on the element; the chart draws with currentColor */
   color?: string | undefined
   size?: SparklineSize | undefined
   /** sparkline-square: width equal to the height, for the circle type */
@@ -50,7 +50,7 @@ const { values, type = 'line', color, size, square, fill, spot, min, max, thresh
 const serialized = Array.isArray(values) ? values.join(',') : values
 const isCircle = type === 'circle'
 
-const classes = ['sparkline', size && `sparkline-${size}`, (square || isCircle) && 'sparkline-square', disabled && 'sparkline-disabled', color && `text-${color}`, className]
+const classes = ['sparkline', size && `sparkline-${size}`, (square || isCircle) && 'sparkline-square', disabled && 'sparkline-disabled', color && `fg-${color}`, className]
 ---
 
 <span

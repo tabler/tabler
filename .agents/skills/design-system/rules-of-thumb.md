@@ -83,13 +83,13 @@ spacing everywhere hides the grouping.
 <!-- Recommended -->
 <div class="mb-3">
   <h3 class="mb-1">Web analytics</h3>
-  <p class="text-secondary mb-0">Measure site traffic without changing your code.</p>
+  <p class="fg-secondary mb-0">Measure site traffic without changing your code.</p>
 </div>
 <a href="#" class="btn">Configure</a>
 
 <!-- Avoid -->
 <h3 class="mb-3">Web analytics</h3>
-<p class="text-secondary mb-3">Measure site traffic without changing your code.</p>
+<p class="fg-secondary mb-3">Measure site traffic without changing your code.</p>
 <a href="#" class="btn">Configure</a>
 ```
 
@@ -281,19 +281,19 @@ in RTL. Today: 0 × `me-2` on a button, badge or avatar; 49 × `<ButtonList>`, 1
 <a href="#" class="btn btn-primary">Create</a>
 ```
 
-### 17. Use `text-secondary`, never `text-muted`
+### 17. Use `fg-secondary`, never `fg-muted`
 
-One class for secondary text. `text-muted` is a Bootstrap alias kept for compatibility.
-Today: 0 × `text-muted` anywhere in `preview/pages`, `shared/` and `docs/content`, including
-`<Icon color="muted">`, which is gone; `text-secondary` is the only secondary-text class. The
-`.text-muted` utility itself stays as a Bootstrap alias until 2.0 drops the aliases.
+One class for secondary text. `fg-muted` is the deprecated `muted` color name.
+Today: 0 × `fg-muted` anywhere in `preview/pages`, `shared/` and `docs/content`, including
+`<Icon color="muted">`, which is gone; `fg-secondary` is the only secondary-text class. The
+`.fg-muted` utility stays as long as the deprecated `muted` color does.
 
 ```html
 <!-- Recommended -->
-<div class="text-secondary">Last deployed 4 minutes ago</div>
+<div class="fg-secondary">Last deployed 4 minutes ago</div>
 
 <!-- Avoid -->
-<div class="text-muted">Last deployed 4 minutes ago</div>
+<div class="fg-muted">Last deployed 4 minutes ago</div>
 ```
 
 ### 18. No inline `style` for sizes
@@ -369,14 +369,14 @@ a toggle carries a state colour on purpose (rule 20) — that is what `.switch-i
 ```html
 <!-- Recommended -->
 <a href="#" class="btn btn-primary"><Icon name="plus" /> Create</a>
-<Icon name="search" class="text-secondary" />
+<Icon name="search" class="fg-secondary" />
 <button class="switch-icon" data-bs-toggle="switch-icon">
-  <span class="switch-icon-a text-secondary"><Icon name="heart" /></span>
-  <span class="switch-icon-b text-red"><Icon name="heart" class="icon-filled" /></span>
+  <span class="switch-icon-a fg-secondary"><Icon name="heart" /></span>
+  <span class="switch-icon-b fg-red"><Icon name="heart" class="icon-filled" /></span>
 </button>
 
 <!-- Avoid -->
-<a href="#" class="btn"><Icon name="plus" class="text-primary" /> Create</a>
+<a href="#" class="btn"><Icon name="plus" class="fg-primary" /> Create</a>
 ```
 
 ### 22. Uppercase only in `.subheader` and list-group headers
@@ -408,7 +408,7 @@ hand-written "No data" paragraph does not.
 </Empty>
 
 <!-- Avoid -->
-<div class="card-body text-center text-secondary py-5">No data</div>
+<div class="card-body text-center fg-secondary py-5">No data</div>
 ```
 
 ### 24. Every `light-dark()` pair is checked in both modes before merge

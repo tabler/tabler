@@ -5,13 +5,13 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 ## Rules for every page
 
 - `.page-header` holds one `.xl:container` with one `.row.g-2.align-items-center`: the title in `.col`, the actions in `.col-auto.ms-auto` inside a `.btn-list`.
-- The title is an `h1.page-title`. An optional description goes below it as `div.text-secondary.mt-1`.
+- The title is an `h1.page-title`. An optional description goes below it as `div.fg-secondary.mt-1`.
 - No `.page-pretitle` by default. Use one only when the page is one of several views of the same thing and the pretitle names that thing: the project name above "Settings".
 - One primary button per page header. Other actions are plain `btn`.
 - The primary button is one element with an icon and a text at every width. Do not add a second, icon-only copy for phones (`sm:d-none btn-icon` next to `d-none sm:d-inline-block`).
 - Only the primary button has an icon. A plain `btn` next to it is text only.
 - At most two buttons with a text. Further actions go in a menu under a `btn btn-icon` with an `aria-label`, placed first in the `.btn-list`.
-- Several facts under the title (client, date, amount) are a `ul.list-inline.list-inline-dots.text-secondary.mt-1.mb-0`. One sentence of description stays a `div.text-secondary.mt-1`.
+- Several facts under the title (client, date, amount) are a `ul.list-inline.list-inline-dots.fg-secondary.mt-1.mb-0`. One sentence of description stays a `div.fg-secondary.mt-1`.
 - The status of the thing the page is about is a `badge bg-*-lt ms-2` inside the `h1.page-title`, right after the name.
 - A detail page has a breadcrumb above the title, in a `div.mb-1` before the row. Top-level pages have none: the navigation shows where the user is. Do not put a breadcrumb in the actions column, and do not use a "back" link instead.
 - The breadcrumb lists only the parents of the page, starting at the section in the navigation: no "Home", no app name, no item for the current page, which is the title under it. At most three items. It is a `nav aria-label="Breadcrumb"` with an `ol.breadcrumb.breadcrumb-muted` and the default "/" divider: no `breadcrumb-arrows`, `breadcrumb-dots` or `breadcrumb-bullets`.
@@ -66,7 +66,7 @@ The markup of the navbar and the sidebar is in `https://docs.tabler.io/ui/layout
 - The navigation has the colour of the page. `data-bs-navbar-theme="dark"` or `"primary"` is a brand decision for the whole application, set once on `<html>`, never on one page.
 - No primary button in the navbar: actions belong to the page header. The end of the navbar holds global tools only, in this order: search, notifications, the user menu last.
 - Unread notifications are an empty `<span class="badge bg-red"></span>` inside the `nav-link` of the icon. The only other place for an empty badge is presence on an avatar. A badge with a number goes only on a menu item with a text.
-- The user block in the sidebar is the `sidebar-footer` from the docs, as it is, including the `small text-secondary` role. The "no `small`" rule is for page content.
+- The user block in the sidebar is the `sidebar-footer` from the docs, as it is, including the `small fg-secondary` role. The "no `small`" rule is for page content.
 
 The pieces these pages are built from (card headers, tables, dialogs, card footers, lists) are in [patterns.md](patterns.md).
 
@@ -100,10 +100,10 @@ Demo: `https://preview.tabler.io/index.html`
             <div class="d-flex align-items-baseline">
               <div class="h1 mb-0 me-2">75,782</div>
               <div class="me-auto">
-                <span class="text-success d-inline-flex align-items-center lh-1"><span class="visually-hidden">Increased by </span>2%</span>
+                <span class="fg-success d-inline-flex align-items-center lh-1"><span class="visually-hidden">Increased by </span>2%</span>
               </div>
             </div>
-            <div class="text-secondary mt-2">24,635 more than last month</div>
+            <div class="fg-secondary mt-2">24,635 more than last month</div>
           </div>
         </div>
       </div>
@@ -146,7 +146,7 @@ Demo: `https://preview.tabler.io/tables.html`
     <div class="row g-2 align-items-center">
       <div class="col">
         <h1 class="page-title">Invoices</h1>
-        <div class="text-secondary mt-1">1-20 of 328 invoices</div>
+        <div class="fg-secondary mt-1">1-20 of 328 invoices</div>
       </div>
       <div class="col-auto ms-auto print:d-none">
         <div class="btn-list">
@@ -191,8 +191,8 @@ Demo: `https://preview.tabler.io/tables.html`
           </thead>
           <tbody>
             <tr>
-              <td class="text-nowrap"><a href="#" class="text-reset">INV-001401</a></td>
-              <td class="text-secondary">Design Works</td>
+              <td class="text-nowrap"><a href="#" class="fg-reset">INV-001401</a></td>
+              <td class="fg-secondary">Design Works</td>
               <td><span class="badge bg-success-lt">Paid</span></td>
               <td class="text-end">$887</td>
               <td><a href="#" class="btn btn-sm">View</a></td>
@@ -201,7 +201,7 @@ Demo: `https://preview.tabler.io/tables.html`
         </table>
       </div>
       <div class="card-footer d-flex align-items-center">
-        <p class="m-0 text-secondary">Showing 1 to 20 of 328 entries</p>
+        <p class="m-0 fg-secondary">Showing 1 to 20 of 328 entries</p>
         <ul class="pagination m-0 ms-auto">
           <!-- page items -->
         </ul>
@@ -296,7 +296,7 @@ Demo: `https://preview.tabler.io/profile.html`
       </div>
       <div class="col">
         <h1 class="page-title">Dunn Slane</h1>
-        <ul class="list-inline list-inline-dots text-secondary mt-1 mb-0">
+        <ul class="list-inline list-inline-dots fg-secondary mt-1 mb-0">
           <li class="list-inline-item">Product designer</li>
           <li class="list-inline-item">Warsaw</li>
         </ul>
@@ -388,7 +388,7 @@ Demo: `https://preview.tabler.io/sign-in.html`
         </form>
       </div>
     </div>
-    <div class="text-center text-secondary mt-3">Don't have an account yet? <a href="#">Sign up</a></div>
+    <div class="text-center fg-secondary mt-3">Don't have an account yet? <a href="#">Sign up</a></div>
   </div>
 </main>
 ```
@@ -413,14 +413,14 @@ Where an error stands depends on whether the app can still be shown.
     <div class="empty">
       <div class="empty-img"><!-- illustration --></div>
       <h1 class="empty-title">Something went wrong</h1>
-      <p class="empty-subtitle text-secondary">We could not load this page. Try again in a moment.</p>
+      <p class="empty-subtitle fg-secondary">We could not load this page. Try again in a moment.</p>
       <div class="empty-action">
         <div class="btn-list justify-content-center">
           <a href="" class="btn btn-primary">Try again</a>
           <a href="/" class="btn">Go to dashboard</a>
         </div>
       </div>
-      <p class="text-secondary small mt-3 mb-0">Error ID: <code>7f3a9c2e</code></p>
+      <p class="fg-secondary small mt-3 mb-0">Error ID: <code>7f3a9c2e</code></p>
     </div>
   </div>
 </main>
@@ -431,5 +431,5 @@ Where an error stands depends on whether the app can still be shown.
 - The title says what happened: "Page not found", "You don't have access to this page", "Something went wrong", "Down for maintenance". It is the `h1.empty-title` of a standalone page, and the `<title>` of the document is the same text ("Page not found · Acme"). The subtitle is one sentence about what the user can do. No "Oops", no "We are sorry", and never a hint that the user did something wrong.
 - 404 and 403 have one `btn-primary` "Go to" with the name of the start page, without an icon. 500 and 503 have a `btn-primary` "Try again" that reloads the page and a plain `btn` "Go to dashboard", in a `btn-list justify-content-center`. Maintenance has no button.
 - The maintenance page says when the app is back, if that is known: "We'll be back by 2:00 PM UTC." with the time in a `<time datetime>`. A link to a status page goes below it as a plain link, only if such a page exists.
-- No exception message and no stack trace. When the server returns an id for the error, it goes below the buttons as `p.text-secondary.small` "Error ID: `<code>…</code>`", so the user can give it to support.
+- No exception message and no stack trace. When the server returns an id for the error, it goes below the buttons as `p.fg-secondary.small` "Error ID: `<code>…</code>`", so the user can give it to support.
 - The page returns the real HTTP status: 404, 403, 500 or 503.

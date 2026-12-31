@@ -77,7 +77,7 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
               <Avatar person={person} size="sm" />
               <div>
                 <div class="fw-medium">{person.full_name}</div>
-                <a href={`mailto:${person.email}`} class="text-secondary">
+                <a href={`mailto:${person.email}`} class="fg-secondary">
                   {person.email}
                 </a>
               </div>
@@ -89,8 +89,8 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
               {person.country}
             </div>
           </td>
-          <td class="text-end text-secondary text-tabular">{orders}</td>
-          <td class="text-secondary">{formatOrderDate(lastOrder)}</td>
+          <td class="text-end fg-secondary text-tabular">{orders}</td>
+          <td class="fg-secondary">{formatOrderDate(lastOrder)}</td>
           <td class="text-end fw-medium text-tabular">{formatPrice(spent)}</td>
           <td>
             <div>
@@ -109,7 +109,7 @@ const countries = [...new Set(customers.map((customer) => customer.person.countr
     <CardFooter>
       <div class="row g-2 justify-content-center sm:justify-content-between">
         <div class="col-auto d-flex align-items-center">
-          <p class="m-0 text-secondary">Showing <strong>1 to {customers.length}</strong> of <strong>{totalCustomers.toLocaleString('en-US')} customers</strong></p>
+          <p class="m-0 fg-secondary">Showing <strong>1 to {customers.length}</strong> of <strong>{totalCustomers.toLocaleString('en-US')} customers</strong></p>
         </div>
         <div class="col-auto">
           <Pagination count={Math.ceil(totalCustomers / pageSize)} offset={3} ariaLabel="Customers pagination" />

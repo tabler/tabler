@@ -23,8 +23,8 @@ classnames:
     - class: list-icon-inline
       desc: Lays the entries out in a row that wraps
   color:
-    - class: text-{color}
-      desc: Colors the marker of one entry, for example text-green on the icon
+    - class: fg-{color}
+      desc: Colors the marker of one entry, for example fg-green on the icon
     - class: list-marker-{color}
       desc: Any base color for the markers of a list-marker list or of one entry, for example list-marker-green
 ---
@@ -46,14 +46,14 @@ Add `.list-icon` to a list and start each entry with an icon. The first icon in 
 
 ## Color
 
-Color all markers at once with the `--tblr-list-icon-color` variable on the list. A `text-{color}` utility on one icon colors that marker only.
+Color all markers at once with the `--tblr-list-icon-color` variable on the list. A `fg-{color}` utility on one icon colors that marker only.
 
 <Example>
 <ul class="list-icon" style="--tblr-list-icon-color: var(--tblr-green)">
   <li><Icon name="check" /> Unlimited projects</li>
   <li><Icon name="check" /> Priority support</li>
   <li><Icon name="check" /> Custom domains</li>
-  <li><Icon name="check" class="text-red" /> No phone support</li>
+  <li><Icon name="check" class="fg-red" /> No phone support</li>
 </ul>
 </Example>
 
@@ -63,23 +63,23 @@ Each entry can use its own icon. Combine icons and colors to show a status, for 
 
 <Example>
 <ul class="list-icon">
-  <li><Icon name="circle-check" class="text-green" /> Account created</li>
-  <li><Icon name="circle-check" class="text-green" /> Email confirmed</li>
-  <li><Icon name="progress" class="text-blue" /> Profile in progress</li>
+  <li><Icon name="circle-check" class="fg-green" /> Account created</li>
+  <li><Icon name="circle-check" class="fg-green" /> Email confirmed</li>
+  <li><Icon name="progress" class="fg-blue" /> Profile in progress</li>
   <li><Icon name="circle-dashed" /> Add a payment method</li>
 </ul>
 </Example>
 
 ## Included and excluded
 
-In a pricing table, use a check for what the plan has and a muted cross for what it lacks. Mute the whole entry with `.text-secondary` so the text reads as unavailable too.
+In a pricing table, use a check for what the plan has and a muted cross for what it lacks. Mute the whole entry with `.fg-secondary` so the text reads as unavailable too.
 
 <Example>
 <ul class="list-icon" style="--tblr-list-icon-color: var(--tblr-green)">
   <li><Icon name="check" /> Unlimited projects</li>
   <li><Icon name="check" /> Priority support</li>
-  <li class="text-secondary"><Icon name="x" class="text-secondary" /> Custom domains</li>
-  <li class="text-secondary"><Icon name="x" class="text-secondary" /> Advanced analytics</li>
+  <li class="fg-secondary"><Icon name="x" class="fg-secondary" /> Custom domains</li>
+  <li class="fg-secondary"><Icon name="x" class="fg-secondary" /> Advanced analytics</li>
 </ul>
 </Example>
 
@@ -102,9 +102,9 @@ When an entry wraps to more lines, the marker stays on the first line. The marke
 
 <Example>
 <ul class="list-icon">
-  <li><Icon name="shield-check" class="text-green" /> Two-factor authentication keeps the account safe even when the password leaks.</li>
-  <li><Icon name="cloud-upload" class="text-blue" /> Backups run every night and are kept for thirty days in a separate region.</li>
-  <li><Icon name="headset" class="text-purple" /> Support answers within one business day.</li>
+  <li><Icon name="shield-check" class="fg-green" /> Two-factor authentication keeps the account safe even when the password leaks.</li>
+  <li><Icon name="cloud-upload" class="fg-blue" /> Backups run every night and are kept for thirty days in a separate region.</li>
+  <li><Icon name="headset" class="fg-purple" /> Support answers within one business day.</li>
 </ul>
 </Example>
 
@@ -173,14 +173,14 @@ An entry can hold more than one line. Wrap the content in an element with a titl
     <Icon name="check" />
     <div>
       <div class="fw-medium">Unlimited projects</div>
-      <div class="text-secondary small">Create as many projects as you need, with no extra charge.</div>
+      <div class="fg-secondary small">Create as many projects as you need, with no extra charge.</div>
     </div>
   </li>
   <li>
     <Icon name="check" />
     <div>
       <div class="fw-medium">Priority support</div>
-      <div class="text-secondary small">Your questions go to the top of the queue.</div>
+      <div class="fg-secondary small">Your questions go to the top of the queue.</div>
     </div>
   </li>
 </ul>

@@ -30,7 +30,7 @@ interface Props extends PolymorphicProps {
   link?: boolean | undefined
   /** .card-link with .card-link-{rotate|pop}: how a card that is a link moves on hover; implies `link` */
   linkEffect?: 'rotate' | 'pop' | undefined
-  /** a solid background: `bg-{color} text-{color}-fg`; with `light`, the tinted `bg-{color}-lt` */
+  /** a solid background: `bg-{color} fg-contrast-{color}`; with `light`, the tinted `bg-{color}-lt` */
   color?: string | undefined
   light?: boolean
   /** a colored stripe on one edge (.card-status-{position}), such as the color of a task's label */
@@ -59,7 +59,7 @@ const classes = [
   rotate && `card-rotate-${rotate}`,
   (link || linkEffect) && 'card-link',
   linkEffect && `card-link-${linkEffect}`,
-  color && (light ? `bg-${color}-lt` : [`bg-${color}`, `text-${color}-fg`]),
+  color && (light ? `bg-${color}-lt` : [`bg-${color}`, `fg-contrast-${color}`]),
   className,
 ]
 
