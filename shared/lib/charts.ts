@@ -26,10 +26,14 @@ export interface ChartSeries {
 
 const entries = charts as Record<string, ChartEntry>
 
-/** The chart with this id, with shared data filled in. */
+/** The look all bar charts share: 1px between segments and a small corner radius. An entry can set its own. */
+const barOptions: ChartOptions = { gap: 1, radius: 2 }
+
+/** The chart with this id, with shared data and the options of its type filled in. */
 export function getChart(id: string): ChartEntry {
-  const chart = entries[id]
-  if (!chart) throw new Error(`charts.json has no chart "${id}"`)
+  const entry = entries[id]
+  if (!entry) throw new Error(`charts.json has no chart "${id}"`)
+  const chart = entry.type === 'bar' ? { ...entry, options: { ...barOptions, ...entry.options } } : entry
   if (typeof chart.data !== 'string') return chart
   const source = entries[chart.data]
   if (!source || typeof source.data === 'string') throw new Error(`charts.json: "${id}" shares the data of "${chart.data}", which has none of its own`)

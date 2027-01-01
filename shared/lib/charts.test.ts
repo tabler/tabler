@@ -8,6 +8,12 @@ describe('getChart', () => {
     expect(getChart('completion-tasks-2').data).toEqual(charts['completion-tasks'].data)
   })
 
+  it('gives every bar chart the same gap and radius', () => {
+    expect(getChart('mentions').options).toMatchObject({ gap: 1, radius: 2, stacked: true })
+    expect(getChart('completion-tasks').options).toEqual({ gap: 1, radius: 2 })
+    expect(getChart('area').options).not.toHaveProperty('radius')
+  })
+
   it('throws on an unknown id', () => {
     expect(() => getChart('nope')).toThrow('no chart "nope"')
   })
