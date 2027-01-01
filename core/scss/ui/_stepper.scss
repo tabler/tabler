@@ -193,15 +193,16 @@ $stepper-tokens: defaults(
     .stepper-#{$name} {
       --stepper-active-bg: var(--#{$name});
       --stepper-active-color: var(--#{$name}-fg);
-
-      // Mixed with the surface, not `--#{$name}-lt`: that tint is transparent, and the
-      // line would show through the circle.
-      &-lt {
-        --stepper-active-bg: color-mix(in oklab, var(--#{$name}) 10%, var(--bg-surface));
-        --stepper-active-color: var(--#{$name}-text);
-        // The tint is too faint for a thin line, so the line keeps the full color.
-        --stepper-active-track-bg: var(--#{$name});
-      }
     }
+  }
+
+  // The soft tint of the theme color: `class="stepper theme-success stepper-subtle"`.
+  // Mixed with the surface, not `--theme-bg-subtle`: that tint is transparent, and
+  // the line would show through the circle.
+  .stepper-subtle {
+    --stepper-active-bg: color-mix(in oklab, var(--theme-base, var(--primary)) 10%, var(--bg-surface));
+    --stepper-active-color: var(--theme-fg, var(--primary-text));
+    // The tint is too faint for a thin line, so the line keeps the full color.
+    --stepper-active-track-bg: var(--theme-base, var(--primary));
   }
 }

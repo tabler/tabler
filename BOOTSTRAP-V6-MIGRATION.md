@@ -617,7 +617,8 @@ Decided:
 14. `.badge-outline` is removed in 2.0, not aliased (#3011, decided 2026-09-08). It duplicated the
     soft `.badge.bg-{color}-lt` variant without a role of its own, and `AGENTS.md`
     already forbade it. This is a deliberate exception to "every 1.x class stays": upgrade-guide
-    line, no replacement class — markup moves to `.badge.bg-{color}-lt`.
+    line, no replacement class — markup moves to the soft badge, `.badge.theme-{color}.theme-subtle`
+    since decision 35.
 15. The `md:` responsive prefix is adopted in 2.0 (decided 2026-09-10, phase 8). This overrides the
     earlier entry in this plan that deferred it to 3.0. It is a deliberate exception to "v5 class
     names stay": every responsive class in every template changes, so it ships with a codemod and an
@@ -748,6 +749,12 @@ Decided:
     `.divide-y-1`…`.divide-y-6` keep the 1.x border and padding as deprecated aliases for one major.
     The rules are wrapped in `:where()`, as upstream, so a utility on the child wins. One difference
     from upstream: `.space-x` and `.space-y` without a number stay and use `$spacer`.
+35. The `-lt` classes are removed in 2.0, not aliased (decided 2026-12-29): `.bg-{color}-lt`,
+    `.stepper-{color}-lt`, `.steps-{color}-lt`, the `.ribbon.bg-{color}-lt` rule and `.banner-lt`.
+    The soft tint comes from the theme classes: `.theme-{color} .theme-subtle` (the Bootstrap 6
+    utility), `.stepper-subtle` and `.banner-subtle`. This is a deliberate exception to "every 1.x
+    class stays". The `--{color}-lt` custom properties stay for now: `--theme-bg-subtle` points at
+    them, and they go with the role tokens of decision 27.
 
 Open:
 

@@ -16,6 +16,9 @@ classnames:
       desc: Uses the contrast color of the theme for text
     - class: theme-muted
       desc: Uses the emphasis color of the theme for text
+  style:
+    - class: theme-subtle
+      desc: Soft tint of the theme color as the background, with a matching text color
 ---
 
 import Example from '@components/Example.astro';
@@ -86,6 +89,19 @@ The same class works on a stepper and on a shape:
   <span class="shape theme-orange"><Icon name="devices" /></span>
   <span class="shape theme-purple"><Icon name="star" /></span>
 </div>
+</div>
+</Example>
+
+### Soft tint
+
+Add `.theme-subtle` next to a theme class for a soft tint of the color as the background. It also sets the text color, so the content stays readable. It works on any element, such as a badge, an avatar or a plain `div`.
+
+<Example centered>
+<div class="d-flex align-items-center gap-3">
+  <span class="badge theme-success theme-subtle">Paid</span>
+  <span class="badge theme-danger theme-subtle">Failed</span>
+  <span class="avatar theme-azure theme-subtle">PK</span>
+  <span class="avatar theme-purple theme-subtle">JL</span>
 </div>
 </Example>
 

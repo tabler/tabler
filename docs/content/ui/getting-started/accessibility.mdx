@@ -24,7 +24,7 @@ Body text on a card|`fg-body`|12:1
 Secondary and muted text on a card|`fg-secondary`, `fg-muted`|6:1
 Colored text on a card|`fg-{color}`, `link-{color}`|5.2:1
 Text on a solid color|`bg-{color}` with `fg-contrast-{color}`, `btn-{color}`|4.5:1
-Text on a light tint|`bg-{color}-lt`|5.4:1
+Text on a light tint|`theme-{color} theme-subtle`|5.4:1
 
 The ratios are measured against the card surface. The [Color contrast](https://preview.tabler.io/colors-contrast.html) demo page shows the ratio of every color in both color modes.
 
@@ -33,7 +33,7 @@ The ratios are measured against the card surface. The [Color contrast](https://p
 - Use `fg-{color}` for colored text, not the color variable. `--tblr-primary` and the other base colors are picked as backgrounds. As text on a dark card, `--tblr-primary` only reaches 3:1. The `fg-*` and `link-*` utilities use the `--tblr-{color}-text` shade, which is darker in light mode and lighter in dark mode.
 - Pair a solid color with its `-fg` color. `fg-contrast-{color}` picks light or dark text for you. `yellow` gets dark text, every other color gets light text.
 - `yellow` is hard to see as a shape on a light background. A yellow dot, icon or border reaches only 2.1:1 against white. Add a label or an icon next to it. The `warning` color is darker and doesn't have this problem.
-- The `-lt` colors are backgrounds. Don't use them as text colors.
+- The light `--tblr-{color}-lt` colors are backgrounds. Don't use them as text colors.
 - Disabled text is faint on purpose. WCAG doesn't set a contrast minimum for disabled controls, but don't use the disabled style for content users have to read.
 - Check your own colors. A custom `--tblr-primary`, a different base color or a brand color can fall below 4.5:1. Test them in both color modes.
 

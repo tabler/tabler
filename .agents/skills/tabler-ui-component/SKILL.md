@@ -37,7 +37,7 @@ interface Props {
   text?: string
   color?: string
   size?: BadgeSize | undefined
-  /** -lt colour variant + bg-{color}-lt */
+  /** soft colour variant: theme-{color} theme-subtle */
   light?: boolean
   class?: string
   icon?: string
@@ -47,7 +47,7 @@ interface Props {
 
 const { text, color, size, light, class: className, icon, ...rest } = Astro.props
 
-const classes = ['badge', size && `badge-${size}`, color && `bg-${color}${light ? '-lt' : ''}`, className]
+const classes = ['badge', size && `badge-${size}`, color && (light ? themeSubtle(color) : `bg-${color} fg-contrast-${color}`), className]
 ---
 
 <span class:list={classes} {...rest}>{icon && <Icon name={icon} />}{text}</span>

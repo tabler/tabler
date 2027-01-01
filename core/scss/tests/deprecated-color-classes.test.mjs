@@ -51,7 +51,6 @@ describe('deprecated color classes', () => {
   })
 
   it('leaves the color classes a theme does not replace', () => {
-    expect(withoutDeprecated.has('.stepper-green-lt')).toBe(true)
     expect(withoutDeprecated.has('.list-marker-red')).toBe(true)
     expect(withoutDeprecated.has('.table-success')).toBe(true)
   })

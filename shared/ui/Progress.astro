@@ -1,4 +1,5 @@
 ---
+import { themeSubtle } from '@shared/lib/theme-class'
 /** core/scss/ui/_progress.scss `.progress-{size}` modifier classes */
 export type ProgressSize = 'sm' | 'lg' | 'xl'
 
@@ -8,6 +9,8 @@ interface Props {
   /** per-bar colors for the `values` variant, e.g. ['blue', 'red'] */
   colors?: string[]
   color?: string | undefined
+  /** soft tint of the color: `theme-{color} theme-subtle` on the bar, in place of `bg-{color}` */
+  light?: boolean | undefined
   size?: ProgressSize | undefined
   /** card-progress — a thin bar along the bottom edge of a Card */
   card?: boolean | undefined
@@ -28,7 +31,7 @@ interface Props {
   [key: string]: unknown
 }
 
-const { value, values, colors: colorsProp, color, size, card, separated, class: className, width, id, indeterminate, striped, animated, showValue, label, labels, ...rest } = Astro.props
+const { value, values, colors: colorsProp, color, light, size, card, separated, class: className, width, id, indeterminate, striped, animated, showValue, label, labels, ...rest } = Astro.props
 
 const percentage = value ?? 0
 
@@ -37,16 +40,18 @@ const valueList = values
 
 const barLabel = label ?? `${percentage}% Complete`
 
+const barColor = (name: string | undefined): string => (name ? ` ${light ? themeSubtle(name) : `bg-${name}`}` : '')
+
 const classes = ['progress', size && `progress-${size}`, card && 'card-progress', separated && 'progress-separated', className]
 ---
 
 <div class:list={classes} style={width ? `width: ${width}` : undefined} id={id} {...rest}>
   {indeterminate ? (
-    <div class={`progress-bar progress-bar-indeterminate${color ? ` bg-${color}` : ''}`} />
+    <div class={`progress-bar progress-bar-indeterminate${barColor(color)}`} />
   ) : valueList ? (
-    valueList.map((v, i) => <div class={`progress-bar${colors[i] ? ` bg-${colors[i]}` : ''}`} style={`width: ${v}%`} role="progressbar" aria-valuenow={v} aria-valuemin="0" aria-valuemax="100" aria-label={labels?.[i] ?? `${v}%`} />)
+    valueList.map((v, i) => <div class={`progress-bar${barColor(colors[i])}`} style={`width: ${v}%`} role="progressbar" aria-valuenow={v} aria-valuemin="0" aria-valuemax="100" aria-label={labels?.[i] ?? `${v}%`} />)
   ) : (
-    <div class={`progress-bar${color ? ` bg-${color}` : ''}${striped ? ` progress-bar-striped${animated ? ' progress-bar-animated' : ''}` : ''}`} style={`width: ${percentage}%`} role="progressbar" aria-valuenow={percentage} aria-valuemin="0" aria-valuemax="100" aria-label={barLabel}>
+    <div class={`progress-bar${barColor(color)}${striped ? ` progress-bar-striped${animated ? ' progress-bar-animated' : ''}` : ''}`} style={`width: ${percentage}%`} role="progressbar" aria-valuenow={percentage} aria-valuemin="0" aria-valuemax="100" aria-label={barLabel}>
       {showValue ? `${percentage}%` : <span class="visually-hidden">{barLabel}</span>}
     </div>
   )}

@@ -22,7 +22,7 @@ describe('text colors', () => {
   })
 
   it('put the opacity classes last', () => {
-    const last = Math.max(...['.fg-red {', '.fg-white {', '.fg-emphasis-dark {', '.fg-contrast-gray-950 {', '.bg-red-lt {'].map((rule) => flat.indexOf(rule)))
+    const last = Math.max(...['.fg-red {', '.fg-white {', '.fg-emphasis-dark {', '.fg-contrast-gray-950 {', '.bg-red {'].map((rule) => flat.indexOf(rule)))
     expect(last).toBeGreaterThan(0)
     expect(flat.indexOf('.fg-opacity-10 {')).toBeGreaterThan(last)
   })

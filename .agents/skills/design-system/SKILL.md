@@ -99,7 +99,7 @@ migration plan removes it together with every `rgba(var(--X-rgb))` site, so buil
 - No new hex literal outside `_colors.scss` / `_theme.scss`. The `--card-gradient-*` palettes are the one exception (decision #6).
 - Colour carries meaning. A coloured badge, dot or text says success/warning/danger; colour is
   not used to decorate. Categorical colour (mail labels, calendar categories, tags) is the one
-  exception: every item in the set gets a colour, as a dot or a soft `-lt` badge, never solid,
+  exception: every item in the set gets a colour, as a dot or a soft `.theme-subtle` badge, never solid,
   and the state colours are then not reused for categories.
 - Links: `--link-color` is primary in light mode, primary tinted 40% white in dark mode (keeps
   4.5:1). Hover shades 20% in light, tints 20% in dark. No underline at rest, underline on hover.

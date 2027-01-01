@@ -241,3 +241,20 @@ describe('theme modifiers', () => {
     })
   })
 })
+
+describe('.theme-subtle', () => {
+  const root = postcss.parse(css)
+
+  it('paints the soft tint of the theme with its text color', () => {
+    const decls = {}
+    root.walkRules('.theme-subtle', (rule) => rule.walkDecls((decl) => (decls[decl.prop] = decl.value)))
+    expect(decls['--tblr-fg']).toContain('var(--tblr-theme-fg)')
+    expect(decls).toMatchObject({ color: 'var(--tblr-fg)', 'background-color': 'var(--tblr-theme-bg-subtle)' })
+  })
+
+  it('takes the place of the -lt classes, which are gone', () => {
+    const selectors = []
+    root.walkRules((rule) => selectors.push(...rule.selectors))
+    expect(selectors.filter((selector) => /-lt\b/.test(selector))).toEqual([])
+  })
+})

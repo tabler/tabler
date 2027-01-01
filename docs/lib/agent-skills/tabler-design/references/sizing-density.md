@@ -122,7 +122,7 @@ A person without a photo gets initials in the avatar. An icon in an avatar stand
 - The name of a row links to its detail page with `class="fg-reset"`, so it reads as text. The link colour is for links that leave the row: an email address, an external URL.
 - An avatar and its name share one cell: `d-flex align-items-center`, the avatar with `me-2`. Do not give the avatar its own column. With one line of text the avatar is `avatar-xs`, so the row keeps the height of a text row.
 - A progress bar in a row is `progress progress-sm`, with the percentage as text beside it. The other rules for bars are in [patterns.md](patterns.md).
-- A status in a row is a `badge bg-*-lt` with its text; an empty `.badge` is not a status. The other rules for badges are in [patterns.md](patterns.md).
+- A status in a row is a `badge theme-* theme-subtle` with its text; an empty `.badge` is not a status. The other rules for badges are in [patterns.md](patterns.md).
 - Do not change the padding of single cells. Choose `table` or `table-sm` for the whole table.
 
 ## Dialogs and containers

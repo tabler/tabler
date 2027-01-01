@@ -22,14 +22,14 @@ import { photoAt } from '@shared/lib/photos';
 
 ## Overview
 
-The `bg-blur` class sets `backdrop-filter: blur(4px)` on an element. The blur applies to the content behind the element, not to the element itself, so pair it with a translucent background such as `bg-white-lt` or a `color-mix()` of `--tblr-bg-surface`, which follows the color mode. On an opaque background the blur has nothing to show through.
+The `bg-blur` class sets `backdrop-filter: blur(4px)` on an element. The blur applies to the content behind the element, not to the element itself, so pair it with a translucent background such as `bg-white bg-opacity-10` or a `color-mix()` of `--tblr-bg-surface`, which follows the color mode. On an opaque background the blur has nothing to show through.
 
 ## Usage
 
 Place the blurred element over an image or a pattern. The text stays sharp while the background softens.
 
 <Example>
-<div class="bg-pattern-dots bg-primary-lt rounded p-4">
+<div class="bg-pattern-dots theme-primary theme-subtle rounded p-4">
   <div class="card bg-blur" style="background-color: color-mix(in srgb, var(--tblr-bg-surface) 60%, transparent)">
     <div class="card-body">
       <h3 class="card-title">Floating card</h3>

@@ -5,6 +5,6 @@ export const masonryItemMeta = {
   whenNotToUse: [],
   replaces: ['.masonry-item'],
   example: '<MasonryItem><Card><CardBody><CardTitle>Release notes</CardTitle></CardBody></Card></MasonryItem>',
-  allowedClasses: ['bg-primary-lt', 'rounded'],
+  allowedClasses: ['theme-primary', 'theme-subtle', 'rounded'],
   allowedStyles: ['height'],
 } satisfies ComponentMeta

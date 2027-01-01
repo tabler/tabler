@@ -443,7 +443,32 @@ Two things are different from the old classes:
 
 If you compile Tabler from `scss/`, set `$enable-deprecated: false` to build without the deprecated classes and check that your markup no longer needs them.
 
-Other color classes are not deprecated, because a theme class does not replace them: buttons (`.btn-primary`), `.table-{color}` on a row or a cell, `.list-marker-{color}` on one entry and `.stepper-{color}-lt`.
+Other color classes are not deprecated, because a theme class does not replace them: buttons (`.btn-primary`), `.table-{color}` on a row or a cell and `.list-marker-{color}` on one entry.
+
+## The `-lt` classes are removed
+
+The soft tint of a color now comes from a [theme class](/ui/base/theme-classes). `theme-{color}` picks the color, and `theme-subtle` paints the tint with a matching text color. The old classes have no alias, so an element that still has one loses its background.
+
+Removed|Use instead
+---|---
+`.bg-{color}-lt`|`.theme-{color} .theme-subtle`
+`.bg-dark-lt`, `.bg-muted-lt`|`.theme-secondary .theme-subtle`
+`.bg-white-lt`|`.bg-white .bg-opacity-10 .fg-white`
+`.stepper-{color}-lt`|`.stepper .theme-{color} .stepper-subtle`
+`.steps-{color}-lt`|`.stepper .theme-{color} .stepper-subtle`
+`.banner-lt`|`.banner-subtle`
+
+```diff
+-<span class="badge bg-green-lt">Paid</span>
++<span class="badge theme-green theme-subtle">Paid</span>
+```
+
+Two things are different from the old classes:
+
+- **The theme is inherited.** Components inside the element that read the theme take the same color. Add `.theme-reset` to an inner element that must keep its default color.
+- **`.bg-opacity-*` has no effect on the tint.** Mix your own background from `--tblr-theme-base` when you need another strength.
+
+The `--tblr-{color}-lt` variables stay.
 
 ## Ghost buttons are removed
 

@@ -18,21 +18,21 @@ The palette has the following base colors. Each one has `bg-*` and `fg-*` utilit
 
 ## Light colors
 
-Every base color also has a light shade with the `-lt` suffix. It works as a background for text or an icon in the base color.
+Every base color also has a light shade in the `--tblr-{color}-lt` variable. It works as a background for text or an icon in the base color. To use it, add `theme-{color} theme-subtle` to the element, see [theme classes](/ui/base/theme-classes).
 
 <Colors colors={site.lightColors} />
 
 ## Text colors
 
-A base color is picked to work as a background, so it can be too light for text. Every base and theme color has a darker shade for text in the `--tblr-{color}-text` variable. The `fg-*` and `link-*` utilities use it, and so does the text inside a `bg-*-lt` background. In dark mode the shade is lighter than the color.
+A base color is picked to work as a background, so it can be too light for text. Every base and theme color has a darker shade for text in the `--tblr-{color}-text` variable. The `fg-*` and `link-*` utilities use it, and so does the text inside a `theme-subtle` background. In dark mode the shade is lighter than the color.
 
 <Example>
 <div class="d-flex flex-wrap align-items-center gap-3">
   <span class="fg-green">fg-green</span>
   <span class="fg-yellow">fg-yellow</span>
   <a href="#" class="link-azure">link-azure</a>
-  <span class="bg-green-lt px-2 py-1 rounded">bg-green-lt</span>
-  <span class="bg-yellow-lt px-2 py-1 rounded">bg-yellow-lt</span>
+  <span class="theme-green theme-subtle px-2 py-1 rounded">theme-green theme-subtle</span>
+  <span class="theme-yellow theme-subtle px-2 py-1 rounded">theme-yellow theme-subtle</span>
 </div>
 </Example>
 
@@ -145,6 +145,6 @@ Every shade of the gray palette has a background and a text utility, from `50` t
 ## Accessibility
 
 - A color name isn't a meaning. `fg-red` looks like an error to most users, but a screen reader announces nothing, so keep the meaning in the text.
-- Body text needs a contrast ratio of at least 4.5:1, and large text at least 3:1. The lighter `-lt` variants are backgrounds for dark text, not text colors. The [Color contrast](https://preview.tabler.io/colors-contrast.html) page shows the ratio of every pairing.
+- Body text needs a contrast ratio of at least 4.5:1, and large text at least 3:1. The light shades are backgrounds for dark text, not text colors. The [Color contrast](https://preview.tabler.io/colors-contrast.html) page shows the ratio of every pairing.
 - Check both color modes. A pair that passes in light can fail in dark, and Tabler switches many tokens with `light-dark()`.
 - Never separate two states by hue alone. Add a label, an icon, or a shape.

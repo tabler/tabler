@@ -22,8 +22,10 @@ interface Props {
   horizontal?: boolean | StepperBreakpoint
   /** stepper-dots: a small dot instead of the number */
   dots?: boolean
-  /** theme-{color}: any theme color for the active steps; `stepper-{color}` for a soft tint, such as `green-lt` */
+  /** theme-{color}: any theme color for the active steps */
   color?: string
+  /** stepper-subtle: a soft tint of the color */
+  light?: boolean
   /** wraps the stepper in .stepper-overflow so a long one scrolls sideways */
   overflow?: boolean
   class?: string
@@ -31,11 +33,11 @@ interface Props {
   [key: string]: unknown
 }
 
-const { steps, count = 0, active = 0, horizontal, dots, color, overflow, class: className, ...rest } = Astro.props
+const { steps, count = 0, active = 0, horizontal, dots, color, light, overflow, class: className, ...rest } = Astro.props
 
 const horizontalClass = horizontal === true ? 'stepper-horizontal' : horizontal ? `${horizontal}:stepper-horizontal` : undefined
 
-const classes = ['stepper', horizontalClass, dots && 'stepper-dots', colorClass('stepper', color), className]
+const classes = ['stepper', horizontalClass, dots && 'stepper-dots', colorClass('stepper', color), light && 'stepper-subtle', className]
 
 const Wrapper = overflow ? 'div' : Fragment
 const wrapperProps = overflow ? { class: 'stepper-overflow' } : {}
