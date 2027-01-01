@@ -22,8 +22,8 @@ Before writing markup for a component, fetch its `.md` page and copy the example
 Plain HTML, from the CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.7/dist/css/tabler.min.css" integrity="sha384-xq+7PbO31+Xu0vIeUX4WhnCkuSbVR/o4VAyKGAsJYeUz5bNYcED6NDxqS9LX/WwA" crossorigin="anonymous" />
-<script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.7/dist/js/tabler.min.js" integrity="sha384-/xH03DhvTVN0cgQtKZIw15nNVhWaPvdb7HSqWPzg2iMyZ0UhTwxlTlQNvwgN94TT" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.8/dist/css/tabler.min.css" integrity="sha384-PPFX62UxwPVWhd9NWGSkLeXx/VjEIYB6uOINATuonullAD8Ac0KBK1CQVqJVgJXm" crossorigin="anonymous" />
+<script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@1.8.8/dist/js/tabler.min.js" integrity="sha384-rx1AHi5qJpZfrTQm2go25yyPOHL6pIXwJky/eyDnmGtQvoyp7TfBQbfIp+EsCqcC" crossorigin="anonymous"></script>
 ```
 
 Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the CSS file and the package itself:

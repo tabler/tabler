@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
 import Lightbox from '../../src/lightbox'
 import { dispose } from '../../src/init'
@@ -215,6 +215,26 @@ describe('Lightbox', () => {
   })
 
   describe('gallery', () => {
+    it('should open links whose caption or gallery is a number or empty', () => {
+      fixtureEl.innerHTML = [link('one', 'data-bs-gallery="2024" data-bs-caption="2024"'), link('two', 'data-bs-gallery="2024" data-bs-caption=""')].join('')
+
+      Lightbox.getOrCreateInstance(el('one')).show()
+
+      expect(counter()).toContain('2')
+      expect(dialog()!.querySelector('.lightbox-caption')!.textContent).toBe('2024')
+    })
+
+    it('should skip a link with a broken config and open the rest', () => {
+      fixtureEl.insertAdjacentHTML('beforeend', link('broken', 'data-bs-gallery="trip" data-bs-loop="5"'))
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      Lightbox.getOrCreateInstance(el('one')).show()
+
+      expect(shown()).toBe('one')
+      expect(error).toHaveBeenCalledTimes(1)
+      error.mockRestore()
+    })
+
     it('should collect the links of one gallery in document order', () => {
       new Lightbox(el('two')).show()
 

@@ -1,0 +1,32 @@
+---
+// Opening of the docs homepage: what the docs cover, where to start, and the cover picture.
+import { Image } from 'astro:assets'
+import Icon from '@ui/Icon.astro'
+import coverLight from '../images/cover-docs.png'
+import coverDark from '../images/cover-docs-dark.png'
+
+interface Props {
+  title: string
+  lead: string
+}
+
+const { title, lead } = Astro.props
+---
+
+<header class="docs-hero">
+  <div>
+    <h1 class="docs-hero-title">{title}</h1>
+    <p class="docs-hero-lead">{lead}</p>
+    <div class="btn-list">
+      <a href="/ui/getting-started/installation" class="btn btn-primary btn-lg">
+        Get started
+        <Icon name="arrow-right" class="icon-end" />
+      </a>
+      <a href="/ui/components" class="btn btn-lg">Browse components</a>
+    </div>
+  </div>
+  <div class="docs-hero-cover">
+    <Image src={coverLight} alt="" class="hide-theme-dark" width={640} densities={[1, 2]} loading="eager" />
+    <Image src={coverDark} alt="" class="hide-theme-light" width={640} densities={[1, 2]} loading="eager" />
+  </div>
+</header>

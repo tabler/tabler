@@ -1,4 +1,5 @@
 ---
+import { themeSubtle } from '@shared/lib/theme-class'
 import type { HTMLTag } from 'astro/types'
 
 // Composable card container (.card). For the fixed demo-showcase card see ../cards/Card.astro.
@@ -30,7 +31,7 @@ interface Props extends PolymorphicProps {
   link?: boolean | undefined
   /** .card-link with .card-link-{rotate|pop}: how a card that is a link moves on hover; implies `link` */
   linkEffect?: 'rotate' | 'pop' | undefined
-  /** a solid background: `bg-{color} fg-contrast-{color}`; with `light`, the tinted `bg-{color}-lt` */
+  /** a solid background: `bg-{color} fg-contrast-{color}`; with `light`, the tinted `theme-{color} theme-subtle` */
   color?: string | undefined
   light?: boolean
   /** a colored stripe on one edge (.card-status-{position}), such as the color of a task's label */
@@ -59,7 +60,7 @@ const classes = [
   rotate && `card-rotate-${rotate}`,
   (link || linkEffect) && 'card-link',
   linkEffect && `card-link-${linkEffect}`,
-  color && (light ? `bg-${color}-lt` : [`bg-${color}`, `fg-contrast-${color}`]),
+  color && (light ? themeSubtle(color) : [`bg-${color}`, `fg-contrast-${color}`]),
   className,
 ]
 

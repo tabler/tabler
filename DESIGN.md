@@ -202,16 +202,16 @@ A fill is the text color over a transparent background, so it shows on any surfa
   - Use: The main action, links, the active item.
 - **success**: A good result.
   - Use: Completed, paid, a change for the better.
-  - Avoid: `fg-green` or `bg-green-lt` for a status. A palette name does not say what it means, use `fg-success` or `bg-success-lt`.
+  - Avoid: `fg-green` or `theme-green theme-subtle` for a status. A palette name does not say what it means, use `fg-success` or `theme-success theme-subtle`.
 - **warning**: Something that needs attention soon.
   - Use: Expiring, close to a limit.
-  - Avoid: `fg-yellow` or `bg-yellow-lt` for a status. Yellow is a category color and is too light to read as text, use `fg-warning` or `bg-warning-lt`.
+  - Avoid: `fg-yellow` or `theme-yellow theme-subtle` for a status. Yellow is a category color and is too light to read as text, use `fg-warning` or `theme-warning theme-subtle`.
 - **danger**: A failure or a destructive action.
   - Use: Errors, overdue, delete.
-  - Avoid: `fg-red` or `bg-red-lt` for a status. Red can also be a category, so it does not say that something failed, use `fg-danger` or `bg-danger-lt`.
+  - Avoid: `fg-red` or `theme-red theme-subtle` for a status. Red can also be a category, so it does not say that something failed, use `fg-danger` or `theme-danger theme-subtle`.
 - **info**: A neutral notice.
   - Use: In progress, a message with no action.
-  - Avoid: `fg-blue` or `bg-azure-lt` for a status. Blue is also the accent color, so it reads as a link or an active item, use `fg-info` or `bg-info-lt`.
+  - Avoid: `fg-blue` or `theme-azure theme-subtle` for a status. Blue is also the accent color, so it reads as a link or an active item, use `fg-info` or `theme-info theme-subtle`.
 
 Palette names are for categories, where the color only tells one group from another.
 

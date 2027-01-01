@@ -45,7 +45,7 @@ Markup and states:
 Menus, counts and small actions:
 
 - Several related actions are one `btn menu-toggle`. A split button is only for the case where one of them is the clear default: "Export CSV" with other formats in the menu.
-- A count on a button ("Filters" with three active) is a `badge bg-primary-lt ms-2` inside the button. `badge-notification` is for notifications.
+- A count on a button ("Filters" with three active) is a `badge theme-primary theme-subtle ms-2` inside the button. `badge-notification` is for notifications.
 - A small icon-only action is `btn btn-action`: no border and no background. In a card header it keeps the default 40px, which is the one exception to small controls there. In a table or list row it is `btn btn-action btn-sm`.
 - An action inside a sentence is a plain link, not a `btn btn-link`.
 - When rows of a table are selected, the card header changes: the title becomes the count ("2 selected") and the filters become the actions, as `btn btn-sm`, with `btn-text theme-danger` for delete. Not a permanent "Actions" menu.
@@ -118,7 +118,7 @@ When a page has two or more groups of cards, each group starts with a full-width
 - A group with one card has no section heading. The card title is enough.
 - The description is optional: one sentence in a `.page-section-description`. When one section of a page has it, every section has it.
 - At most one action, a plain link such as "View all" at the end of the row. Buttons stay in the cards and in the page header.
-- A count goes inside the heading as a `badge bg-secondary-lt ms-2`, the same as beside a tab or a card title.
+- A count goes inside the heading as a `badge theme-secondary theme-subtle ms-2`, the same as beside a tab or a card title.
 - No `hr` and no `hr-text` between groups. The distance and the heading separate them.
 - A section heading spans the full width. Inside the columns of a page with a side column, the card titles are enough.
 - The text is a noun in sentence case, at most three words. No icon, no colon and no full sentence.
@@ -291,7 +291,7 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
   <div class="card-body">
     <div class="row align-items-center">
       <div class="col-auto">
-        <span class="bg-primary-lt avatar avatar-square"><!-- icon --></span>
+        <span class="theme-primary theme-subtle avatar avatar-square"><!-- icon --></span>
       </div>
       <div class="col">
         <div class="subheader">Customers</div>
@@ -306,7 +306,7 @@ A KPI is a stat card: a `div.subheader` label, the value as `.h1.mb-0`, the chan
 ```
 
 - The stat card is the default. Tiles with an icon are only a compact row of counters above the rest of the page, each about a different object. One row holds one kind.
-- The icon of a tile is a `bg-*-lt avatar avatar-square`. Not a solid `bg-*` with `fg-white`.
+- The icon of a tile is a `theme-* theme-subtle avatar avatar-square`. Not a solid `bg-*` with `fg-white`.
 - A tile separates the label and the value: `subheader`, then `h3 m-0`, the change in a `col-auto` at the end. Not the number written into the label ("132 Sales").
 - At most four KPIs in a row, each with an `h1`. Six are two rows of three (`lg:col-4`), or the less important ones move to a table. Do not shrink the value to `h2` to fit more cards.
 - A number is written in full with thousands separators up to 999,999. From a million it is abbreviated with one decimal, a capital letter and no space: "$2.4M", "1.9M".
@@ -373,9 +373,9 @@ A card is the plain `card` with its border and the surface background. The modif
 - A card that leads to one place and holds no other control is an `a.card.card-link`. A card with buttons or several links inside has the link on its title only.
 - `card-link` alone: its hover is a shadow. No `card-link-pop` and no `card-link-rotate`.
 - Cards in one row share their height through `row-deck` on the row. No `h-100` on the card.
-- A status is a `badge bg-*-lt` with a text. A `card-status-top` strip may add the colour on a task board, never instead of the text. No `card-status-start` or `card-status-bottom`.
-- The chosen card of a set (the current plan) is `card-active`; one that cannot be chosen is `card-inactive`. Do not build either from `border-primary`, `bg-primary-lt` or `opacity-*`.
-- The card background is always the surface. No `card-gradient`, `bg-primary`, `bg-*-lt` or `bg-surface-secondary` on a card of an app page; colour comes from a badge or an icon. Gradients are for marketing pages.
+- A status is a `badge theme-* theme-subtle` with a text. A `card-status-top` strip may add the colour on a task board, never instead of the text. No `card-status-start` or `card-status-bottom`.
+- The chosen card of a set (the current plan) is `card-active`; one that cannot be chosen is `card-inactive`. Do not build either from `border-primary`, `theme-primary theme-subtle` or `opacity-*`.
+- The card background is always the surface. No `card-gradient`, `bg-primary`, `theme-* theme-subtle` or `bg-surface-secondary` on a card of an app page; colour comes from a badge or an icon. Gradients are for marketing pages.
 - The frame is always the plain one. No `card-borderless`, `card-dashed` or `card-transparent`. An action that adds an item is a button in the page header, not an empty tile at the end of the grid.
 - `card-stamp` is only for one `card-md` banner on a page. No `card-stacked` and no `card-rotate-*`.
 - An image is a `card-img-top` in a fixed ratio shared by the whole grid, for example `ratio ratio-4x3`, so the images in a row have one height.
@@ -387,7 +387,7 @@ A card is the plain `card` with its border and the surface background. The modif
 - The title gets `fw-medium` when a description follows it.
 - A row that leads to a page and has no other control is a link: `a.list-group-item.list-group-item-action`. A row with a button or a switch stays a `div`, with a `fg-reset` link on the title.
 - Actions are always visible. `list-group-hoverable` hides the actions slot until the pointer is over the row, so use it only on a list without that slot, or put `show` on the slot.
-- A time or a count at the end is plain text in the meta slot. A badge there is only for a status (`badge bg-*-lt` with a text) or a number of unread items.
+- A time or a count at the end is plain text in the meta slot. A badge there is only for a status (`badge theme-* theme-subtle` with a text) or a number of unread items.
 - Groups inside one list (letters, dates) are `div.list-group-header` between the items. Use separate cards only when each group has its own actions.
 - A list to pick from: each item is a `label.list-group-item` with a `form-check-input m-0` in the media slot, so the whole row is the target.
 - A static list is `ul.list-group` with `li` items. A list of links or buttons is a `div.list-group`.
@@ -452,8 +452,8 @@ A table and a list of records are always paginated. "Load more" is only for a st
 - When the duration of an operation is unknown (generating a report, importing a file), show a `progress progress-sm` with a `progress-bar-indeterminate`. Content that loads is a skeleton, see Loading. A button uses `btn-loading`. A spinner with a text is not a pattern.
 - `card-progress` is only for a card that stands for one thing with one progress: a project, a task. The value is also a text in the card ("12 of 32 tasks done").
 - Parts of one total are one `progress progress-separated` with a legend under it. Separate bars are for values that do not add up to a whole.
-- `progressbg` is only for a ranking, where the bars compare the rows (countries, pages), with `bg-primary-lt`. Not for the progress of a task.
-- A finished task shows a `badge bg-success-lt` "Done" in place of the bar, not a full bar with "100%".
+- `progressbg` is only for a ranking, where the bars compare the rows (countries, pages), with `theme-primary theme-subtle`. Not for the progress of a task.
+- A finished task shows a `badge theme-success theme-subtle` "Done" in place of the bar, not a full bar with "100%".
 - The `aria-label` of a bar names what it measures ("Storage used"); the value comes from `aria-valuenow`. Do not repeat it in a `visually-hidden` span.
 
 ```html
@@ -511,7 +511,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 
 - An activity feed ("who did what", across many records) is a list in a card: a `list-group list-group-flush` with avatars, see Lists. A `timeline` is only for the history of one record (an invoice, an order), when its events have a description.
 - The timeline sits in one card with a title. Each event is a plain `div.timeline-event-card`, not a `card` of its own.
-- The icon is grey by default. `bg-success-lt` or `bg-danger-lt` on `timeline-event-icon` only for an event that means something (a payment received, a payment failed). No solid colours, no brand colours.
+- The icon is grey by default. `theme-success theme-subtle` or `theme-danger theme-subtle` on `timeline-event-icon` only for an event that means something (a payment received, a payment failed). No solid colours, no brand colours.
 - The event title and its time share one `d-flex`: the title `fw-medium`, the time `ms-auto fg-secondary text-nowrap ps-2`. The description is `fg-secondary` under it. No heading and no `float-end`.
 - Time is relative up to seven days ("2 hours ago", "Yesterday"), then a date ("Dec 1", with the year when it is not the current one). It is always a `<time datetime="…">`, with a tooltip that gives the full date (see Dates, times and numbers).
 
@@ -521,7 +521,7 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
   <div class="card-body">
     <ul class="timeline">
       <li class="timeline-event">
-        <div class="timeline-event-icon bg-success-lt"><!-- icon --></div>
+        <div class="timeline-event-icon theme-success theme-subtle"><!-- icon --></div>
         <div class="timeline-event-card">
           <div class="d-flex">
             <div class="fw-medium">Payment received</div>
@@ -667,17 +667,17 @@ The steps of a wizard are a `progress-steps` at the top of the card, in one row 
 
 ## Badges
 
-- A status is a `badge bg-*-lt` with a text. A category or a piece of metadata ("Remote", "Design") is a plain `badge` without a colour. A solid colour is only for notifications.
-- A status uses the names of meanings, and only these five: `bg-success-lt` (done, paid, active), `bg-warning-lt` (waiting), `bg-danger-lt` (failed, overdue), `bg-info-lt` (in progress, sent) and `bg-secondary-lt` (draft, inactive, archived). When there are more statuses, some share a colour and the text tells them apart. Palette names (`bg-azure-lt`) are only for categories.
+- A status is a `badge theme-* theme-subtle` with a text. A category or a piece of metadata ("Remote", "Design") is a plain `badge` without a colour. A solid colour is only for notifications.
+- A status uses the names of meanings, and only these five: `theme-success theme-subtle` (done, paid, active), `theme-warning theme-subtle` (waiting), `theme-danger theme-subtle` (failed, overdue), `theme-info theme-subtle` (in progress, sent) and `theme-secondary theme-subtle` (draft, inactive, archived). When there are more statuses, some share a colour and the text tells them apart. Palette names (`theme-azure theme-subtle`) are only for categories.
 - The label is in sentence case and has one or two words: "Paid", "Awaiting payment". No capitals and no all-lowercase.
 - No icon in a badge.
 - A badge always has the default size and shape: no `badge-sm`, `badge-lg`, `badge-pill`, `badge-outline` or `badge-blink`.
 - A badge is a `<span>` and is never a link. Filtering belongs to the controls above the table.
 - A badge is read-only. A `tag` is a value the user added and can remove (an active filter, a label), always with its `btn-close` (see Tags).
 - A table cell shows at most two badges in a `.badge-list`; the rest is a "+3" in `fg-secondary`.
-- A count beside a tab or a title is the number alone in a `badge bg-secondary-lt ms-2`. `bg-primary-lt` is for new or unread items. No word in the badge ("4 new") and no number in brackets.
+- A count beside a tab or a title is the number alone in a `badge theme-secondary theme-subtle ms-2`. `theme-primary theme-subtle` is for new or unread items. No word in the badge ("4 new") and no number in brackets.
 - A count of notifications or unread items stops at "99+". A count of records shows the whole number.
-- "New" or "Popular" is a `badge bg-primary-lt ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
+- "New" or "Popular" is a `badge theme-primary theme-subtle ms-2` beside the title. A `ribbon` is only for a pricing card and marketing pages.
 - An empty badge has two uses: unread notifications on a navbar icon, and presence on an avatar, as `<span class="badge bg-success"></span>` inside the `.avatar` (online, away). Nothing else.
 
 ## Tags
@@ -756,7 +756,7 @@ Label and value pairs of one record (an invoice, a customer, a server) are a `da
       </div>
       <div class="datagrid-item">
         <dt class="datagrid-title">Status</dt>
-        <dd class="datagrid-content"><span class="badge bg-green-lt">Paid</span></dd>
+        <dd class="datagrid-content"><span class="badge theme-green theme-subtle">Paid</span></dd>
       </div>
       <div class="datagrid-item">
         <dt class="datagrid-title">Owner</dt>

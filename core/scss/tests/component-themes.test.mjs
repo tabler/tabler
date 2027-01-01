@@ -78,10 +78,20 @@ describe('list group items', () => {
   it('read the theme into the variant tokens and share the rule of the color classes', () => {
     const props = Object.fromEntries(themed.flatMap((rule) => rule.nodes.filter((node) => node.type === 'decl').map((node) => [node.prop, node.value])))
     expect(props['--tblr-list-group-variant']).toBe('var(--tblr-theme-base)')
+    expect(props['--tblr-list-group-variant-text']).toBe('var(--tblr-theme-fg)')
     expect(props['--tblr-list-group-variant-lt']).toBe('var(--tblr-theme-bg-subtle)')
     expect(props['--tblr-list-group-variant-fg']).toBe('var(--tblr-theme-contrast)')
     expect(props['--tblr-list-group-bg']).toBe('var(--tblr-list-group-variant-lt)')
     expect(themed.some((rule) => rule.selectors.includes('.list-group-item-primary'))).toBe(true)
+  })
+
+  // A token that only the color classes set leaves the themed item without that color.
+  it('set the same variant tokens as the color classes', () => {
+    const variantTokens = (rules) => [...new Set(rules.flatMap((rule) => rule.nodes.filter((node) => /^--tblr-list-group-variant/.test(node.prop ?? '')).map((node) => node.prop)))].sort()
+    const colored = []
+    root.walkRules('.list-group-item-primary', (rule) => colored.push(rule))
+    expect(variantTokens(colored).length).toBeGreaterThan(0)
+    expect(variantTokens(themed)).toEqual(variantTokens(colored))
   })
 })
 
@@ -100,5 +110,18 @@ describe('tables', () => {
     expect(props['--tblr-table-bg']).toBe(valueOf('.table-primary', '--tblr-table-bg').replace('var(--tblr-primary)', 'var(--tblr-theme-base)'))
     expect(props['--tblr-table-hover-bg']).toBe(valueOf('.table-primary', '--tblr-table-hover-bg').replace('var(--tblr-primary)', 'var(--tblr-theme-base)'))
     expect(props['border-color']).toBe('var(--tblr-table-border-color)')
+  })
+})
+
+describe('.stepper-subtle', () => {
+  it('takes the color of a theme class and of a stepper color class', () => {
+    const declsOf = (selector) => {
+      const decls = {}
+      postcss.parse(css).walkRules(selector, (rule) => rule.walkDecls((decl) => (decls[decl.prop] = decl.value)))
+      return decls
+    }
+    expect(declsOf('.stepper')['--tblr-stepper-variant-color']).toBe('var(--tblr-theme-base, var(--tblr-primary))')
+    expect(declsOf('.stepper-green')['--tblr-stepper-variant-color']).toBe('var(--tblr-green)')
+    expect(declsOf('.stepper-subtle')['--tblr-stepper-active-bg']).toContain('var(--tblr-stepper-variant-color) 10%')
   })
 })

@@ -1,7 +1,7 @@
 ---
 title: Table
 icon: table
-summary: Tables lay out rows of data, with variants for responsive, sortable, selectable and sticky-header tables.
+summary: Tables lay out rows of data, with variants for responsive, sortable, selectable tables, and tables with a sticky header or first column.
 description: Present data in responsive tables. Add hover states, striped rows, sorting, and other options.
 related: [/ui/components/datagrid, /ui/components/pagination, /ui/plugins/datatable]
 source: core/scss/ui/_tables.scss
@@ -37,6 +37,8 @@ classnames:
       desc: Stops cell text from wrapping
     - class: table-sticky
       desc: Keeps the header visible while the page or the table wrapper scrolls
+    - class: table-sticky-start
+      desc: Keeps the first column visible while the table scrolls sideways
   behavior:
     - class: table-hover
       desc: Highlights the row under the cursor
@@ -377,6 +379,119 @@ If the page has a sticky navbar, set `--tblr-table-sticky-top` on the table to t
 `.table-responsive` is a scroll container, so a header inside it can't stick to the page. Either limit the height of the wrapper, or use a breakpoint variant such as `.md:table-responsive`. With the variant, the header sticks to the page from that breakpoint and up.
 
 To turn the sticky header on from a breakpoint only, use `.md:sticky-top` or another [sticky position class](/ui/utilities/position) on the `<thead>` instead.
+
+## Table with sticky first column
+
+Add `.table-sticky-start` to a table to keep its first column visible while the table scrolls sideways. Use it when the first column holds the name or the ID of the row. It needs no JavaScript, and in right-to-left layouts the column stays on the right.
+
+Add `.table-sticky` too, and limit the height of the wrapper, to keep both the header and the first column visible.
+
+<Example background="primary" centered>
+  <div class="card w-100">
+    <div class="card-header">
+      <h3 class="card-title">Sales by month</h3>
+    </div>
+    <div class="table-responsive" style="max-height: 14rem" tabindex="0" role="region" aria-label="Sales by month">
+      <table class="table table-sticky table-sticky-start table-nowrap card-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="text-end">
+              January
+            </th>
+            <th scope="col" class="text-end">
+              February
+            </th>
+            <th scope="col" class="text-end">
+              March
+            </th>
+            <th scope="col" class="text-end">
+              April
+            </th>
+            <th scope="col" class="text-end">
+              May
+            </th>
+            <th scope="col" class="text-end">
+              June
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Standing desk</th>
+            <td class="text-end">€12,400.00</td>
+            <td class="text-end">€13,100.00</td>
+            <td class="text-end">€11,800.00</td>
+            <td class="text-end">€14,200.00</td>
+            <td class="text-end">€15,050.00</td>
+            <td class="text-end">€14,700.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Office chair</th>
+            <td class="text-end">€8,200.00</td>
+            <td class="text-end">€7,900.00</td>
+            <td class="text-end">€8,600.00</td>
+            <td class="text-end">€9,100.00</td>
+            <td class="text-end">€9,400.00</td>
+            <td class="text-end">€8,800.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Desk lamp</th>
+            <td class="text-end">€2,100.00</td>
+            <td class="text-end">€2,350.00</td>
+            <td class="text-end">€1,980.00</td>
+            <td class="text-end">€2,200.00</td>
+            <td class="text-end">€2,460.00</td>
+            <td class="text-end">€2,510.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Monitor arm</th>
+            <td class="text-end">€4,300.00</td>
+            <td class="text-end">€4,150.00</td>
+            <td class="text-end">€4,620.00</td>
+            <td class="text-end">€4,800.00</td>
+            <td class="text-end">€4,750.00</td>
+            <td class="text-end">€5,010.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Bookshelf</th>
+            <td class="text-end">€3,600.00</td>
+            <td class="text-end">€3,200.00</td>
+            <td class="text-end">€3,450.00</td>
+            <td class="text-end">€3,900.00</td>
+            <td class="text-end">€4,100.00</td>
+            <td class="text-end">€3,850.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Whiteboard</th>
+            <td class="text-end">€1,500.00</td>
+            <td class="text-end">€1,720.00</td>
+            <td class="text-end">€1,640.00</td>
+            <td class="text-end">€1,810.00</td>
+            <td class="text-end">€1,900.00</td>
+            <td class="text-end">€1,780.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Example>
+
+The first cell of every row sticks, so keep these rules in mind:
+
+- In a header with two rows, set `rowspan` on the first cell. Don't use `rowspan` in the first column of the `<tbody>`: the next row then starts with a cell of the second column, and that cell sticks too.
+- Only one column sticks. If the first column holds checkboxes, put the checkbox and the name in the same cell.
+- Keep the column narrow, so there is room for the other columns on a phone. Long names can wrap, or you can limit their width.
+
+The column can cover a link or a button that gets keyboard focus. Set `scroll-padding-inline-start` on the wrapper to the width of the column, and the browser scrolls the focused element clear of it.
+
+```html
+<div class="table-responsive" style="scroll-padding-inline-start: 10rem" tabindex="0" role="region" aria-label="Sales by month">
+  <table class="table table-sticky-start">
+    ...
+  </table>
+</div>
+```
 
 ## Sortable headers
 

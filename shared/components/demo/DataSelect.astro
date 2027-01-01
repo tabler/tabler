@@ -85,7 +85,7 @@ if (values) {
 	options = Object.entries(data.options as Record<string, any>).map(([optKey, v]) => {
 		let custom: string | undefined;
 		if (indicator === 'flag') custom = `<span class="flag flag-xs flag-country-${v.flag}"></span>`;
-		else if (indicator === 'label') custom = `<span class="badge bg-primary-lt">${v.label}</span>`;
+		else if (indicator === 'label') custom = `<span class="badge theme-primary theme-subtle">${v.label}</span>`;
 		else if (indicator === 'signal') custom = signalHtml(v.signal, v.color);
 		return { value: optKey, text: v.name, custom, selected: Boolean(v.selected) || isSelected(optKey) };
 	});

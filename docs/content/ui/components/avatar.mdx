@@ -30,8 +30,12 @@ classnames:
     - class: avatar-list-stacked
       desc: Overlaps the avatars in the list
   color:
+    - class: theme-{color}
+      desc: Sets the color for theme-subtle, for example theme-azure
+    - class: theme-subtle
+      desc: Soft tint of the theme color, with a matching text color
     - class: bg-{color}
-      desc: Any base color for an avatar with initials, for example bg-azure-lt
+      desc: Solid background in any base color, with fg-contrast-{color} for the initials
   size:
     - class: avatar-{size}
       desc: From avatar-xxs to avatar-2xl, and avatar-list-{size} sizes a whole list
@@ -99,15 +103,15 @@ An [icon](/ui/components/icon) inside the avatar works as a placeholder, or for 
 
 ## Avatar initials color
 
-Set the background with a `bg-*` class from the [color palette](/ui/base/colors). It's most useful with initials.
+Add a [theme class](/ui/base/theme-classes) with `.theme-subtle` for a soft background and a matching text color. It's most useful with initials.
 
 <Example centered>
   <AvatarList>
-    <span class="avatar bg-green-lt">AB</span>
-    <span class="avatar bg-red-lt">CD</span>
-    <span class="avatar bg-yellow-lt">EF</span>
-    <span class="avatar bg-primary-lt">GH</span>
-    <span class="avatar bg-purple-lt">IJ</span>
+    <span class="avatar theme-green theme-subtle">AB</span>
+    <span class="avatar theme-red theme-subtle">CD</span>
+    <span class="avatar theme-yellow theme-subtle">EF</span>
+    <span class="avatar theme-primary theme-subtle">GH</span>
+    <span class="avatar theme-purple theme-subtle">IJ</span>
   </AvatarList>
 </Example>
 
@@ -160,7 +164,7 @@ An avatar is a circle by default. Add `avatar-square` to give it the same rounde
     <span class="avatar" style="background-image: url(/static/avatars/019m.jpg)"></span>
     <span class="avatar avatar-square" style="background-image: url(/static/avatars/039f.jpg)"></span>
     <span class="avatar avatar-square bg-primary fg-white">TB</span>
-    <span class="avatar avatar-square bg-green-lt">AA</span>
+    <span class="avatar avatar-square theme-green theme-subtle">AA</span>
   </AvatarList>
 </Example>
 
@@ -195,7 +199,7 @@ Add `avatar-cover` to pull an avatar halfway over the element above it and draw 
 <Example column>
   <div class="card">
     <div class="card-body p-0">
-      <div class="bg-primary-lt" style="height: 5rem"></div>
+      <div class="theme-primary theme-subtle" style="height: 5rem"></div>
       <div class="text-center p-3">
         <span class="avatar avatar-xl avatar-cover rounded-circle mb-3" style="background-image: url(/static/avatars/039f.jpg)"></span>
         <div class="fw-medium">Paweł Kuna</div>

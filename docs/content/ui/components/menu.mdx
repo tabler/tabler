@@ -36,6 +36,8 @@ classnames:
   style:
     - class: menu-arrow
       desc: Adds a pointer towards the trigger
+    - class: menu-compact
+      desc: Short rows and inset dividers
     - class: menu-dark
       desc: Dark menu
     - class: menu-toggle-split
@@ -182,6 +184,30 @@ Items can hold [checkboxes](/ui/forms/elements), which makes a menu work as a fi
     <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Option 1 </label>
     <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Option 2 </label>
     <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Option 3 </label>
+  </div>
+</div>
+</Example>
+
+## Compact menu
+
+Add `menu-compact` to the menu for short rows and dividers that line up with the labels, as in a native context menu. It fits a long menu that mixes actions with settings. Submenus inside it are compact too.
+
+To disable a checkbox item, add `disabled` to both the label and the input.
+
+<Example height="360px">
+<div>
+  <button type="button" class="btn menu-toggle" data-bs-toggle="menu" data-bs-auto-close="outside" aria-expanded="false">Options</button>
+  <div class="menu menu-compact">
+    <button type="button" class="menu-item">Open in new tab</button>
+    <button type="button" class="menu-item">Copy link</button>
+    <div class="menu-divider"></div>
+    <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" checked /> Auto-save </label>
+    <label class="menu-item disabled"> <input class="form-check-input m-0" type="checkbox" disabled /> Publish when approved </label>
+    <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Archive after publishing </label>
+    <div class="menu-divider"></div>
+    <button type="button" class="menu-item">Convert to draft</button>
+    <div class="menu-divider"></div>
+    <button type="button" class="menu-item">Remove</button>
   </div>
 </div>
 </Example>
@@ -421,13 +447,13 @@ The arrow keys, <kbd>Escape</kbd> and <kbd>Tab</kbd> work as if the menu was sti
 
 ## JavaScript
 
-Tabler initializes every element with `data-bs-toggle="menu"` the first time it is clicked or receives a key press, so a page with many menus pays nothing on load. This is the code that runs:
+Tabler automatically initializes all elements with `data-bs-toggle="menu"` on page load. This is the code that runs:
 
 <CodeDocs name="menu-init" file="core/js/src/menu.ts" />
 
 Options can also be set together as JSON in `data-bs-config`, for example `data-bs-config='{"boundary": "viewport"}'`. A separate `data-bs-*` attribute wins over the same key in it.
 
-To use your own options, create the instance yourself before the first interaction. Tabler then leaves it alone, so only your options apply:
+To use your own options, create the instance yourself. It replaces the one Tabler created, so only your options apply:
 
 ```js
 import { Menu } from '@tabler/core';

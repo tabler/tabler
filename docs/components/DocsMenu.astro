@@ -62,3 +62,15 @@ const groupId = (group: DocsMenuGroup) =>
   </div>)}
 </nav>
 <!-- END DOCS MENU -->
+
+<script is:inline>
+  // The menu scrolls on its own and is longer than the screen, so a page far down
+  // the list would open with its own entry out of sight. Runs before first paint.
+  ;(() => {
+    const pane = document.getElementById('docs-menu-drawer')
+    const current = pane?.querySelector('[aria-current="page"]')
+    if (!pane || !current) return
+    const offset = current.getBoundingClientRect().top - pane.getBoundingClientRect().top
+    if (offset > pane.clientHeight * 0.75) pane.scrollTop = offset - pane.clientHeight / 2
+  })()
+</script>

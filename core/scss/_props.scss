@@ -80,8 +80,13 @@
   --shadow-color: #{$box-shadow-color};
   --shadow-strength: #{$box-shadow-strength};
   --shadow-strength-dark: #{$box-shadow-strength-dark};
+  // The scale. It sits here and not in `bootstrap/_root.scss`, because the
+  // `--shadow-*` roles below read it, also in `tabler-props.css` on its own.
+  @each $name, $value in (null: $box-shadow, xs: $box-shadow-xs, sm: $box-shadow-sm, md: $box-shadow-md, lg: $box-shadow-lg, xl: $box-shadow-xl, '2xl': $box-shadow-2xl, inset: $box-shadow-inset) {
+    --box-shadow#{if(sass($name): '-#{$name}'; else: '')}: #{shadow-layer($value)};
+  }
   @each $name, $value in $box-shadows {
-    --shadow#{if(sass($name): '-#{$name}'; else: '')}: #{$value};
+    --shadow#{if(sass($name): '-#{$name}'; else: '')}: #{shadow-layer($value)};
   }
 
   // Borders

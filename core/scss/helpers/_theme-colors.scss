@@ -15,4 +15,15 @@
   .theme-muted {
     --theme-fg: var(--theme-fg-emphasis);
   }
+
+  // The soft tint of the theme color with its text color, as in Bootstrap 6:
+  // `class="avatar theme-success theme-subtle"`. It takes the place of the
+  // `.bg-{color}-lt` classes of 1.x.
+  .theme-subtle {
+    // Mixed a little further than `--theme-fg`, so the text keeps its contrast on
+    // the tint. In `--fg`, so `.fg-opacity-*` can fade it.
+    --fg: light-dark(#{mix-color-css(var(--black), var(--theme-fg), $text-subtle-shade-percentage)}, #{mix-color-css(var(--white), var(--theme-fg), $text-subtle-tint-percentage)});
+    color: var(--fg);
+    background-color: var(--theme-bg-subtle);
+  }
 }

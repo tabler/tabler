@@ -27,7 +27,7 @@ const colorRow = ([name, color]: ColorEntry): Row => ({
   samples: [
     { surface: 'bg-surface', class: `bg-${name} fg-contrast-${name}` },
     { surface: 'bg-surface', class: `fg-${name}` },
-    { surface: 'bg-surface', class: `bg-${name}-lt` },
+    { surface: 'bg-surface', class: `theme-${name} theme-subtle` },
   ],
 })
 
@@ -41,7 +41,7 @@ const textRow = (title: string, code: string, className: string): Row => ({
 const groups: Group[] = [
   {
     title: 'Theme colors',
-    subtitle: 'The brand color and the status colors, as a solid background with its <code>-fg</code> text, as text on a surface, and as a <code>-lt</code> background.',
+    subtitle: 'The brand color and the status colors, as a solid background with its <code>-fg</code> text, as text on a surface, and as a <code>theme-subtle</code> background.',
     columns: colorColumns,
     rows: themeColors.map(colorRow),
   },
@@ -110,7 +110,7 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
                     </div>
                     <div>
                       <div class="fw-medium" data-contrast-ratio>–</div>
-                      <Badge data-contrast-level />
+                      <Badge color="secondary" light data-contrast-level />
                     </div>
                   </div>
                 </td>),
@@ -163,10 +163,10 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
         const hex = (rgb) => '#' + rgb.map((value) => value.toString(16).padStart(2, '0')).join('')
 
         const levels = [
-          [7, 'AAA', 'bg-green-lt'],
-          [4.5, 'AA', 'bg-green-lt'],
-          [3, 'AA large', 'bg-yellow-lt'],
-          [0, 'Fail', 'bg-red-lt'],
+          [7, 'AAA', 'theme-green'],
+          [4.5, 'AA', 'theme-green'],
+          [3, 'AA large', 'theme-yellow'],
+          [0, 'Fail', 'theme-red'],
         ]
 
         const measure = () => {
@@ -186,7 +186,7 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
             cell.querySelector('[data-contrast-ratio]').textContent = ratio.toFixed(2)
             const badge = cell.querySelector('[data-contrast-level]')
             badge.textContent = label
-            badge.classList.remove(...levels.map(([, , name]) => name))
+            badge.classList.remove('theme-secondary', ...levels.map(([, , name]) => name))
             badge.classList.add(className)
             sample.title = hex(text) + ' on ' + hex(background)
 

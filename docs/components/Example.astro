@@ -5,9 +5,9 @@ import { beautifyHtml, highlightCode, quoteJsonAttributes, removeHref } from '@s
 
 /**
  * Demo area background:
- * - surface-secondary — muted solid surface (default)
+ * - primary — theme-aware white (bg-surface, default)
+ * - surface-secondary — muted solid surface
  * - transparent — checkerboard pattern, for components with their own background
- * - primary — theme-aware white (bg-surface)
  */
 type ExampleBackground = 'surface-secondary' | 'transparent' | 'primary' | 'dark'
 
@@ -31,7 +31,7 @@ interface Props {
   flush?: boolean
 }
 
-const { html: htmlProp, code, raw, overflow = 'auto', background = 'surface-secondary', class: className, height, column, centered, vertical, columnFullWidth, hideCode, codeOnly, flush } = Astro.props
+const { html: htmlProp, code, raw, overflow = 'auto', background = 'primary', class: className, height, column, centered, vertical, columnFullWidth, hideCode, codeOnly, flush } = Astro.props
 
 const backgroundClasses: Record<ExampleBackground, string> = {
   'surface-secondary': 'bg-surface-secondary',
@@ -49,11 +49,10 @@ let html = (htmlProp ?? (await Astro.slots.render('default'))).replace(/^\s*[\r\
 html = html.replace(/<(path|circle|line|polyline|polygon|rect|ellipse)([^>]*?)\s*><\/\1>/g, '<$1$2 />').replace(/&#39;/g, "'")
 html = quoteJsonAttributes(html)
 
-// Demo and its code panel render as one visually joined group: the demo keeps
-// only its top corners rounded when a code panel is attached below it.
+// The demo and its code panel share one frame, drawn by `.docs-example`.
 const hasDemo = !codeOnly
 const hasCode = !hideCode
-const exampleClasses = ['example fs-base border', 'rounded', !raw && 'd-flex flex-wrap justify-content-center', `overflow-${overflow}`, 'position-relative', backgroundClasses[background], className]
+const exampleClasses = ['example fs-base', !raw && 'd-flex flex-wrap justify-content-center', `overflow-${overflow}`, 'position-relative', backgroundClasses[background], className]
 
 const innerClasses = [flush ? 'p-0' : 'p-6', 'w-full', column && 'd-flex gap-3 flex-column', !column && centered && `d-flex flex-fill flex-wrap gap-2 justify-content-center${vertical ? ' align-items-center flex-column' : ' justify-content-center'}`, columnFullWidth && 'd-flex flex-fill flex-column gap-2']
 
@@ -74,8 +73,8 @@ const highlighted = hideCode ? '' : await highlightCode(beautifyHtml(code ?? htm
   </div>}
 
   {/* data-pagefind-ignore: the markup of an example makes unreadable search excerpts (svg paths, long class lists); the prose and the class reference name the classes */}
-  {hasCode && <div class:list={['docs-example-code position-relative', hasDemo && 'docs-example-code-attached']} data-pagefind-ignore>
-    <button type="button" class="btn btn-icon position-absolute m-2 top-0 end-0 z-3" data-bs-toggle="clipboard" data-bs-text={code ?? html} aria-label="Copy code">
+  {hasCode && <div class="docs-code" data-pagefind-ignore>
+    <button type="button" class="btn btn-action btn-sm docs-code-copy" data-bs-toggle="clipboard" data-bs-text={code ?? html} aria-label="Copy code">
       <Icon name="clipboard" class="clipboard-label" />
       <Icon name="check" class="clipboard-feedback" />
       <span class="clipboard-feedback visually-hidden">Copied</span>

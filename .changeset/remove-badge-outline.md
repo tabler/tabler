@@ -4,4 +4,4 @@
 "@tabler/docs": patch
 ---
 
-Removed the `.badge-outline` class; use a soft `.badge` with `.bg-{color}-lt` instead.
+Removed the `.badge-outline` class; use a soft `.badge` with `.theme-{color} .theme-subtle` instead.

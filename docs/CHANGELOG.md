@@ -1,5 +1,16 @@
 # @tabler/docs
 
+## 1.8.8
+
+### Patch Changes
+
+- a8dc352: Fixed the Submenu example on the Dropdown docs page, where a click on the nested toggle closed the whole menu.
+- a8dc352: Removed the horizontal padding from `.docs-pagination`, so the page links line up with the content.
+- a8dc352: Fixed the sidebar examples on the Page layouts docs page, which covered the site header while scrolling.
+- 9904d3c: Fixed the `github.svg` brand logo showing as an empty box in `.mention-app` and other background images.
+- a8dc352: Updated the Navbars, Page layouts and Dropdown docs examples: navbars sit flush with the frame and open menus fit inside.
+- 3b4da66: Added missing `<!-- BEGIN … -->` markers to the layouts, sidebar and page header, and removed duplicated ones.
+
 ## 1.8.7
 
 ### Patch Changes

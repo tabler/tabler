@@ -135,12 +135,12 @@ hand-written nesting must too.
 ```html
 <!-- Recommended: card 8px, 4px padding, inner element 4px -->
 <div class="card p-1">
-  <div class="bg-secondary-lt rounded-1 p-3">…</div>
+  <div class="theme-secondary theme-subtle rounded-1 p-3">…</div>
 </div>
 
 <!-- Avoid: inner radius equal to the outer one (rounded-3 is the card's 8px) -->
 <div class="card p-1">
-  <div class="bg-secondary-lt rounded-3 p-3">…</div>
+  <div class="theme-secondary theme-subtle rounded-3 p-3">…</div>
 </div>
 ```
 
@@ -344,17 +344,17 @@ left is mostly the auth and marketing cards, which use a wider rhythm on purpose
 
 A coloured badge, dot or text says success, warning or danger. Colour used for decoration
 makes real states invisible. Categorical colour (mail labels, calendar categories, tags) is
-allowed when every item in the set gets one, as a dot or a soft `-lt` badge, never solid,
+allowed when every item in the set gets one, as a dot or a soft `.theme-subtle` badge, never solid,
 and the state colours are not reused for categories.
 
 ```html
 <!-- Recommended -->
-<span class="badge bg-success-lt">Active</span>
-<span class="badge bg-danger-lt">Failed</span>
+<span class="badge theme-success theme-subtle">Active</span>
+<span class="badge theme-danger theme-subtle">Failed</span>
 <span class="badge">Draft</span>
 
 <!-- Avoid: a state colour on a category, and a solid badge for decoration -->
-<span class="badge bg-success-lt">Marketing</span>
+<span class="badge theme-success theme-subtle">Marketing</span>
 <span class="badge bg-purple">Sales</span>
 ```
 
