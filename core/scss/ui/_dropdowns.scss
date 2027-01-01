@@ -98,7 +98,7 @@
 // A leading icon, control, avatar or flag gets the same gap on the side as above and below,
 // so the start padding reads the vertical padding on purpose.
 .dropdown-item:has(> :is(.dropdown-item-icon, .form-check-input, .avatar, .flag):first-child) {
-  padding-inline-start: var(--dropdown-item-padding-y, #{$dropdown-item-padding-y});
+  padding-inline-start: var(--dropdown-item-leading-padding, var(--dropdown-item-padding-y, #{$dropdown-item-padding-y}));
 }
 
 .dropdown-item-icon {
@@ -144,6 +144,28 @@
 .dropdown-menu-columns {
   display: flex;
   gap: var(--dropdown-menu-columns-gap);
+}
+
+// Short rows and dividers that start and end with the labels, as in a native context menu.
+// A submenu declares the tokens again, so it is listed here to match its parent.
+.dropdown-menu-compact,
+.dropdown-menu-compact .dropdown-menu {
+  --dropdown-padding-x: #{$dropdown-compact-padding};
+  --dropdown-padding-y: #{$dropdown-compact-padding};
+  --dropdown-divider-margin-y: #{$dropdown-compact-padding};
+  --dropdown-item-padding-y: #{$dropdown-compact-item-padding-y};
+  --dropdown-item-padding-x: #{$dropdown-compact-item-padding-x};
+  --dropdown-header-padding-x: #{$dropdown-compact-item-padding-x};
+  // Lines a leading icon or control up with the labels of the items that have none
+  --dropdown-item-leading-padding: var(--dropdown-item-padding-x);
+
+  .dropdown-divider {
+    margin-inline: var(--dropdown-item-padding-x);
+  }
+
+  .form-check-input {
+    --form-check-input-width: #{$form-check-sm-input-width};
+  }
 }
 
 .dropdown-menu-arrow {

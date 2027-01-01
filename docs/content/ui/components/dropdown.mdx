@@ -34,6 +34,8 @@ classnames:
   style:
     - class: dropdown-menu-arrow
       desc: Adds a pointer towards the trigger
+    - class: dropdown-menu-compact
+      desc: Short rows and inset dividers
     - class: dropdown-menu-dark
       desc: Dark menu
     - class: dropdown-toggle-split
@@ -185,6 +187,30 @@ Items can hold [checkboxes](/ui/forms/elements), which makes a dropdown work as 
     <label class="dropdown-item"> <input class="form-check-input m-0" type="checkbox" /> Option 1 </label>
     <label class="dropdown-item"> <input class="form-check-input m-0" type="checkbox" /> Option 2 </label>
     <label class="dropdown-item"> <input class="form-check-input m-0" type="checkbox" /> Option 3 </label>
+  </div>
+</div>
+</Example>
+
+## Compact dropdown
+
+Add `dropdown-menu-compact` to the menu for short rows and dividers that line up with the labels, as in a native context menu. It fits a long menu that mixes actions with settings. Submenus inside it are compact too.
+
+To disable a checkbox item, add `disabled` to both the label and the input.
+
+<Example height="360px">
+<div class="dropdown">
+  <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">Options</button>
+  <div class="dropdown-menu dropdown-menu-compact">
+    <button type="button" class="dropdown-item">Open in new tab</button>
+    <button type="button" class="dropdown-item">Copy link</button>
+    <div class="dropdown-divider"></div>
+    <label class="dropdown-item"> <input class="form-check-input m-0" type="checkbox" checked /> Auto-save </label>
+    <label class="dropdown-item disabled"> <input class="form-check-input m-0" type="checkbox" disabled /> Publish when approved </label>
+    <label class="dropdown-item"> <input class="form-check-input m-0" type="checkbox" /> Archive after publishing </label>
+    <div class="dropdown-divider"></div>
+    <button type="button" class="dropdown-item">Convert to draft</button>
+    <div class="dropdown-divider"></div>
+    <button type="button" class="dropdown-item">Remove</button>
   </div>
 </div>
 </Example>

@@ -10,6 +10,8 @@ interface Props {
   arrow?: boolean | undefined
   /** dropdown-menu-card: the menu holds one Card instead of items */
   card?: boolean | undefined
+  /** dropdown-menu-compact: short rows and inset dividers, as in a native context menu */
+  compact?: boolean | undefined
   /** dropdown-menu-scrollable: the items scroll inside a fixed height, with shadows at the cut edges; the `header` slot stays above them */
   scrollable?: boolean | undefined
   /** a fixed CSS width: "24rem"; without it the menu is as wide as its items */
@@ -21,10 +23,10 @@ interface Props {
   [key: string]: unknown
 }
 
-const { align, arrow, card, scrollable, width, show, class: className, slot: _slot, ...rest } = Astro.props
+const { align, arrow, card, compact, scrollable, width, show, class: className, slot: _slot, ...rest } = Astro.props
 ---
 
-<div class:list={['dropdown-menu', align === 'end' && 'dropdown-menu-end', arrow && 'dropdown-menu-arrow', card && 'dropdown-menu-card', show && 'show', className]} style={width && `width: ${width}`} {...rest}>
+<div class:list={['dropdown-menu', align === 'end' && 'dropdown-menu-end', arrow && 'dropdown-menu-arrow', card && 'dropdown-menu-card', compact && 'dropdown-menu-compact', show && 'show', className]} style={width && `width: ${width}`} {...rest}>
   <slot name="header" />
   {scrollable ? (
     <div class="dropdown-menu-scrollable scroll-shadow-y">
