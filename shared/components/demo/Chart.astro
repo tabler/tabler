@@ -45,12 +45,16 @@ const style = data ? chartStyle({ id, data }) : '';
 const { config, xFormatter, yFormatter } = data ? chartConfig({ id, data, height }) : { config: undefined, xFormatter: undefined, yFormatter: undefined };
 const chartKey = `chart-${id}`;
 const elementId = `chart-${id}`;
+
+// Reserves the final height, so the page does not jump when the chart is drawn.
+// ApexCharts replaces this `min-height` with its own on render.
+const reservedStyle = `min-height: ${height * 16}px`;
 ---
 
 {
 	data && (
 		<Fragment>
-			<div id={elementId} class:list={['position-relative', className]} role="img" aria-label={label} />
+			<div id={elementId} class:list={['position-relative', className]} style={reservedStyle} role="img" aria-label={label} />
 			<Fragment set:html={style} />
 			<CaptureScript>
 				<!-- BEGIN CHART -->
