@@ -1,5 +1,13 @@
 # @tabler/preview
 
+## 1.8.8
+
+### Patch Changes
+
+- 9904d3c: Fixed the `github.svg` brand logo showing as an empty box in `.mention-app` and other background images.
+- e0908d2: Fixed the marketing navbar layout and the active link, which was always "Home".
+- 3b4da66: Added missing `<!-- BEGIN … -->` markers to the layouts, sidebar and page header, and removed duplicated ones.
+
 ## 1.8.7
 
 ### Patch Changes

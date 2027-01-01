@@ -16,6 +16,18 @@ const wideColumns = ['Invoice', 'Client', 'VAT number', 'Created', 'Due', 'Statu
 // the last columns of `wideColumns` hold amounts
 const firstAmountColumn = wideColumns.indexOf('Amount')
 const wideRows = Array.from({ length: 5 }, (_, i) => [`INV-00${i + 1}`, 'Design Works', `PL52${i}1234567`, '15 Dec 2026', '15 Jan 2027', 'Paid', 'Poland', 'EUR', '€1,200.00', '€276.00', '€1,476.00'])
+
+const quarters = [
+  { name: 'Q1', months: ['Jan', 'Feb', 'Mar'] },
+  { name: 'Q2', months: ['Apr', 'May', 'Jun'] },
+  { name: 'Q3', months: ['Jul', 'Aug', 'Sep'] },
+  { name: 'Q4', months: ['Oct', 'Nov', 'Dec'] },
+]
+const products = ['Standing desk', 'Office chair', 'Desk lamp', 'Monitor arm', 'Bookshelf', 'Filing cabinet', 'Whiteboard', 'Footrest', 'Laptop stand', 'Cable tray', 'Coat rack', 'Meeting table']
+const productSales = products.map((name, row) => ({
+  name,
+  months: Array.from({ length: 12 }, (_, month) => `€${(1000 + (((row * 7 + month * 3 + 5) * 1733) % 19000)).toLocaleString('en-US')}.00`),
+}))
 ---
 
 <DefaultLayout title="Tables" cssPlugins={['flags']}>
@@ -82,6 +94,34 @@ const wideRows = Array.from({ length: 5 }, (_, i) => [`INV-00${i + 1}`, 'Design 
           </div>
         </CardHeader>
         <PeopleTable label="Sticky header" card={true} sticky={true} maxHeight="20rem" limit={15} buttons={true} />
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>Sticky first column</CardTitle>
+            <CardSubtitle>Add <code>table-sticky-start</code> to keep the name of each row in view. It works together with <code>table-sticky</code>.</CardSubtitle>
+          </div>
+        </CardHeader>
+        <Table label="Sales by month" card hover nowrap sticky stickyStart maxHeight="20rem">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Product</th>
+              {quarters.map((quarter) => <th scope="colgroup" colspan="3" class="text-center">{quarter.name}</th>)}
+            </tr>
+            <tr>
+              {quarters.flatMap((quarter) => quarter.months).map((month) => <th scope="col" class="text-end">{month}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {productSales.map((product) => <tr>
+              <th scope="row">{product.name}</th>
+              {product.months.map((amount) => <td class="text-end text-tabular">{amount}</td>)}
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
 

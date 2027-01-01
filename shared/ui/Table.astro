@@ -24,6 +24,8 @@ interface BaseProps {
   selectable?: boolean | undefined
   /** table-sticky: the header stays in view while the rows scroll; needs `maxHeight` */
   sticky?: boolean | undefined
+  /** table-sticky-start: the first column stays in view while the table scrolls sideways */
+  stickyStart?: boolean | undefined
   /** limits the height of the wrapper, for example `20rem`, so its rows scroll */
   maxHeight?: string | undefined
   /** md:table-mobile: rows become stacked blocks on a phone; give each <td> a `data-label` */
@@ -55,6 +57,7 @@ const {
   nowrap = false,
   selectable = false,
   sticky = false,
+  stickyStart = false,
   maxHeight,
   mobile = false,
   rail = false,
@@ -79,6 +82,7 @@ const classes = [
   nowrap && 'table-nowrap',
   selectable && 'table-selectable',
   sticky && 'table-sticky',
+  stickyStart && 'table-sticky-start',
   rail && 'rail',
   typeof rail === 'string' && `rail-${rail}`,
 ]

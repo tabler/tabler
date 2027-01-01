@@ -779,6 +779,17 @@ $card-table-responsive: ();
     --card-table-bottom-radius: calc(var(--card-border-radius) - var(--card-border-width));
   }
 
+  // The cells of a sticky first column are opaque, so the wrapper has to clip them to the corners of the card.
+  .card > .table-responsive:has(> .table-sticky-start) {
+    &:first-child {
+      @include border-top-radius(calc(var(--card-border-radius) - var(--card-border-width)));
+    }
+
+    &:last-child {
+      @include border-bottom-radius(calc(var(--card-border-radius) - var(--card-border-width)));
+    }
+  }
+
   /*
 Card code
  */

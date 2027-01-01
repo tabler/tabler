@@ -9,7 +9,7 @@ related: [/ui/getting-started/upgrade/1-8, /ui/getting-started/customize]
 
 For most projects the upgrade to Tabler 1.9 is a version bump. Every class, custom property, data attribute and JavaScript export from 1.8 is still there, and a page that loads the compiled CSS and JS needs no change to its markup.
 
-One thing can touch your code: [shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. If you never use that variable in your own CSS, there is nothing to change. The color name `muted`, the `.steps` component and two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. So are eight [libraries](#libraries-replaced-by-plugins) that `tabler.js` has its own plugins for now. Then have a look at [Visual changes](#visual-changes).
+Two things can touch your code. [Shadows](#shadows) have a new scale, and `--tblr-shadow-color` is a solid color now. The [caret](#dropdown-caret) of a dropdown toggle is an icon instead of two borders. If you never use that variable or style that caret in your own CSS, there is nothing to change. The color name `muted`, the `.steps` component and two Sass variables, `$alert-shadow` and `$navbar-light-hover-color`, are deprecated and stay until 2.0. So are eight [libraries](#libraries-replaced-by-plugins) that `tabler.js` has its own plugins for now. Then have a look at [Visual changes](#visual-changes).
 
 If you're coming from 1.7 or older, do the [1.8 upgrade](/ui/getting-started/upgrade/1-8) first.
 
@@ -27,6 +27,8 @@ Set `$navbar-light-hover-color` in your Sass|Switch to `$navbar-hover-color` bef
 Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see [Visual changes](#visual-changes)
 Use `--tblr-border-radius` and its other sizes in your own CSS|Check it, the values are larger, see [Visual changes](#visual-changes)
 Embed pages in an `<iframe>`|Check them in dark mode, see [Visual changes](#visual-changes)
+Style the caret of `.dropdown-toggle` yourself|Check it, see [Dropdown caret](#dropdown-caret)
+Keep a size budget for JavaScript|Check it, see [Bundle size](#bundle-size)
 
 ## Update the package
 
@@ -68,6 +70,41 @@ If you use `--tblr-shadow-color` in your own `box-shadow`, it is darker in light
 ```
 
 If you set `--tblr-shadow-color` to a transparent color to make shadows lighter, set `--tblr-shadow-strength` instead.
+
+If you set a step to `none`, use a transparent shadow instead. Some components join a step with a 1px ring, and `none` is not valid in a list, so a dropdown would lose its edge too:
+
+```diff
+  :root {
+-   --tblr-box-shadow-lg: none;
++   --tblr-box-shadow-lg: 0 0 #0000;
+  }
+```
+
+In Sass, `$box-shadow-lg: none` works as it is.
+
+## Dropdown caret
+
+The caret of `.dropdown-toggle` is an icon now, drawn with `background-color` and `mask`. Before, it was a small box with two borders, turned by 45 degrees. The `$caret-*` variables still work. If you only use the class, there is nothing to change.
+
+If you restyle the caret in your own CSS, `border-color` has no effect any more. Set the color with `background-color`:
+
+```diff
+  .my-toggle::after {
+-   border-color: red;
++   background-color: red;
+  }
+```
+
+If you draw your own caret in the same pseudo-element, turn off the icon first:
+
+```diff
+  .my-toggle::after {
++   background: none;
++   mask: none;
+    border: 0;
+    content: "▾";
+  }
+```
 
 ## Renamed color
 
@@ -130,6 +167,15 @@ For most of them you drop the script and rename the attributes. This is a lightb
 
 List.js still ships in `dist/libs` too. For sorting, search and pagination of a table, use the [Datatable](/ui/plugins/datatable#migrating-from-listjs) plugin.
 
+## Bundle size
+
+Nine more plugins are part of `tabler.js`, so the file is bigger. In return, a page no longer has to load the [libraries they replace](#libraries-replaced-by-plugins).
+
+File|1.8.7|1.9.0
+---|---|---
+`tabler.min.js`, gzipped|62.9 kB|96.0 kB
+`tabler.min.css`, gzipped|93.8 kB|107.0 kB
+
 ## Visual changes
 
 Nothing here breaks a page, but it looks different:
@@ -158,6 +204,16 @@ Variable|1.8|1.9
 - **Buttons and form controls.** The corner radius is 6px, 10px, 14px and 18px for `sm`, the default size, `lg` and `xl`, instead of 4px, 6px, 8px and 8px. It still follows `--tblr-border-radius`. To set your own, use `$input-btn-border-radius` and its `-sm`, `-lg` and `-xl` variants.
 - **Width of buttons and text in fields.** Buttons and form controls of one size have the same horizontal padding: 10px, 14px, 18px and 22px for `sm`, the default size, `lg` and `xl`. Before, it was 16px, 24px and 28px from the default size up, and in `sm` 12px for a button and 8px for a field. The heights are the same. To go back, set `$input-btn-padding-x` and its `-sm`, `-lg` and `-xl` variants, and `$btn-padding-x-sm`.
 - **Dropdown items.** The items sit 4px inside the menu and have 8px corners, to follow the corner of the menu. Before, they had square corners and reached the edges of the menu. To go back, set `$dropdown-padding-x` and `$dropdown-item-border-radius` to `0` in your Sass.
+- **Dropdown spacing.** Items have a 2px gap between them, and the divider has a margin of 4px instead of 8px. An item that starts with an icon, a checkbox, an avatar or a flag has less padding on that side. To go back, set `$dropdown-item-spacing: 0px` and `$dropdown-divider-margin-y: 0.5rem` in your Sass.
+- **Dropdown caret.** It turns over while the menu is open.
+- **Icon button with a caret.** `.btn-icon.dropdown-toggle` is as wide as its icon and caret need, about 65px instead of 40px, so the caret no longer overflows the button.
+- **Motion.** A pressed button shrinks to 98%, a dropdown grows in from 97% over 0.15s, and a toast slides in by 1rem. With `prefers-reduced-motion` they don't move. To turn it off for everyone, set `--tblr-btn-active-scale: 1` on `.btn`, `--tblr-dropdown-enter-duration: 0s` on `.dropdown-menu` and `--tblr-toast-enter-offset: 0px` on `.toast`.
+- **Segmented control.** `.nav-segmented` has the background of a form control, and the active item is gray. Before, it was the other way round: a gray bar with a white item. The padding is 4px instead of 2px and the labels have a medium weight. The heights are the same.
+- **Small avatars and shapes.** The icon in `.avatar-sm` and `.shape-sm` is 20px instead of 24px.
+- **Help icon.** `.form-help` is 24px instead of 18px.
+- **Tags.** The corner of a `.tag` is 4px instead of 6px.
+- **Code blocks.** The line height of a `<pre>` is 1.625 instead of 1.43, so a block with many lines is taller. To go back, set `$pre-line-height: 1.4285714` in your Sass.
+- **Border colors in dark mode.** `--tblr-border-light-color-translucent`, `--tblr-border-dark-color-translucent` and `--tblr-border-active-color-translucent` have their own values for dark mode.
 - **Disabled rating.** The value of a disabled `.rating` is visible.
 - **Components on another step of the scale:**
 
@@ -213,12 +269,18 @@ Variable|1.8|1.9
 `$input-btn-padding-x-lg`|`1.5rem`|`1.125rem`
 `$input-btn-padding-x-xl`|`1.75rem`|`1.375rem`
 `$btn-padding-x-sm`|`0.75rem`|`$input-btn-padding-x-sm`
-`$nav-segmented-radius`|`6px`|`$input-btn-border-radius` minus `$nav-segmented-padding`
+`$nav-segmented-radius`, `-sm`, `-lg`|`6px`, `4px`, `8px`|`$input-btn-border-radius` of the same size minus `$nav-segmented-padding`
+`$nav-segmented-height`, `-sm`, `-lg`|`2.5rem`, `2rem`, `3rem`|`$input-height` of the same size
+`$nav-segmented-padding`|`2px`|`4px`
+`$form-help-size`|`1.125rem`|`1.5rem`
 `$dropdown-padding-x`|`0`|`0.25rem`
+`$dropdown-divider-margin-y`|`var(--spacer-2)`|`$dropdown-padding-y`, which is `0.25rem`
 `$dropdown-item-border-radius`|None, the corners were square|`calc(var(--dropdown-border-radius) - var(--dropdown-padding-x))`
 `$card-body-padding-lg`|`2rem`|`3rem`
 `$text-shimmer-fade-duration`|`320ms`|`0.3s`
 `$text-shimmer-fade-easing`|`cubic-bezier(0.22, 1, 0.36, 1)`|`cubic-bezier(0.23, 1, 0.32, 1)`
+
+The `$nav-segmented-height` and `$nav-segmented-radius` variables, with their `-sm` and `-lg` variants, are `calc()` values now, not plain lengths. If your Sass does math with them, such as `$nav-segmented-height * 2`, write it inside `calc()`.
 
 ## What is new in 1.9
 

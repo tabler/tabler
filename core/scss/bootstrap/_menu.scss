@@ -1,46 +1,22 @@
 @use '../tokens' as *;
 
 // scss-docs-start menu-variables
-$menu-padding-x: 0.25rem !default;
-
-// The menu draws its edge with the 1px ring in $menu-box-shadow, outside its box, so 1px of
-// the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
-// gives with its default `offset: [0, 2]`.
-$menu-spacer: 2px !default;
-$menu-font-size: $font-size-base !default;
-$menu-color: var(--body-color) !default;
 
 $menu-border-width: var(--border-width) !default;
 $menu-inner-border-radius: calc(#{$menu-border-radius} - #{$menu-border-width}) !default; // stylelint-disable-line function-disallowed-list
 
-$menu-item-color: inherit !default;
-$menu-item-hover-color: inherit !default;
-$menu-item-hover-bg: var(--hover-bg) !default;
-$menu-item-active-color: var(--primary-text) !default;
-$menu-item-active-bg: var(--active-bg) !default;
-$menu-item-disabled-color: var(--tertiary-color) !default;
-
-$menu-item-padding-x: 0.75rem !default;
-// A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
-$menu-item-spacing: 2px !default;
 // The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
 $menu-item-border-radius: calc(var(--menu-border-radius) - var(--menu-padding-x)) !default; // stylelint-disable-line function-disallowed-list
 
 $menu-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
-$menu-header-padding-x: $menu-item-padding-x !default;
 
 $menu-max-width: 25rem !default;
-$menu-scrollable-height: 13rem !default;
 
-$menu-header-padding-bottom: 0.25rem !default;
 $menu-columns-gap: 0.25rem !default;
 $menu-arrow-size: 0.75rem !default;
 $menu-arrow-offset: 0.25rem !default;
 $menu-arrow-inset: 0.75rem !default;
 $menu-card-min-width: 20rem !default;
-$menu-enter-duration: 0.15s !default;
-$menu-enter-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
-$menu-enter-scale: 0.97 !default;
 // scss-docs-end menu-variables
 
 // Menu dark
@@ -70,6 +46,14 @@ $menu-static: ':is([data-bs-popper], [data-tblr-popper])';
   // which needs no positioned parent.
   .nav-item:has(> .menu) {
     position: relative;
+  }
+
+  // Registered as a length, so a plain `0` becomes `0px`. The menu, its divider and
+  // the corners of its items use the padding in `calc()`, where `0` is invalid.
+  @property --menu-padding-x {
+    syntax: '<length-percentage>';
+    inherits: true;
+    initial-value: 0;
   }
 
   .menu-toggle {

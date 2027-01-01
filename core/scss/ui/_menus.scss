@@ -1,5 +1,11 @@
 @use '../tokens' as *;
 
+// scss-docs-start menu-variables
+$menu-compact-padding: 0.375rem !default;
+$menu-compact-item-padding-y: 0.25rem !default;
+$menu-compact-item-padding-x: 0.625rem !default;
+// scss-docs-end menu-variables
+
 @layer components {
   @keyframes menu-enter {
     from {
@@ -94,7 +100,7 @@
   // A leading icon, control, avatar or flag gets the same gap on the side as above and below,
   // so the start padding reads the vertical padding on purpose.
   .menu-item:has(> :is(.menu-item-icon, .form-check-input, .check, .radio, .switch, .avatar, .flag):first-child) {
-    padding-inline-start: var(--menu-item-padding-y, #{$menu-item-padding-y});
+    padding-inline-start: var(--menu-item-leading-padding, var(--menu-item-padding-y, #{$menu-item-padding-y}));
   }
 
   .menu-item-icon {
@@ -141,6 +147,29 @@
   .menu-columns {
     display: flex;
     gap: var(--menu-columns-gap);
+  }
+
+  // Short rows and dividers that start and end with the labels, as in a native context menu.
+  // A submenu declares the tokens again, so it is listed here to match its parent.
+  .menu-compact,
+  .menu-compact .menu {
+    --menu-padding-x: #{$menu-compact-padding};
+    --menu-padding-y: #{$menu-compact-padding};
+    --menu-divider-margin-y: #{$menu-compact-padding};
+    --menu-item-padding-y: #{$menu-compact-item-padding-y};
+    --menu-item-padding-x: #{$menu-compact-item-padding-x};
+    --menu-header-padding-x: #{$menu-compact-item-padding-x};
+    // Lines a leading icon or control up with the labels of the items that have none
+    --menu-item-leading-padding: var(--menu-item-padding-x);
+
+    .menu-divider {
+      margin-inline: var(--menu-item-padding-x);
+    }
+
+    :is(.form-check-input, .check, .radio) {
+      --check-size: #{$form-check-sm-input-width};
+      --radio-size: #{$form-check-sm-input-width};
+    }
   }
 
   .menu-arrow {

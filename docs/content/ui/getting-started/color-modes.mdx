@@ -114,7 +114,7 @@ setTheme('dark') // 'light', 'dark' or 'auto'
 getTheme() // the chosen mode, for example 'auto'
 ```
 
-`setTheme()` changes `data-bs-theme` on `<html>` at once and saves the choice to `localStorage`. The page does not reload, so the scroll position stays. `getTheme()` returns the choice, not the mode on screen: for `auto`, read `data-bs-theme` on `<html>` to know which mode is applied.
+`setTheme()` changes `data-bs-theme` on `<html>` at once and saves the choice to `localStorage`. The page does not reload, so the scroll position stays. `getTheme()` returns the choice, not the mode on screen: for `auto`, read `data-bs-theme` on `<html>` to know which mode is applied. On a page with no stored choice it returns the mode your server rendered in `data-bs-theme`.
 
 Each change fires a `tabler:theme-change` event on `document`. Use it to redraw anything that reads colors in JavaScript, such as a chart:
 
@@ -125,7 +125,7 @@ document.addEventListener('tabler:theme-change', (event) => {
 })
 ```
 
-The event also fires when the system color scheme changes while the choice is `auto`.
+The event also fires when the system color scheme changes while the choice is `auto`. A page that you render with `data-bs-theme="light"` or `data-bs-theme="dark"` keeps its mode.
 
 ### Switching the color mode from markup
 

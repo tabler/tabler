@@ -128,7 +128,7 @@ $caret-transition: transform 0.2s ease-in-out !default;
 // The `chevron-down` icon from Tabler Icons, in a square viewBox centred on the
 // chevron, so turning it for the other directions keeps it in place. The
 // stroke follows `$caret-border-width`: 3 units draw about 1.5px at the default size.
-$caret-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{math.div($caret-border-width, 1.5px) * 3}' d='M6 9l6 6l6 -6'/></svg>") !default;
+$caret-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4.5 4.5 15 15'><path fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='#{caret-stroke-width($caret-border-width)}' d='M6 9l6 6l6 -6'/></svg>") !default;
 
 $box-shadow-xs: 0 0.0625rem 0.125rem shadow-color(0.04) !default;
 $box-shadow-sm:
@@ -162,6 +162,7 @@ $box-shadow-overlay: var(--box-shadow-lg), var(--shadow-border) !default;
 // separate a surface from the page. Add it to borderless surfaces only: on an
 // element with its own border it doubles the edge.
 $box-shadow-ring-dark: 0 0 0 1px light-dark(transparent, color-transparent(#fff, 0.12)) !default;
+$box-shadow-ring-dark: shadow-layer($box-shadow-ring-dark);
 $box-shadow-input: var(--box-shadow-xs) !default;
 $box-shadow-card: var(--box-shadow-xs) !default;
 $box-shadow-card-hover: var(--box-shadow-md) !default;
@@ -375,7 +376,15 @@ $btn-close-width: 1em !default;
 // scss-docs-start menu-variables
 $menu-min-width: 11rem !default;
 
+$menu-padding-x: 0.25rem !default;
 $menu-padding-y: 0.25rem !default;
+
+// The menu draws its edge with the 1px ring in $menu-box-shadow, outside its box, so 1px of
+// the gap goes to that ring. 2px leaves 1px between the toggle and the menu, the same gap Popper
+// gives with its default `offset: [0, 2]`.
+$menu-spacer: 2px !default;
+$menu-font-size: $font-size-base !default;
+$menu-color: var(--body-color) !default;
 
 $menu-bg: var(--bg-surface) !default;
 $menu-border-color: var(--border-color-translucent) !default;
@@ -386,11 +395,28 @@ $menu-divider-bg: $menu-border-color !default;
 $menu-divider-margin-y: $menu-padding-y !default;
 $menu-box-shadow: var(--shadow-dropdown) !default;
 
-$menu-item-padding-y: 0.5rem !default;
+$menu-item-color: inherit !default;
+$menu-item-hover-color: inherit !default;
+$menu-item-hover-bg: var(--hover-bg) !default;
+$menu-item-active-color: var(--primary-text) !default;
+$menu-item-active-bg: var(--active-bg) !default;
+$menu-item-disabled-color: var(--tertiary-color) !default;
 
+$menu-item-padding-x: 0.75rem !default;
+$menu-item-padding-y: 0.5rem !default;
+// A small gap between items, so two fills next to each other (hover and active) keep their own rounded corners.
+$menu-item-spacing: 2px !default;
+
+$menu-header-padding-x: $menu-item-padding-x !default;
 $menu-header-padding-y: $menu-padding-y !default;
+$menu-header-padding-bottom: 0.25rem !default;
 
 $menu-item-gap: 0.5rem !default;
+
+$menu-scrollable-height: 13rem !default;
+$menu-enter-duration: 0.15s !default;
+$menu-enter-timing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+$menu-enter-scale: 0.97 !default;
 // scss-docs-end menu-variables
 
 // Tooltip
@@ -593,6 +619,7 @@ $form-switch-lg-knob-offset: 0.1875rem !default;
 
 $form-select-padding-x: $input-padding-x !default;
 
+$form-select-indicator-color: $text-secondary-light !default;
 $form-select-indicator-padding: $form-select-padding-x * 3 !default; // Extra padding for background-image
 
 $form-select-bg-size: 16px 12px !default; // In pixels because image dimensions

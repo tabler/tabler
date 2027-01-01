@@ -142,6 +142,20 @@ jobs:
           pnpm run release-notes "${RUNNER_TEMP}/release-body.md"
           gh release edit "@tabler/core@${version}" --title "Tabler v${version}" --notes-file "${RUNNER_TEMP}/release-body.md"
 
+      # tabler.io serves the same zip from its downloads page. The site adds it
+      # disabled; an admin enables it there. Last step on purpose: a failed upload
+      # leaves the release complete, and the zip attached to the GitHub release
+      # can then be uploaded by hand in the admin panel. The action signs in with
+      # the OIDC token of this job (`id-token: write`), which the site accepts
+      # only from this workflow on `dev`; it is pinned to a commit because the
+      # job can also publish to npm.
+      - name: Upload the preview zip to tabler.io
+        if: steps.changesets.outputs.published == 'true' && github.ref_name != 'next'
+        uses: tabler/upload-release-action@cde59860861b3a3bbb110fc0e6de8418cb84f4cc # v1.0.0
+        with:
+          file: packages-zip/tabler-*.zip
+          product: ui
+
   # Publishes the release to docs.tabler.io, which is built from `main`: refreshes the SRI hashes
   # on `dev`, then merges `dev` into `main`. It also runs when a step after the publish failed,
   # because the version is on npm by then. After a failure run `pnpm run release:main` on `dev`
