@@ -106,6 +106,14 @@ The accordion is now built on the native `<details>` and `<summary>` elements. I
 | `--tblr-accordion-btn-toggle-width` | `--tblr-accordion-btn-icon-width`. The old name works until 3.0. |
 | `--tblr-accordion-gap` on an accordion without `.accordion-tabs` | Add `.accordion-gap`. The space shows only with this class. |
 | `--tblr-accordion-header-gap`, `$accordion-header-gap` | Removed. `--tblr-accordion-btn-gap` sets the gap inside the header. |
+| `$accordion-btn-toggle-width` | `$accordion-btn-icon-width` |
+| `$accordion-button-font-size`, `$accordion-button-line-height`, `$accordion-button-bg` | `$accordion-btn-font-size`, `$accordion-btn-line-height`, `$accordion-btn-bg` |
+| `$accordion-button-padding-y` | `$accordion-padding-y`, or `--tblr-accordion-btn-padding-y` for the header only. |
+| `$accordion-body-padding-x`, `$accordion-body-padding-y` | `$accordion-padding-x` and `$accordion-padding-y`, or `--tblr-accordion-body-padding-x` and `-y` for the body only. |
+| `$accordion-button-active-color` | `--tblr-accordion-active-color` |
+| `$accordion-inner-border-radius` | Removed. It follows `$accordion-border-radius`. |
+| `$accordion-tabs-gap` | `$accordion-gap` |
+| `$transition-accordion-details` | `$accordion-panel-transition-property`, `-duration` and `-timing`, or the `--tblr-accordion-panel-transition-*` custom properties. |
 
 ```diff
 - <div class="accordion" id="faq">
