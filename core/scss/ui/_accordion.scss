@@ -39,8 +39,7 @@ $accordion-font-size-sm: $font-size-sm !default;
 // scss-docs-start accordion-css-vars
 // `--accordion-btn-toggle-width` is the 1.x name, read until 3.0.
 // The `--accordion-active-*` tokens are empty until they are set: the open item
-// then looks like a closed one. `initial` also stops the theme of an accordion
-// from reaching another accordion inside it.
+// then looks like a closed one. A theme, set here or inherited, wins over them.
 $accordion-tokens: () !default;
 $accordion-tokens: defaults(
   (
@@ -73,10 +72,8 @@ $accordion-tokens: defaults(
     --accordion-btn-icon-transition: $accordion-btn-icon-transition,
     --accordion-active-color: initial,
     --accordion-active-bg: initial,
-    --accordion-active-border-color: initial,
     --accordion-body-padding-x: var(--accordion-padding-x),
     --accordion-body-padding-y: var(--accordion-padding-y),
-    --accordion-body-padding-top: 0,
   ),
   $accordion-tokens
 );
@@ -125,7 +122,7 @@ $accordion-tokens: defaults(
     }
 
     &[open] {
-      border-color: var(--accordion-active-border-color, var(--accordion-border-color));
+      border-color: var(--theme-border, var(--accordion-border-color));
 
       &::details-content {
         block-size: auto;
@@ -161,8 +158,8 @@ $accordion-tokens: defaults(
     }
 
     .accordion-item[open] > & {
-      color: var(--accordion-active-color, var(--accordion-btn-color));
-      background-color: var(--accordion-active-bg, var(--accordion-btn-bg));
+      color: var(--theme-fg, var(--accordion-active-color, var(--accordion-btn-color)));
+      background-color: var(--theme-bg-subtle, var(--accordion-active-bg, var(--accordion-btn-bg)));
     }
 
     &:hover {
@@ -180,7 +177,7 @@ $accordion-tokens: defaults(
     color: var(--secondary);
 
     .accordion-item[open] > .accordion-header & {
-      color: var(--accordion-active-color, var(--accordion-btn-color));
+      color: var(--theme-fg, var(--accordion-active-color, var(--accordion-btn-color)));
     }
   }
 
@@ -205,7 +202,7 @@ $accordion-tokens: defaults(
     }
 
     .accordion-item[open] > .accordion-header & {
-      color: var(--accordion-active-color, var(--accordion-btn-color));
+      color: var(--theme-fg, var(--accordion-active-color, var(--accordion-btn-color)));
       transform: var(--accordion-btn-icon-transform);
     }
   }
@@ -218,7 +215,7 @@ $accordion-tokens: defaults(
   }
 
   .accordion-body {
-    padding: var(--accordion-body-padding-top) var(--accordion-body-padding-x) var(--accordion-body-padding-y);
+    padding: 0 var(--accordion-body-padding-x) var(--accordion-body-padding-y);
     font-size: var(--accordion-font-size);
     color: var(--secondary);
 
@@ -284,21 +281,23 @@ $accordion-tokens: defaults(
     }
   }
 
-  // An accordion is neutral by default, so it takes a theme only from a class on
-  // itself or on one item. The open item shows it.
-  $accordion-theme-selectors: theme-class-selectors();
-
-  @if list.length($accordion-theme-selectors) > 0 {
-    .accordion:is(#{$accordion-theme-selectors}),
-    .accordion-item:is(#{$accordion-theme-selectors}) {
-      --accordion-active-color: var(--theme-fg);
-      --accordion-active-bg: var(--theme-bg-subtle);
-      --accordion-active-border-color: var(--theme-border);
-      --accordion-body-padding-top: var(--accordion-body-padding-y);
+  // The tinted header of a theme needs space between it and the text. A style
+  // query, because the theme can come from any element around the accordion.
+  @container style(--theme-bg-subtle) {
+    .accordion-body {
+      padding-top: var(--accordion-body-padding-y);
     }
 
     // The colored border stays above the one of the next item.
-    .accordion:is(#{$accordion-theme-selectors}) > .accordion-item[open],
+    .accordion-item[open] {
+      z-index: 1;
+    }
+  }
+
+  // The query reads the parent, so an item with its own theme is listed here.
+  $accordion-theme-selectors: theme-class-selectors();
+
+  @if list.length($accordion-theme-selectors) > 0 {
     .accordion-item:is(#{$accordion-theme-selectors})[open] {
       z-index: 1;
     }

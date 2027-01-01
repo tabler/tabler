@@ -24,26 +24,6 @@ const valueOf = (selector, prop) => {
   return value
 }
 
-describe('the accordion', () => {
-  // The theme list is long, so the selector is matched by its start.
-  const themed = (start, prop) => {
-    let value
-    root.walkRules((rule) => {
-      if (!rule.selector.includes(`${start}:is(.theme-`)) return
-      rule.walkDecls(prop, (decl) => {
-        value = decl.value
-      })
-    })
-    return value
-  }
-
-  it.each(['.accordion', '.accordion-item'])('%s takes the theme from a class on itself', (selector) => {
-    expect(themed(selector, '--tblr-accordion-active-color')).toBe('var(--tblr-theme-fg)')
-    expect(themed(selector, '--tblr-accordion-active-bg')).toBe('var(--tblr-theme-bg-subtle)')
-    expect(themed(selector, '--tblr-accordion-active-border-color')).toBe('var(--tblr-theme-border)')
-  })
-})
-
 describe('components that inherit the theme', () => {
   it.each([
     ['.alert', '--tblr-alert-variant-color', 'var(--tblr-theme-base, var(--tblr-body-color))'],
@@ -59,6 +39,9 @@ describe('components that inherit the theme', () => {
     ['.stepper', '--tblr-stepper-active-color', 'var(--tblr-theme-contrast, var(--tblr-primary-fg))'],
     ['.shape', 'background-color', 'var(--tblr-theme-bg-subtle, var(--tblr-primary-lt))'],
     ['.shape', 'color', 'var(--tblr-theme-fg, var(--tblr-primary-text))'],
+    ['.accordion-item[open]', 'border-color', 'var(--tblr-theme-border, var(--tblr-accordion-border-color))'],
+    ['.accordion-item[open] > .accordion-header', 'color', 'var(--tblr-theme-fg, var(--tblr-accordion-active-color, var(--tblr-accordion-btn-color)))'],
+    ['.accordion-item[open] > .accordion-header', 'background-color', 'var(--tblr-theme-bg-subtle, var(--tblr-accordion-active-bg, var(--tblr-accordion-btn-bg)))'],
     ['.card-gradient', '--tblr-card-gradient', 'var(--tblr-theme-base, var(--tblr-primary)), var(--tblr-theme-base, var(--tblr-primary))'],
   ])('%s reads the theme in %s', (selector, prop, value) => {
     expect(valueOf(selector, prop)).toBe(value)
