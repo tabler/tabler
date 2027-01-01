@@ -7,23 +7,12 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
-import { chartSeries, getChart, seriesColor } from '@shared/lib/charts'
+import { getChart, topLegend } from '@shared/lib/charts'
 import { capitalize } from '@shared/lib/string-format'
 import DocsLink from '@ui/DocsLink.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import LegendList from '@ui/LegendList.astro'
 import Legend from '@ui/Legend.astro'
-
-// Legend rules: one series needs no legend, two to four series get a <Legend> list above the
-// chart. The other chart types bring their own legend, or write the names on the chart.
-const withTopLegend = ['line', 'area', 'bar', 'scatter', 'histogram']
-
-function topLegend(chartId: string) {
-  const chart = getChart(chartId)
-  const series = chartSeries(chart)
-  if (!withTopLegend.includes(chart.type) || chart.options?.legend === false || series.length < 2 || series.length > 4) return undefined
-  return series.map((serie) => ({ text: serie.name ?? '', color: seriesColor(serie) }))
-}
 
 const chartName = (chartId: string) => getChart(chartId).name ?? capitalize(chartId.replace(/-/g, ' '))
 
@@ -35,6 +24,7 @@ const full = 'col-12'
 
 // Every chart is placed by hand, section by section and row by row (each row adds up to
 // 12 columns). Charts with many points, several series or long labels get a wider column.
+// The subtitle is HTML, with the option or the data key it shows in <code>.
 // The height is in rem, 15 when left out; charts in one row share it.
 type ChartCard = [chartId: string, col: string, subtitle: string, height?: number]
 
@@ -44,20 +34,20 @@ const sections: { title: string; description: string; charts: ChartCard[] }[] = 
     description: 'Trends over time, where the change between points matters more than single values.',
     charts: [
       ['completion-tasks-2', third, 'Tickets solved per day with a smooth curve, the default.'],
-      ['completion-tasks-4', third, 'The same tickets drawn with straight segments.'],
-      ['completion-tasks-5', third, 'A stepped line for values that change in jumps.'],
+      ['completion-tasks-4', third, 'Straight segments with <code>data-tc-curve="linear"</code>.'],
+      ['completion-tasks-5', third, 'Jumps between values with <code>data-tc-curve="step"</code>.'],
 
-      ['line-forecast', half, 'The line is dashed where the forecast starts.'],
-      ['line-threshold', half, 'The part of the line below zero turns red.'],
+      ['line-forecast', half, 'The line is dashed from the point in <code>dashFrom</code>, where the forecast starts.'],
+      ['line-threshold', half, 'The line turns red below the <code>threshold</code> of its series.'],
 
-      ['line-trend', wide, 'Visitors per day with a 7-day average and a line of best fit.'],
-      ['line-live', third, 'A glowing line with a pulsing dot on the latest value.'],
+      ['line-trend', wide, 'Set <code>trend</code> on a series for a 7-day average and a line of best fit.'],
+      ['line-live', third, 'A pulsing last dot and <code>data-tc-glow</code>.'],
 
-      ['line-end-labels', half, 'Names, last values and changes at the ends of the lines, in place of a legend.'],
-      ['line-annotations', half, 'A target range and a callout on one point.'],
+      ['line-end-labels', half, '<code>data-tc-end-labels</code> writes names and changes beside the lines.'],
+      ['line-annotations', half, 'A target range and a callout from <code>data-tc-annotations</code>.'],
 
-      ['line-stroke', third, 'Monthly signups, dashed for paid and referral.'],
-      ['temperature', wide, 'Monthly average temperature, with a dot and a label on every value.'],
+      ['line-stroke', third, 'Dashed series with <code>dash</code> in the data.'],
+      ['temperature', wide, 'A dot and a label on every value with <code>data-tc-points</code> and <code>data-tc-value-labels</code>.'],
 
       ['tasks', wide, 'Issues opened, closed and reopened per day over the last 17 days.'],
       ['spline', third, 'CPU load of web servers and workers in one day.'],
@@ -71,10 +61,10 @@ const sections: { title: string; description: string; charts: ChartCard[] }[] = 
     charts: [
       ['completion-tasks-3', third, 'Tickets solved per day as a filled area.'],
       ['completion-tasks-10', third, 'Solved and reopened tickets as two overlapping areas.'],
-      ['area-spline-stacked', third, 'Storage used by media and backups, stacked.'],
+      ['area-spline-stacked', third, 'Areas on top of each other with <code>data-tc-stacked</code>.'],
 
       ['area', half, 'Monthly sessions on mobile and desktop.'],
-      ['area-percent', half, 'Each month adds up to 100%, so only the shares change.'],
+      ['area-percent', half, 'Each month adds up to 100% with <code>data-tc-stacked="percent"</code>.'],
     ],
   },
   {
@@ -82,23 +72,23 @@ const sections: { title: string; description: string; charts: ChartCard[] }[] = 
     description: 'Comparison of separate categories, side by side or stacked.',
     charts: [
       ['completion-tasks', third, 'Tickets solved per day, last week.'],
-      ['completion-tasks-6', third, 'The same tickets as horizontal bars.'],
+      ['completion-tasks-6', third, 'Set <code>data-tc-orientation="horizontal"</code>.'],
       ['completion-tasks-8', third, 'Solved and reopened tickets side by side.'],
 
-      ['completion-tasks-9', third, 'Solved and reopened tickets in one stacked bar per day.'],
+      ['completion-tasks-9', third, 'One bar per day with <code>data-tc-stacked</code>.'],
       ['cache-status', third, 'Cache status of requests per day, colored by meaning.'],
-      ['bar-percent', third, 'Every quarter stacked to 100% to compare shares.'],
+      ['bar-percent', third, 'Shares with <code>data-tc-stacked="percent"</code>.'],
 
-      ['bar-gradient', third, 'Bars that fade toward the base.'],
+      ['bar-gradient', third, 'Bars that fade with <code>data-tc-fill="gradient"</code>.'],
       ['bar-negative', third, 'Bars below zero for months that lost cash.'],
-      ['bar-track', third, 'A track behind each bar shows how much is left.'],
+      ['bar-track', third, '<code>data-tc-track</code> shows how much is left.'],
 
-      ['combination', wide, 'Monthly spend as columns with leads and trials as lines.'],
-      ['bar-download', third, 'Save the chart as a PNG or SVG file.'],
+      ['combination', wide, 'Columns, and series with <code>"type": "line"</code> drawn over them.'],
+      ['bar-download', third, 'PNG and SVG files with <code>data-tc-download</code>.'],
 
       ['tasks-overview', full, 'Story points completed in each of the last 24 sprints.', 18],
 
-      ['waterfall', full, 'How each cost takes its part of the revenue, down to the profit.', 18],
+      ['waterfall', full, 'The <code>waterfall</code> type shows how each cost takes its part of the revenue.', 18],
     ],
   },
   {
@@ -106,89 +96,89 @@ const sections: { title: string; description: string; charts: ChartCard[] }[] = 
     description: 'How a total splits into its parts, from two slices to nested groups.',
     charts: [
       ['demo-pie', third, 'Share of visits by source.', 17],
-      ['donut-labels', wide, 'A monthly budget, with names and shares beside the slices.', 17],
+      ['donut-labels', wide, 'A monthly budget, with names and shares from <code>data-tc-labels</code>.', 17],
 
-      ['pie-values', third, 'Shares written on the slices.', 18],
-      ['waffle', third, 'One cell for each percent, easier to compare than slices.', 18],
-      ['parliament', third, 'One dot for each seat.', 18],
+      ['pie-values', third, 'Shares on the slices with <code>data-tc-value-labels</code>.', 18],
+      ['waffle', third, 'One cell for each percent with the <code>waffle</code> type.', 18],
+      ['parliament', third, 'One dot for each seat with the <code>parliament</code> type.', 18],
 
-      ['treemap', third, 'Disk space taken by each folder.', 18],
-      ['treemap-groups', wide, 'Teams grouped by department, sized by budget.', 18],
+      ['treemap', third, 'Shades by size with <code>data-tc-color-by="value"</code>.', 18],
+      ['treemap-groups', wide, 'Teams in the <code>children</code> of each department, sized by budget.', 18],
 
-      ['percentage-bar', full, 'A total in one thin strip.', 3.5],
+      ['percentage-bar', full, 'A total in one thin strip with the <code>percentage-bar</code> type.', 3.5],
     ],
   },
   {
     title: 'Progress and targets',
     description: 'How far a value is from its goal.',
     charts: [
-      ['gauge-goal', third, 'One value on an open arc.'],
-      ['campaigns', third, 'Delivery, open and click rates of one campaign.'],
-      ['radial-bar', third, 'Bars around a center, on one scale.'],
+      ['gauge-goal', third, 'An open arc with <code>data-tc-angle="240"</code>.'],
+      ['campaigns', third, 'Three rings in one <code>gauge</code>.'],
+      ['radial-bar', third, 'Bars around a center with the <code>radial-bar</code> type.'],
 
-      ['bullet', full, 'A bar for the value and a mark for the target.', 10],
+      ['bullet', full, 'A bar for the value and a mark for the target with the <code>bullet</code> type.', 10],
     ],
   },
   {
     title: 'Ranking and comparison',
     description: 'Who leads, who moved up, and how profiles differ.',
     charts: [
-      ['bump', wide, 'The rank of each category by month, with the first place at the top.', 20],
-      ['slope', third, 'Two years compared, two lines stressed.', 20],
+      ['bump', wide, 'The <code>bump</code> type ranks each category by month, with the first place at the top.', 20],
+      ['slope', third, 'Two lines stand out with <code>data-tc-highlight</code>.', 20],
 
       ['radar', half, 'Pro and Enterprise plans rated in six areas.', 18],
-      ['radar-circle', half, 'One profile on a round grid.', 18],
+      ['radar-circle', half, 'A round grid with <code>data-tc-grid="circle"</code>.', 18],
     ],
   },
   {
     title: 'Flows and steps',
     description: 'Where people come from, where they go and where they leave.',
     charts: [
-      ['sankey', wide, 'Visitors from the first source to the sign-up.', 20],
-      ['funnel', third, 'Visitors left at each step from first visit to customer.', 20],
+      ['sankey', wide, 'Visitors from the first source to the sign-up, with the <code>sankey</code> type.', 20],
+      ['funnel', third, 'Visitors left at each step with the <code>funnel</code> type.', 20],
     ],
   },
   {
     title: 'Distribution and correlation',
     description: 'How values spread, and how two measures relate.',
     charts: [
-      ['histogram', third, 'Orders sorted into bins by minutes.'],
-      ['histogram-pyramid', third, 'Two groups back to back on the same bins.'],
-      ['boxplot', third, 'Median, quartiles and outliers of each region.'],
+      ['histogram', third, 'Orders by minutes, in 16 <code>data-tc-bins</code>.'],
+      ['histogram-pyramid', third, 'Two series in a horizontal <code>histogram</code>.'],
+      ['boxplot', third, 'Median, quartiles and outliers in a <code>boxplot</code>.'],
 
-      ['scatter-quadrants', half, 'Named points in four quadrants.', 20],
-      ['scatter-trend', half, 'One point for each campaign, with a line of best fit.', 20],
+      ['scatter-quadrants', half, 'Named points in four areas with <code>data-tc-quadrants</code>.', 20],
+      ['scatter-trend', half, 'One point for each campaign, with a line of best fit from <code>trend</code>.', 20],
 
       ['scatter', half, 'Page load time samples on desktop and mobile.'],
-      ['bubble', half, 'Search and social campaigns on three metrics.'],
+      ['bubble', half, 'A <code>size</code> on each point adds a third metric.'],
     ],
   },
   {
     title: 'Heatmaps',
     description: 'Patterns in many values, shown by the strength of a color.',
     charts: [
-      ['calendar', full, 'One cell for each day of the year.', 13],
+      ['calendar', full, 'One cell for each day of the year with the <code>calendar</code> type.', 13],
 
-      ['heatmap-hours', wide, 'Visits by weekday and hour.', 18],
-      ['heatmap-correlation', third, 'Two colors around zero, with the values in the cells.', 18],
+      ['heatmap-hours', wide, 'Visits by weekday and hour, with a color scale from <code>data-tc-scale</code>.', 18],
+      ['heatmap-correlation', third, 'Two colors with <code>data-tc-colors="diverging"</code>.', 18],
     ],
   },
   {
     title: 'Schedules and markets',
     description: 'Periods on a time axis, and prices that open and close every day.',
     charts: [
-      ['candlestick', half, 'Open, high, low and close price of each trading day.', 20],
-      ['timeline', half, 'Planned duration of each release phase.', 20],
+      ['candlestick', half, 'Open, high, low and close prices with the <code>candlestick</code> type.', 20],
+      ['timeline', half, 'The duration of each release phase with the <code>range-bar</code> type.', 20],
     ],
   },
   {
     title: 'Sparklines',
     description: 'Tiny charts without axes, for cards and table rows.',
     charts: [
-      ['sparkline-line', quarter, 'A line with a pulsing last value.', 4],
-      ['sparkline-area', quarter, 'A line with a filled area.', 4],
-      ['sparkline-bar', quarter, 'A bar for each value.', 4],
-      ['sparkline-tristate', quarter, 'Only wins, losses and draws.', 4],
+      ['sparkline-line', quarter, 'The <code>line</code> variant.', 4],
+      ['sparkline-area', quarter, 'The <code>area</code> variant.', 4],
+      ['sparkline-bar', quarter, 'The <code>bar</code> variant.', 4],
+      ['sparkline-tristate', quarter, 'Wins and losses: <code>tristate</code>.', 4],
     ],
   },
 ]
@@ -237,26 +227,29 @@ const sections: { title: string; description: string; charts: ChartCard[] }[] = 
         <h2 class="page-section-title">{section.title}</h2>
         <p class="page-section-description">{section.description}</p>
       </div>
-      {section.charts.map(([chartId, col, subtitle, height = 15]) => <div class={col}>
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle as="h3">{chartName(chartId)}</CardTitle>
-              <CardSubtitle>{subtitle}</CardSubtitle>
-            </div>
-          </CardHeader>
-          <CardBody>
-            {topLegend(chartId) && <LegendList class="justify-content-end mb-3">
-              {topLegend(chartId)?.map((item) => (
-                <Legend color={item.color} text={item.text} />
-              ))}
-            </LegendList>}
-            <div class={getChart(chartId).style?.['min-width'] ? 'overflow-x-auto' : undefined}>
-              <Chart chartId={chartId} height={height} label={chartName(chartId)} legend={topLegend(chartId) ? false : undefined} />
-            </div>
-          </CardBody>
-        </Card>
-      </div>)}
+      {section.charts.map(([chartId, col, subtitle, height = 15]) => {
+        const legend = topLegend(getChart(chartId))
+        return <div class={col}>
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle as="h3">{chartName(chartId)}</CardTitle>
+                <CardSubtitle><Fragment set:html={subtitle} /></CardSubtitle>
+              </div>
+            </CardHeader>
+            <CardBody>
+              {legend && <LegendList class="justify-content-end mb-3">
+                {legend.map((item) => (
+                  <Legend color={item.color} text={item.text} />
+                ))}
+              </LegendList>}
+              <div class={getChart(chartId).style?.['min-width'] ? 'overflow-x-auto' : undefined}>
+                <Chart chartId={chartId} height={height} label={chartName(chartId)} legend={legend ? false : undefined} />
+              </div>
+            </CardBody>
+          </Card>
+        </div>
+      })}
     </Fragment>)}
   </div>
 </DefaultLayout>

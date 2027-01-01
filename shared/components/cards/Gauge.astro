@@ -3,7 +3,7 @@ import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
-import { chartAttributes } from '@shared/lib/charts'
+import { chartAttributes, reservedHeight } from '@shared/lib/charts'
 
 interface Props {
   id: string
@@ -21,15 +21,15 @@ const { id, title, description, value, label, count, total, countLabel = 'of', c
 
 // Needs the `tabler-charts` lib on the page (pageLibs / docs-libs).
 const chartColor = color === 'neutral' ? 'var(--tblr-body-color)' : `var(--tblr-${color})`
-// The `min-height` on the chart element matches `height` below, so the page does not jump when the gauge is drawn.
-const attributes = chartAttributes('gauge', { height: 160, title: `${title}: ${value}%`, data: { name: label, value, color: chartColor } })
+const height = 160
+const attributes = chartAttributes('gauge', { height, title: `${title}: ${value}%`, data: { name: label, value, color: chartColor } })
 const format = (n: number) => n.toLocaleString('en-US')
 ---
 
 <Card>
   <CardBody>
     <CardTitle as="h3">{title}</CardTitle>
-    <div id={`chart-gauge-${id}`} class="mx-auto" style="width: 10rem; max-width: 100%; min-height: 160px" {...attributes}></div>
+    <div id={`chart-gauge-${id}`} class="mx-auto" style={{ 'width': '10rem', 'max-width': '100%', ...reservedHeight(height) }} {...attributes}></div>
     <p class="fg-secondary mt-3 mb-0" style="min-height: 2lh">{description}</p>
   </CardBody>
   <CardFooter class="d-flex fg-secondary">

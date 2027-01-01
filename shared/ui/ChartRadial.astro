@@ -1,5 +1,5 @@
 ---
-import { chartAttributes } from '../lib/charts'
+import { chartAttributes, reservedHeight } from '../lib/charts'
 
 interface Props {
   id: string
@@ -15,10 +15,8 @@ interface Props {
 
 const { id, height = 350, class: className, title, value, thickness = 16, maxSize } = Astro.props
 
+// Needs the `tabler-charts` lib on the page (pageLibs / docs-libs).
 const attributes = chartAttributes('gauge', { height, startAngle: -120, angle: 240, thickness, maxSize, title, data: { name: title, value } })
-
-// Reserves the final height, so the page does not jump when the chart is drawn.
-const reservedStyle = `min-height: ${height}px`
 ---
 
-<div id={`chart-${id}`} class={className} style={reservedStyle} {...attributes}></div>
+<div id={`chart-${id}`} class={className} style={reservedHeight(height)} {...attributes}></div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import charts from '../data/charts.json'
-import { chartAttributes, chartJson, chartSeries, getChart, seriesColor } from './charts'
+import { chartAttributes, chartJson, chartSeries, getChart, reservedHeight, seriesColor, topLegend } from './charts'
 
 describe('getChart', () => {
   it('fills in the data a chart shares with another one', () => {
@@ -46,6 +46,32 @@ describe('seriesColor', () => {
     expect(seriesColor({ color: 'var(--tblr-green)' })).toBe('green')
     expect(seriesColor({ color: 'color-mix(in srgb, transparent, var(--tblr-gray-300) 80%)' })).toBe('gray-300')
     expect(seriesColor({})).toBe('primary')
+  })
+})
+
+describe('topLegend', () => {
+  const series = (count: number) => Array.from({ length: count }, (_, i) => ({ name: `S${i}`, color: 'var(--tblr-green)' }))
+  const chart = (type: string, count: number, options = {}) => ({ type, options, data: { series: series(count) } })
+
+  it('lists two to four series with their colors', () => {
+    expect(topLegend(chart('line', 2))).toEqual([
+      { text: 'S0', color: 'green' },
+      { text: 'S1', color: 'green' },
+    ])
+    expect(topLegend(chart('bar', 4))).toHaveLength(4)
+    expect(topLegend(chart('line', 1))).toBeUndefined()
+    expect(topLegend(chart('line', 5))).toBeUndefined()
+  })
+
+  it('leaves out charts that name their series another way', () => {
+    expect(topLegend(chart('radar', 2))).toBeUndefined()
+    expect(topLegend(chart('line', 2, { legend: false }))).toBeUndefined()
+  })
+})
+
+describe('reservedHeight', () => {
+  it('reserves the height in pixels', () => {
+    expect(reservedHeight(160)).toEqual({ 'min-height': '160px' })
   })
 })
 

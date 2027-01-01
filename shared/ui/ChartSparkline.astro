@@ -25,6 +25,7 @@ const isSquare = type === 'pie' || type === 'donut';
 const classes = ['chart-sparkline', isSquare && 'chart-sparkline-square', size === 'sm' && 'chart-sparkline-sm'];
 const shared = { height, animate: false, tooltip: false };
 
+// Needs the `tabler-charts` lib on the page (pageLibs / docs-libs).
 const attributes =
 	type === 'donut'
 		? chartAttributes('gauge', { ...shared, thickness: 5, center: false, data: { name: '', value: values[0] } })

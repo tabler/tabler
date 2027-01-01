@@ -83,6 +83,8 @@ A chart is as wide as its container. Set the height in pixels with `data-tc-heig
 
 The size classes below reserve space before the chart is drawn, so the layout doesn't jump. Match the class to the height you set.
 
+A chart with two or more series has a legend, and the legend adds to that height. Set `data-tc-legend='{ "withinHeight": true }'` to fit both in the height you set.
+
 | Class | Reserved height |
 | --- | --- |
 | `chart` | 10rem minimum, grows with the content |
@@ -150,7 +152,7 @@ To color one series, set its `color` in the data:
 
 ### Theme tokens
 
-A chart is styled with CSS variables that point to Tabler's theme colors. Text, gridlines and the tooltip follow the color mode on their own.
+A chart is styled with CSS variables that point to Tabler's theme colors. Text and gridlines follow the color mode on their own. The tooltip is dark in both modes.
 
 | Token | Used for | Tabler value |
 | --- | --- | --- |
@@ -160,7 +162,6 @@ A chart is styled with CSS variables that point to Tabler's theme colors. Text, 
 | `--tc-grid-color` | gridlines | `--tblr-border-color-translucent` |
 | `--tc-baseline-color` | axis line | `--tblr-border-color` |
 | `--tc-surface` | gaps between the parts of a chart | `--tblr-bg-surface` |
-| `--tc-tooltip-bg`, `--tc-tooltip-color` | tooltip | `--tblr-tooltip-bg`, `--tblr-tooltip-color` |
 
 Set a token on a single card to change only that chart:
 
@@ -190,7 +191,7 @@ Each example names the `data-tc-chart` type it uses. See the [Tabler Charts READ
 
 ### Line chart
 
-A line chart shows how values change over time, such as traffic or sales per day. Use the `line` type. The line is smooth by default, and `data-tc-curve` changes it to `linear` or `step`. This example has three series with straight lines. Its labels are dates, so it sets `data-tc-x` to `{ "type": "time" }`:
+A line chart shows how values change over time, such as traffic or sales per day. Use the `line` type:
 
 <Example>
   <div class="card">
@@ -200,9 +201,11 @@ A line chart shows how values change over time, such as traffic or sales per day
   </div>
 </Example>
 
+The line is smooth by default, and `data-tc-curve` changes it to `linear` or `step`. This example has straight lines. Its labels are dates, so it sets `data-tc-x` to `{ "type": "time" }`.
+
 ### Area chart
 
-An area chart is a line chart with the space under the line filled in, which makes the size of each series easier to compare. Use the `area` type. This example has two series and smooth curves:
+An area chart is a line chart with the space under the line filled in, which makes the size of each series easier to compare. Use the `area` type:
 
 <Example>
   <div class="card">
@@ -214,7 +217,7 @@ An area chart is a line chart with the space under the line filled in, which mak
 
 ### Bar chart
 
-A bar chart compares values across categories. Use the `bar` type. This example sets `data-tc-stacked="true"`, so each bar also shows the total, and `data-tc-orientation="horizontal"`:
+A bar chart compares values across categories. Use the `bar` type:
 
 <Example>
   <div class="card">
@@ -224,9 +227,11 @@ A bar chart compares values across categories. Use the `bar` type. This example 
   </div>
 </Example>
 
+This example sets `data-tc-stacked="true"`, so each bar also shows the total, and `data-tc-orientation="horizontal"`.
+
 ### Pie chart
 
-A pie chart shows how a whole splits into parts. Use the `pie` type, or `donut` for a ring. The data is a list of `{ name, value }` objects. This example is a donut:
+A pie chart shows how a whole splits into parts. Use the `pie` type, or `donut` for a ring, as in this example:
 
 <Example>
   <div class="card">
@@ -236,9 +241,11 @@ A pie chart shows how a whole splits into parts. Use the `pie` type, or `donut` 
   </div>
 </Example>
 
+The data is a list of `{ name, value }` objects.
+
 ### Heatmap chart
 
-A heatmap encodes each value as a color, which makes a pattern in a large grid easy to see. Use the `heatmap` type. Each series is a row, and `--tc-heat-color` sets the color:
+A heatmap encodes each value as a color, which makes a pattern in a large grid easy to see. Use the `heatmap` type:
 
 <Example>
   <div class="card">
@@ -248,9 +255,11 @@ A heatmap encodes each value as a color, which makes a pattern in a large grid e
   </div>
 </Example>
 
+Each series is a row, and `--tc-heat-color` sets the color.
+
 ### Radar chart
 
-Radar charts compare a few series across the same set of categories. They work best for scores and ratings, where every axis uses the same scale. Use the `radar` type and pass the axis names in `labels`:
+Radar charts compare a few series across the same set of categories. Use the `radar` type and pass the axis names in `labels`:
 
 <Example>
   <div class="card">
@@ -260,9 +269,11 @@ Radar charts compare a few series across the same set of categories. They work b
   </div>
 </Example>
 
+They work best for scores and ratings, where every axis uses the same scale.
+
 ### Treemap chart
 
-Treemaps show parts of a whole as blocks. The bigger the value, the bigger the block, so they fit storage, budgets and other breakdowns with many entries. Use the `treemap` type and pass a list of `{ name, value }` objects. `data-tc-color-by="value"` makes the smaller blocks lighter:
+Treemaps show parts of a whole as blocks, so they fit storage, budgets and other breakdowns with many entries. Use the `treemap` type and pass a list of `{ name, value }` objects:
 
 <Example>
   <div class="card">
@@ -272,9 +283,11 @@ Treemaps show parts of a whole as blocks. The bigger the value, the bigger the b
   </div>
 </Example>
 
+The bigger the value, the bigger the block. `data-tc-color-by="value"` makes the smaller blocks lighter.
+
 ### Timeline chart
 
-A timeline puts one bar per row between a start and an end date. Use it for roadmaps, releases and schedules. Use the `range-bar` type, set `data-tc-x` to `{ "type": "time" }` and pass a list of `{ name, from, to }` objects:
+A timeline puts one bar per row between a start and an end date, for roadmaps, releases and schedules. Use the `range-bar` type:
 
 <Example>
   <div class="card">
@@ -284,9 +297,11 @@ A timeline puts one bar per row between a start and an end date. Use it for road
   </div>
 </Example>
 
+Set `data-tc-x` to `{ "type": "time" }` and pass a list of `{ name, from, to }` objects.
+
 ### Bubble chart
 
-Bubble charts add a third value to a scatter plot: the size of the point. Use the `scatter` type and give each series `points` with `x`, `y` and `size`. Leave out `size` for a plain scatter plot:
+Bubble charts add a third value to a scatter plot: the size of the point. Use the `scatter` type and give each series `points` with `x`, `y` and `size`:
 
 <Example>
   <div class="card">
@@ -296,9 +311,11 @@ Bubble charts add a third value to a scatter plot: the size of the point. Use th
   </div>
 </Example>
 
+Leave out `size` for a plain scatter plot.
+
 ### Funnel chart
 
-A funnel shows how many items are left at each step of a process. Use the `funnel` type and pass a list of `{ name, value }` objects in the order of the process. The name, the value and the share of the first step are written above each step:
+A funnel shows how many items are left at each step of a process. Use the `funnel` type and pass a list of `{ name, value }` objects in the order of the process:
 
 <Example>
   <div class="card">
@@ -307,6 +324,8 @@ A funnel shows how many items are left at each step of a process. Use the `funne
     </div>
   </div>
 </Example>
+
+The name, the value and the share of the first step are written above each step.
 
 ### Advanced example
 

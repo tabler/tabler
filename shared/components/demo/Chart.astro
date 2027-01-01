@@ -1,5 +1,5 @@
 ---
-import { chartAttributes, chartJson, getChart } from '@shared/lib/charts';
+import { chartAttributes, chartJson, getChart, reservedHeight } from '@shared/lib/charts';
 
 interface Props {
 	chartId: string;
@@ -15,6 +15,7 @@ interface Props {
 
 const { chartId, id = chartId, size, class: className, height, label, legend } = Astro.props;
 
+// Needs the `tabler-charts` lib on the page (pageLibs / docs-libs).
 const sizes = { sm: 2.5, lg: 15 };
 const chart = getChart(chartId);
 const rem = size ? sizes[size] : height;
@@ -27,8 +28,7 @@ const options = {
 	title: label,
 };
 
-// Reserves the final height, so the page does not jump when the chart is drawn.
-const style = { ...chart.style, 'min-height': `${options.height}px` };
+const style = { ...chart.style, ...reservedHeight(options.height) };
 ---
 
 <div id={`chart-${id}`} class:list={[size && `chart-${size}`, className]} style={style} {...chartAttributes(chart.type, options)}>

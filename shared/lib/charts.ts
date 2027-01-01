@@ -51,6 +51,24 @@ export function seriesColor(series: ChartSeries): string {
   return series.color?.match(/--tblr-([\w-]+)/)?.[1] ?? 'primary'
 }
 
+const topLegendTypes = ['line', 'area', 'bar', 'scatter', 'histogram']
+
+/**
+ * The entries of a `<Legend>` list above the chart, in place of the legend of the chart itself.
+ * Only charts with two to four series get one. The types left out bring their own legend, or
+ * write the names on the chart.
+ */
+export function topLegend(chart: ChartEntry): { text: string; color: string }[] | undefined {
+  const series = chartSeries(chart)
+  if (!topLegendTypes.includes(chart.type) || chart.options?.legend === false || series.length < 2 || series.length > 4) return undefined
+  return series.map((item) => ({ text: item.name ?? '', color: seriesColor(item) }))
+}
+
+/** Style that reserves the final height of a chart, so the page does not jump when the script draws it. */
+export function reservedHeight(height: number): { 'min-height': string } {
+  return { 'min-height': `${height}px` }
+}
+
 /** The attributes that declare a chart: `aspectRatio` becomes `data-tc-aspect-ratio`. */
 export function chartAttributes(type: string, options: ChartOptions = {}): Record<string, string> {
   const attributes: Record<string, string> = { 'data-tc-chart': type }
