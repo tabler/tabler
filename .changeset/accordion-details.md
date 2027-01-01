@@ -4,4 +4,4 @@
 "@tabler/docs": minor
 ---
 
-Added an accordion on native `<details>` and `<summary>` that works without JavaScript, with a height animation through `interpolate-size` and `::details-content`.
+Added an accordion built on native `<details>` and `<summary>`, with a height animation and no JavaScript.

@@ -3,4 +3,4 @@
 "@tabler/docs": patch
 ---
 
-Replaced Tom Select with the native `Combobox` plugin (`data-bs-toggle="combobox"`) on the demo pages.
+Updated the demo pages to use the native `Combobox` plugin (`data-bs-toggle="combobox"`) instead of Tom Select.
