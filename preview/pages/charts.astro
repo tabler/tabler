@@ -1,7 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Activity from '@shared/components/parts/charts/Activity.astro'
-import SocialReferrals from '@shared/components/cards/charts/SocialReferrals.astro'
 import Chart from '@components/demo/Chart.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -15,26 +14,31 @@ import CaptureScript from '@shared/components/CaptureScript.astro'
 import LegendList from '@ui/LegendList.astro'
 import Legend from '@ui/Legend.astro'
 
-// Legend rules: one serie needs no legend, two to four series get a <Legend> list above the
-// chart, and only circular charts or charts with five and more series keep the legend below.
-const circular = ['pie', 'donut', 'gauge', 'radar']
+// Legend rules: one series needs no legend, two to four series get a <Legend> list above the
+// chart. The other chart types bring their own legend, or write the names on the chart.
+const withTopLegend = ['line', 'area', 'bar', 'scatter', 'histogram']
 
 function topLegend(chartId: string) {
   const chart = getChart(chartId)
   const series = chartSeries(chart)
-  if (circular.includes(chart.type) || chart.type === 'funnel' || chart.type === 'treemap' || series.length < 2 || series.length > 4) return undefined
+  if (!withTopLegend.includes(chart.type) || chart.options?.legend === false || series.length < 2 || series.length > 4) return undefined
   return series.map((serie) => ({ text: serie.name ?? '', color: seriesColor(serie) }))
 }
 
 const chartName = (chartId: string) => getChart(chartId).name ?? capitalize(chartId.replace(/-/g, ' '))
 
+const quarter = 'sm:col-6 lg:col-3'
 const third = 'md:col-6 lg:col-4'
 const half = 'lg:col-6'
 const wide = 'lg:col-8'
+const full = 'col-12'
 
 // Every chart is placed by hand, section by section and row by row (each row adds up to
 // 12 columns). Charts with many points, several series or long labels get a wider column.
-const sections: { title: string; description: string; charts: [chartId: string, col: string, subtitle: string][] }[] = [
+// The height is in rem, 15 when left out; charts in one row share it.
+type ChartCard = [chartId: string, col: string, subtitle: string, height?: number]
+
+const sections: { title: string; description: string; charts: ChartCard[] }[] = [
   {
     title: 'Line charts',
     description: 'Trends over time, where the change between points matters more than single values.',
@@ -43,15 +47,22 @@ const sections: { title: string; description: string; charts: [chartId: string, 
       ['completion-tasks-4', third, 'The same tickets drawn with straight segments.'],
       ['completion-tasks-5', third, 'A stepped line for values that change in jumps.'],
 
-      ['completion-tasks-7', third, 'Tickets solved per day, labeled with values.'],
-      ['tasks', wide, 'Issues opened, closed and reopened per day over the last 17 days.'],
+      ['line-forecast', half, 'The line is dashed where the forecast starts.'],
+      ['line-threshold', half, 'The part of the line below zero turns red.'],
 
-      ['line', third, 'Monthly revenue of each plan, January to June.'],
+      ['line-trend', wide, 'Visitors per day with a 7-day average and a line of best fit.'],
+      ['line-live', third, 'A glowing line with a pulsing dot on the latest value.'],
+
+      ['line-end-labels', half, 'Names, last values and changes at the ends of the lines, in place of a legend.'],
+      ['line-annotations', half, 'A target range and a callout on one point.'],
+
       ['line-stroke', third, 'Monthly signups, dashed for paid and referral.'],
+      ['temperature', wide, 'Monthly average temperature, with a dot and a label on every value.'],
+
+      ['tasks', wide, 'Issues opened, closed and reopened per day over the last 17 days.'],
       ['spline', third, 'CPU load of web servers and workers in one day.'],
 
-      ['temperature', half, 'Monthly average temperature in Tokyo and London.'],
-      ['stepline', half, 'Number of running instances during the day.'],
+      ['social-referrals', full, 'Visits from three networks, with grid lines on both axes.', 18],
     ],
   },
   {
@@ -60,11 +71,10 @@ const sections: { title: string; description: string; charts: [chartId: string, 
     charts: [
       ['completion-tasks-3', third, 'Tickets solved per day as a filled area.'],
       ['completion-tasks-10', third, 'Solved and reopened tickets as two overlapping areas.'],
-      ['completion-tasks-11', third, 'Solved and reopened tickets stacked on top of each other.'],
-
-      ['area', third, 'Monthly sessions on mobile and desktop.'],
-      ['area-spline', third, 'Monthly egress and ingress traffic.'],
       ['area-spline-stacked', third, 'Storage used by media and backups, stacked.'],
+
+      ['area', half, 'Monthly sessions on mobile and desktop.'],
+      ['area-percent', half, 'Each month adds up to 100%, so only the shares change.'],
     ],
   },
   {
@@ -77,35 +87,114 @@ const sections: { title: string; description: string; charts: [chartId: string, 
 
       ['completion-tasks-9', third, 'Solved and reopened tickets in one stacked bar per day.'],
       ['cache-status', third, 'Cache status of requests per day, colored by meaning.'],
-      ['funnel', third, 'Visitors left at each step from first visit to customer.'],
-    ],
-  },
-  {
-    title: 'Circular charts',
-    description: 'Parts of a whole and progress toward a goal, best with a few values.',
-    charts: [
-      ['demo-pie', third, 'Share of visits by source.'],
-      ['campaigns', third, 'Delivery, open and click rates of one campaign.'],
-    ],
-  },
-  {
-    title: 'Other charts',
-    description: 'Mixed series, schedules and hierarchies.',
-    charts: [
+      ['bar-percent', third, 'Every quarter stacked to 100% to compare shares.'],
+
+      ['bar-gradient', third, 'Bars that fade toward the base.'],
+      ['bar-negative', third, 'Bars below zero for months that lost cash.'],
+      ['bar-track', third, 'A track behind each bar shows how much is left.'],
+
       ['combination', wide, 'Monthly spend as columns with leads and trials as lines.'],
-      ['radar', third, 'Pro and Enterprise plans rated in six areas.'],
+      ['bar-download', third, 'Save the chart as a PNG or SVG file.'],
 
-      ['scatter', third, 'Page load time samples on desktop and mobile.'],
-      ['timeline', wide, 'Planned duration of each release phase.'],
+      ['tasks-overview', full, 'Story points completed in each of the last 24 sprints.', 18],
 
-      ['bubble', third, 'Search and social campaigns on three metrics.'],
-      ['treemap', third, 'Disk space taken by each folder.'],
+      ['waterfall', full, 'How each cost takes its part of the revenue, down to the profit.', 18],
+    ],
+  },
+  {
+    title: 'Parts of a whole',
+    description: 'How a total splits into its parts, from two slices to nested groups.',
+    charts: [
+      ['demo-pie', third, 'Share of visits by source.', 17],
+      ['donut-labels', wide, 'Names and shares beside the slices.', 17],
+
+      ['pie-values', third, 'Shares written on the slices.', 18],
+      ['waffle', third, 'One cell for each percent, easier to compare than slices.', 18],
+      ['parliament', third, 'One dot for each seat.', 18],
+
+      ['treemap', third, 'Disk space taken by each folder.', 18],
+      ['treemap-groups', wide, 'Teams grouped by department, sized by budget.', 18],
+
+      ['percentage-bar', full, 'A total in one thin strip.', 3.5],
+    ],
+  },
+  {
+    title: 'Progress and targets',
+    description: 'How far a value is from its goal.',
+    charts: [
+      ['gauge-goal', third, 'One value on an open arc.'],
+      ['campaigns', third, 'Delivery, open and click rates of one campaign.'],
+      ['radial-bar', third, 'Bars around a center, on one scale.'],
+
+      ['bullet', full, 'A bar for the value and a mark for the target.', 10],
+    ],
+  },
+  {
+    title: 'Ranking and comparison',
+    description: 'Who leads, who moved up, and how profiles differ.',
+    charts: [
+      ['bump', wide, 'The rank of each category by month, with the first place at the top.', 20],
+      ['slope', third, 'Two years compared, two lines stressed.', 20],
+
+      ['radar', half, 'Pro and Enterprise plans rated in six areas.', 18],
+      ['radar-circle', half, 'One profile on a round grid.', 18],
+    ],
+  },
+  {
+    title: 'Flows and steps',
+    description: 'Where people come from, where they go and where they leave.',
+    charts: [
+      ['sankey', wide, 'Visitors from the first source to the sign-up.', 20],
+      ['funnel', third, 'Visitors left at each step from first visit to customer.', 20],
+    ],
+  },
+  {
+    title: 'Distribution and correlation',
+    description: 'How values spread, and how two measures relate.',
+    charts: [
+      ['histogram', third, 'Orders sorted into bins by minutes.'],
+      ['histogram-pyramid', third, 'Two groups back to back on the same bins.'],
+      ['boxplot', third, 'Median, quartiles and outliers of each region.'],
+
+      ['scatter-quadrants', half, 'Named points in four quadrants.', 20],
+      ['scatter-trend', half, 'One point for each campaign, with a line of best fit.', 20],
+
+      ['scatter', half, 'Page load time samples on desktop and mobile.'],
+      ['bubble', half, 'Search and social campaigns on three metrics.'],
+    ],
+  },
+  {
+    title: 'Heatmaps',
+    description: 'Patterns in many values, shown by the strength of a color.',
+    charts: [
+      ['calendar', full, 'One cell for each day of the year.', 13],
+
+      ['heatmap-hours', wide, 'Visits by weekday and hour.', 18],
+      ['heatmap-correlation', third, 'Two colors around zero, with the values in the cells.', 18],
+    ],
+  },
+  {
+    title: 'Schedules and markets',
+    description: 'Periods on a time axis, and prices that open and close every day.',
+    charts: [
+      ['candlestick', half, 'Open, high, low and close price of each trading day.', 20],
+      ['timeline', half, 'Planned duration of each release phase.', 20],
+    ],
+  },
+  {
+    title: 'Sparklines',
+    description: 'Tiny charts without axes, for cards and table rows.',
+    charts: [
+      ['sparkline-line', quarter, 'A line with a pulsing last value.', 4],
+      ['sparkline-area', quarter, 'A line with a filled area.', 4],
+      ['sparkline-bar', quarter, 'A bar for each value.', 4],
+      ['sparkline-tristate', quarter, 'Only wins, losses and draws.', 4],
     ],
   },
 ]
 ---
 
-<DefaultLayout title="Charts" pageLibs={['tabler-charts']}>
+<DefaultLayout title="Charts" description="Charts show trends, comparisons, shares and patterns in data, drawn with Tabler Charts." pageLibs={['tabler-charts']}>
   <DocsLink slot="page-header-actions" path="/ui/plugins/chart" />
   <div class="row row-deck row-cards">
     <div class="lg:col-12">
@@ -143,25 +232,12 @@ const sections: { title: string; description: string; charts: [chartId: string, 
       </Card>
     </div>
 
-    <div class="col-12">
-      <SocialReferrals />
-    </div>
-
-    <div class="col-12">
-      <Card>
-        <CardHeader title="Sprint velocity" />
-        <CardBody>
-          <Chart chartId="tasks-overview" height={20} label="Story points completed per sprint" />
-        </CardBody>
-      </Card>
-    </div>
-
     {sections.map((section) => <Fragment>
       <div class="col-12 d-block">
         <h2 class="page-section-title">{section.title}</h2>
         <p class="page-section-description">{section.description}</p>
       </div>
-      {section.charts.map(([chartId, col, subtitle]) => <div class={col}>
+      {section.charts.map(([chartId, col, subtitle, height = 15]) => <div class={col}>
         <Card>
           <CardHeader>
             <div>
@@ -175,7 +251,9 @@ const sections: { title: string; description: string; charts: [chartId: string, 
                 <Legend color={item.color} text={item.text} />
               ))}
             </LegendList>}
-            <Chart chartId={chartId} height={15} label={chartName(chartId)} legend={topLegend(chartId) ? false : undefined} />
+            <div class={getChart(chartId).style?.['min-width'] ? 'overflow-x-auto' : undefined}>
+              <Chart chartId={chartId} height={height} label={chartName(chartId)} legend={topLegend(chartId) ? false : undefined} />
+            </div>
           </CardBody>
         </Card>
       </div>)}

@@ -353,14 +353,6 @@
     "options": { "orientation": "horizontal" },
     "data": "completion-tasks"
   },
-  "completion-tasks-7": {
-    "name": "Data labels",
-    "type": "line",
-    "options": {
-      "valueLabels": { "points": "all" }
-    },
-    "data": "completion-tasks"
-  },
   "completion-tasks-8": {
     "name": "Grouped bars",
     "type": "bar",
@@ -437,16 +429,8 @@
     },
     "data": "completion-tasks-8"
   },
-  "completion-tasks-11": {
-    "name": "Stacked areas",
-    "type": "area",
-    "options": {
-      "legend": { "withinHeight": true },
-      "stacked": true
-    },
-    "data": "completion-tasks-8"
-  },
   "tasks-overview": {
+    "name": "Sprint velocity",
     "type": "bar",
     "data": {
       "labels": ["Sprint 1", "Sprint 2", "Sprint 3", "Sprint 4", "Sprint 5", "Sprint 6", "Sprint 7", "Sprint 8", "Sprint 9", "Sprint 10", "Sprint 11", "Sprint 12", "Sprint 13", "Sprint 14", "Sprint 15", "Sprint 16", "Sprint 17", "Sprint 18", "Sprint 19", "Sprint 20", "Sprint 21", "Sprint 22", "Sprint 23", "Sprint 24"],
@@ -667,28 +651,6 @@
           "name": "Desktop",
           "color": "var(--tblr-pink)",
           "values": [4200, 4100, 3900, 4000, 3800, 3700]
-        }
-      ]
-    }
-  },
-  "area-spline": {
-    "name": "Bandwidth usage",
-    "type": "area",
-    "options": {
-      "legend": { "withinHeight": true }
-    },
-    "data": {
-      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-      "series": [
-        {
-          "name": "Egress",
-          "color": "var(--tblr-primary)",
-          "values": [12, 15, 14, 18, 21, 24]
-        },
-        {
-          "name": "Ingress",
-          "color": "var(--tblr-pink)",
-          "values": [7, 8, 9, 9, 11, 13]
         }
       ]
     }
@@ -1577,6 +1539,934 @@
           "color": "var(--tblr-pink)",
           "values": [405, 381, 385, 340, 330, 300, 359, 330, 356, 403, 389, 384, 433, 471, 504, 474, 525, 536, 499, 514, 539, 516, 531, 538, 514, 530, 466, 488, 452, 450, 401, 427, 418, 480, 528, 560, 519, 459, 407, 337, 349, 301, 359, 421, 474, 517, 450, 438, 404, 471, 403, 467, 494, 507, 522, 462, 392, 401, 385, 318, 343, 388, 439, 452, 429, 369, 374, 375, 393, 341, 300, 300, 300, 313, 326, 319, 300, 361, 377, 399, 388, 444, 383, 315, 316, 352, 415, 391, 342, 376, 319, 363, 308, 305, 361, 316]
         }
+      ]
+    }
+  },
+  "line-forecast": {
+    "name": "Revenue forecast",
+    "type": "line",
+    "options": {
+      "y": { "min": 0, "format": { "prefix": "$", "suffix": "k" } }
+    },
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "series": [
+        { "name": "Revenue", "color": "var(--tblr-primary)", "values": [42, 45, 44, 51, 55, 58, 57, 63, 67, 71, 76, 82], "dashFrom": "Sep" }
+      ]
+    }
+  },
+  "line-threshold": {
+    "name": "Profit and loss",
+    "type": "line",
+    "options": {
+      "y": { "format": { "prefix": "$", "suffix": "k" } }
+    },
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "series": [
+        { "name": "Profit", "color": "var(--tblr-green)", "values": [-12, -8, -3, 4, 9, 6, -2, -6, 3, 11, 16, 21], "threshold": 0 }
+      ]
+    }
+  },
+  "line-trend": {
+    "name": "Trend lines",
+    "type": "line",
+    "options": {
+      "x": { "type": "time" },
+      "activePoints": false
+    },
+    "data": {
+      "labels": ["2026-04-01", "2026-04-02", "2026-04-03", "2026-04-04", "2026-04-05", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-11", "2026-04-12", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-18", "2026-04-19", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30", "2026-05-01", "2026-05-02", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06", "2026-05-07", "2026-05-08", "2026-05-09", "2026-05-10", "2026-05-11", "2026-05-12"],
+      "series": [
+        {
+          "name": "Visitors",
+          "color": "var(--tblr-azure)",
+          "values": [806, 863, 921, 914, 768, 731, 854, 896, 919, 980, 968, 832, 849, 839, 895, 981, 1052, 1010, 896, 878, 886, 1024, 1087, 1067, 1125, 1023, 926, 966, 1097, 1176, 1197, 1090, 1087, 1048, 1051, 1086, 1187, 1191, 1217, 1186, 1054, 1101],
+          "trend": [{ "type": "movingAverage", "window": 7, "name": "7-day average", "color": "var(--tblr-orange)" }, { "type": "linear", "color": "var(--tblr-secondary)" }]
+        }
+      ]
+    }
+  },
+  "line-end-labels": {
+    "name": "End labels",
+    "type": "line",
+    "options": {
+      "legend": false,
+      "endLabels": { "change": true }
+    },
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"],
+      "series": [
+        { "name": "Organic", "color": "var(--tblr-primary)", "values": [32, 35, 37, 41, 44, 48, 53, 58] },
+        { "name": "Referral", "color": "var(--tblr-green)", "values": [24, 23, 26, 25, 28, 27, 30, 31] },
+        { "name": "Social", "color": "var(--tblr-purple)", "values": [18, 21, 20, 19, 17, 16, 15, 13] },
+        { "name": "Email", "color": "var(--tblr-orange)", "values": [9, 10, 12, 14, 15, 17, 18, 21] }
+      ]
+    }
+  },
+  "line-live": {
+    "name": "Live data",
+    "type": "line",
+    "options": {
+      "points": "pulse",
+      "glow": true
+    },
+    "data": {
+      "labels": ["09:00", "09:15", "09:30", "09:45", "10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30", "11:45", "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30", "13:45", "14:00", "14:15", "14:30", "14:45"],
+      "series": [
+        {
+          "name": "Requests",
+          "color": "var(--tblr-green)",
+          "values": [310, 342, 335, 368, 402, 391, 420, 455, 441, 470, 498, 486, 515, 502, 478, 496, 530, 561, 548, 572, 590, 577, 604, 631]
+        }
+      ]
+    }
+  },
+  "line-annotations": {
+    "name": "Annotations",
+    "type": "line",
+    "options": {
+      "y": { "min": 100, "max": 300, "format": { "suffix": " ms" } },
+      "annotations": [{ "y": [160, 220], "label": "Target range", "color": "var(--tblr-green)" }, { "x": "Jun", "y": 262, "label": "Traffic spike", "callout": true, "color": "var(--tblr-red)" }]
+    },
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "series": [
+        { "name": "Response time", "color": "var(--tblr-primary)", "values": [182, 190, 176, 205, 231, 262, 248, 219, 198, 187, 179, 172] }
+      ]
+    }
+  },
+  "area-percent": {
+    "name": "Share of traffic",
+    "type": "area",
+    "options": {
+      "legend": { "withinHeight": true },
+      "stacked": "percent"
+    },
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+      "series": [
+        { "name": "Desktop", "color": "var(--tblr-primary)", "values": [62, 60, 57, 55, 52, 50] },
+        { "name": "Mobile", "color": "var(--tblr-green)", "values": [30, 32, 35, 37, 40, 43] },
+        { "name": "Tablet", "color": "var(--tblr-purple)", "values": [8, 8, 8, 8, 8, 7] }
+      ]
+    }
+  },
+  "bar-percent": {
+    "name": "Share by plan",
+    "type": "bar",
+    "options": {
+      "legend": { "withinHeight": true },
+      "stacked": "percent"
+    },
+    "data": {
+      "labels": ["Q1", "Q2", "Q3", "Q4"],
+      "series": [
+        { "name": "Free", "color": "var(--tblr-primary)", "values": [420, 460, 480, 510] },
+        { "name": "Pro", "color": "var(--tblr-green)", "values": [180, 230, 290, 360] },
+        { "name": "Enterprise", "color": "var(--tblr-purple)", "values": [60, 80, 120, 170] }
+      ]
+    }
+  },
+  "bar-track": {
+    "name": "Course completion",
+    "type": "bar",
+    "options": {
+      "orientation": "horizontal",
+      "track": true,
+      "valueLabels": true,
+      "y": { "max": 100, "format": { "suffix": "%" } }
+    },
+    "data": {
+      "labels": ["Onboarding", "Security", "Accessibility", "Testing", "Design"],
+      "series": [
+        { "name": "Completed", "color": "var(--tblr-primary)", "values": [92, 78, 64, 51, 37] }
+      ]
+    }
+  },
+  "bar-gradient": {
+    "name": "Gradient bars",
+    "type": "bar",
+    "options": {
+      "fill": "gradient",
+      "y": { "format": { "suffix": "k" } }
+    },
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "series": [
+        { "name": "Downloads", "color": "var(--tblr-purple)", "values": [34, 41, 38, 52, 49, 61, 58, 70, 66, 79, 84, 92] }
+      ]
+    }
+  },
+  "bar-negative": {
+    "name": "Net cash flow",
+    "type": "bar",
+    "options": {
+      "y": { "format": { "prefix": "$", "suffix": "k" } }
+    },
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "series": [
+        { "name": "Cash flow", "color": "var(--tblr-teal)", "values": [18, 12, -7, 9, 22, -14, -5, 16, 24, -9, 13, 28] }
+      ]
+    }
+  },
+  "waterfall": {
+    "name": "From revenue to profit",
+    "type": "waterfall",
+    "options": {
+      "valueLabels": true,
+      "y": { "format": { "prefix": "$", "suffix": "k" } }
+    },
+    "data": [
+      { "name": "Revenue", "value": 420, "total": true },
+      { "name": "Services", "value": 85 },
+      { "name": "Salaries", "value": -190 },
+      { "name": "Hosting", "value": -62 },
+      { "name": "Marketing", "value": -48 },
+      { "name": "Taxes", "value": -41 },
+      { "name": "Profit", "value": 164, "total": true }
+    ]
+  },
+  "donut-labels": {
+    "name": "Slice labels",
+    "type": "donut",
+    "options": {
+      "legend": false,
+      "labels": true,
+      "center": false
+    },
+    "data": [
+      { "name": "Salaries", "value": 46, "color": "var(--tblr-primary)" },
+      { "name": "Hosting", "value": 18, "color": "var(--tblr-green)" },
+      { "name": "Marketing", "value": 14, "color": "var(--tblr-orange)" },
+      { "name": "Tools", "value": 10, "color": "var(--tblr-purple)" },
+      { "name": "Office", "value": 7, "color": "var(--tblr-pink)" },
+      { "name": "Travel", "value": 5, "color": "var(--tblr-yellow)" }
+    ]
+  },
+  "pie-values": {
+    "name": "Orders by region",
+    "type": "pie",
+    "options": {
+      "legend": { "withinHeight": true },
+      "valueLabels": true
+    },
+    "data": [
+      { "name": "Europe", "value": 44, "color": "var(--tblr-primary)" },
+      { "name": "North America", "value": 29, "color": "var(--tblr-green)" },
+      { "name": "Asia", "value": 18, "color": "var(--tblr-orange)" },
+      { "name": "Other", "value": 9, "color": "var(--tblr-purple)" }
+    ]
+  },
+  "waffle": {
+    "name": "Energy mix",
+    "type": "waffle",
+    "options": {
+      "legend": { "withinHeight": true }
+    },
+    "data": [
+      { "name": "Wind", "value": 38, "color": "var(--tblr-azure)" },
+      { "name": "Solar", "value": 27, "color": "var(--tblr-yellow)" },
+      { "name": "Hydro", "value": 16, "color": "var(--tblr-teal)" },
+      { "name": "Gas", "value": 19, "color": "var(--tblr-gray-500)" }
+    ]
+  },
+  "percentage-bar": {
+    "name": "Disk usage",
+    "type": "percentage-bar",
+    "options": {
+      "legend": { "withinHeight": true },
+      "format": { "suffix": " GB" }
+    },
+    "data": [
+      { "name": "Photos", "value": 212, "color": "var(--tblr-primary)" },
+      { "name": "Videos", "value": 164, "color": "var(--tblr-purple)" },
+      { "name": "Documents", "value": 73, "color": "var(--tblr-green)" },
+      { "name": "Free", "value": 63, "color": "var(--tblr-gray-300)" }
+    ]
+  },
+  "parliament": {
+    "name": "Council seats",
+    "type": "parliament",
+    "options": {
+      "legend": { "withinHeight": true }
+    },
+    "data": [
+      { "name": "Left", "seats": 24, "color": "var(--tblr-red)" },
+      { "name": "Green", "seats": 17, "color": "var(--tblr-green)" },
+      { "name": "Center", "seats": 31, "color": "var(--tblr-yellow)" },
+      { "name": "Right", "seats": 27, "color": "var(--tblr-primary)" }
+    ]
+  },
+  "treemap-groups": {
+    "name": "Budget by department",
+    "type": "treemap",
+    "options": {
+      "legend": { "withinHeight": true },
+      "format": { "prefix": "$", "suffix": "k" }
+    },
+    "data": [
+      { "name": "Engineering", "color": "var(--tblr-primary)", "children": [{ "name": "Platform", "value": 180 }, { "name": "Mobile", "value": 120 }, { "name": "Data", "value": 95 }, { "name": "Security", "value": 60 }] },
+      { "name": "Sales", "color": "var(--tblr-green)", "children": [{ "name": "Europe", "value": 110 }, { "name": "Americas", "value": 90 }, { "name": "Asia", "value": 55 }] },
+      { "name": "Marketing", "color": "var(--tblr-purple)", "children": [{ "name": "Ads", "value": 85 }, { "name": "Events", "value": 45 }, { "name": "Content", "value": 40 }] }
+    ]
+  },
+  "gauge-goal": {
+    "name": "Sales goal",
+    "type": "gauge",
+    "options": {
+      "startAngle": -120,
+      "angle": 240,
+      "thickness": 16
+    },
+    "data": {
+      "name": "of the goal",
+      "value": 72,
+      "color": "var(--tblr-green)"
+    }
+  },
+  "radial-bar": {
+    "name": "Steps per day",
+    "type": "radial-bar",
+    "options": {
+      "legend": false,
+      "labels": true,
+      "max": 10000
+    },
+    "data": [
+      { "name": "Monday", "value": 8200, "color": "var(--tblr-primary)" },
+      { "name": "Tuesday", "value": 6400, "color": "var(--tblr-green)" },
+      { "name": "Wednesday", "value": 9700, "color": "var(--tblr-orange)" },
+      { "name": "Thursday", "value": 5300, "color": "var(--tblr-purple)" },
+      { "name": "Friday", "value": 7600, "color": "var(--tblr-pink)" }
+    ]
+  },
+  "bullet": {
+    "name": "Targets this quarter",
+    "type": "bullet",
+    "options": {
+      "legend": { "withinHeight": true },
+      "max": 100,
+      "format": { "suffix": "%" }
+    },
+    "data": [
+      { "name": "Revenue", "value": 82, "target": 90, "color": "var(--tblr-primary)" },
+      { "name": "New customers", "value": 68, "target": 60, "color": "var(--tblr-green)" },
+      { "name": "Retention", "value": 91, "target": 85, "color": "var(--tblr-purple)" },
+      { "name": "Satisfaction", "value": 74, "target": 80, "color": "var(--tblr-orange)" }
+    ]
+  },
+  "bump": {
+    "name": "Category ranking",
+    "type": "bump",
+    "data": {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"],
+      "series": [
+        { "name": "Audio", "color": "var(--tblr-primary)", "values": [52, 55, 61, 64, 70, 78, 85, 91] },
+        { "name": "Cameras", "color": "var(--tblr-green)", "values": [74, 71, 69, 72, 66, 64, 61, 58] },
+        { "name": "Gaming", "color": "var(--tblr-pink)", "values": [41, 48, 58, 67, 73, 75, 79, 82] },
+        { "name": "Laptops", "color": "var(--tblr-purple)", "values": [88, 84, 80, 77, 79, 81, 76, 73] },
+        { "name": "Phones", "color": "var(--tblr-orange)", "values": [95, 92, 90, 85, 82, 72, 69, 77] }
+      ]
+    }
+  },
+  "slope": {
+    "name": "Market share",
+    "type": "slope",
+    "options": {
+      "change": true,
+      "highlight": ["Direct", "Online"],
+      "y": { "format": { "suffix": "%" } }
+    },
+    "data": {
+      "labels": ["2024", "2026"],
+      "series": [
+        { "name": "Direct", "color": "var(--tblr-primary)", "values": [34, 41] },
+        { "name": "Partners", "color": "var(--tblr-green)", "values": [28, 22] },
+        { "name": "Retail", "color": "var(--tblr-orange)", "values": [22, 17] },
+        { "name": "Online", "color": "var(--tblr-purple)", "values": [11, 29] }
+      ]
+    }
+  },
+  "radar-circle": {
+    "name": "Skill profile",
+    "type": "radar",
+    "options": {
+      "grid": "circle",
+      "points": true,
+      "r": { "show": false }
+    },
+    "data": {
+      "labels": ["Design", "Code", "Writing", "Research", "Planning", "Testing"],
+      "series": [
+        { "name": "Score", "color": "var(--tblr-purple)", "values": [82, 68, 74, 90, 61, 55] }
+      ]
+    }
+  },
+  "sankey": {
+    "name": "Visitor journey",
+    "type": "sankey",
+    "options": {
+      "legend": false
+    },
+    "data": {
+      "nodes": [
+        { "name": "Search", "color": "var(--tblr-primary)" },
+        { "name": "Social", "color": "var(--tblr-pink)" },
+        { "name": "Email", "color": "var(--tblr-orange)" },
+        { "name": "Home", "color": "var(--tblr-azure)" },
+        { "name": "Blog", "color": "var(--tblr-purple)" },
+        { "name": "Pricing", "color": "var(--tblr-yellow)" },
+        { "name": "Left", "color": "var(--tblr-gray-400)" },
+        { "name": "Sign-up", "color": "var(--tblr-green)" }
+      ],
+      "links": [
+        { "from": "Search", "to": "Home", "value": 420 },
+        { "from": "Search", "to": "Blog", "value": 260 },
+        { "from": "Social", "to": "Blog", "value": 180 },
+        { "from": "Social", "to": "Home", "value": 90 },
+        { "from": "Email", "to": "Pricing", "value": 140 },
+        { "from": "Home", "to": "Pricing", "value": 290 },
+        { "from": "Home", "to": "Left", "value": 220 },
+        { "from": "Blog", "to": "Pricing", "value": 170 },
+        { "from": "Blog", "to": "Left", "value": 270 },
+        { "from": "Pricing", "to": "Sign-up", "value": 360 },
+        { "from": "Pricing", "to": "Left", "value": 240 }
+      ]
+    }
+  },
+  "histogram": {
+    "name": "Delivery time",
+    "type": "histogram",
+    "options": {
+      "bins": 16,
+      "name": "Orders"
+    },
+    "data": [24.2, 30.1, 30.9, 28.7, 30.3, 27.0, 38.0, 41.8, 22.2, 33.1, 20.9, 22.5, 29.3, 27.4, 7.1, 14.5, 23.1, 26.8, 16.5, 20.2, 33.6, 21.3, 27.0, 16.0, 12.2, 27.0, 24.8, 17.9, 30.3, 24.5, 35.3, 23.0, 28.7, 23.7, 40.0, 21.8, 28.9, 23.7, 25.0, 47.7, 14.3, 14.9, 43.3, 29.4, 20.0, 30.8, 16.6, 49.4, 23.5, 50.7, 25.9, 27.5, 43.0, 34.5, 30.0, 43.3, 41.0, 18.3, 27.2, 38.4, 33.4, 20.4, 34.7, 26.6, 26.5, 30.1, 56.1, 26.3, 12.6, 40.7, 47.7, 18.1, 32.2, 42.4, 29.9, 24.7, 30.3, 35.2, 30.5, 28.0, 55.3, 27.2, 21.1, 48.1, 28.9, 36.0, 17.1, 37.2, 20.8, 29.6, 28.2, 26.3, 29.6, 20.2, 40.7, 19.2, 19.1, 24.8, 18.8, 25.6, 23.4, 31.4, 22.5, 25.0, 14.0, 14.7, 46.5, 25.0, 17.8, 22.3, 33.6, 27.6, 38.6, 11.6, 23.8, 27.6, 23.2, 34.4, 38.6, 18.2, 21.2, 47.2, 55.5, 22.4, 27.8, 24.3, 12.7, 14.4, 51.5, 20.1, 36.4, 33.9, 23.1, 21.8, 41.9, 23.2, 30.9, 20.5, 16.3, 24.1, 37.3, 19.9, 18.6, 31.0, 33.1, 34.5, 29.8, 19.1, 35.6, 35.4, 36.0, 18.7, 36.2, 23.2, 28.2, 39.7, 49.5, 30.0, 43.8, 26.2, 21.6, 26.3, 15.5, 36.8, 13.3, 16.4, 22.9, 23.4, 30.2, 29.9, 37.4, 29.7, 26.5, 18.9, 32.8, 24.6, 23.7, 26.4, 15.5, 11.2, 21.3, 32.6, 23.1, 22.8, 40.6, 33.1, 34.9, 24.7, 23.0, 22.8, 22.8, 15.6, 23.3, 36.2, 25.5, 62.1, 25.8, 36.0, 47.0, 22.0, 43.8, 29.6, 43.3, 49.2, 18.8, 22.4, 42.4, 25.0, 26.2, 13.5, 15.6, 42.6, 25.9, 36.4, 28.3, 16.8, 22.5, 34.9, 20.1, 20.9, 37.6, 29.2, 35.1, 21.9, 25.4, 17.8, 65.2, 49.3, 49.0, 26.1, 34.4, 63.7, 15.4, 28.0, 32.8, 20.7, 22.0, 36.3, 28.2, 16.1]
+  },
+  "histogram-pyramid": {
+    "name": "Age groups",
+    "type": "histogram",
+    "options": {
+      "orientation": "horizontal",
+      "legend": { "withinHeight": true }
+    },
+    "data": [
+      {
+        "name": "Men",
+        "color": "var(--tblr-primary)",
+        "values": [{ "from": 0, "to": 10, "value": 48 }, { "from": 10, "to": 20, "value": 52 }, { "from": 20, "to": 30, "value": 61 }, { "from": 30, "to": 40, "value": 70 }, { "from": 40, "to": 50, "value": 66 }, { "from": 50, "to": 60, "value": 58 }, { "from": 60, "to": 70, "value": 47 }, { "from": 70, "to": 80, "value": 31 }, { "from": 80, "to": 90, "value": 14 }]
+      },
+      {
+        "name": "Women",
+        "color": "var(--tblr-pink)",
+        "values": [{ "from": 0, "to": 10, "value": 46 }, { "from": 10, "to": 20, "value": 50 }, { "from": 20, "to": 30, "value": 60 }, { "from": 30, "to": 40, "value": 71 }, { "from": 40, "to": 50, "value": 68 }, { "from": 50, "to": 60, "value": 61 }, { "from": 60, "to": 70, "value": 52 }, { "from": 70, "to": 80, "value": 39 }, { "from": 80, "to": 90, "value": 23 }]
+      }
+    ]
+  },
+  "boxplot": {
+    "name": "Response time by region",
+    "type": "boxplot",
+    "options": {
+      "y": { "format": { "suffix": " ms" } }
+    },
+    "data": [
+      { "name": "Europe", "values": [96, 107, 108, 109, 110, 110, 111, 115, 115, 116, 116, 117, 120, 121, 121, 122, 123, 123, 131, 132, 133, 134, 137, 151, 205] },
+      { "name": "America", "values": [109, 117, 122, 128, 129, 131, 135, 136, 137, 143, 146, 146, 146, 152, 155, 156, 156, 158, 160, 161, 162, 162, 170, 180, 250] },
+      { "name": "Asia", "values": [126, 143, 149, 158, 161, 168, 173, 174, 174, 178, 185, 194, 195, 198, 199, 201, 211, 216, 220, 221, 225, 229, 230, 234, 90] },
+      { "name": "Africa", "values": [152, 170, 177, 181, 184, 190, 191, 193, 193, 193, 197, 198, 200, 201, 205, 212, 219, 219, 225, 228, 239, 261, 263, 279, 330] }
+    ]
+  },
+  "scatter-quadrants": {
+    "name": "Effort and impact",
+    "type": "scatter",
+    "options": {
+      "pointLabels": true,
+      "x": { "min": 0, "max": 100 },
+      "y": { "min": 0, "max": 100 },
+      "quadrants": { "x": 50, "y": 50, "labels": { "left": "Less effort", "right": "More effort", "top": "More impact", "bottom": "Less impact" } }
+    },
+    "data": {
+      "series": [
+        { "name": "Ideas", "color": "var(--tblr-primary)", "points": [{ "x": 22, "y": 84, "label": "Search" }, { "x": 34, "y": 62, "label": "Dark mode" }, { "x": 18, "y": 41, "label": "Exports" }, { "x": 86, "y": 90, "label": "Mobile app" }, { "x": 66, "y": 71, "label": "Reports" }, { "x": 58, "y": 24, "label": "Themes" }, { "x": 80, "y": 38, "label": "Widgets" }, { "x": 12, "y": 64, "label": "Shortcuts" }] }
+      ]
+    }
+  },
+  "scatter-trend": {
+    "name": "Ad spend and sales",
+    "type": "scatter",
+    "options": {
+      "x": { "format": { "prefix": "$", "suffix": "k" } },
+      "y": { "format": { "prefix": "$", "suffix": "k" } }
+    },
+    "data": {
+      "series": [
+        { "name": "Campaigns", "color": "var(--tblr-green)", "points": [{ "x": 57.1, "y": 104.8 }, { "x": 10.9, "y": 38.3 }, { "x": 44.4, "y": 58.3 }, { "x": 48.4, "y": 81.8 }, { "x": 55.2, "y": 88.9 }, { "x": 32.3, "y": 54.0 }, { "x": 5.5, "y": 31.8 }, { "x": 43.1, "y": 68.7 }, { "x": 13.3, "y": 36.2 }, { "x": 30.3, "y": 73.7 }, { "x": 48.1, "y": 69.2 }, { "x": 26.5, "y": 45.0 }, { "x": 13.8, "y": 24.3 }, { "x": 31.5, "y": 64.5 }, { "x": 35.0, "y": 66.8 }, { "x": 10.8, "y": 39.5 }, { "x": 9.0, "y": 24.9 }, { "x": 28.2, "y": 48.9 }, { "x": 59.4, "y": 97.7 }, { "x": 12.3, "y": 32.4 }, { "x": 30.4, "y": 61.1 }, { "x": 34.6, "y": 57.1 }, { "x": 47.6, "y": 78.4 }, { "x": 21.2, "y": 28.9 }, { "x": 20.4, "y": 42.7 }, { "x": 19.3, "y": 49.0 }, { "x": 29.2, "y": 57.1 }, { "x": 20.5, "y": 49.7 }, { "x": 54.9, "y": 87.9 }, { "x": 18.8, "y": 44.5 }, { "x": 18.5, "y": 28.3 }, { "x": 10.5, "y": 29.0 }, { "x": 30.5, "y": 57.0 }, { "x": 53.6, "y": 85.2 }, { "x": 17.7, "y": 31.9 }, { "x": 53.2, "y": 87.3 }, { "x": 17.8, "y": 51.8 }, { "x": 50.5, "y": 84.9 }, { "x": 15.7, "y": 47.2 }, { "x": 14.8, "y": 41.4 }], "trend": "linear" }
+      ]
+    }
+  },
+  "heatmap-hours": {
+    "name": "Busiest hours",
+    "type": "heatmap",
+    "options": {
+      "scale": true
+    },
+    "data": {
+      "labels": ["6:00", "7:00", "8:00", "9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"],
+      "series": [
+        { "name": "Mon", "values": [14, 17, 25, 42, 63, 69, 59, 44, 25, 20, 19, 26, 40, 51, 44, 23, 18, 5] },
+        { "name": "Tue", "values": [5, 18, 31, 46, 56, 69, 58, 42, 28, 15, 21, 32, 47, 49, 46, 24, 15, 10] },
+        { "name": "Wed", "values": [7, 21, 26, 43, 60, 64, 60, 45, 29, 21, 14, 28, 49, 53, 46, 29, 9, 7] },
+        { "name": "Thu", "values": [8, 19, 31, 44, 54, 66, 56, 47, 26, 16, 20, 33, 45, 55, 42, 25, 9, 2] },
+        { "name": "Fri", "values": [13, 15, 31, 42, 63, 69, 59, 49, 27, 17, 19, 28, 42, 56, 42, 24, 10, 8] },
+        { "name": "Sat", "values": [7, 3, 5, 5, 8, 23, 31, 35, 47, 43, 37, 51, 55, 61, 56, 32, 19, 6] },
+        { "name": "Sun", "values": [7, 2, 10, 6, 8, 22, 34, 37, 44, 42, 37, 44, 56, 61, 47, 34, 10, 8] }
+      ]
+    }
+  },
+  "heatmap-correlation": {
+    "name": "Correlation",
+    "type": "heatmap",
+    "options": {
+      "colors": "diverging",
+      "min": -1,
+      "max": 1,
+      "valueLabels": true,
+      "legend": false
+    },
+    "data": {
+      "labels": ["Price", "Rating", "Stock", "Returns", "Sales"],
+      "series": [
+        { "name": "Price", "values": [1, 0.34, -0.12, -0.28, -0.46] },
+        { "name": "Rating", "values": [0.34, 1, 0.08, -0.71, 0.62] },
+        { "name": "Stock", "values": [-0.12, 0.08, 1, 0.15, 0.21] },
+        { "name": "Returns", "values": [-0.28, -0.71, 0.15, 1, -0.53] },
+        { "name": "Sales", "values": [-0.46, 0.62, 0.21, -0.53, 1] }
+      ]
+    }
+  },
+  "calendar": {
+    "name": "Contributions in 2026",
+    "type": "calendar",
+    "options": {
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "weekStart": 1,
+      "scale": true
+    },
+    "style": { "--tc-heat-color": "var(--tblr-green)", "min-width": "48rem" },
+    "data": {
+      "series": [
+        {
+          "name": "Contributions",
+          "color": "var(--tblr-green)",
+          "values": [
+            { "date": "2026-01-01", "value": 8 },
+            { "date": "2026-01-02", "value": 8 },
+            { "date": "2026-01-05", "value": 4 },
+            { "date": "2026-01-06", "value": 8 },
+            { "date": "2026-01-07", "value": 3 },
+            { "date": "2026-01-08", "value": 4 },
+            { "date": "2026-01-09", "value": 4 },
+            { "date": "2026-01-12", "value": 6 },
+            { "date": "2026-01-13", "value": 3 },
+            { "date": "2026-01-14", "value": 4 },
+            { "date": "2026-01-15", "value": 7 },
+            { "date": "2026-01-16", "value": 11 },
+            { "date": "2026-01-17", "value": 1 },
+            { "date": "2026-01-19", "value": 8 },
+            { "date": "2026-01-20", "value": 10 },
+            { "date": "2026-01-21", "value": 8 },
+            { "date": "2026-01-22", "value": 8 },
+            { "date": "2026-01-23", "value": 5 },
+            { "date": "2026-01-24", "value": 1 },
+            { "date": "2026-01-26", "value": 8 },
+            { "date": "2026-01-27", "value": 11 },
+            { "date": "2026-01-28", "value": 8 },
+            { "date": "2026-01-29", "value": 11 },
+            { "date": "2026-01-30", "value": 9 },
+            { "date": "2026-01-31", "value": 1 },
+            { "date": "2026-02-02", "value": 11 },
+            { "date": "2026-02-03", "value": 8 },
+            { "date": "2026-02-04", "value": 2 },
+            { "date": "2026-02-05", "value": 13 },
+            { "date": "2026-02-06", "value": 11 },
+            { "date": "2026-02-07", "value": 3 },
+            { "date": "2026-02-08", "value": 3 },
+            { "date": "2026-02-09", "value": 7 },
+            { "date": "2026-02-10", "value": 8 },
+            { "date": "2026-02-11", "value": 6 },
+            { "date": "2026-02-12", "value": 11 },
+            { "date": "2026-02-13", "value": 7 },
+            { "date": "2026-02-14", "value": 4 },
+            { "date": "2026-02-16", "value": 10 },
+            { "date": "2026-02-17", "value": 12 },
+            { "date": "2026-02-18", "value": 9 },
+            { "date": "2026-02-19", "value": 7 },
+            { "date": "2026-02-20", "value": 5 },
+            { "date": "2026-02-21", "value": 2 },
+            { "date": "2026-02-22", "value": 2 },
+            { "date": "2026-02-23", "value": 13 },
+            { "date": "2026-02-24", "value": 7 },
+            { "date": "2026-02-25", "value": 13 },
+            { "date": "2026-02-26", "value": 10 },
+            { "date": "2026-02-27", "value": 11 },
+            { "date": "2026-02-28", "value": 1 },
+            { "date": "2026-03-02", "value": 8 },
+            { "date": "2026-03-03", "value": 12 },
+            { "date": "2026-03-04", "value": 8 },
+            { "date": "2026-03-05", "value": 9 },
+            { "date": "2026-03-06", "value": 9 },
+            { "date": "2026-03-07", "value": 1 },
+            { "date": "2026-03-08", "value": 3 },
+            { "date": "2026-03-09", "value": 6 },
+            { "date": "2026-03-10", "value": 9 },
+            { "date": "2026-03-11", "value": 7 },
+            { "date": "2026-03-12", "value": 8 },
+            { "date": "2026-03-13", "value": 6 },
+            { "date": "2026-03-16", "value": 4 },
+            { "date": "2026-03-17", "value": 12 },
+            { "date": "2026-03-18", "value": 4 },
+            { "date": "2026-03-19", "value": 6 },
+            { "date": "2026-03-20", "value": 9 },
+            { "date": "2026-03-22", "value": 3 },
+            { "date": "2026-03-23", "value": 7 },
+            { "date": "2026-03-24", "value": 3 },
+            { "date": "2026-03-25", "value": 11 },
+            { "date": "2026-03-26", "value": 7 },
+            { "date": "2026-03-27", "value": 16 },
+            { "date": "2026-03-30", "value": 8 },
+            { "date": "2026-03-31", "value": 4 },
+            { "date": "2026-04-01", "value": 9 },
+            { "date": "2026-04-02", "value": 11 },
+            { "date": "2026-04-03", "value": 12 },
+            { "date": "2026-04-04", "value": 1 },
+            { "date": "2026-04-05", "value": 1 },
+            { "date": "2026-04-06", "value": 11 },
+            { "date": "2026-04-07", "value": 11 },
+            { "date": "2026-04-08", "value": 6 },
+            { "date": "2026-04-09", "value": 5 },
+            { "date": "2026-04-10", "value": 4 },
+            { "date": "2026-04-11", "value": 1 },
+            { "date": "2026-04-12", "value": 1 },
+            { "date": "2026-04-13", "value": 9 },
+            { "date": "2026-04-14", "value": 10 },
+            { "date": "2026-04-15", "value": 3 },
+            { "date": "2026-04-16", "value": 8 },
+            { "date": "2026-04-17", "value": 7 },
+            { "date": "2026-04-19", "value": 1 },
+            { "date": "2026-04-20", "value": 10 },
+            { "date": "2026-04-21", "value": 6 },
+            { "date": "2026-04-22", "value": 6 },
+            { "date": "2026-04-23", "value": 5 },
+            { "date": "2026-04-24", "value": 7 },
+            { "date": "2026-04-26", "value": 1 },
+            { "date": "2026-04-27", "value": 2 },
+            { "date": "2026-04-28", "value": 3 },
+            { "date": "2026-04-29", "value": 6 },
+            { "date": "2026-04-30", "value": 9 },
+            { "date": "2026-05-01", "value": 3 },
+            { "date": "2026-05-02", "value": 1 },
+            { "date": "2026-05-03", "value": 2 },
+            { "date": "2026-05-04", "value": 4 },
+            { "date": "2026-05-05", "value": 5 },
+            { "date": "2026-05-06", "value": 6 },
+            { "date": "2026-05-07", "value": 1 },
+            { "date": "2026-05-09", "value": 1 },
+            { "date": "2026-05-11", "value": 4 },
+            { "date": "2026-05-12", "value": 5 },
+            { "date": "2026-05-13", "value": 2 },
+            { "date": "2026-05-14", "value": 1 },
+            { "date": "2026-05-15", "value": 1 },
+            { "date": "2026-05-16", "value": 2 },
+            { "date": "2026-05-18", "value": 6 },
+            { "date": "2026-05-19", "value": 3 },
+            { "date": "2026-05-20", "value": 1 },
+            { "date": "2026-05-21", "value": 4 },
+            { "date": "2026-05-22", "value": 3 },
+            { "date": "2026-05-25", "value": 3 },
+            { "date": "2026-05-26", "value": 4 },
+            { "date": "2026-05-27", "value": 3 },
+            { "date": "2026-05-28", "value": 3 },
+            { "date": "2026-05-31", "value": 1 },
+            { "date": "2026-06-01", "value": 4 },
+            { "date": "2026-06-06", "value": 1 },
+            { "date": "2026-06-07", "value": 2 },
+            { "date": "2026-06-08", "value": 2 },
+            { "date": "2026-06-09", "value": 3 },
+            { "date": "2026-06-10", "value": 6 },
+            { "date": "2026-06-12", "value": 2 },
+            { "date": "2026-06-14", "value": 2 },
+            { "date": "2026-06-17", "value": 3 },
+            { "date": "2026-06-19", "value": 3 },
+            { "date": "2026-06-20", "value": 1 },
+            { "date": "2026-06-21", "value": 1 },
+            { "date": "2026-06-22", "value": 5 },
+            { "date": "2026-06-23", "value": 3 },
+            { "date": "2026-06-24", "value": 2 },
+            { "date": "2026-06-26", "value": 5 },
+            { "date": "2026-06-29", "value": 6 },
+            { "date": "2026-07-01", "value": 4 },
+            { "date": "2026-07-03", "value": 2 },
+            { "date": "2026-07-06", "value": 3 },
+            { "date": "2026-07-07", "value": 8 },
+            { "date": "2026-07-08", "value": 4 },
+            { "date": "2026-07-09", "value": 2 },
+            { "date": "2026-07-10", "value": 3 },
+            { "date": "2026-07-11", "value": 3 },
+            { "date": "2026-07-12", "value": 3 },
+            { "date": "2026-07-13", "value": 1 },
+            { "date": "2026-07-15", "value": 8 },
+            { "date": "2026-07-16", "value": 1 },
+            { "date": "2026-07-17", "value": 4 },
+            { "date": "2026-07-18", "value": 2 },
+            { "date": "2026-07-20", "value": 1 },
+            { "date": "2026-07-22", "value": 6 },
+            { "date": "2026-07-23", "value": 2 },
+            { "date": "2026-07-24", "value": 5 },
+            { "date": "2026-07-26", "value": 2 },
+            { "date": "2026-07-28", "value": 2 },
+            { "date": "2026-07-30", "value": 2 },
+            { "date": "2026-07-31", "value": 5 },
+            { "date": "2026-08-03", "value": 5 },
+            { "date": "2026-08-04", "value": 2 },
+            { "date": "2026-08-05", "value": 5 },
+            { "date": "2026-08-06", "value": 4 },
+            { "date": "2026-08-07", "value": 6 },
+            { "date": "2026-08-09", "value": 1 },
+            { "date": "2026-08-10", "value": 4 },
+            { "date": "2026-08-11", "value": 8 },
+            { "date": "2026-08-12", "value": 5 },
+            { "date": "2026-08-13", "value": 1 },
+            { "date": "2026-08-15", "value": 1 },
+            { "date": "2026-08-17", "value": 2 },
+            { "date": "2026-08-18", "value": 3 },
+            { "date": "2026-08-19", "value": 7 },
+            { "date": "2026-08-21", "value": 5 },
+            { "date": "2026-08-23", "value": 3 },
+            { "date": "2026-08-25", "value": 6 },
+            { "date": "2026-08-26", "value": 4 },
+            { "date": "2026-08-27", "value": 5 },
+            { "date": "2026-08-28", "value": 6 },
+            { "date": "2026-08-29", "value": 3 },
+            { "date": "2026-08-30", "value": 1 },
+            { "date": "2026-08-31", "value": 7 },
+            { "date": "2026-09-01", "value": 1 },
+            { "date": "2026-09-02", "value": 7 },
+            { "date": "2026-09-03", "value": 2 },
+            { "date": "2026-09-04", "value": 5 },
+            { "date": "2026-09-05", "value": 1 },
+            { "date": "2026-09-06", "value": 3 },
+            { "date": "2026-09-07", "value": 9 },
+            { "date": "2026-09-08", "value": 7 },
+            { "date": "2026-09-09", "value": 8 },
+            { "date": "2026-09-10", "value": 5 },
+            { "date": "2026-09-11", "value": 6 },
+            { "date": "2026-09-12", "value": 1 },
+            { "date": "2026-09-13", "value": 2 },
+            { "date": "2026-09-14", "value": 6 },
+            { "date": "2026-09-15", "value": 4 },
+            { "date": "2026-09-16", "value": 3 },
+            { "date": "2026-09-17", "value": 14 },
+            { "date": "2026-09-18", "value": 1 },
+            { "date": "2026-09-19", "value": 1 },
+            { "date": "2026-09-21", "value": 6 },
+            { "date": "2026-09-22", "value": 4 },
+            { "date": "2026-09-23", "value": 9 },
+            { "date": "2026-09-24", "value": 7 },
+            { "date": "2026-09-25", "value": 4 },
+            { "date": "2026-09-28", "value": 8 },
+            { "date": "2026-09-29", "value": 13 },
+            { "date": "2026-09-30", "value": 12 },
+            { "date": "2026-10-01", "value": 10 },
+            { "date": "2026-10-02", "value": 7 },
+            { "date": "2026-10-03", "value": 1 },
+            { "date": "2026-10-04", "value": 1 },
+            { "date": "2026-10-05", "value": 12 },
+            { "date": "2026-10-06", "value": 8 },
+            { "date": "2026-10-07", "value": 8 },
+            { "date": "2026-10-08", "value": 4 },
+            { "date": "2026-10-09", "value": 8 },
+            { "date": "2026-10-10", "value": 1 },
+            { "date": "2026-10-12", "value": 5 },
+            { "date": "2026-10-13", "value": 8 },
+            { "date": "2026-10-14", "value": 9 },
+            { "date": "2026-10-15", "value": 6 },
+            { "date": "2026-10-16", "value": 10 },
+            { "date": "2026-10-18", "value": 1 },
+            { "date": "2026-10-19", "value": 12 },
+            { "date": "2026-10-20", "value": 7 },
+            { "date": "2026-10-21", "value": 8 },
+            { "date": "2026-10-22", "value": 7 },
+            { "date": "2026-10-23", "value": 7 },
+            { "date": "2026-10-24", "value": 1 },
+            { "date": "2026-10-26", "value": 9 },
+            { "date": "2026-10-27", "value": 4 },
+            { "date": "2026-10-28", "value": 6 },
+            { "date": "2026-10-29", "value": 10 },
+            { "date": "2026-10-30", "value": 3 },
+            { "date": "2026-10-31", "value": 2 },
+            { "date": "2026-11-01", "value": 3 },
+            { "date": "2026-11-02", "value": 11 },
+            { "date": "2026-11-03", "value": 10 },
+            { "date": "2026-11-04", "value": 8 },
+            { "date": "2026-11-05", "value": 7 },
+            { "date": "2026-11-06", "value": 14 },
+            { "date": "2026-11-08", "value": 1 },
+            { "date": "2026-11-09", "value": 9 },
+            { "date": "2026-11-10", "value": 6 },
+            { "date": "2026-11-11", "value": 4 },
+            { "date": "2026-11-12", "value": 9 },
+            { "date": "2026-11-13", "value": 8 },
+            { "date": "2026-11-16", "value": 5 },
+            { "date": "2026-11-17", "value": 7 },
+            { "date": "2026-11-18", "value": 9 },
+            { "date": "2026-11-19", "value": 10 },
+            { "date": "2026-11-20", "value": 4 },
+            { "date": "2026-11-21", "value": 1 },
+            { "date": "2026-11-23", "value": 2 },
+            { "date": "2026-11-24", "value": 9 },
+            { "date": "2026-11-25", "value": 6 },
+            { "date": "2026-11-26", "value": 6 },
+            { "date": "2026-11-27", "value": 1 },
+            { "date": "2026-11-28", "value": 1 },
+            { "date": "2026-11-29", "value": 1 },
+            { "date": "2026-11-30", "value": 9 },
+            { "date": "2026-12-01", "value": 5 },
+            { "date": "2026-12-02", "value": 11 },
+            { "date": "2026-12-03", "value": 8 },
+            { "date": "2026-12-04", "value": 5 },
+            { "date": "2026-12-05", "value": 1 },
+            { "date": "2026-12-06", "value": 1 },
+            { "date": "2026-12-07", "value": 5 },
+            { "date": "2026-12-08", "value": 10 },
+            { "date": "2026-12-09", "value": 8 },
+            { "date": "2026-12-10", "value": 8 },
+            { "date": "2026-12-11", "value": 9 },
+            { "date": "2026-12-12", "value": 4 },
+            { "date": "2026-12-13", "value": 1 },
+            { "date": "2026-12-14", "value": 4 },
+            { "date": "2026-12-15", "value": 7 },
+            { "date": "2026-12-16", "value": 5 },
+            { "date": "2026-12-18", "value": 11 },
+            { "date": "2026-12-19", "value": 1 },
+            { "date": "2026-12-21", "value": 4 },
+            { "date": "2026-12-22", "value": 6 },
+            { "date": "2026-12-23", "value": 4 },
+            { "date": "2026-12-24", "value": 4 },
+            { "date": "2026-12-25", "value": 6 },
+            { "date": "2026-12-26", "value": 2 },
+            { "date": "2026-12-27", "value": 2 },
+            { "date": "2026-12-28", "value": 5 },
+            { "date": "2026-12-29", "value": 6 }
+          ]
+        }
+      ]
+    }
+  },
+  "candlestick": {
+    "name": "Stock price",
+    "type": "candlestick",
+    "options": {
+      "x": { "type": "time" },
+      "y": { "format": { "prefix": "$" } },
+      "crosshair": { "value": true }
+    },
+    "data": [
+      { "x": "2026-03-02", "open": 148.0, "high": 149.14, "low": 147.84, "close": 148.44 },
+      { "x": "2026-03-03", "open": 148.44, "high": 149.24, "low": 146.62, "close": 146.78 },
+      { "x": "2026-03-04", "open": 146.78, "high": 148.32, "low": 140.84, "close": 141.56 },
+      { "x": "2026-03-05", "open": 141.56, "high": 143.36, "low": 141.28, "close": 142.0 },
+      { "x": "2026-03-06", "open": 142.0, "high": 148.21, "low": 140.46, "close": 146.57 },
+      { "x": "2026-03-09", "open": 146.57, "high": 148.99, "low": 144.65, "close": 145.45 },
+      { "x": "2026-03-10", "open": 145.45, "high": 146.53, "low": 142.21, "close": 142.54 },
+      { "x": "2026-03-11", "open": 142.54, "high": 142.96, "low": 140.18, "close": 142.17 },
+      { "x": "2026-03-12", "open": 142.17, "high": 145.24, "low": 140.39, "close": 144.82 },
+      { "x": "2026-03-13", "open": 144.82, "high": 146.63, "low": 143.08, "close": 145.27 },
+      { "x": "2026-03-16", "open": 145.27, "high": 148.36, "low": 144.21, "close": 146.72 },
+      { "x": "2026-03-17", "open": 146.72, "high": 149.02, "low": 145.45, "close": 148.67 },
+      { "x": "2026-03-18", "open": 148.67, "high": 149.82, "low": 144.43, "close": 145.4 },
+      { "x": "2026-03-19", "open": 145.4, "high": 146.62, "low": 144.65, "close": 146.56 },
+      { "x": "2026-03-20", "open": 146.56, "high": 147.21, "low": 143.53, "close": 146.6 },
+      { "x": "2026-03-23", "open": 146.6, "high": 146.67, "low": 144.41, "close": 145.86 },
+      { "x": "2026-03-24", "open": 145.86, "high": 146.17, "low": 143.32, "close": 144.84 },
+      { "x": "2026-03-25", "open": 144.84, "high": 146.72, "low": 140.83, "close": 142.16 },
+      { "x": "2026-03-26", "open": 142.16, "high": 143.09, "low": 141.87, "close": 142.25 },
+      { "x": "2026-03-27", "open": 142.25, "high": 143.43, "low": 141.6, "close": 141.66 },
+      { "x": "2026-03-30", "open": 141.66, "high": 142.87, "low": 140.66, "close": 140.78 },
+      { "x": "2026-03-31", "open": 140.78, "high": 143.55, "low": 140.61, "close": 143.18 },
+      { "x": "2026-04-01", "open": 143.18, "high": 145.07, "low": 142.52, "close": 143.88 },
+      { "x": "2026-04-02", "open": 143.88, "high": 145.03, "low": 143.47, "close": 143.56 },
+      { "x": "2026-04-03", "open": 143.56, "high": 146.02, "low": 140.48, "close": 145.85 },
+      { "x": "2026-04-06", "open": 145.85, "high": 146.01, "low": 144.09, "close": 144.5 },
+      { "x": "2026-04-07", "open": 144.5, "high": 144.67, "low": 141.83, "close": 142.49 },
+      { "x": "2026-04-08", "open": 142.49, "high": 146.07, "low": 141.52, "close": 143.73 },
+      { "x": "2026-04-09", "open": 143.73, "high": 144.59, "low": 141.64, "close": 142.0 },
+      { "x": "2026-04-10", "open": 142.0, "high": 145.08, "low": 140.45, "close": 144.81 },
+      { "x": "2026-04-13", "open": 144.81, "high": 145.4, "low": 140.25, "close": 141.58 },
+      { "x": "2026-04-14", "open": 141.58, "high": 143.16, "low": 139.39, "close": 141.13 },
+      { "x": "2026-04-15", "open": 141.13, "high": 146.62, "low": 139.12, "close": 145.07 },
+      { "x": "2026-04-16", "open": 145.07, "high": 146.5, "low": 145.04, "close": 145.24 },
+      { "x": "2026-04-17", "open": 145.24, "high": 148.47, "low": 145.15, "close": 148.43 },
+      { "x": "2026-04-20", "open": 148.43, "high": 149.55, "low": 148.39, "close": 148.51 },
+      { "x": "2026-04-21", "open": 148.51, "high": 152.52, "low": 148.33, "close": 151.16 },
+      { "x": "2026-04-22", "open": 151.16, "high": 152.61, "low": 147.19, "close": 149.13 },
+      { "x": "2026-04-23", "open": 149.13, "high": 154.4, "low": 148.78, "close": 154.12 },
+      { "x": "2026-04-24", "open": 154.12, "high": 159.73, "low": 153.97, "close": 157.23 },
+      { "x": "2026-04-27", "open": 157.23, "high": 158.13, "low": 154.68, "close": 156.28 },
+      { "x": "2026-04-28", "open": 156.28, "high": 157.15, "low": 154.47, "close": 157.13 },
+      { "x": "2026-04-29", "open": 157.13, "high": 157.13, "low": 155.84, "close": 156.44 },
+      { "x": "2026-04-30", "open": 156.44, "high": 158.82, "low": 156.25, "close": 158.08 }
+    ]
+  },
+  "sparkline-line": {
+    "name": "Visits",
+    "type": "sparkline",
+    "options": {
+      "variant": "line",
+      "point": "pulse"
+    },
+    "style": { "--tc-color-1": "var(--tblr-primary)" },
+    "data": [12, 15, 13, 18, 17, 22, 20, 26, 24, 29, 31, 34]
+  },
+  "sparkline-area": {
+    "name": "Revenue",
+    "type": "sparkline",
+    "options": {
+      "variant": "area"
+    },
+    "style": { "--tc-color-1": "var(--tblr-green)" },
+    "data": [20, 24, 22, 27, 31, 29, 35, 33, 38, 42, 40, 47]
+  },
+  "sparkline-bar": {
+    "name": "Orders",
+    "type": "sparkline",
+    "options": {
+      "variant": "bar"
+    },
+    "style": { "--tc-color-1": "var(--tblr-purple)" },
+    "data": [8, 12, 9, 14, 11, 16, 13, 18, 15, 12, 17, 21]
+  },
+  "sparkline-tristate": {
+    "name": "Daily result",
+    "type": "sparkline",
+    "options": {
+      "variant": "tristate"
+    },
+    "style": { "--tc-color-1": "var(--tblr-teal)" },
+    "data": [1, 1, -1, 1, 0, 1, 1, -1, -1, 1, 1, 1]
+  },
+  "bar-download": {
+    "name": "Download menu",
+    "type": "bar",
+    "options": {
+      "download": true
+    },
+    "data": {
+      "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      "series": [
+        { "name": "Signups", "color": "var(--tblr-azure)", "values": [24, 31, 28, 42, 39, 18, 14] }
       ]
     }
   }

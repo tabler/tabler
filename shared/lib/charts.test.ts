@@ -24,6 +24,8 @@ describe('getChart', () => {
 
   it('has one label per value', () => {
     for (const id of Object.keys(charts)) {
+      // The values of a calendar carry their own dates.
+      if (getChart(id).type === 'calendar') continue
       const data = getChart(id).data as { labels?: unknown[]; series?: { values?: unknown[] }[] }
       for (const series of data.series ?? []) {
         if (series.values) expect(series.values.length, id).toBeLessThanOrEqual(data.labels?.length ?? 0)
