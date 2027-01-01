@@ -4,4 +4,4 @@
 "@tabler/docs": patch
 ---
 
-Updated `Accordion` to use only native `<details>` and `<summary>`. Removed `.accordion-header` and `.accordion-collapse`.
+Updated `Accordion` to native `<details>` and `<summary class="accordion-header">`. Removed `.accordion-button` and `.accordion-collapse`.

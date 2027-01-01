@@ -39,6 +39,9 @@ describe('components that inherit the theme', () => {
     ['.stepper', '--tblr-stepper-active-color', 'var(--tblr-theme-contrast, var(--tblr-primary-fg))'],
     ['.shape', 'background-color', 'var(--tblr-theme-bg-subtle, var(--tblr-primary-lt))'],
     ['.shape', 'color', 'var(--tblr-theme-fg, var(--tblr-primary-text))'],
+    ['.accordion-item[open]', 'border-color', 'var(--tblr-theme-border, var(--tblr-accordion-border-color))'],
+    ['.accordion-item[open] > .accordion-header', 'color', 'var(--tblr-theme-fg, var(--tblr-accordion-active-color, var(--tblr-accordion-btn-color)))'],
+    ['.accordion-item[open] > .accordion-header', 'background-color', 'var(--tblr-theme-bg-subtle, var(--tblr-accordion-active-bg, var(--tblr-accordion-btn-bg)))'],
     ['.card-gradient', '--tblr-card-gradient', 'var(--tblr-theme-base, var(--tblr-primary)), var(--tblr-theme-base, var(--tblr-primary))'],
   ])('%s reads the theme in %s', (selector, prop, value) => {
     expect(valueOf(selector, prop)).toBe(value)

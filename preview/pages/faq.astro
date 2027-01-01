@@ -17,7 +17,7 @@ const categories = faq as { name: string; questions: { question: string }[] }[]
       <div class="space-y-4">
         {categories.map((category, ci) => <div>
           <h2 class="mb-3">{ci + 1}. {category.name}</h2>
-          <Accordion id={`faq-${ci + 1}`} tabs>
+          <Accordion id={`faq-${ci + 1}`} gap>
             {category.questions.map((question, qi) => <AccordionItem id={`faq-${ci + 1}-${qi + 1}`} group={`faq-${ci + 1}`} title={question.question} open={qi === 0}>
               <div>
                 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Accusantium alias dignissimos dolorum ea est eveniet, excepturi illum in iste iure maiores nemo recusandae rerum saepe sed, sunt totam! Explicabo, ipsa?</p>
