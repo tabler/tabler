@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use '../tokens' as *;
 
 // Accordion
@@ -7,45 +8,72 @@ $accordion-padding-y: 1rem !default;
 $accordion-padding-x: 1.25rem !default;
 $accordion-border-width: var(--border-width) !default;
 $accordion-border-radius: var(--border-radius) !default;
-$accordion-inner-border-radius: subtract($accordion-border-radius, $accordion-border-width) !default;
-$accordion-btn-toggle-width: $icon-size !default;
+$accordion-gap: 0.75rem !default;
+$accordion-bg: transparent !default;
 
-$accordion-body-padding-y: $accordion-padding-y !default;
-$accordion-body-padding-x: $accordion-padding-x !default;
+$accordion-transition-property: color, background-color, border-radius, outline-color !default;
+$accordion-transition-duration: 0.15s !default;
+$accordion-transition-timing: ease-in-out !default;
+$accordion-panel-transition-property: content-visibility, block-size !default;
+$accordion-panel-transition-duration: 0.35s !default;
+$accordion-panel-transition-timing: ease !default;
 
-$accordion-button-padding-y: $accordion-padding-y !default;
-$accordion-button-font-size: $font-size-base !default;
-$accordion-button-line-height: 1.25rem !default;
-$accordion-button-bg: transparent !default;
-$accordion-button-active-color: inherit !default;
+$accordion-btn-font-size: $font-size-base !default;
+$accordion-btn-line-height: 1.25rem !default;
+$accordion-btn-bg: transparent !default;
 $accordion-btn-gap: 0.75rem !default;
-$accordion-tabs-gap: 0.75rem !default;
+$accordion-btn-icon-width: $icon-size !default;
+$accordion-btn-icon-transform: rotate(-180deg) !default;
+$accordion-btn-icon-transition: transform $transition-time !default;
+
+$accordion-padding-y-sm: 0.5rem !default;
+$accordion-padding-x-sm: 0.75rem !default;
+$accordion-btn-line-height-sm: 1rem !default;
+$accordion-btn-icon-width-sm: 1rem !default;
+$accordion-border-radius-sm: var(--border-radius-sm) !default;
+$accordion-font-size-sm: $font-size-sm !default;
 // scss-docs-end accordion-variables
 
 // stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 
 // scss-docs-start accordion-css-vars
+// `--accordion-btn-toggle-width` is the 1.x name, read until 3.0.
+// The `--accordion-active-*` tokens are empty until they are set: the open item
+// then looks like a closed one. A theme, set here or inherited, wins over them.
 $accordion-tokens: () !default;
 $accordion-tokens: defaults(
   (
+    --accordion-padding-x: $accordion-padding-x,
+    --accordion-padding-y: $accordion-padding-y,
     --accordion-color: var(--body-color),
+    --accordion-bg: $accordion-bg,
+    --accordion-transition-property: $accordion-transition-property,
+    --accordion-transition-duration: $accordion-transition-duration,
+    --accordion-transition-timing: $accordion-transition-timing,
+    --accordion-panel-transition-property: $accordion-panel-transition-property,
+    --accordion-panel-transition-duration: $accordion-panel-transition-duration,
+    --accordion-panel-transition-timing: $accordion-panel-transition-timing,
     --accordion-border-color: var(--border-color),
-    --accordion-border-radius: $accordion-border-radius,
-    --accordion-inner-border-radius: $accordion-inner-border-radius,
-    --accordion-padding-x: $accordion-body-padding-x,
-    --accordion-gap: 0,
-    --accordion-active-color: $accordion-button-active-color,
+    --accordion-border-width: $accordion-border-width,
+    --accordion-border-radius: var(--accordion-radius, $accordion-border-radius),
+    --accordion-inner-border-radius: calc(var(--accordion-border-radius) - var(--accordion-border-width)),
+    --accordion-gap: $accordion-gap,
+    --accordion-font-size: $accordion-btn-font-size,
     --accordion-btn-color: var(--accordion-color),
-    --accordion-btn-bg: $accordion-button-bg,
-    --accordion-btn-toggle-width: $accordion-btn-toggle-width,
+    --accordion-btn-bg: $accordion-btn-bg,
     --accordion-btn-padding-x: var(--accordion-padding-x),
-    --accordion-btn-padding-y: $accordion-button-padding-y,
-    --accordion-btn-font-size: $accordion-button-font-size,
+    --accordion-btn-padding-y: var(--accordion-padding-y),
+    --accordion-btn-font-size: var(--accordion-font-size),
     --accordion-btn-font-weight: var(--font-weight-medium),
-    --accordion-btn-line-height: $accordion-button-line-height,
-    --accordion-body-padding-x: var(--accordion-padding-x),
-    --accordion-body-padding-y: $accordion-body-padding-y,
+    --accordion-btn-line-height: $accordion-btn-line-height,
     --accordion-btn-gap: $accordion-btn-gap,
+    --accordion-btn-icon-width: var(--accordion-btn-toggle-width, $accordion-btn-icon-width),
+    --accordion-btn-icon-transform: $accordion-btn-icon-transform,
+    --accordion-btn-icon-transition: $accordion-btn-icon-transition,
+    --accordion-active-color: initial,
+    --accordion-active-bg: initial,
+    --accordion-body-padding-x: var(--accordion-padding-x),
+    --accordion-body-padding-y: var(--accordion-padding-y),
   ),
   $accordion-tokens
 );
@@ -56,32 +84,32 @@ $accordion-tokens: defaults(
 @layer components {
   .accordion {
     @include tokens($accordion-tokens);
-    display: flex;
-    flex-direction: column;
-    gap: var(--accordion-gap);
   }
 
-  // The item is a `<details>` element and the button is its `<summary>`.
+  // The item is a `<details>` element and the header is its `<summary>`.
   .accordion-item {
+    position: relative;
     color: var(--accordion-color);
-    border: var(--border-width) solid var(--accordion-border-color);
+    background-color: var(--accordion-bg);
+    border: var(--accordion-border-width) solid var(--accordion-border-color);
 
     &:first-of-type {
       @include border-top-radius(var(--accordion-border-radius));
 
-      > .accordion-button {
+      > .accordion-header {
         @include border-top-radius(var(--accordion-inner-border-radius));
       }
     }
 
+    // The items share one border line.
     &:not(:first-of-type) {
-      border-top: 0;
+      margin-block-start: calc(-1 * var(--accordion-border-width));
     }
 
     &:last-of-type {
       @include border-bottom-radius(var(--accordion-border-radius));
 
-      &:not([open]) > .accordion-button {
+      &:not([open]) > .accordion-header {
         @include border-bottom-radius(var(--accordion-inner-border-radius));
       }
     }
@@ -89,11 +117,16 @@ $accordion-tokens: defaults(
     &::details-content {
       block-size: 0;
       overflow-y: clip;
-      @include transition($transition-accordion-details);
+      @include transition-tokens(var(--accordion-panel-transition-property), var(--accordion-panel-transition-duration), var(--accordion-panel-transition-timing));
+      transition-behavior: allow-discrete;
     }
 
-    &[open]::details-content {
-      block-size: auto;
+    &[open] {
+      border-color: var(--theme-border, var(--accordion-border-color));
+
+      &::details-content {
+        block-size: auto;
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -101,7 +134,7 @@ $accordion-tokens: defaults(
     }
   }
 
-  .accordion-button {
+  .accordion-header {
     position: relative;
     display: flex;
     gap: var(--accordion-btn-gap);
@@ -116,7 +149,8 @@ $accordion-tokens: defaults(
     list-style: none;
     cursor: pointer;
     background-color: var(--accordion-btn-bg);
-    @include focus-ring-transition(transform $transition-time);
+    outline-color: transparent;
+    @include transition-tokens(var(--accordion-transition-property), var(--accordion-transition-duration), var(--accordion-transition-timing));
     overflow-anchor: none;
 
     &::-webkit-details-marker {
@@ -124,7 +158,8 @@ $accordion-tokens: defaults(
     }
 
     .accordion-item[open] > & {
-      color: var(--accordion-active-color);
+      color: var(--theme-fg, var(--accordion-active-color, var(--accordion-btn-color)));
+      background-color: var(--theme-bg-subtle, var(--accordion-active-bg, var(--accordion-btn-bg)));
     }
 
     &:hover {
@@ -140,21 +175,35 @@ $accordion-tokens: defaults(
 
   .accordion-button-icon {
     color: var(--secondary);
+
+    .accordion-item[open] > .accordion-header & {
+      color: var(--theme-fg, var(--accordion-active-color, var(--accordion-btn-color)));
+    }
   }
 
+  // `.accordion-button-toggle` is the 1.x name, an alias until 3.0. The class
+  // goes on the icon itself, as in Bootstrap 6, or on an element around it.
+  .accordion-icon,
   .accordion-button-toggle {
     display: flex;
-    width: var(--accordion-btn-toggle-width);
-    height: var(--accordion-btn-toggle-width);
+    flex-shrink: 0;
+    width: var(--accordion-btn-icon-width);
+    height: var(--accordion-btn-icon-width);
     margin-inline-start: auto;
     margin-inline-end: 0;
     line-height: 1;
     color: var(--secondary);
-    @include transition(transform $transition-time);
+    @include transition(var(--accordion-btn-icon-transition));
 
-    .accordion-item[open] > .accordion-button & {
-      color: var(--accordion-active-color);
-      transform: rotate(-180deg);
+    // `.icon` sets its own size, so it is pointed at the token of the accordion.
+    &.icon,
+    .icon {
+      --icon-size: var(--accordion-btn-icon-width);
+    }
+
+    .accordion-item[open] > .accordion-header & {
+      color: var(--theme-fg, var(--accordion-active-color, var(--accordion-btn-color)));
+      transform: var(--accordion-btn-icon-transform);
     }
   }
 
@@ -162,18 +211,26 @@ $accordion-tokens: defaults(
   // toggle instead of hiding an svg path works with every icon source — inline
   // svg, a sprite `<use>`, an icon font (#2606).
   .accordion-button-toggle-plus {
-    .accordion-item[open] > .accordion-button & {
-      transform: rotate(45deg);
-    }
+    --accordion-btn-icon-transform: rotate(45deg);
   }
 
   .accordion-body {
     padding: 0 var(--accordion-body-padding-x) var(--accordion-body-padding-y);
+    font-size: var(--accordion-font-size);
     color: var(--secondary);
 
     > :last-child {
       margin-bottom: 0;
     }
+  }
+
+  .accordion-sm {
+    --accordion-padding-x: #{$accordion-padding-x-sm};
+    --accordion-padding-y: #{$accordion-padding-y-sm};
+    --accordion-border-radius: #{$accordion-border-radius-sm};
+    --accordion-font-size: #{$accordion-font-size-sm};
+    --accordion-btn-line-height: #{$accordion-btn-line-height-sm};
+    --accordion-btn-icon-width: #{$accordion-btn-icon-width-sm};
   }
 
   .accordion-flush {
@@ -189,25 +246,60 @@ $accordion-tokens: defaults(
         border-bottom: 0;
       }
 
-      > .accordion-button {
+      > .accordion-header {
         @include border-radius(0);
       }
     }
   }
 
+  // `.accordion-tabs` is the 1.x name, an alias until 3.0.
+  .accordion-gap,
   .accordion-tabs {
-    --accordion-gap: #{$accordion-tabs-gap};
+    display: flex;
+    flex-direction: column;
+    gap: var(--accordion-gap);
 
     > .accordion-item {
-      border: var(--border-width) solid var(--accordion-border-color);
+      margin-block-start: 0;
       @include border-radius(var(--accordion-border-radius));
+
+      > .accordion-header {
+        @include border-top-radius(var(--accordion-inner-border-radius));
+      }
+
+      &:not([open]) > .accordion-header {
+        @include border-radius(var(--accordion-inner-border-radius));
+      }
     }
   }
 
   .accordion-inverted {
+    .accordion-icon,
     .accordion-button-toggle {
       order: -1;
       margin-inline-start: 0;
+    }
+  }
+
+  // The tinted header of a theme needs space between it and the text. A style
+  // query, because the theme can come from any element around the accordion.
+  @container style(--theme-bg-subtle) {
+    .accordion-body {
+      padding-top: var(--accordion-body-padding-y);
+    }
+
+    // The colored border stays above the one of the next item.
+    .accordion-item[open] {
+      z-index: 1;
+    }
+  }
+
+  // The query reads the parent, so an item with its own theme is listed here.
+  $accordion-theme-selectors: theme-class-selectors();
+
+  @if list.length($accordion-theme-selectors) > 0 {
+    .accordion-item:is(#{$accordion-theme-selectors})[open] {
+      z-index: 1;
     }
   }
 }
