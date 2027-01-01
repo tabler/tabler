@@ -210,7 +210,7 @@ Height is line-height + 2 × padding-y + 2px border.
 | Card actions gutter | 8px |
 | Dialog | 24px; footer 12px vertical; header height 56px |
 | Alert | 12px / 16px, gap 16px |
-| Accordion | 16px / 20px |
+| Accordion | 16px / 20px, `accordion-sm` 8px / 12px |
 | Menu item | 8px / 12px; menu min-width 176px; menu padding-y 4px |
 | Nav link | 8px / 12px |
 | Table cell | 12px / 12px; header row 8px vertical; `table-sm` 4px |

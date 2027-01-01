@@ -40,6 +40,7 @@ sits in an exempt file.
 | `dark:` prefix | `PREFIX` regex in the block below (the leading `["' .]` keeps SCSS pseudo-classes and property values out) | none — colour mode is attribute-driven (`[data-bs-theme='dark']`), so there are no dark utilities. **The other variant prefixes are correct** — `.md\:col-6`, `.print\:d-none`, `.hover\:link-opacity-50` and `.hover\:shadow-sm` are the 2.0 spelling, not a violation |
 | Modal names (removed with no alias, `v2.mdc`) | `\.modal(-[a-z-]+)?\b`, `--modal-`, `\$modal-`, `data-bs-(toggle|dismiss)="modal"`, `\.bs\.modal\b`, `\bModal\b` as a class or import | `.dialog*`, `--dialog-*`, `$dialog-*`, `"dialog"`, `.bs.dialog`, `Dialog`. The native `showModal()`, `:modal` and the `modal` option are not hits |
 | Offcanvas names (removed with no alias, `v2.mdc`) | `\.offcanvas(-[a-z-]+)?\b`, `:offcanvas\b`, `--offcanvas-`, `\$offcanvas-`, `data-bs-(toggle|dismiss)="offcanvas"`, `\.bs\.offcanvas\b`, `\bOffcanvas\b` as a class or import | `.drawer*`, `.lg:drawer`, `--drawer-*`, `$drawer-*`, `"drawer"`, `.bs.drawer`, `Drawer` |
+| Accordion names (removed with no alias, `v2.mdc`) | `\.accordion-(button|collapse)\b` followed by nothing (`.accordion-button-icon` and `.accordion-button-toggle*` stay) | `.accordion-header` on the `<summary>`, `.accordion-body` right after it |
 | Dropdown classes | `\.drop(down(-[a-z-]+)?|up|end|start)\b`, `data-bs-toggle="dropdown"`, `\.bs\.dropdown\b`, `\bDropdown\b` as a class or import in `core/js/` | the reverse rule: the Menu takes the v6 names in 2.0, so use `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `.menu-toggle`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `.bs.menu`, `Menu` |
 | Button composition | `\.btn-(styled|ghost)\b` (`.btn-solid`, `.btn-outline`, `.btn-subtle` and `.btn-text` with a `.theme-*` class are adopted — not a hit; `.btn-ghost` is removed in 2.0) | `.btn-primary`, `.btn-outline-primary`, `.btn-text.theme-*` |
 | Badge composition | `\.badge-subtle\b` | `.badge.bg-*`, Tabler badge variants |
@@ -49,8 +50,8 @@ sits in an exempt file.
 | Text colours (removed with no alias, `v2.mdc`) | `\btext-(bg-|opacity-|reset|body|white|black|muted|primary|secondary|success|info|warning|danger|light|dark)` and the palette names (`text-red`, `text-gray-500`) | the reverse rule: `.fg-{color}`, `.fg-contrast-{color}`, `.fg-emphasis-{color}`, `.fg-opacity-*`, `.fg-reset`. `.text-*` stays for alignment, wrapping, case, decoration and truncation |
 | Type utilities | `\.fs-(xs|sm|md|lg|[2-6]?xl)\b`, `\.lh-md\b`, `\.text-(xs|sm|md|lg)\b` | `.fs-1`…`.fs-6`, `.lh-base` |
 | Sizing utilities | `\.max-[wh]-`, `\.underline-` | `.mw-*`, `.mh-*`, `.link-underline-*` |
-| Form classes | `\.form-range-input\b`, `\.form-field\b`, `\.check\b` on an input, `\.accordion-icon\b` | `.form-range`, Tabler form layout, `.form-check-input`, accordion as today |
-| Removed-in-v6 classes we keep | additions that *delete* `.form-select`, `.accordion-button`, `.alert-dismissible`, `.lead`, `.display-*` from `core/scss` | keep them, at least as aliases |
+| Form classes | `\.form-range-input\b`, `\.form-field\b`, `\.check\b` on an input | `.form-range`, Tabler form layout, `.form-check-input` |
+| Removed-in-v6 classes we keep | additions that *delete* `.form-select`, `.alert-dismissible`, `.lead`, `.display-*` from `core/scss` | keep them, at least as aliases |
 
 Copy-ready form of the patterns (extended regex, run over added lines only):
 
@@ -64,7 +65,7 @@ git diff v2-dev...HEAD | grep '^+' | grep -En \
   -e '\.bs\.(menu|chips|otpInput|strength|range|datepicker)\b' \
   -e '(^|["'"'"' .`])text-(bg-|opacity-|reset|body|white|black|muted|primary|secondary|success|info|warning|danger|light|dark|blue|azure|indigo|purple|pink|red|orange|yellow|lime|green|teal|cyan|gray-)' -e '\.bg-[1-4]\b' -e '\.bg-(subtle|muted)-' \
   -e '\.fs-(xs|sm|md|lg|[2-6]?xl)\b' -e '\.lh-md\b' -e '\.max-[wh]-' -e '\.underline-' \
-  -e '\.form-range-input\b' -e '\.form-field\b' -e '\.accordion-icon\b'
+  -e '\.form-range-input\b' -e '\.form-field\b'
 ```
 
 Verified 2026-09-06. Breakpoints were dropped from the first pattern 2026-09-10 when the responsive

@@ -24,6 +24,26 @@ const valueOf = (selector, prop) => {
   return value
 }
 
+describe('the accordion', () => {
+  // The theme list is long, so the selector is matched by its start.
+  const themed = (start, prop) => {
+    let value
+    root.walkRules((rule) => {
+      if (!rule.selector.includes(`${start}:is(.theme-`)) return
+      rule.walkDecls(prop, (decl) => {
+        value = decl.value
+      })
+    })
+    return value
+  }
+
+  it.each(['.accordion', '.accordion-item'])('%s takes the theme from a class on itself', (selector) => {
+    expect(themed(selector, '--tblr-accordion-active-color')).toBe('var(--tblr-theme-fg)')
+    expect(themed(selector, '--tblr-accordion-active-bg')).toBe('var(--tblr-theme-bg-subtle)')
+    expect(themed(selector, '--tblr-accordion-active-border-color')).toBe('var(--tblr-theme-border)')
+  })
+})
+
 describe('components that inherit the theme', () => {
   it.each([
     ['.alert', '--tblr-alert-variant-color', 'var(--tblr-theme-base, var(--tblr-body-color))'],
