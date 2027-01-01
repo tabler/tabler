@@ -78,10 +78,20 @@ describe('list group items', () => {
   it('read the theme into the variant tokens and share the rule of the color classes', () => {
     const props = Object.fromEntries(themed.flatMap((rule) => rule.nodes.filter((node) => node.type === 'decl').map((node) => [node.prop, node.value])))
     expect(props['--tblr-list-group-variant']).toBe('var(--tblr-theme-base)')
+    expect(props['--tblr-list-group-variant-text']).toBe('var(--tblr-theme-fg)')
     expect(props['--tblr-list-group-variant-lt']).toBe('var(--tblr-theme-bg-subtle)')
     expect(props['--tblr-list-group-variant-fg']).toBe('var(--tblr-theme-contrast)')
     expect(props['--tblr-list-group-bg']).toBe('var(--tblr-list-group-variant-lt)')
     expect(themed.some((rule) => rule.selectors.includes('.list-group-item-primary'))).toBe(true)
+  })
+
+  // A token that only the color classes set leaves the themed item without that color.
+  it('set the same variant tokens as the color classes', () => {
+    const variantTokens = (rules) => [...new Set(rules.flatMap((rule) => rule.nodes.filter((node) => /^--tblr-list-group-variant/.test(node.prop ?? '')).map((node) => node.prop)))].sort()
+    const colored = []
+    root.walkRules('.list-group-item-primary', (rule) => colored.push(rule))
+    expect(variantTokens(colored).length).toBeGreaterThan(0)
+    expect(variantTokens(themed)).toEqual(variantTokens(colored))
   })
 })
 
