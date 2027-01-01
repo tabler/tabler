@@ -252,6 +252,12 @@ describe('.theme-subtle', () => {
     expect(decls).toMatchObject({ color: 'var(--tblr-fg)', 'background-color': 'var(--tblr-theme-bg-subtle)' })
   })
 
+  it('sits in the helpers layer, so a color utility on the same element wins', () => {
+    const layers = []
+    root.walkRules('.theme-subtle', (rule) => layers.push(rule.parent.params))
+    expect(layers).toEqual(['helpers'])
+  })
+
   it('takes the place of the -lt classes, which are gone', () => {
     const selectors = []
     root.walkRules((rule) => selectors.push(...rule.selectors))

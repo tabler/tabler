@@ -615,7 +615,7 @@ Decided:
 13. `data-bs-*` is never dropped: it is part of the compatibility surface (decided 2026-12-30).
     `data-tblr-*` stays as the alias that wins when an element has both.
 14. `.badge-outline` is removed in 2.0, not aliased (#3011, decided 2026-09-08). It duplicated the
-    soft `.badge.bg-{color}-lt` variant without a role of its own, and `AGENTS.md`
+    soft badge variant (`.bg-{color}-lt` in 1.x) without a role of its own, and `AGENTS.md`
     already forbade it. This is a deliberate exception to "every 1.x class stays": upgrade-guide
     line, no replacement class — markup moves to the soft badge, `.badge.theme-{color}.theme-subtle`
     since decision 35.
@@ -698,7 +698,8 @@ Decided:
 27. Colour tokens follow v6 by name (decided 2026-12-30). The role tokens `--{role}-base`, `-bg`,
     `-bg-muted`, `-bg-subtle`, `-border`, `-contrast`, `-fg`, `-fg-emphasis` and `-focus-ring` are
     the authored names; `--primary`, `--primary-text-emphasis` and `--primary-border-subtle` are
-    aliases for one major; `-rgb` goes with phase 2 and `-lt` with the `-lt` variants. The full
+    aliases for one major; `-rgb` goes with phase 2 and `-lt` when the role tokens
+    replace it (decision 35). The full
     `025`…`975` palette is emitted, computed with the upstream `color-mix()` formula from Tabler's
     base colours (step `500` is today's `--blue`), with the hues `amber`, `brown`, `pewter` and
     `violet` added as tokens. The roles `accent` (Tabler's indigo by default) and `inverse` (a dark
@@ -755,6 +756,10 @@ Decided:
     utility), `.stepper-subtle` and `.banner-subtle`. This is a deliberate exception to "every 1.x
     class stays". The `--{color}-lt` custom properties stay for now: `--theme-bg-subtle` points at
     them, and they go with the role tokens of decision 27.
+    `.theme-subtle` is a deviation from the reference version on purpose: it is in the `helpers`
+    layer, not in `utilities`, so a `.bg-*` or `.fg-*` class on the same element wins, as it did over
+    the tint in 1.x. It also keeps its text color in `--fg`, mixed a little further than `--theme-fg`
+    for contrast on the tint.
 
 Open:
 

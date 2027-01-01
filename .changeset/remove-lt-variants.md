@@ -4,4 +4,4 @@
 "@tabler/docs": patch
 ---
 
-Removed the `-lt` classes such as `.bg-{color}-lt` and `.banner-lt`; use `.theme-{color}` with `.theme-subtle` instead.
+Removed the `-lt` color classes; use `.theme-{color}` with `.theme-subtle`, `.stepper-subtle` or `.banner-subtle` instead.

@@ -30,8 +30,12 @@ classnames:
     - class: avatar-list-stacked
       desc: Overlaps the avatars in the list
   color:
+    - class: theme-{color}
+      desc: Sets the color for theme-subtle, for example theme-azure
+    - class: theme-subtle
+      desc: Soft tint of the theme color, with a matching text color
     - class: bg-{color}
-      desc: Any base color for an avatar with initials, for example theme-azure theme-subtle
+      desc: Solid background in any base color, with fg-contrast-{color} for the initials
   size:
     - class: avatar-{size}
       desc: From avatar-xxs to avatar-2xl, and avatar-list-{size} sizes a whole list
@@ -99,7 +103,7 @@ An [icon](/ui/components/icon) inside the avatar works as a placeholder, or for 
 
 ## Avatar initials color
 
-Set the background with a `bg-*` class from the [color palette](/ui/base/colors). It's most useful with initials.
+Add a [theme class](/ui/base/theme-classes) with `.theme-subtle` for a soft background and a matching text color. It's most useful with initials.
 
 <Example centered>
   <AvatarList>
