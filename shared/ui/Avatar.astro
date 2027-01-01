@@ -1,4 +1,5 @@
 ---
+import { themeSubtle } from '@shared/lib/theme-class'
 import { assetRoot } from '@shared/lib/assets'
 import type { Person } from '@shared/lib/people'
 import Icon from './Icon.astro'
@@ -50,7 +51,7 @@ if (person) {
 const El = linkProp ? 'a' : 'span'
 const linkAttrs = linkProp ? { href: hrefProp ?? '#' } : {}
 
-const classes = ['avatar', size && `avatar-${size}`, loading && 'placeholder', className, shape && `avatar-${shape}`, color && `bg-${color}-lt`]
+const classes = ['avatar', size && `avatar-${size}`, loading && 'placeholder', className, shape && `avatar-${shape}`, color && themeSubtle(color)]
 ---
 
 <El {...linkAttrs} class:list={classes} style={src ? `background-image: url(${base}/${src})` : undefined} {...rest}

@@ -29,13 +29,17 @@ A navbar inside another navbar now follows its own `navbar-expand` class. Before
 
 | Removed | Use instead |
 | --- | --- |
-| `.badge-outline` | A soft `.badge` with a `.bg-{color}-lt` fill, for example `<span class="badge bg-secondary-lt">`. It duplicated the soft variant without a role of its own. |
+| `.badge-outline` | A soft `.badge` with a theme class and `.theme-subtle`, for example `<span class="badge theme-secondary theme-subtle">`. It duplicated the soft variant without a role of its own. |
 | `.btn-ghost` | A plain `.btn`, or `.btn.btn-action` for a button with only an icon. |
 | `.btn-ghost-{color}` | `.btn-text` with a `.theme-{color}` class, for example `<button class="btn btn-text theme-danger">`. |
+| `.bg-{color}-lt` | `.theme-{color}` with `.theme-subtle` on the same element. `.bg-dark-lt` and `.bg-muted-lt` become `.theme-secondary .theme-subtle`, and `.bg-white-lt` becomes `.bg-white .bg-opacity-10 .fg-white`. |
+| `.stepper-{color}-lt` | `.theme-{color}` with `.stepper-subtle` on the `.stepper`. |
+| `.steps-{color}-lt` | No replacement on `.steps`, which is deprecated. Move to `.stepper .theme-{color} .stepper-subtle`. |
+| `.banner-lt` | `.banner-subtle` |
 
 ```diff
 - <span class="badge badge-outline text-secondary">Label</span>
-+ <span class="badge bg-secondary-lt">Label</span>
++ <span class="badge theme-secondary theme-subtle">Label</span>
 ```
 
 ### Toggle buttons

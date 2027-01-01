@@ -1,4 +1,5 @@
 ---
+import { themeSubtle } from '@shared/lib/theme-class'
 import Icon from './Icon.astro'
 
 /** core/scss/ui/_badges.scss `.badge-{size}` modifier classes */
@@ -9,7 +10,7 @@ interface Props {
   text?: string
   color?: string
   size?: BadgeSize | undefined
-  /** -lt soft colour variant */
+  /** soft colour variant: `theme-{color} theme-subtle` */
   light?: boolean
   /** badge-pill */
   pill?: boolean
@@ -33,7 +34,7 @@ const { text, color, size, light, pill, notification, blink, class: className, i
 
 const Element = href ? 'a' : 'span'
 
-const classes = ['badge', size && `badge-${size}`, color && (light ? `bg-${color}-lt` : `bg-${color} fg-contrast-${color}`), pill && 'badge-pill', notification && 'badge-notification', iconOnly && 'badge-icononly', blink && 'badge-blink', className]
+const classes = ['badge', size && `badge-${size}`, color && (light ? themeSubtle(color) : `bg-${color} fg-contrast-${color}`), pill && 'badge-pill', notification && 'badge-notification', iconOnly && 'badge-icononly', blink && 'badge-blink', className]
 ---
 
 <Element class:list={classes} href={href} {...rest}>{icon && <Icon name={icon} />}{text ?? <slot />}{iconEnd && <Icon name={iconEnd} />}</Element>

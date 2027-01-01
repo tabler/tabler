@@ -28,6 +28,10 @@ classnames:
   color:
     - class: bg-{color}
       desc: Any base color, for example bg-green or bg-red
+    - class: theme-{color}
+      desc: Sets the color for theme-subtle, for example theme-azure
+    - class: theme-subtle
+      desc: Soft tint of the theme color, with a matching text color
   size:
     - class: badge-sm
       desc: Small size
@@ -75,9 +79,9 @@ A badge scales with the heading it sits in, from `<h1>` to `<h6>`, so it can mar
 
 ## Light versions of badges
 
-The `-lt` classes give a badge a light tint instead of a solid fill.
+A [theme class](/ui/base/theme-classes) with `.theme-subtle` gives a badge a light tint instead of a solid fill.
 
-For example you can use the `bg-blue-lt` class to create a light blue badge. The class also sets the text color, so the label stays readable on the tint.
+For example, `theme-blue theme-subtle` makes a light blue badge. `.theme-subtle` also sets the text color, so the label stays readable on the tint.
 
 <Example centered>
 <BadgeList>{colors.map(([key, val]) => <Badge color={key} text={val.title} light />)}</BadgeList>
@@ -131,18 +135,18 @@ Put the badge classes on an `<a>` element to make the badge a link.
 
 <Example centered>
 <BadgeList>
-  <a href="#" class="badge bg-blue-lt">Blue</a>
-  <a href="#" class="badge bg-azure-lt">Azure</a>
-  <a href="#" class="badge bg-indigo-lt">Indigo</a>
-  <a href="#" class="badge bg-purple-lt">Purple</a>
-  <a href="#" class="badge bg-pink-lt">Pink</a>
-  <a href="#" class="badge bg-red-lt">Red</a>
-  <a href="#" class="badge bg-orange-lt">Orange</a>
-  <a href="#" class="badge bg-yellow-lt">Yellow</a>
-  <a href="#" class="badge bg-lime-lt">Lime</a>
-  <a href="#" class="badge bg-green-lt">Green</a>
-  <a href="#" class="badge bg-teal-lt">Teal</a>
-  <a href="#" class="badge bg-cyan-lt">Cyan</a>
+  <a href="#" class="badge theme-blue theme-subtle">Blue</a>
+  <a href="#" class="badge theme-azure theme-subtle">Azure</a>
+  <a href="#" class="badge theme-indigo theme-subtle">Indigo</a>
+  <a href="#" class="badge theme-purple theme-subtle">Purple</a>
+  <a href="#" class="badge theme-pink theme-subtle">Pink</a>
+  <a href="#" class="badge theme-red theme-subtle">Red</a>
+  <a href="#" class="badge theme-orange theme-subtle">Orange</a>
+  <a href="#" class="badge theme-yellow theme-subtle">Yellow</a>
+  <a href="#" class="badge theme-lime theme-subtle">Lime</a>
+  <a href="#" class="badge theme-green theme-subtle">Green</a>
+  <a href="#" class="badge theme-teal theme-subtle">Teal</a>
+  <a href="#" class="badge theme-cyan theme-subtle">Cyan</a>
 </BadgeList>
 </Example>
 

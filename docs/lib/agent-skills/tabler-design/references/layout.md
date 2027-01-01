@@ -12,7 +12,7 @@ Each recipe below is the content of `.page-wrapper`: a page header and a page bo
 - Only the primary button has an icon. A plain `btn` next to it is text only.
 - At most two buttons with a text. Further actions go in a menu under a `btn btn-icon` with an `aria-label`, placed first in the `.btn-list`.
 - Several facts under the title (client, date, amount) are a `ul.list-inline.list-inline-dots.fg-secondary.mt-1.mb-0`. One sentence of description stays a `div.fg-secondary.mt-1`.
-- The status of the thing the page is about is a `badge bg-*-lt ms-2` inside the `h1.page-title`, right after the name.
+- The status of the thing the page is about is a `badge theme-* theme-subtle ms-2` inside the `h1.page-title`, right after the name.
 - A detail page has a breadcrumb above the title, in a `div.mb-1` before the row. Top-level pages have none: the navigation shows where the user is. Do not put a breadcrumb in the actions column, and do not use a "back" link instead.
 - The breadcrumb lists only the parents of the page, starting at the section in the navigation: no "Home", no app name, no item for the current page, which is the title under it. At most three items. It is a `nav aria-label="Breadcrumb"` with an `ol.breadcrumb.breadcrumb-muted` and the default "/" divider: no `breadcrumb-arrows`, `breadcrumb-dots` or `breadcrumb-bullets`.
 
@@ -193,7 +193,7 @@ Demo: `${site.previewUrl}/tables.html`
             <tr>
               <td class="text-nowrap"><a href="#" class="fg-reset">INV-001401</a></td>
               <td class="fg-secondary">Design Works</td>
-              <td><span class="badge bg-success-lt">Paid</span></td>
+              <td><span class="badge theme-success theme-subtle">Paid</span></td>
               <td class="text-end">$887</td>
               <td><a href="#" class="btn btn-sm">View</a></td>
             </tr>

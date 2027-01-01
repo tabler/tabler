@@ -112,3 +112,16 @@ describe('tables', () => {
     expect(props['border-color']).toBe('var(--tblr-table-border-color)')
   })
 })
+
+describe('.stepper-subtle', () => {
+  it('takes the color of a theme class and of a stepper color class', () => {
+    const declsOf = (selector) => {
+      const decls = {}
+      postcss.parse(css).walkRules(selector, (rule) => rule.walkDecls((decl) => (decls[decl.prop] = decl.value)))
+      return decls
+    }
+    expect(declsOf('.stepper')['--tblr-stepper-variant-color']).toBe('var(--tblr-theme-base, var(--tblr-primary))')
+    expect(declsOf('.stepper-green')['--tblr-stepper-variant-color']).toBe('var(--tblr-green)')
+    expect(declsOf('.stepper-subtle')['--tblr-stepper-active-bg']).toContain('var(--tblr-stepper-variant-color) 10%')
+  })
+})

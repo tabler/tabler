@@ -11,10 +11,6 @@
   @return if(sass(has-text-shade($color)): var(--#{$color}-text); else: var(--#{$color}));
 }
 
-@function lt-text-color($color) {
-  @return if(sass(has-text-shade($color)): light-dark(mix-color-css($black, var(--#{$color}-text), $text-lt-shade-percentage), mix-color-css($white, var(--#{$color}-text), $text-lt-tint-percentage)); else: var(--#{$color}));
-}
-
 // The text colors that are not a theme color or a gray
 $fg-colors: (
   'body': var(--body-color),
@@ -40,12 +36,6 @@ $fg-opacity-levels: (10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100);
   {
     .bg-#{'' + $color} {
       background-color: color-transparent(var(--#{$color}), calc(var(--bg-opacity, 1) * 100%));
-    }
-
-    .bg-#{'' + $color}-lt {
-      --fg: #{lt-text-color($color)};
-      color: var(--fg);
-      background-color: color-transparent(var(--#{$color}-lt), calc(var(--bg-opacity, 1) * 100%));
     }
 
     .border-#{'' + $color} {

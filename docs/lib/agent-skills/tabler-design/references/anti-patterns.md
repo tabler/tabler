@@ -47,9 +47,9 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `py-*` or `my-*` on `.page`, `.page-wrapper`, `.page-header`, `.page-body` | the page classes set these distances | remove it |
 | a `.table` inside `.card-body` | the table gets double padding and does not reach the card edge | `.table.card-table` in `.table-responsive`, directly in `.card` |
 | a title written as `<h3 class="mb-3">` at the top of a card | card titles have their own class and spacing | `.card-header > .card-title`, or `.card-title` first in the body |
-| an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge bg-*-lt` with the text; an empty badge is right only on an icon in a navbar `nav-link` and for presence on an avatar |
+| an empty `.badge.bg-*` used as a status dot in a table, a list or a card | a badge is a label, and it has the wrong size for a dot | `badge theme-* theme-subtle` with the text; an empty badge is right only on an icon in a navbar `nav-link` and for presence on an avatar |
 | a badge for the change next to a KPI value | it reads as a second value | coloured text with an icon: `fg-success d-inline-flex align-items-center lh-1` |
-| a solid `bg-*` with `fg-white` as the icon of a KPI tile | four loud squares compete with the numbers | `bg-*-lt avatar avatar-square` |
+| a solid `bg-*` with `fg-white` as the icon of a KPI tile | four loud squares compete with the numbers | `theme-* theme-subtle avatar avatar-square` |
 | the number written into the label of a tile ("132 Sales") | label and value cannot be scanned apart | `subheader` and `h3 m-0` |
 | six KPI cards in a row with the value shrunk to `h2` | the numbers lose their weight | at most four per row; two rows of three |
 | "82.40K" or "1.88M" for numbers under a million, or two decimals | precision that nobody reads, and mixed formats | the full number up to 999,999; "1.9M" from a million |
@@ -121,7 +121,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | "prev" and "next" texts in a pagination | they widen the footer | arrows with an `aria-label` |
 | a `.page-pretitle` that repeats the section or says "Overview" | it adds a line without information | no pretitle |
 | a breadcrumb in the actions column of the page header, or a "back" link above the title | the right side is for actions; two patterns for one job | a breadcrumb in a `div.mb-1` above the title, on detail pages only |
-| the status of the page's subject as a badge among the buttons or on its own line | it is part of the name, not an action | `badge bg-*-lt ms-2` inside the `h1.page-title` |
+| the status of the page's subject as a badge among the buttons or on its own line | it is part of the name, not an action | `badge theme-* theme-subtle ms-2` inside the `h1.page-title` |
 | three or more text buttons in a page header | the row wraps on a narrow screen | two buttons, the rest in a menu under a `btn btn-icon` |
 | an icon on every button of a page header | the main action no longer stands out | an icon on the primary button only |
 | `nav-tabs` between the page header and the body | they have no spacing of their own | a card with `card-header-tabs` |
@@ -146,7 +146,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a submit button disabled until the form is valid | it does not say what is missing | an enabled button, errors after the click |
 | `btn-primary` for the pressed state of an on/off button | it turns into the main action | the same `btn` with another text and icon, and `aria-pressed` |
 | a green and a red button for accept and decline | colour is not the hierarchy | one `btn-primary`, one plain `btn` |
-| a count in parentheses in a button label, or `badge-notification` for it | not the form of a count | `badge bg-primary-lt ms-2` inside the button |
+| a count in parentheses in a button label, or `badge-notification` for it | not the form of a count | `badge theme-primary theme-subtle ms-2` inside the button |
 | `btn btn-icon btn-sm` for a small icon action | a bordered box for a secondary action | `btn btn-action`; `btn btn-action btn-sm` in a row |
 | `btn btn-link` inside a sentence | 40px high in a line of text | a plain link |
 | a brand-coloured button on a sign-in page | brand colours belong to marketing | `btn w-100` with the brand icon |
@@ -159,9 +159,9 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a row of equal cards with different heights | the row has a ragged bottom edge | `row row-deck row-cards` |
 | `h-100` on cards in a row | every card needs the class, and nested rows break it | `row-deck` on the row |
 | `card-link-pop` or `card-link-rotate` | movement on hover pulls attention from the content | `card-link` alone |
-| a card with only a `card-status-*` strip for its status | colour alone carries the meaning | a `badge bg-*-lt` with the text; the strip only in addition |
-| a selected card built from `border-primary bg-primary-lt` | a second selected state next to `card-active` | `card-active`; `card-inactive` for an unavailable one |
-| `card-gradient`, `bg-primary` or `bg-*-lt` on a card of an app page | the card competes with the data and with the primary button | the plain card; colour in a badge or an icon |
+| a card with only a `card-status-*` strip for its status | colour alone carries the meaning | a `badge theme-* theme-subtle` with the text; the strip only in addition |
+| a selected card built from `border-primary theme-primary theme-subtle` | a second selected state next to `card-active` | `card-active`; `card-inactive` for an unavailable one |
+| `card-gradient`, `bg-primary` or `theme-* theme-subtle` on a card of an app page | the card competes with the data and with the primary button | the plain card; colour in a badge or an icon |
 | `card-borderless`, `card-dashed` or `card-transparent` | a card without its frame looks broken or empty | the plain card |
 | an empty dashed tile that adds an item | a second add action, far from the page header | a button in the page header |
 | `card-stacked` or `card-rotate-*` | decoration that looks like a different object | the plain card |
@@ -199,10 +199,10 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `fg-green`, `fg-red` or `fg-muted` for a trend | palette names instead of meaning | `fg-success`, `fg-danger`, `fg-secondary` |
 | an `aria-label` on a chart that only names it | a screen reader learns nothing from the chart | the name and the conclusion |
 | empty axes when a period has no data | it looks like a chart of zeros | "No data for this period" in the chart area |
-| a full bar with "100%" for a finished task | looks like a task that still runs | `badge bg-success-lt` "Done" |
+| a full bar with "100%" for a finished task | looks like a task that still runs | `badge theme-success theme-subtle` "Done" |
 | `aria-label="38% Complete"` with the same text in a `visually-hidden` span | read twice, and never says what is measured | `aria-label="Storage used"` and `aria-valuenow` |
 | a progress bar with "Step 2 of 4" in the footer of a wizard | the progress sits next to the buttons, away from the title | `progress-steps` beside the step count, above the title |
-| a solid `badge bg-success` for a status | as loud as a notification | `badge bg-success-lt` |
+| a solid `badge bg-success` for a status | as loud as a notification | `badge theme-success theme-subtle` |
 | a different palette colour for each status | nobody learns eight colours | the five meanings; statuses share a colour |
 | "PAID" or "paid" in a badge | shouts, or looks unfinished | sentence case: "Paid" |
 | an icon inside a status badge | the colour and the text already say it | the text alone |
@@ -210,8 +210,8 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `<a class="badge">` that filters the list | a label that acts like a button | a filter above the table |
 | a `tag` without a `btn-close` as a read-only label | a tag promises it can be removed | `badge` |
 | four or five badges in a table cell | the row wraps and grows | two badges and "+3" in `fg-secondary` |
-| "4 new" or "(12)" beside a tab or a title | a sentence inside a counter | the number alone in `badge bg-secondary-lt ms-2` |
-| a `ribbon` on a card of an app page | decoration from a pricing table | `badge bg-primary-lt ms-2` beside the title |
+| "4 new" or "(12)" beside a tab or a title | a sentence inside a counter | the number alone in `badge theme-secondary theme-subtle ms-2` |
+| a `ribbon` on a card of an app page | decoration from a pricing table | `badge theme-primary theme-subtle ms-2` beside the title |
 | a `btn` inside an alert | makes the alert taller and competes with the buttons of the page | one `.alert-action` link |
 | `alert-success` after a save | stays on the page and moves the layout | a toast |
 | an alert without an icon, or in a palette colour (`alert-purple`) | the type is carried by colour alone, or by no rule | `alert-danger`, `alert-warning` or `alert-info` with its icon |
@@ -274,7 +274,7 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | `steps-counter` or `breadcrumb-arrows` for a checkout | a second wizard pattern | `progress-steps` with "Step 2 of 3" |
 | a `timeline` for an activity feed | a line between unrelated events | `list-group list-group-flush` with avatars |
 | a `card` around each timeline event | a stack of boxes inside a box | `div.timeline-event-card` in one card |
-| a solid or brand colour on a timeline icon | every event shouts | grey; `bg-success-lt` or `bg-danger-lt` for events that mean something |
+| a solid or brand colour on a timeline icon | every event shouts | grey; `theme-success theme-subtle` or `theme-danger theme-subtle` for events that mean something |
 | an `h2.h4` title and a `float-end` time in an event | headings for a log line; the float breaks on wrap | `d-flex` with `fw-medium` and `ms-auto fg-secondary` |
 | "10 hrs ago" for an event from last month | the reader has to count | a date after seven days, in `<time datetime>` |
 | "January 01, 2024", "2024-01-01" or "01/01/2024" as a displayed date | a wide column, or a date read two ways | "Jan 1, 2024" |

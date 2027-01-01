@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import { themeSubtle } from '@shared/lib/theme-class'
 import site from '@data/site.json'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -11,7 +12,7 @@ import Input from '@ui/form/Input.astro'
 
 const siteColors = (site as { colors: Record<string, { hex: string }> }).colors
 const colors = ['dark', ...Object.keys(siteColors).slice(0, 10)]
-const lightColors = ['white', 'blue-lt', 'green-lt', 'yellow-lt', 'red-lt', 'purple-lt']
+const lightColors = ['white', 'blue', 'green', 'yellow', 'red', 'purple']
 const sizes = ['1.25rem', '1.75rem', '2.25rem', '2.75rem']
 const customColors = [
   { hex: '#0f172a', label: 'Midnight' },
@@ -21,7 +22,7 @@ const customColors = [
   { hex: '#9d174d', label: 'Berry' },
 ]
 const blueHex = siteColors.blue?.hex
-const colorName = (color: string) => color.replace('-lt', ' light').replace(/^./, (letter) => letter.toUpperCase())
+const colorName = (color: string) => color.replace(/^./, (letter) => letter.toUpperCase())
 ---
 
 <DefaultLayout title="Color check" description="A color check is a checkbox or a radio drawn as a color swatch, for picking a color in a form.">
@@ -98,8 +99,8 @@ const colorName = (color: string) => color.replace('-lt', ' light').replace(/^./
             <div class="row g-2">
               {lightColors.map((color, index) => <div class="col-auto">
                 <label class="form-colorinput form-colorinput-light">
-                  <input name="color-check-light" type="checkbox" value={color} class="form-colorinput-input" checked={index < 3} aria-label={colorName(color)} />
-                  <span class={`form-colorinput-color bg-${color}`} />
+                  <input name="color-check-light" type="checkbox" value={color} class="form-colorinput-input" checked={index < 3} aria-label={color === 'white' ? 'White' : `${colorName(color)} light`} />
+                  <span class={`form-colorinput-color ${color === 'white' ? 'bg-white' : themeSubtle(color)}`} />
                 </label>
               </div>)}
             </div>

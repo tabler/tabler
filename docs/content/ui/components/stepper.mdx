@@ -27,7 +27,9 @@ classnames:
       desc: Wrapper that scrolls a long horizontal stepper sideways
   color:
     - class: stepper-{color}
-      desc: Any base color for the active steps. The -lt variants use the soft tint
+      desc: Any base color for the active steps
+    - class: stepper-subtle
+      desc: Soft tint of the color of the active steps
 ---
 import Example from '@components/Example.astro';
 
@@ -93,10 +95,10 @@ Add a [theme class](/ui/base/theme-classes), `.theme-{color}`, to change the col
 </div>
 </Example>
 
-Add `-lt` to the color for a soft tint:
+For a soft tint, set the color with a [theme class](/ui/base/theme-classes) and add `.stepper-subtle`:
 
 <Example background="primary">
-<ol class="stepper stepper-horizontal stepper-green-lt w-100" aria-label="Progress">
+<ol class="stepper stepper-horizontal theme-green stepper-subtle w-100" aria-label="Progress">
   <li class="stepper-item active">Cart</li>
   <li class="stepper-item active" aria-current="step">Shipping</li>
   <li class="stepper-item">Payment</li>
@@ -236,4 +238,5 @@ Old class|Use instead
 `.steps .steps-vertical`|`.stepper .stepper-dots`
 `.steps .steps-vertical .steps-counter`|`.stepper`
 `.step-item`|`.stepper-item`
-`.steps-{color}`, `.steps-{color}-lt`|`.stepper-{color}`, `.stepper-{color}-lt`
+`.steps-{color}`|`.stepper-{color}`
+`.steps-{color}-lt`|`.stepper .theme-{color} .stepper-subtle`
