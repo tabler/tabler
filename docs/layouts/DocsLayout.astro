@@ -11,11 +11,11 @@ import Icon from '@ui/Icon.astro';
 import DocsNavbar from '@components/DocsNavbar.astro';
 import DocsSections from '@components/DocsSections.astro';
 import DocsMenu from '@components/DocsMenu.astro';
-import DocsSearch from '@components/DocsSearch.astro';
 import DocsClassnames from '@components/DocsClassnames.astro';
 import DocsCssVars from '@components/DocsCssVars.astro';
 import DocsToc from '@components/DocsToc.astro';
 import type { TocItem } from '@components/DocsToc.astro';
+import DocsEnhancements from '@components/DocsEnhancements.astro';
 import DocsCopyPrompt from '@components/DocsCopyPrompt.astro';
 import DocsPagination from '@components/DocsPagination.astro';
 import DocsCard from '@components/DocsCard.astro';
@@ -109,6 +109,11 @@ const docsUrl =
 			.replace(/\/+$/, '');
 		return p || '/';
 	})();
+
+// The homepage is a landing page: no sidebar on wide screens, no table of
+// contents, and the page body brings its own heading.
+const isHome = docsUrl === '/';
+const hasToc = !isHome && toc.length > 0;
 
 const inSection = (prefix: string) => docsUrl === prefix || docsUrl.startsWith(`${prefix}/`);
 const pageSection = inSection('/ui')
@@ -345,38 +350,27 @@ const relatedPages = await Promise.all(
 		<!-- END NAVBAR -->
 		<!-- BEGIN PAGE BODY -->
 		<main id="content" class="flex-fill">
-			<div class="container-fluid">
+			<div class="container-xl">
 				<div class="row g-0">
 					<!-- BEGIN DOCS MENU -->
-					<div class="col-docs offcanvas-lg offcanvas-start" tabindex="-1" id="docs-menu-offcanvas" aria-labelledby="docs-menu-offcanvas-title">
+					<div class:list={['col-docs offcanvas-lg offcanvas-start', isHome && 'd-lg-none']} tabindex="-1" id="docs-menu-offcanvas" aria-labelledby="docs-menu-offcanvas-title">
 						<div class="offcanvas-header d-lg-none">
 							<h2 class="offcanvas-title" id="docs-menu-offcanvas-title">Menu</h2>
 							<button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#docs-menu-offcanvas" aria-label="Close"></button>
 						</div>
 						<div class="offcanvas-body">
 							<div class="py-lg-4 flex-fill">
-								<div class="space-y space-y-5">
-									<DocsSearch />
-									<div class="flex-fill">
-										<DocsMenu url={docsUrl} />
-									</div>
-									{/* Machine-readable index of the docs — see /ui/getting-started/ai */}
-									<nav class="nav nav-vertical" aria-label="Docs for AI tools">
-										<a class="nav-link" href="/llms.txt">
-											<span class="nav-link-title">llms.txt</span>
-										</a>
-									</nav>
-								</div>
+								<DocsMenu url={docsUrl} />
 							</div>
 						</div>
 					</div>
 					<!-- END DOCS MENU -->
-					<div class="col col-docs-content d-flex flex-column">
+					<div class:list={['col col-docs-content d-flex flex-column', isHome && 'col-docs-content-home']}>
 						<div class="docs-article flex-fill">
 							<div>
 								{
-									(breadcrumbs || markdownUrl) && (
-										<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+									!isHome && (breadcrumbs || markdownUrl) && (
+										<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
 											{breadcrumbs && (
 												<Fragment>
 													<Fragment set:html={'<!-- BEGIN BREADCRUMB -->'} />
@@ -409,11 +403,12 @@ const relatedPages = await Promise.all(
 								<Prose
 									data-pagefind-body={docsUrl === '/404' ? undefined : ''}
 									data-pagefind-meta={searchSection ? `section:${searchSection}` : undefined}
-									data-bs-spy={toc.length > 0 ? 'scroll' : undefined}
-									data-bs-target={toc.length > 0 ? '#toc' : undefined}
-									data-bs-root-margin={toc.length > 0 ? '50px 0px -0%' : undefined}
+									data-bs-spy={hasToc ? 'scroll' : undefined}
+									data-bs-target={hasToc ? '#toc' : undefined}
+									data-bs-top-margin={hasToc ? '160px' : undefined}
 									tabindex="0"
 								>
+									{!isHome && <Fragment>
 									<div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
 										<h1 class="docs-page-title">
 											{title}
@@ -428,7 +423,25 @@ const relatedPages = await Promise.all(
 										}
 									</div>
 
-									<p class="docs-page-lead text-secondary fs-3 lh-lg">{summary}</p>
+									<p class="docs-page-lead">{summary}</p>
+									</Fragment>}
+
+									{/* The rail on the right needs a wide screen; below that the same list folds away here. */}
+									{!isHome && toc.length > 1 && (
+										<details class="docs-toc-inline" data-pagefind-ignore>
+											<summary>
+												On this page
+												<Icon name="chevron-down" />
+											</summary>
+											<ul>
+												{toc.map((item) => (
+													<li class:list={[item.level === 3 && 'docs-toc-inline-sub']}>
+														<a href={`#${item.id}`}>{item.text}</a>
+													</li>
+												))}
+											</ul>
+										</details>
+									)}
 
 									{/* Page must supply headings with ids (MDX does this by default). */}
 									<slot />
@@ -440,7 +453,7 @@ const relatedPages = await Promise.all(
 									{relatedPages.length > 0 && (
 										<Fragment>
 											<h2 id="related" data-pagefind-ignore>Related</h2>
-											<div class="row row-deck row-cards docs-related" data-pagefind-ignore>
+											<div class="row row-deck g-3" data-pagefind-ignore>
 												{relatedPages.map((page) => (
 													<DocsCard
 														href={page.url}
@@ -489,6 +502,8 @@ const relatedPages = await Promise.all(
 										{ title: 'Emails', url: '/emails' },
 										{ title: 'FAQ', url: '/ui/getting-started/faq' },
 										{ title: 'License', url: '/ui/getting-started/license' },
+										// Machine-readable index of the docs — see /ui/getting-started/ai
+										{ title: 'llms.txt', url: '/llms.txt' },
 									].map((section) => (
 										<li class="list-inline-item">
 											<a href={section.url} class="link-secondary">
@@ -525,11 +540,11 @@ const relatedPages = await Promise.all(
 						<!-- END FOOTER -->
 					</div>
 					<!-- BEGIN DOCS TOC -->
-					<div class="col-docs-toc d-none d-xxl-block">
+					{!isHome && <div class="col-docs-toc d-none d-xl-block">
 						<div class="py-5 sticky-top docs-toc-sticky">
 							<DocsToc toc={toc} editUrl={`${site.githubUrl}/edit/dev/${editFilePath}`} sourceUrl={sourcePath ? `${site.githubUrl}/blob/dev/${sourcePath}` : undefined} />
 						</div>
-					</div>
+					</div>}
 					<!-- END DOCS TOC -->
 				</div>
 			</div>
@@ -554,6 +569,7 @@ const relatedPages = await Promise.all(
 		{pageLibs.maps.map((src) => <script is:inline src={src} defer />)}
 		<!-- END GLOBAL MANDATORY SCRIPTS -->
 
+		<DocsEnhancements />
 		<PageScripts />
 
 		{isProduction && <script is:inline src="https://scripts.tabler.io/banner.js" defer data-tblr-ref="tabler-docs" />}
