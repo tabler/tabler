@@ -197,45 +197,59 @@ $table-sticky-header-selector: ();
   // Generate a series of `.{bp}\:table-mobile` classes for configuring the screen
   // size below which the table stacks into rows. Mirrors `.{bp}\:table-responsive`:
   // the prefix names the breakpoint the layout applies *below*.
+  //
+  // The class only sets `--table-stacked`; the rules of the stacked table are
+  // written once, in the style query below, and not once for every breakpoint.
+  [class*='table-mobile'] {
+    --table-stacked: 0;
+  }
+
   @each $breakpoint in map.keys($grid-breakpoints) {
     $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
 
     .#{$prefix}table-mobile {
       @include media-breakpoint-down($breakpoint) {
+        --table-stacked: 1;
         display: block;
+      }
+    }
+  }
 
-        thead {
-          display: none;
-        }
+  // A style query reads the parent of an element, never the element itself: only
+  // rules for what is inside the table can be here.
+  @container style(--table-stacked: 1) {
+    [class*='table-mobile'] {
+      thead {
+        display: none;
+      }
 
-        tbody,
-        tr {
-          display: flex;
-          flex-direction: column;
-        }
+      tbody,
+      tr {
+        display: flex;
+        flex-direction: column;
+      }
 
-        td {
-          display: block;
-          padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
-          color: var(--body-color);
-          border: none;
+      td {
+        display: block;
+        padding: var(--table-cell-padding-y) var(--table-cell-padding-x);
+        color: var(--body-color);
+        border: none;
 
-          &[data-label] {
-            &::before {
-              @include subheader();
-              display: block;
-              content: attr(data-label);
-            }
+        &[data-label] {
+          &::before {
+            @include subheader();
+            display: block;
+            content: attr(data-label);
           }
         }
+      }
 
-        tr {
-          border-bottom: var(--border-width) var(--border-style) var(--table-border-color);
-        }
+      tr {
+        border-bottom: var(--border-width) var(--border-style) var(--table-border-color);
+      }
 
-        .btn {
-          display: block;
-        }
+      .btn {
+        display: block;
       }
     }
   }

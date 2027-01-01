@@ -7,23 +7,30 @@ import postcss from 'postcss'
 // The drawer navbar: a `.drawer` panel in a navbar holds the menu. Below the
 // breakpoint of `.{breakpoint}:navbar-expand` it is the drawer, from it up it is part of
 // the navbar and `.drawer-body` stands in for `.navbar-collapse`.
+//
+// The class only switches `--navbar-expanded` at its breakpoint (see
+// navbar-expand.test.mjs); the rules here hang on a style query on that
+// property, the same for every breakpoint.
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const { css } = compileString(`@use 'tabler';`, { loadPaths: [scssDir, 'node_modules'] })
 const root = postcss.parse(css)
 
 const MENU = ':is(.navbar-collapse, .drawer-body)'
-const BREAKPOINTS = { sm: '576px', md: '768px', lg: '992px', xl: '1200px', xxl: '1400px' }
+const NAVBAR = '[class*=navbar-expand]'
+const EXPANDED = 'container style(--navbar-expanded: 1)'
+const STACKED = 'container style(--navbar-expanded: 0)'
 
 function mediaOf(rule) {
   const medias = []
   for (let node = rule.parent; node; node = node.parent) {
     if (node.type === 'atrule' && node.name === 'media') medias.push(node.params)
+    if (node.type === 'atrule' && node.name === 'container') medias.push(`container ${node.params}`)
   }
   return medias.join(' and ') || null
 }
 
-// Declarations of every rule with exactly this selector, keyed by its media query.
+// Declarations of every rule with exactly this selector, keyed by its media or container query.
 function declarations(selector) {
   const found = new Map()
   root.walkRules((rule) => {
@@ -39,16 +46,10 @@ function declarations(selector) {
 }
 
 describe('drawer navbar', () => {
-  it('makes the panel part of the navbar from each breakpoint up', () => {
-    for (const [name, width] of Object.entries(BREAKPOINTS)) {
-      const panel = declarations(`.${name}\\:navbar-expand dialog.drawer`)
-      expect([...panel.keys()], name).toEqual([`(min-width: ${width})`])
-      expect(panel.get(`(min-width: ${width})`), name).toEqual({ position: 'static', display: 'contents', transition: 'none' })
-    }
-  })
-
-  it('does the same in a navbar that is always expanded', () => {
-    expect(declarations('.navbar-expand dialog.drawer').get(null)).toEqual({ position: 'static', display: 'contents', transition: 'none' })
+  it('makes the panel part of the navbar while the navbar is expanded', () => {
+    const panel = declarations(`${NAVBAR} dialog.drawer`)
+    expect([...panel.keys()]).toEqual([EXPANDED])
+    expect(panel.get(EXPANDED)).toEqual({ position: 'static', display: 'contents', transition: 'none' })
   })
 
   it('beats the rule that hides a closed panel', () => {
@@ -58,24 +59,22 @@ describe('drawer navbar', () => {
     expect(closed.get(null)).toEqual({ display: 'none' })
   })
 
-  it('hides the panel header and resets the body from the breakpoint up', () => {
-    const media = '(min-width: 768px)'
-    expect(declarations('.md\\:navbar-expand .drawer-header').get(media)).toEqual({ display: 'none' })
-    expect(declarations('.md\\:navbar-expand .drawer-body').get(media)).toMatchObject({ 'align-items': 'center', padding: '0', 'overflow-y': 'visible' })
+  it('hides the panel header and resets the body while the navbar is expanded', () => {
+    expect(declarations(`${NAVBAR} .drawer-header`).get(EXPANDED)).toEqual({ display: 'none' })
+    expect(declarations(`${NAVBAR} .drawer-body`).get(EXPANDED)).toMatchObject({ 'align-items': 'center', padding: '0', 'overflow-y': 'visible' })
   })
 
   it('needs no `!important` to do so', () => {
-    root.walkRules(/^\.navbar-expand(-[a-z]+)? (dialog)?\.drawer/, (rule) => {
+    root.walkRules(/^\[class\*=navbar-expand\] (dialog)?\.drawer/, (rule) => {
       rule.walkDecls((decl) => expect(decl.important, `${rule.selector} { ${decl.prop} }`).toBeFalsy())
     })
   })
 
-  it('lays the body out like `.navbar-collapse` from the breakpoint up', () => {
-    const media = '(min-width: 768px)'
-    const collapse = declarations('.md\\:navbar-expand .navbar-collapse').get(media)
+  it('lays the body out like `.navbar-collapse` while the navbar is expanded', () => {
+    const collapse = declarations(`${NAVBAR} .navbar-collapse`).get(EXPANDED)
     expect(collapse).toEqual({ display: 'flex', 'flex-basis': 'auto' })
-    expect(declarations('.md\\:navbar-expand .drawer-body').get(media)).toMatchObject(collapse)
-    expect(declarations(`.md\\:navbar-expand ${MENU}`).get(media)).toEqual({ flex: '1 1 auto', width: 'auto' })
+    expect(declarations(`${NAVBAR} .drawer-body`).get(EXPANDED)).toMatchObject(collapse)
+    expect(declarations(`${NAVBAR} ${MENU}`).get(EXPANDED)).toEqual({ flex: '1 1 auto', width: 'auto' })
   })
 
   it('styles the body like `.navbar-collapse` wherever a navbar styles its menu', () => {
@@ -89,16 +88,13 @@ describe('drawer navbar', () => {
     expect(alone).toEqual([])
   })
 
-  it('keeps the dropdowns of the panel in the flow of the menu below the breakpoint', () => {
-    const menu = declarations(`.md\\:navbar-expand ${MENU} .menu`)
-    expect(menu.get('(max-width: 767.98px)')).toMatchObject({ position: 'static' })
+  it('keeps the dropdowns of the panel in the flow of the menu while the navbar is stacked', () => {
+    const menu = declarations(`${NAVBAR} ${MENU} .menu`)
+    expect(menu.get(STACKED)).toMatchObject({ position: 'static' })
   })
 
-  it('removes the side padding of the body below the breakpoint, where the menu brings its own', () => {
-    for (const [name, width] of Object.entries(BREAKPOINTS)) {
-      const max = `(max-width: ${Number.parseFloat(width) - 0.02}px)`
-      expect(declarations(`.${name}\\:navbar-expand .drawer-body`).get(max), name).toEqual({ padding: '0.5rem 0' })
-    }
+  it('removes the side padding of the body while the navbar is stacked, where the menu brings its own', () => {
+    expect(declarations(`${NAVBAR} .drawer-body`).get(STACKED)).toEqual({ padding: '0.5rem 0' })
   })
 
   it('gives the panel the colors of its navbar', () => {

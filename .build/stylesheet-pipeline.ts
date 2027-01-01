@@ -39,6 +39,23 @@ export const cssVarIgnore: readonly (string | RegExp)[] = [
   '--section-bg', // marketing sections, unprefixed since it was introduced
 ]
 
+// postcss-prefix-custom-properties renames declarations and `var()`, not the
+// name a style query reads: `@container style(--navbar-expanded: 1)` would go
+// on asking for a property that is now called `--tblr-navbar-expanded` and
+// never match. This renames the names inside `style(…)` by the same rules.
+const STYLE_QUERY_NAME = /(style\(\s*)(--[\w-]+)/g
+
+const isIgnoredName = (name: string): boolean => cssVarIgnore.some((pattern) => (pattern instanceof RegExp ? pattern.test(name) : pattern === name))
+
+export const prefixStyleQueries = {
+  postcssPlugin: 'tabler-prefix-style-queries',
+  Once(root: Root) {
+    root.walkAtRules('container', (rule) => {
+      rule.params = rule.params.replace(STYLE_QUERY_NAME, (_, open: string, name: string) => (isIgnoredName(name) ? `${open}${name}` : `${open}--${cssVarPrefix}${name.slice(2)}`))
+    })
+  },
+}
+
 // A path to an scss entry, or scss source given inline (for a test fixture).
 // `name` is the base name of the output files of an inline source.
 export type StylesheetEntry = string | { source: string; name?: string }
@@ -160,7 +177,7 @@ export async function buildStylesheet(entry: StylesheetEntry, options: Styleshee
   // the prefixed stylesheets only — the shipped Tabler css is what has to stay
   // backwards compatible, and `--no-prefix` is for a vendor-inlining sheet that
   // emits no responsive classes of ours.
-  const { css: prefixed } = prefix ? await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: [...cssVarIgnore] }), legacyClasses()]).process(input, { from: file, to: file, map: false }) : { css: input }
+  const { css: prefixed } = prefix ? await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: [...cssVarIgnore] }), prefixStyleQueries, legacyClasses()]).process(input, { from: file, to: file, map: false }) : { css: input }
   const base = await postcss([autoprefixer({ cascade: false })]).process(prefixed, {
     from: file,
     to: file,

@@ -251,7 +251,8 @@ config bites, per the existing SCSS module notes.
 ### Phase 2 — Colour system on oklch and theme tokens
 
 The point of no return for browser support, and we take it. The 2.0 browser baseline is the one of
-Bootstrap 6 (decided 2026-12-29): Chrome and Edge 138, Firefox 147, Safari and iOS 26. It is in
+Bootstrap 6 (decided 2026-12-29): Chrome and Edge 138, Safari and iOS 26. Firefox is at 151, above
+Bootstrap's 147, for style queries (decided 2026-12-30). It is in
 `.browserslistrc` and in the upgrade guide.
 
 - Convert colour variables to `oklch()`; generate tint/shade with `color-mix(in lab, …)`.
@@ -581,8 +582,10 @@ Decided:
 
 1. Browser baseline: 2.0 requires `oklch()` and `color-mix()`. The floors are the ones of
    Bootstrap 6's `.browserslistrc` (decided 2026-12-29; branch `main`, 6.0.0-alpha.2): Chrome and
-   Edge 138, Firefox 147, Safari and iOS 26. Opera 122 and Samsung Internet 30 are Tabler's own
-   lines, the first releases on Chromium 138 or later.
+   Edge 138, Safari and iOS 26. Opera 122 and Samsung Internet 30 are Tabler's own
+   lines, the first releases on Chromium 138 or later. Firefox is at 151, not Bootstrap's 147
+   (decided 2026-12-30): `.{bp}:navbar-expand` is written once with
+   `@container style(--navbar-expanded: 1)`, and Firefox has style queries from 151.
 2. ESM only. The UMD bundle is dropped in 2.0.
 3. `.form-select` is untouched in 2.0.
 4. `$spacers`, `.rounded-N` and the other scales keep Tabler's values (decided 2026-12-30).

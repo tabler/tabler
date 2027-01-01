@@ -156,12 +156,12 @@ Tabler follows [Semantic Versioning](https://semver.org/). Breaking changes only
 
 ## 🌐 Browser support
 
-Tabler works in any current browser. The minimum versions of Chrome, Edge, Firefox and Safari are the ones of Bootstrap 6. The CSS uses `light-dark()`, `color-mix()`, `:has()` and `@property` without a fallback.
+Tabler works in any current browser. The minimum versions of Chrome, Edge and Safari are the ones of Bootstrap 6. Firefox is at 151, the first version with style queries. The CSS uses `light-dark()`, `color-mix()`, `:has()`, `@property` and style queries without a fallback.
 
 | Browser          | Minimum version |
 | ---------------- | --------------- |
 | Chrome, Edge     | 138             |
-| Firefox          | 147             |
+| Firefox          | 151             |
 | Safari           | 26              |
 | Opera            | 122             |
 | iOS Safari       | 26              |

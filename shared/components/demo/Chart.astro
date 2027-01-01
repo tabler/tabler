@@ -26,8 +26,11 @@ const options = {
 	...(legend === undefined ? {} : { legend: legend && { withinHeight: true } }),
 	title: label,
 };
+
+// Reserves the final height, so the page does not jump when the chart is drawn.
+const style = { ...chart.style, 'min-height': `${options.height}px` };
 ---
 
-<div id={`chart-${id}`} class:list={[size && `chart-${size}`, className]} style={chart.style} {...chartAttributes(chart.type, options)}>
+<div id={`chart-${id}`} class:list={[size && `chart-${size}`, className]} style={style} {...chartAttributes(chart.type, options)}>
 	<script is:inline type="application/json" set:html={chartJson(chart.data)} />
 </div>

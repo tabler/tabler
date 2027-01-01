@@ -9,15 +9,21 @@ changes live in [`BOOTSTRAP-V6-MIGRATION.md`](BOOTSTRAP-V6-MIGRATION.md).
 
 ### Browser support
 
-The minimum versions of Chrome, Edge, Firefox and Safari are now the ones of Bootstrap 6. Opera and Samsung Internet move to the first releases built on Chromium 138 or later.
+The minimum versions of Chrome, Edge and Safari are now the ones of Bootstrap 6. Firefox moves to 151, the first version with style queries, which the navbar uses. Opera and Samsung Internet move to the first releases built on Chromium 138 or later.
 
 | Browser | 1.x | 2.0 |
 | --- | --- | --- |
 | Chrome, Edge | 123 | 138 |
-| Firefox | 128 | 147 |
+| Firefox | 128 | 151 |
 | Safari, iOS Safari | 17.5 | 26 |
 | Opera | 109 | 122 |
 | Samsung Internet | 27 | 30 |
+
+### Navbar
+
+`.navbar-expand-*` now sets the `--tblr-navbar-expanded` custom property, and the rules of the expanded and of the collapsed navbar read it with a style query. The markup and the class names do not change.
+
+A navbar inside another navbar now follows its own `navbar-expand` class. Before, the rules of the outer navbar also applied inside. Give both the same class if they have to expand together.
 
 ### Removed classes
 
