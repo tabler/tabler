@@ -3,15 +3,15 @@
 Part of the `design-system` skill. Short rules in the style of the Kumo design skill: an
 imperative title, one sentence on why, a recommended example and one to avoid. Rules 1–9 are
 Kumo rules that hold for Tabler as they are, 10–14 are Kumo rules adapted to Tabler's
-choices, 15–24 are Tabler's own. Counts are the state of `preview/pages` and `shared/` on
-`v2-dev`, 2026-09-08; they show that a rule is not yet met everywhere, so a review reports new
+choices, 15–24 are Tabler's own. A rule may not be met everywhere yet, so a review reports new
 violations, not the backlog.
 
 A review cites a rule by number: "rule 16 — buttons go in `btn-list`".
 
 ### 1. Use 14px for content text
 
-Body copy, buttons, table cells and form values are 14px. 16px and above belong to headings.
+Body copy, default buttons, table cells and form values are 14px. 16px and above belong to headings
+and `-lg` controls.
 Long-form prose inside `.markdown` is the one exception, at 16px (SKILL section 3).
 
 ```html
@@ -29,8 +29,7 @@ Long-form prose inside `.markdown` is the one exception, at 16px (SKILL section 
 Only the first word and product names take a capital. Title Case reads as marketing, not UI.
 This covers all UI text: headings, card and page titles, subheaders, buttons, menu items and
 table headers.
-Today: 0 in `preview/pages` and `shared/` after the sentence-case pass of 2026-09-08; what is left
-capitalised is a product or proper name ("Tabler Icons", "Front-End Learning", "United States").
+A product or proper name keeps its capitals ("Tabler Icons", "United States").
 
 ```html
 <!-- Recommended -->
@@ -45,7 +44,7 @@ capitalised is a product or proper name ("Tabler Icons", "Front-End Learning", "
 ### 3. Never use `fw-bold`
 
 Headings are semibold (600) and emphasised inline text is medium (500). 700 is not on the
-weight scale. Today: 0 × `fw-bold`, 23 × `fw-medium`, 7 × `fw-semibold`.
+weight scale.
 
 ```html
 <!-- Recommended -->
@@ -61,8 +60,8 @@ weight scale. Today: 0 × `fw-bold`, 23 × `fw-medium`, 7 × `fw-semibold`.
 
 `letter-spacing` is 0 everywhere. The only tracked text comes from the `subheader()` mixin,
 which the framework applies itself: `.subheader`, table heads, `.table-mobile` cell labels,
-`.menu-header`, `.datagrid-title`, `.page-pretitle` and `.hr-text`, plus the sidebar
-section title, which writes the same `0.04em` by hand. Markup never adds tracking.
+`.menu-header`, `.datagrid-title`, `.page-pretitle` and `.hr-text`, plus the few components that
+repeat its value. Markup never adds tracking.
 
 ```html
 <!-- Recommended -->
@@ -133,12 +132,12 @@ the outer radius minus the gap. The framework does this for card headers and men
 hand-written nesting must too.
 
 ```html
-<!-- Recommended: card 8px, 4px padding, inner element 4px -->
+<!-- Recommended: card 12px, 4px padding, inner element 8px -->
 <div class="card p-1">
-  <div class="theme-secondary theme-subtle rounded-1 p-3">…</div>
+  <div class="theme-secondary theme-subtle rounded-2 p-3">…</div>
 </div>
 
-<!-- Avoid: inner radius equal to the outer one (rounded-3 is the card's 8px) -->
+<!-- Avoid: inner radius equal to the outer one (rounded-3 is the card's 12px) -->
 <div class="card p-1">
   <div class="theme-secondary theme-subtle rounded-3 p-3">…</div>
 </div>
@@ -147,7 +146,7 @@ hand-written nesting must too.
 ### 9. Use a border to separate sticky elements
 
 A sticky table head or toolbar gets a 1px border on the edge that meets the content. A
-shadow there reads as a floating surface, which it is not. Today: 4 × `sticky-top` in preview.
+shadow there reads as a floating surface, which it is not.
 
 ```html
 <!-- Recommended -->
@@ -166,8 +165,8 @@ An opacity reveal (actions that appear on hover) is not a colour change and uses
 
 ```scss
 // Recommended
-.my-item:hover { background: $hover-bg; }
-.my-item { transition: background-color 0.15s ease-in-out; }
+.my-item:hover { background: var(--hover-bg); }
+.my-item { @include transition(background-color $control-transition-duration $control-transition-timing); }
 
 // Avoid
 .my-item { transition: all 0.2s ease-in-out; }
@@ -266,8 +265,7 @@ finds the primary without reading.
 ### 16. Buttons go in `btn-list`, badges in `badge-list`, avatars in `avatar-list`
 
 The wrappers own the gap and the wrapping. Hand-written `me-2` breaks at the last item and
-in RTL. Today: 0 × `me-2` on a button, badge or avatar; 49 × `<ButtonList>`, 10 × `<BadgeList>`,
-13 × `<AvatarList>`, 9 × `<TagList>`. The remaining 53 × `me-2` sit on inline icons and text.
+in RTL. `me-2` on an inline icon next to text is fine.
 
 ```html
 <!-- Recommended -->
@@ -283,10 +281,8 @@ in RTL. Today: 0 × `me-2` on a button, badge or avatar; 49 × `<ButtonList>`, 1
 
 ### 17. Use `fg-secondary`, never `fg-muted`
 
-One class for secondary text. `fg-muted` is the deprecated `muted` color name.
-Today: 0 × `fg-muted` anywhere in `preview/pages`, `shared/` and `docs/content`, including
-`<Icon color="muted">`, which is gone; `fg-secondary` is the only secondary-text class. The
-`.fg-muted` utility stays as long as the deprecated `muted` color does.
+One class for secondary text. `fg-muted` is the deprecated `muted` color name; the utility stays as
+long as that color does.
 
 ```html
 <!-- Recommended -->
@@ -299,7 +295,7 @@ Today: 0 × `fg-muted` anywhere in `preview/pages`, `shared/` and `docs/content`
 ### 18. No inline `style` for sizes
 
 Sizes come from utilities or a component token, so they follow the scale and the theme.
-Today: 0 inline sizes in `preview/pages`; demo-only sizes live as classes in
+Demo-only sizes live as classes in
 `preview/scss/demo.scss` (`demo-photo-placeholder`, `demo-dropdown-menu-wide`,
 `dialog-demo-scrollable`). In `shared/` three scroll-container heights stay inline on purpose (deviation #16): a scroll
 height is a per-instance layout choice, not a scale value.
@@ -319,8 +315,7 @@ progress-bar widths that carry the value.
 ### 19. Vertical rhythm is `mb-3` inside a card and `row-cards` between cards
 
 One spacing step per level. Mixing `mb-3`, `mb-4` and `mt-3` in the same block gives uneven
-gaps nobody chose. Today: 148 × `mb-3`, 46 × `mb-4`, 33 × `mt-3`, 27 × `mt-4`; the `mb-4`
-left is mostly the auth and marketing cards, which use a wider rhythm on purpose.
+gaps nobody chose. The auth and marketing cards use a wider `mb-4` rhythm on purpose.
 
 ```html
 <!-- Recommended -->
@@ -358,7 +353,7 @@ and the state colours are not reused for categories.
 <span class="badge bg-purple">Sales</span>
 ```
 
-### 21. Icons inherit colour inside controls, `gray-400` elsewhere
+### 21. Icons inherit colour inside controls, `--icon-color` elsewhere
 
 A button's icon is the button's text colour. A stand-alone icon is `--icon-color`.
 Colouring an icon separately makes it read as a second control. Two exceptions: the on-state of
@@ -384,7 +379,7 @@ a toggle carries a state colour on purpose (rule 20) — that is what `.switch-i
 The framework uppercases `.subheader`, `.list-group-header`, avatar initials, ribbons, the
 pagination "page" label and, through the `subheader()` mixin, table heads, `.menu-header`,
 `.datagrid-title`, `.page-pretitle` and `.hr-text`. Nothing else, so `<th class="text-uppercase">`
-is redundant. Today: 0 × `text-uppercase` in `preview/pages` and `shared/`.
+is redundant.
 
 ```html
 <!-- Recommended -->
@@ -419,7 +414,7 @@ preview and compare.
 
 ```scss
 // Recommended
---note-bg: light-dark(var(--yellow-lt), color-mix(in oklab, var(--yellow) 15%, transparent));
+--note-bg: light-dark(color-mix(in oklab, var(--yellow) 10%, transparent), color-mix(in oklab, var(--yellow) 15%, transparent));
 
 // Avoid
 --note-bg: #fff7dd;

@@ -9,6 +9,11 @@
 // scss-docs-start drawer-variables
 $drawer-padding-y: $dialog-padding !default;
 $drawer-padding-x: $dialog-padding !default;
+$drawer-header-padding-y: 1rem !default;
+$drawer-close-size: 3.5rem !default;
+$drawer-footer-padding-y: 1.125rem !default;
+$drawer-footer-gap: 0.75rem !default;
+$drawer-footer-bg: var(--fill-quaternary) !default;
 $drawer-horizontal-width: 400px !default;
 $drawer-vertical-height: 30vh !default;
 
@@ -32,6 +37,10 @@ $drawer-tokens: defaults(
     --drawer-height: $drawer-vertical-height,
     --drawer-padding-x: $drawer-padding-x,
     --drawer-padding-y: $drawer-padding-y,
+    --drawer-header-padding-y: $drawer-header-padding-y,
+    --drawer-footer-padding-y: $drawer-footer-padding-y,
+    --drawer-footer-gap: $drawer-footer-gap,
+    --drawer-footer-bg: $drawer-footer-bg,
     --drawer-margin: $drawer-margin,
     --drawer-inset: var(--drawer-margin),
     --drawer-color: $drawer-color,
@@ -205,6 +214,12 @@ $drawer-tokens: defaults(
             // Reset `background-color` in case `.bg-*` classes are used in a drawer
             background-color: transparent !important; // stylelint-disable-line declaration-no-important
           }
+
+          .drawer-footer {
+            padding: 0;
+            background-color: transparent;
+            border-top: 0;
+          }
         }
       }
     }
@@ -213,14 +228,16 @@ $drawer-tokens: defaults(
   .drawer-header {
     display: flex;
     align-items: center;
-    padding: var(--drawer-padding-y) var(--drawer-padding-x);
+    padding: var(--drawer-header-padding-y) var(--drawer-padding-x);
 
     .btn-close {
-      padding: calc(var(--drawer-padding-y) * 0.5) calc(var(--drawer-padding-x) * 0.5);
-      // Split properties to avoid invalid calc() function if value is 0
-      margin-top: calc(-0.5 * var(--drawer-padding-y));
-      margin-inline-end: calc(-0.5 * var(--drawer-padding-x));
-      margin-bottom: calc(-0.5 * var(--drawer-padding-y));
+      // A square in the corner, as in a dialog. The margins take the header padding back.
+      flex-shrink: 0;
+      width: $drawer-close-size;
+      height: $drawer-close-size;
+      padding: 0;
+      margin-block: calc(-1 * var(--drawer-header-padding-y));
+      margin-inline-end: calc(-1 * var(--drawer-padding-x));
       margin-inline-start: auto;
     }
   }

@@ -146,6 +146,13 @@ describe('what a caller adds to a component', () => {
     expect(page('<Button class="mb-3 w-100 btn-pill" style="--tblr-x: 1" />')).toEqual([])
   })
 
+  it('allows a listed class behind every variant prefix', () => {
+    for (const variant of ['sm', 'md', 'lg', 'xl', '2xl', 'xxl', 'print', 'hover']) {
+      expect(page(`<Button class="${variant}:mb-3" />`)).toEqual([])
+    }
+    expect(keys(page('<Button class="2xl:shadow" />'))).toEqual(['component-class Button.2xl:shadow'])
+  })
+
   it('reports the rest, with the fix from the metadata when there is one', () => {
     const [finding] = page('<Button class="btn-lg" />')
     expect(finding).toMatchObject({ rule: 'component-class', text: 'Button.btn-lg', line: 6 })

@@ -735,7 +735,21 @@ The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color
 
 ## Visual changes
 
-The renamed classes change no styles. A page looks the same with the old names and with the new ones. There are two exceptions, which keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).
+The renamed classes change no styles. A page looks the same with the old names and with the new ones. Two sets of classes keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).
+
+Overlays follow one pattern:
+
+- A popover has 12px and 16px of padding around its body, so the text lines up with the title. Its border and shadow match a menu.
+- A drawer has the header and footer of a dialog. The header is lower, and the footer has a top border, a light background and its buttons at the end of the row. Add `w-100` to a button to make it fill the row.
+- `--tblr-offcanvas-padding-y` set the padding of the header, the body and the footer. `--tblr-drawer-padding-y` only sets the padding of the body. The header and the footer have `--tblr-drawer-header-padding-y` and `--tblr-drawer-footer-padding-y`.
+
+The titles of dialogs and drawers have a 24px line, as card titles do. The 12px text of popovers, tooltips, form hints and validation messages has a 16px line.
+
+Pagination has the sizes of buttons and inputs: 32px for `.pagination-sm`, 40px by default and 48px for `.pagination-lg`. They were 27px, 32px and 51px. A table footer with pagination is 8px higher. A list that does not fit in one row wraps, so you can remove `flex-wrap` from it.
+
+Disabled buttons, checks, radios, switches and color pickers all have an opacity of 50%. The label and the description of a disabled check have it too. Set `--tblr-control-disabled-opacity` on `:root` to change it everywhere.
+
+Secondary text has one gray, `--tblr-secondary-color`. The components and `.fg-secondary` used different grays before. Card subtitles, page subtitles and other supporting text in components are darker in light mode and lighter in dark mode, so they stay readable on a hovered row. If you set `--tblr-secondary` to change the color of this text, set `--tblr-secondary-color` too. `--tblr-secondary` still sets the color of `.bg-secondary` and of secondary badges.
 
 [Tags](#tag-is-now-chip) look like chips: a taller pill with a light fill and no shadow.
 

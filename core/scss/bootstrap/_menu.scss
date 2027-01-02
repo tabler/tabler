@@ -8,7 +8,7 @@ $menu-inner-border-radius: calc(#{$menu-border-radius} - #{$menu-border-width}) 
 // The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
 $menu-item-border-radius: calc(var(--menu-border-radius) - var(--menu-padding-x)) !default; // stylelint-disable-line function-disallowed-list
 
-$menu-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
+$menu-header-color: var(--secondary-color) !default;
 
 $menu-max-width: 25rem !default;
 
@@ -31,7 +31,7 @@ $menu-dark-link-hover-bg: color-transparent(var(--white), 0.15) !default;
 $menu-dark-link-active-color: $menu-item-active-color !default;
 $menu-dark-link-active-bg: $menu-item-active-bg !default;
 $menu-dark-link-disabled-color: $gray-500 !default;
-$menu-dark-header-color: $gray-500 !default;
+$menu-dark-header-color: var(--secondary-color) !default;
 
 // The side a menu opens to is the `data-bs-placement` of its toggle.
 $menu-placement-top: ":is([data-bs-placement^='top'], [data-tblr-placement^='top'])";
@@ -308,6 +308,8 @@ $menu-tokens: defaults(
   .menu-dark {
     // scss-docs-start menu-dark-css-vars
     --menu-color: #{$menu-dark-color};
+    // The menu is dark on a light page too, so secondary text cannot follow the color mode
+    --secondary-color: #{color-transparent($menu-dark-color, 0.75)};
     --menu-bg: #{$menu-dark-bg};
     --menu-border-color: #{$menu-dark-border-color};
     --menu-box-shadow: #{$menu-dark-box-shadow};

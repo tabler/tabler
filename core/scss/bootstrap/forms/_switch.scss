@@ -45,7 +45,7 @@ $switch-tokens: defaults(
     --switch-disabled-bg: #{var-if-default($form-switch-disabled-bg, var(--bg-forms-disabled), '--control-disabled-bg')},
     --switch-disabled-border-color: $input-border-color,
     --switch-disabled-indicator-bg: $form-switch-disabled-color,
-    --switch-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
+    --switch-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, $control-disabled-opacity, '--control-disabled-opacity')},
   ),
   $switch-tokens
 );
@@ -199,7 +199,8 @@ $switch-legacy-selector: '.form-switch .form-check-input' !default;
     }
   }
 
-  .switch:has(input:disabled) ~ label {
+  .switch:has(input:disabled) ~ label,
+  .switch:has(input:disabled) ~ .form-field-content {
     cursor: default;
     opacity: $form-check-label-disabled-opacity;
   }

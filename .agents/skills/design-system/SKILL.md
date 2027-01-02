@@ -1,9 +1,10 @@
 ---
 name: design-system
 description: >-
-  Tabler's visual system — the colour, type, spacing, radius, shadow, state
-  and motion scales extracted from `core/scss`, plus 24 do/don't rules with
-  markup examples. Use whenever a change adds or alters something visible:
+  Tabler's visual system for people who work on the framework — which token
+  fits which job, the recipes for states, surfaces, motion and icons, the
+  known deviations with their decisions, and 24 do/don't rules with markup
+  examples. Use whenever a change adds or alters something visible:
   a new component or variant in `core/scss/ui/` or `shared/ui/`, a demo page
   or docs example, a colour or size token, dark-mode styling. Also the
   checklist behind the `design-reviewer` agent. Not for the SCSS module
@@ -12,19 +13,24 @@ description: >-
 
 # Tabler visual system
 
-The visual language of Tabler, extracted from `core/scss` (last synced with `v2-dev` on 2026-09-08). Every value here is what the framework does today. When a value in this file and the code disagree, the code wins and this file needs a fix — say so in the report.
+This skill holds the rules and the decisions. It does not hold the values: a copied number goes stale the day somebody changes the Sass.
+
+| You need | Read |
+| --- | --- |
+| A colour, font size, radius, shadow or spacing step, and the job of each role | `DESIGN.md` (generated from `core/scss`, checked by `pnpm run check:design`) |
+| A control height, padding, icon, avatar, card, dialog or container size | `docs/lib/agent-skills/tabler-design/references/tokens.md` (generated, checked by `pnpm run check:agent-skills`) |
+| Any other value of one component | the variables at the top of its file in `core/scss/ui/` or `core/scss/bootstrap/` |
+| When not to use a component, and its limits | `shared/ui/<name>.meta.ts` |
+| Which spacing step goes between which elements | `docs/lib/agent-skills/tabler-design/SKILL.md` |
+
+When this file and one of those sources disagree, the source wins and this file needs a fix — say so in the report. Do not add a pixel, rem or colour value here that one of them already has.
 
 Use it in two ways:
 
-- **Building** (a new component, variant, page or docs example): pick colours, sizes, radii, shadows and spacing from the tables below. Do not invent a value. If the scale has no fitting step, that is a design decision for the user, not a new literal.
+- **Building** (a new component, variant, page or docs example): pick every value from the sources above. Do not invent one. If the scale has no fitting step, that is a design decision for the user, not a new literal.
 - **Reviewing** (the `design-reviewer` agent, or a PR review): check the change against sections 2–8, then against [rules-of-thumb.md](rules-of-thumb.md), then check whether it touches a known deviation from section 9 (and whether it moves toward the recorded decision).
 
-Section 9 lists where the code contradicts its own rules and what the maintainer decided for each; they are known deviations, not fresh findings. [rules-of-thumb.md](rules-of-thumb.md) holds 24 short do/don't rules with markup examples.
-
-Sources: `core/scss/_config.scss`, `_colors.scss`, `_theme.scss`, `_variables.scss`, `_props.scss`,
-`layout/_root.scss`, `layout/_dark.scss`, `layout/_accessibility.scss`,
-`ui/_buttons.scss`, `ui/_icons.scss`, `ui/_type.scss`, `ui/_cards.scss`. The custom-property
-pattern itself (tokens on the root rule, the build-time `--tblr-` prefix) is in the `tabler-core-scss` skill.
+The custom-property pattern itself (tokens on the root rule, the build-time `--tblr-` prefix) is in the `tabler-core-scss` skill.
 
 ---
 
@@ -32,13 +38,12 @@ pattern itself (tokens on the root rule, the build-time `--tblr-` prefix) is in 
 
 Five sentences that describe the look. Everything in later sections derives from them.
 
-1. **Compact and dense.** 14px body text on a 20px line, 40px controls, 20px card padding.
-   Tabler is an admin UI, not a marketing site.
+1. **Compact and dense.** Tabler is an admin UI, not a marketing site.
 2. **Neutral surfaces, one accent.** The UI is gray on white. The primary blue appears only
    where it carries meaning: links, the active item, the primary action, focus.
 3. **Edges come from borders, not shadows.** A 1px translucent border plus a barely visible
    `xs` shadow separates a card from the page. Big shadows are reserved for things that
-   float (dropdowns, popovers, dialogs).
+   float (menus, popovers, dialogs).
 4. **Everything sits on a 4px grid.** Spacing, line heights, control heights and icon sizes
    are all multiples of 4px.
 5. **Dark mode is the same design with the tokens flipped.** Every colour is a
@@ -48,90 +53,36 @@ Five sentences that describe the look. Everything in later sections derives from
 
 ## 2. Colour
 
-### Palette
-
-| Role | Light | Dark | Source |
-| --- | --- | --- | --- |
-| Body text | `gray-700` (compiled; the Sass `$body-color` still says `gray-800`) | `gray-200` | `--body-color` |
-| Headings | `gray-900` | `white` | `$headings-color` |
-| Secondary text | `gray-500` | `gray-400` | `--secondary` |
-| Tertiary text / icons | `gray-400` | `gray-400` | `--tertiary`, `--icon-color` |
-| Page background | `gray-50` | `gray-900` | `--body-bg` |
-| Surface (card, dropdown, dialog) | `white` | `gray-800` | `--bg-surface` |
-| Surface secondary (badge bg, disabled) | `gray-50` | `gray-900` | `--bg-surface-secondary` |
-| Surface tertiary (card cap, table head, striped rows) | `gray-50` | `gray-800` | `--bg-surface-tertiary` |
-| Inverted surface (tooltip) | `gray-900` | `gray-100` | `--bg-surface-inverted` |
-| Form background | surface | `gray-900` | `--bg-forms` |
-| Border | `gray-200` | `gray-700` | `--border-color` |
-| Border translucent | `gray-800` @ 11.9% | `rgba(128,150,172,.2)` | `--border-color-translucent` |
-| Border active (hover on controls) | `gray-400` | `$dark` +12% | `--border-active-color` |
-
-Gray scale: Tailwind-style `gray-50` … `gray-950` (`#f9fafb` … `#030712`). `$light` is
-`gray-50`, `$dark` is `gray-800`.
-
-### Semantic colours
-
-| Name | Value | Used for |
-| --- | --- | --- |
-| `primary` | `blue #066fd1` | links, active state, primary button, focus, checked inputs |
-| `secondary` / `muted` | `gray-500` | secondary text, default badge text |
-| `success` | `green #2fb344` | valid state, positive trend |
-| `info` | `azure #4299e1` | informational alerts |
-| `warning` | `yellow #f59f00` | warnings |
-| `danger` | `red #d63939` | errors, invalid state, destructive actions |
-
-Twelve extra hues (`blue azure indigo purple pink red orange yellow lime green teal cyan`),
-each with a 100–900 tint/shade ladder (20% steps). Social brand colours are a separate map
-and are never used for UI chrome.
-
-### Derived per-colour tokens (generated in `_props.scss`)
-
-For every theme colour `X`: `--X`, `--X-fg` (auto light/dark foreground), `--X-darken`
-(hover: 80% colour + 20% transparent), `--X-lt` (10% tint on transparent, used for soft
-badges/alerts), `--X-200` (20% tint). There is no `--X-rgb` in 2.0: for a transparent color use
-`color-mix(in oklab, var(--X) 20%, transparent)` or `--X-lt`.
-
-### Rules
-
-- Components read `--body-color`, `--secondary`, `--bg-surface-*`, `--border-*`. They never
-  read a gray directly, except in the token definitions themselves.
-- No new hex literal outside `_colors.scss` / `_theme.scss`. The `--card-gradient-*` palettes are the one exception (decision #6).
+- Components read roles: `--body-color`, `--secondary-color`, `--bg-surface*`, `--fill-*`, `--border-*`,
+  `--hover-bg`, `--active-bg`. They never read a gray directly, except in the token definitions themselves.
+- No new colour literal outside `_colors.scss` / `_theme.scss`. `DESIGN.md` lists the exceptions
+  under "Values outside the system", such as the `--card-gradient-*` palettes: they are artwork,
+  nobody rethemes them.
+- Secondary text and its icons are `--secondary-color`, in a component and through `.fg-secondary`. `--secondary` is the
+  neutral theme colour, for badges and lines: as text it drops below 4.5:1 on a hovered row.
 - Colour carries meaning. A coloured badge, dot or text says success/warning/danger; colour is
   not used to decorate. Categorical colour (mail labels, calendar categories, tags) is the one
   exception: every item in the set gets a colour, as a dot or a soft `.theme-subtle` badge, never solid,
   and the state colours are then not reused for categories.
-- Links: `--link-color` is primary in light mode, primary tinted 40% white in dark mode (keeps
-  4.5:1). Hover shades 20% in light, tints 20% in dark. No underline at rest, underline on hover.
-- Text selection: primary at 10% (light) / 40% (dark).
-- Backdrops: `gray-800` at 68% opacity with a 4px blur in light mode, black in dark.
+- A colour variant is `.theme-{color}`, with `.theme-subtle` for the soft version. The `-lt` tints are
+  on their way out of 2.0: do not use them in new code. There is no `--X-rgb`; for a transparent colour
+  use `color-mix(in oklab, var(--X) 20%, transparent)`.
+- A palette colour as text on a surface uses its text shade (`--X-text`), not the colour itself.
+- Links have no underline at rest and get one on hover.
+- Social brand colours are never used for UI chrome.
 
 ---
 
 ## 3. Typography
 
-| Token | Value |
-| --- | --- |
-| Font family | system stack (`system-ui, -apple-system, Segoe UI, Roboto, …`); no web font |
-| Monospace | `ui-monospace, SFMono-Regular, Menlo, …` |
-| Body size / line | `0.875rem` (14px) / `1.25rem` (20px) |
-| Small / large body | `0.765625rem` (12.25px; `0.75rem` in 2.0, decision #4) / `1.09375rem` (17.5px) |
-| Weights | 400 body · 500 medium · 600 semibold · 300 display |
-| Letter spacing | 0, except `0.04em`: the `subheader()` mixin (`.subheader`, table heads, `.table-mobile` cell labels, `.menu-header`, `.datagrid-title`, `.page-pretitle`, `.hr-text`) and the sidebar section title, which writes the same value by hand |
-| Root font size | not set; `rem` follows the user's browser setting (WCAG 1.4.4) |
-
-### Heading scale (size / line, both on the 4px grid)
-
-| | Size | Line | Weight |
-| --- | --- | --- | --- |
-| h1 | 24px | 32px | 600 |
-| h2 | 20px | 28px | 600 |
-| h3 | 16px | 24px | 600 |
-| h4 | 14px | 20px | 600 |
-| h5 | 12px | 16px | 600 |
-| h6 | 10px | 16px | 600 |
-| display-1 … display-6 | 80 · 72 · 64 · 56 · 48 · 32px | | 300 |
-
-Heading margin-bottom is `--spacer` (8px). Headings and `strong` share the semibold weight.
+- The system font stack; no web font. The root font size is not set, so `rem` follows the
+  user's browser setting (WCAG 1.4.4).
+- Sizes come from the heading scale. Content text is the body size; long-form prose in
+  `.markdown` is the one exception, at the `h3` size.
+- A component that sets a font size also sets the line height that belongs to it
+  (`$h5-font-size` with `$h5-line-height`). An inherited ratio lands off the 4px grid.
+- Letter spacing is 0. Tracked text comes only from the `subheader()` mixin and the few
+  components that repeat its value.
 
 ### Where each weight is used
 
@@ -140,237 +91,147 @@ Heading margin-bottom is `--spacer` (8px). Headings and `strong` share the semib
   the chat bubble author, and the active item of a vertical nav, list or step (the active colour
   already carries the state).
 - **600** headings, `strong`, navbar brand, alert links.
+- **300** display headings only. 700 is not used.
 
-### Component text sizes
+### Roles of text
 
-| Element | Size | Weight | Colour |
-| --- | --- | --- | --- |
-| Card title | h3 (16px) | 500 | heading colour |
-| Card subtitle | h4 (14px) when inline | 400 | secondary |
-| Dialog / drawer title | h3 (16px) | 500 | heading colour |
-| Page title | h2 (20px / 28px) | headings weight | |
-| Form label | h4 (14px), margin-bottom 8px | 500 | body |
-| Fieldset legend as a label (`legend.form-label`) | inherits 14px (the reboot's bare `legend` is 24px) | 500 | body |
-| Markdown prose (`.markdown`) | h3 (16px), blockquote 16px — long-form reading text is the one exception to the 14px content rule | 400 | body |
-| Form hint / feedback | `0.875em`, margin-top 4px | 400 | secondary |
-| Tooltip / popover body | small (12.25px) | | |
-| Badge | `0.857em` of parent (sm `0.714em`, lg `1em`) | 500 | |
-| Sidebar section title | 12px, uppercase, tracked `0.04em` | 500 | navbar colour at 70% |
-| Code | `0.857em`, `gray-600` on `gray-100` (dark: `gray-400` on `gray-900`) | | |
+| Element | Size | Colour |
+| --- | --- | --- |
+| Page title | h2 | inherits the text colour |
+| Card, dialog and drawer title | h3 | heading colour |
+| Card subtitle, form label, `legend.form-label` | h4 | secondary for the subtitle, body for a label |
+| Form hint and feedback, tooltip, popover body | the small size | secondary, or the state colour |
+| Badge, `code` | relative to the parent | |
 
 ---
 
 ## 4. Spacing and sizing
 
-### Spacing scale
-
-| Step | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| px | 4 | 8 | 16 | 24 | 32 | 40 | 48 | 64 | 80 | 96 | 112 | 128 |
-
-Steps 1–6 are the utility classes (`m-*`, `p-*`, `gap-*`); 7–12 exist as `$spacers-extra`.
-Note the scale skips 12px: the only 12px values in the framework are component paddings
-(`0.75rem`), not utilities.
-
-Two "default spacer" tokens exist and disagree: Sass `$spacer` is `1rem` (16px), CSS
-`--spacer` is `var(--spacer-2)` (8px). Decision #2: `--spacer` becomes 16px in 2.0; write `--spacer-2` when you mean 8px.
-
-### Control heights (button = input = select)
-
-Height is line-height + 2 × padding-y + 2px border.
-
-| Size | Padding y / x | Line | Font | Icon | Height | Radius |
-| --- | --- | --- | --- | --- | --- | --- |
-| sm | 5px / 8px | 16px | h5 12px | 16px | **28px** (32px in 2.0, decision #3) | 4px |
-| default | 9px / 16px | 20px | 14px | 20px | **40px** | 6px |
-| lg | 11px / 24px | 24px | h3 16px | 24px | **48px** | 8px |
-| xl | 11px / 28px | 32px | h1 24px | 32px | **56px** | |
-
-### Other element sizes
-
-| Element | Sizes |
-| --- | --- |
-| Avatar | xxs 16 · xs 20 · sm 32 · **md 40** · lg 48 · xl 80 · 2xl 112 (px); pill radius |
-| Icon | default 20px · `icon-sm`/inline 16px · `icon-md` 40px · `icon-lg` 56px |
-| Tag, status | height 24px |
-| Checkbox / radio | 20px box, checkbox radius 6px |
-| Status dot | 8px; steps dot 8px; counter dot 24px |
-| Badge empty dot | 8px |
-| Loader | 40px |
-| Progress | 8px (sm 4 · lg 12 · xl 16) |
-| Close button touch target | at least 24 × 24px |
-
-### Component padding
-
-| Component | Padding |
-| --- | --- |
-| Card body, card header, list-group item | 20px (`1.25rem`); `.card-sm` 16px, `.card-lg` 32px |
-| List or table inside a card | `card-list-group` / `card-table` (own borders and padding; never a bare `list-group-flush` in `card-body p-0`) |
-| Card actions gutter | 8px |
-| Dialog | 24px; footer 12px vertical; header height 56px |
-| Alert | 12px / 16px, gap 16px |
-| Accordion | 16px / 20px, `accordion-sm` 8px / 12px |
-| Menu item | 8px / 12px; menu min-width 176px; menu padding-y 4px |
-| Nav link | 8px / 12px |
-| Table cell | 12px / 12px; header row 8px vertical; `table-sm` 4px |
-| Toast | 8px / 12px, max 350px |
-| Tooltip | 4px / 8px, max 200px |
-| Popover | header 8px / 16px, max 276px |
-| Pagination link | min-width 32px, gap 4px |
-| Empty state | 16px (md 48px), icon 48px |
-
-### Layout chrome
-
-| Token | Value |
-| --- | --- |
-| Breakpoints | Bootstrap: sm 576 · md 768 · lg 992 · xl 1200 · xxl 1400 |
-| Containers | 540 · 720 · 960 · 1140 · 1320; `slim` 256 · `tight` 512 · `narrow` 990 |
-| Page padding | 16px, 8px below `lg`; vertical 24px |
-| Grid gutter | 16px; card grid gap = page padding |
-| Navbar height | 56px |
-| Sidebar | 256px, folded 64px, inset 8px, nav padding 12px, icon 24×20 |
-| Dialog widths | sm 380 · md 540 · lg 720 · xl 1140 (px today, `rem` in 2.0, decision #8) |
-| Datagrid item | 240px |
+- Distances between elements come from the spacing scale. It skips 12px: that value exists only
+  as component padding, never as a utility.
+- Two "default spacer" tokens exist and disagree: Sass `$spacer` and CSS `--spacer` (deviation #2).
+  Write `--spacer-2` or `--spacer-3`, never the unnumbered one.
+- Buttons, inputs and selects share one height ladder, and so does everything that sits in a row
+  with them: the segmented control, OTP slots, avatars. Two elements with the same size suffix have
+  the same height. The height is the line height plus twice the vertical padding plus the border, so
+  a new control reuses `$input-btn-*` instead of its own numbers.
+- A list or a table inside a card is `card-list-group` / `card-table`. They bring their own borders and
+  padding; never put a bare `list-group-flush` in `card-body p-0`.
+- A close button has a touch target of at least 24 × 24px.
 
 ---
 
 ## 5. Shape
 
-### Radius scale
+### Radius
 
-| Token | Value | Applied to |
-| --- | --- | --- |
-| `xs` | 2px | `avatar-xs`, card status corners |
-| `sm` | 4px | `btn-sm`, `input-sm`, `pagination-sm` |
-| `md` (default) | 6px | buttons, inputs, badges, dropdown, tooltip, tags, pills nav, accordion, toast, kbd, checkbox |
-| `lg` | 8px | cards, dialogs, popovers, `btn-lg`, `input-lg` |
-| `xl` / `xxl` | 16px / 32px | utilities only |
-| `pill` | 100rem | avatars, pill buttons |
+`DESIGN.md`, section Shapes, says which step belongs to which element. The order is: small parts
+(`xs`), small controls and menu items (`sm`), the base step for tooltips, toasts and alerts, `lg` for
+surfaces that hold other elements. Buttons and inputs have their own radius per size, a multiple of the
+base step: read `$input-btn-border-radius*`, do not pick a step for them. Avatars and dots are `pill`.
 
-Rule of thumb: **controls 6px, containers 8px, small controls 4px.** A global
-`--border-radius-scale` multiplier lets users flatten or round the whole UI at once.
+An element inside a rounded surface has a smaller radius than the surface (rule 8).
 
 ### Borders
 
-- Width 1px; `wide` 2px (nav-bordered active, steps, dialog status, progress ring, card status bar, blockquote rule). Components write `var(--border-width)`, not `1px`.
-- Colour: `--border-color-translucent` for cards, tables, dropdowns, alerts (blends on any
-  background); `--border-color` for navbars, dialog headers, list groups, tabs, popovers.
+- Components write `var(--border-width)`, not `1px`. The wide step marks something: the active item of a
+  bordered nav, steps, a dialog or card status bar, a blockquote rule.
+- `--border-color-translucent` for cards, tables, menus and alerts (blends on any background);
+  `--border-color` for navbars, dialog headers, list groups and tabs.
 - Hover on a control raises the border to `--border-active-color`.
 
 ### Shadows
 
-| Token | Value | Applied to |
-| --- | --- | --- |
-| `xs` | `0 1px 2px rgba(18,18,23,.05)` | **cards, inputs, buttons** (`--shadow-card`, `--shadow-input`) |
-| `sm` | two layers, ≤ 3px | dialog on `xs` screens |
-| `md` (default `--shadow`) | two layers, ≤ 6px | dialogs, toasts |
-| `lg` | two layers, ≤ 15px | popovers, card hover |
-| `xl` / `2xl` | up to 50px | utilities |
-| `overlay` | four layers + 1px ring | **dropdowns** |
-| `border` | 1px ring only | utility |
-
-Shadow colour is always `rgb(18,18,23)` at 3–25%. Flat surfaces get `xs`; floating
-surfaces get `overlay` (dropdown) or `lg`/`md` (popover, dialog).
+- Use the roles: `--shadow-card`, `--shadow-input`, `--shadow-dropdown`, `--shadow-card-hover`,
+  `--shadow-border`. The `--box-shadow-*` steps are primitives.
+- A flat surface gets the `xs` shadow through its role. A menu, date picker or colour picker gets
+  `--shadow-dropdown`. A dialog gets `$dialog-box-shadow`.
+- Every shadow goes through `shadow-color()`, so one token sets the colour and the strength.
+- One edge per surface: a border or a shadow ring, never both. Popovers and drawers have a border, so they take
+  the shadow of a menu and of a dialog without the ring.
+- A borderless floating surface needs the dark-mode ring (`$box-shadow-ring-dark`), or its edge is lost.
 
 ---
 
 ## 6. Interaction states
 
-Every interactive component expresses the same five states with the same tokens:
+Every interactive component expresses the same states with the same tokens:
 
 | State | Recipe |
 | --- | --- |
-| Hover (list, dropdown, table row) | `$hover-bg` (Sass only, no CSS token yet): secondary at 8%; tables still use their own 7.5% recipe until decision #10 lands |
-| Hover (button, input) | background unchanged, border to `--border-active-color`; coloured buttons use `--X-darken` |
-| Active / selected | `--active-bg`: primary at 4% (dark: `$dark` +2%), text `--primary`, border `--primary` |
-| Focus | ring `0 0 0 2px primary` plus `0 0 0 4px primary @ 25%` — `@include focus-ring()` from `mixins/_mixins.scss`; forced-colors: 2px `Highlight` outline |
-| Disabled | button opacity 0.4; form-check opacity 0.5; text `--disabled-color` (body @ 40%); bg `--bg-surface-secondary` |
+| Hover (list, menu, table row, pagination) | background `var(--hover-bg)` |
+| Hover (button, input) | border to `--border-active-color` |
+| Active / selected | background `var(--active-bg)`, text `--primary-text` |
+| Focus | `@include focus-ring()` from `mixins/_mixins.scss`: an outline, not a shadow. Pass `true` when the element has its own border, to set the ring off from it. Add `focus-ring-transition()` for the fade |
+| Disabled | text `--disabled-color`, background `--disabled-bg`; a button, a check and its label dim to `--control-disabled-opacity` (0.5); the close button and the carousel controls, already faded at rest, to 0.25 |
 
-- The `.btn` default is a white surface with a gray border and `xs` shadow; `btn-primary` is
+- The `.btn` default is a surface with a gray border and the control shadow; `btn-primary` is
   the only filled button on a normal screen. A quiet icon button is `btn btn-action`.
-- Coloured buttons: filled `btn-X`, `btn-outline-X` (transparent, coloured border, fills on
-  hover), `btn-text theme-X` (no border, tints on hover).
-- Nav variants: `pills` (active = `--active-bg` + primary text), `bordered` (2px primary
-  underline), `tabs` (surface bg + border), `underline` (2px, emphasis colour), `segmented`
-  (tertiary track with an inset 1px translucent ring; active = surface bg + `--border-color`;
-  sizes 32 / 40 / 48px, link gap 8px, lg 12px).
-- Hover on a list, nav, pagination, action button or select-group item is `$hover-bg`; the
-  open state of a `form-help` popover and the checked select-group item are `--active-bg`.
-- Pagination active is the one place where a filled primary background is used for a
-  selected item.
+- A coloured button is `btn btn-X`, or a variant plus a theme: `btn btn-outline theme-X`, `btn btn-text theme-X`.
+  Never the secondary colour (AGENTS.md).
+- Nav variants: `pills` (active = `--active-bg` + primary text), `bordered` and `underline` (a wide
+  line under the active link), `tabs` (border, open at the bottom), `segmented` (active = `--fill-secondary`).
+- A checked select-group item is `--active-bg`.
+- Pagination is the one place where a filled primary background marks the selected item.
 
 ---
 
 ## 7. Motion
 
-| Token | Value |
-| --- | --- |
-| Base | `all 0.2s ease-in-out` |
-| Fade | `opacity 0.15s linear` |
-| Collapse | `height 0.35s ease` |
-| Dialog | `opacity` and `transform 0.2s ease-out`, slides down 16px; static backdrop scales 1.02 |
-| Progress bar | `width 0.6s ease` |
-| Reveal on hover (`$transition-time`) | `0.3s` — list-group item actions, card options, switch-icon fade/scale/flip; an opacity fade, not a colour change |
-| Icon animations | pulse 2s, tada 3s, rotate 3s (`.icon-*`); `.btn-animate-icon-*` pulse/shake/tada 0.9s once on hover |
-| Everything else | `$transition-time` 0.3s or `0.15s`; no other durations in `core/scss/ui` |
-
-`prefers-reduced-motion`: decorative loops (blink, pulse, tada, rotate, animated gradient,
-waves) are removed; loaders and indeterminate progress keep animating but at 3s so state is
-still visible.
+- A control changes state with `$control-transition-duration` and `$control-transition-timing`.
+- Something that opens (menu, dialog, drawer, toast) has its own `*-duration` variable. Keep it under
+  0.35s, and reuse the easing of the closest existing overlay.
+- `$transition-time` is for a reveal: actions that appear on hover, a toggle icon that swaps its face.
+  It is an opacity or transform fade, not a colour change on hover.
+- Go through the `transition()` mixin, so `$enable-transitions` and reduced motion work.
+- `prefers-reduced-motion`: a decorative loop is added to the list in `layout/_accessibility.scss` and
+  stops. A loader or an indeterminate bar keeps moving, slower, so the state is still visible.
 
 ---
 
 ## 8. Icons
 
-- Tabler Icons, outline. Stroke follows size: `1.5` up to 24px (`icon-sm`, default, inline), `1` from 40px (`icon-md`, `icon-lg`). Intended, decision #9.
-- Default colour `gray-400` (`--icon-color`); inside a button the icon inherits text colour.
-- Inline icon: 16px, `vertical-align: -0.2rem`.
-- In a button the icon is `--btn-icon-size` with a gap of half the horizontal padding and a
-  negative outer margin of a quarter.
-- Nav-link icons are the link colour at 50%, 80% on hover.
-- Filled variant only via `.icon-filled`.
-- A toggle's two faces are `.switch-icon-a` (rest, inherits or `--secondary`) and `.switch-icon-b`
+- Tabler Icons, outline. The stroke follows the size: 1.5 up to 24px, 1 from 40px (`icon-md`, `icon-lg`).
+- Inside a control the icon takes the size and the colour of the control. Do not add a size class.
+- A stand-alone icon is `--icon-color`. A menu item icon is `--tertiary`.
+- Nav-link icons are a faded version of the link colour, stronger on hover.
+- The filled variant comes only from `.icon-filled`.
+- A toggle's two faces are `.switch-icon-a` (rest, inherits or `--secondary-color`) and `.switch-icon-b`
   (on, a state colour — `SwitchIcon` takes it as `activeColor`).
 
 ---
 
 ## 9. Known deviations and their decisions
 
-Places where the code contradicts its own rules, found on 2026-09-08 and decided by the maintainer the same day. Until a row's fix has landed, a review that touches it reports "known deviation #n (decision: …)", not a new finding, and says whether the change moves toward or away from the decision. When a fix lands, delete the row and update the value in the section it belongs to. Every "fix in 2.0" that changes the value behind an existing class is a value remap under the 2.0 policy: it needs an entry in `BOOTSTRAP-V6-MIGRATION.md` section 5 and an upgrade-guide line. Breakpoints, the spacing scale and the avatar/steps/progress sizes above are the 1.x values; migration questions 4 and 10 and phase 9 may change them, and then this file follows the code.
+Places where the code contradicts its own rules, and what the maintainer decided (2026-09-08). Until a row's fix has landed, a review that touches it reports "known deviation #n (decision: …)", not a new finding, and says whether the change moves toward or away from the decision. When a fix lands, delete the row. The numbers are never reused, so gaps are normal. Every "fix in 2.0" that changes the value behind an existing class is a value remap under the 2.0 policy: it needs an entry in `BOOTSTRAP-V6-MIGRATION.md` section 5 and an upgrade-guide line.
 
 | # | Finding | Where | Decision | Status |
 | --- | --- | --- | --- | --- |
-| 1 | `$min-contrast-ratio: 2` picks the auto foreground (`--X-fg`); white on `yellow`, `lime`, `azure` fails WCAG 4.5:1. | `_config.scss` | **Keep for now.** Decided together with the high-contrast theme, PR #2895. | open, waits for #2895 |
-| 2 | Sass `$spacer` = 16px but CSS `--spacer` = 8px. Headings use the 8px one, `card-img-overlay` and popover header use the 16px one. | `_config.scss`, `layout/_root.scss` | **Fix in 2.0.** `--spacer` becomes 16px, equal to `$spacer`; headings get an explicit `--spacer-2`. Remap of the shipped `--tblr-spacer`: section 5 entry + upgrade guide. | planned 2.0 |
-| 3 | Small-element heights do not share a ladder: `btn-sm` 28 · `avatar-sm` 32 · tag/status 24. | buttons, inputs, avatars | **Fix in 2.0.** `btn-sm` (and with it `form-control-sm`, `form-select-sm`) goes to 32px: `$input-btn-padding-y-sm` 5px → 7px. The ladder becomes 24 / 32 / 40 / 48 / 56. Section 5 entry + upgrade guide. | planned 2.0 |
-| 4 | `$font-size-sm` is 12.25px, off the pixel grid; `h5` is 12px. | `_config.scss` | **Fix in 2.0.** `$font-size-sm: 0.75rem`. Tooltips and popovers drop a quarter pixel. Short section 5 entry. | planned 2.0 |
-| 5 | Two focus indicators: the ring everywhere, but `outline: 2px solid var(--primary)` on `.btn-action:focus-visible` (`_buttons.scss`), `.date-item:focus-visible` (`_calendars.scss`) and `.switch-icon:focus-visible` (`_switch-icon.scss`). | buttons, calendars, switch-icon | **Fix.** All three go through `@include focus-ring()`; added to the scope of issue #2972. | tracked, #2972 |
-| 6 | Hex literals outside the variable files: `--card-gradient-*`, `.card-cover` `#666`, `.card-note` `#fff7dd/#fff1c9`, calendar `#66758c` and `#fefeff`. | `ui/_cards.scss`, `ui/_calendars.scss` | **Fix, with one exception.** `.card-note`, `.card-cover` and the calendar get `light-dark()` tokens. The gradients stay literal: they are artwork, nobody rethemes them. | planned, no remap |
-| 7 | `$menu-header-color: $gray-600` and the `$menu-dark-*` family are not `light-dark()` pairs. | `bootstrap/_menu.scss` | **Fix in 2.0.** Header colour → `--secondary`. The `$menu-dark-*` Sass variables go; `.menu-dark` keeps emitting through the menu tokens (v5 class, section 5 question 8). | planned 2.0 |
-| 8 | Tooltip 200px, popover 276px, dialogs 380/540/720/1140px and toast 350px are the only pixel widths. | `bootstrap/_tooltip.scss`, `_popover.scss`, `_dialog.scss`, `_toasts.scss` | **Fix in 2.0.** Move to `rem` (12.5 · 17.25 · 23.75/33.75/45/71.25 · 21.875rem) so overlays scale with the user's font size. Section 5 entry. | planned 2.0 |
-| 9 | `icon-md` 40px and `icon-lg` 56px drop the stroke to 1; `icon-sm` keeps 1.5. | `ui/_icons.scss` | **Intended.** Rule: stroke 1.5 up to 24px, stroke 1 from 40px. Recorded in section 8. | closed, exception |
-| 10 | Table hover uses `--emphasis-color` at 7.5% while every other hover uses `$hover-bg` (`--secondary` at 8%). | `bootstrap/_tables.scss` | **Fix in 2.0.** `$table-hover-bg: $hover-bg`. Short section 5 entry. | planned 2.0 |
+| 1 | `$min-contrast-ratio: 2` picks the auto foreground, so white on a light palette colour can fail WCAG 4.5:1. | `_config.scss` | **Keep for now.** Was to be decided with the high-contrast theme, PR #2895, which was closed. | open, needs a new decision |
+| 2 | Sass `$spacer` is step 3 but CSS `--spacer` is step 2. Headings use the CSS one, the popover header the Sass one. | `_config.scss`, `layout/_root.scss` | **Fix in 2.0.** `--spacer` becomes equal to `$spacer`; headings get an explicit `--spacer-2`. Remap of the shipped `--tblr-spacer`: section 5 entry + upgrade guide. | planned 2.0 |
+| 7 | The `$menu-dark-*` Sass variables are not `light-dark()` pairs. | `bootstrap/_menu.scss` | **Fix in 2.0.** The `$menu-dark-*` Sass variables go; `.menu-dark` keeps emitting through the menu tokens. | planned 2.0 |
+| 8 | Tooltip, popover, dialog and toast widths are in pixels. | `bootstrap/_tooltip.scss`, `_popover.scss`, `_dialog.scss`, `_toasts.scss` | **Fix in 2.0.** Move to `rem`, so overlays scale with the user's font size. Section 5 entry. | planned 2.0 |
 | 13 | Demo pages nest example cards inside a section card (`SectionCard` > `SectionCardBody` > `Card`), and `cards.astro` documents "Cards inside card"; rule 12 forbids a card in a card body. | `preview/pages/cards.astro` and every `SectionCard` page | **Intended.** The demo section wrapper is exempt from rule 12: it frames the examples, it is not product markup. The "cards inside card" demo stays. | closed, exception |
-| 15 | Brand colour as UI chrome: the sponsor heart is `fg-pink` inside `.btn` (`NavbarSide.astro`, `Sponsor.astro`), and the marketing footer used filled brand buttons (removed with `$social-colors` in 2.0). | `shared/components/**`, `shared/layouts/MarketingLayout.astro` | **Intended, for the brand only.** The sponsor heart keeps its brand colour; everything else obeys rule 21. The one real violation was a decorative icon at rest, the favourite star in `ProfileContact`, which now inherits. A toggle's on-state (`.switch-icon-b`) is a separate, allowed pattern: it carries a state colour, not decoration. | closed, exception |
-| 16 | Scroll containers carry an inline height: `ActivityCard` `height: 28rem`, `UsersListHeaders` `max-height: 35rem`, `NavbarSideApps` `max-height: 50vh`. | `shared/components/cards/ActivityCard.astro`, `UsersListHeaders.astro`, `navbar/NavbarSideApps.astro` | **Intended.** A scroll container's height is a per-instance layout choice, not a scale value, so it stays inline. Rule 18 records the exception. | closed, exception |
+| 15 | Brand colour as UI chrome: the sponsor heart is pink. | `shared/components/**` | **Intended, for the brand only.** Everything else obeys rule 21. A toggle's on-state (`.switch-icon-b`) is a separate, allowed pattern: it carries a state colour, not decoration. | closed, exception |
+| 16 | Scroll containers carry an inline height. | `shared/components/cards/ActivityCard.astro`, `UsersListHeaders.astro`, `navbar/NavbarSideApps.astro` | **Intended.** A scroll container's height is a per-instance layout choice, not a scale value, so it stays inline. Rule 18 records the exception. | closed, exception |
 
 ---
 
 ## 10. What a review checks (summary)
 
-1. Colours, radii, shadows, spacing and font sizes come from the tables above. No new literal.
-2. A component declares its tokens on its root rule — on `v2-dev` through its `$<component>-tokens`
-   map and the `tokens()` mixin — and reads them below; modifiers change tokens, not properties
+1. Colours, radii, shadows, spacing and font sizes come from `DESIGN.md` and `tokens.md`. No new literal.
+2. A component declares its tokens on its root rule, through its `$<component>-tokens`
+   map and the `tokens()` mixin, and reads them below; modifiers change tokens, not properties
    (the mechanics are in `tabler-core-scss`).
 3. Every new colour token is a `light-dark()` pair on `:root` in `layout/_root.scss`.
-4. Controls are 40px tall by default, 6px radius, `xs` shadow, gray border; only the primary
-   action is filled.
-5. Hover, active, focus and disabled use the five recipes in section 6, nothing bespoke.
-6. Flat surfaces: 1px translucent border + `xs` shadow. Floating surfaces: `overlay` / `lg`.
-7. Everything on the 4px grid; heights from the control ladder; text from the heading scale.
+4. Controls take their height, padding and radius from `$input-btn-*`; only the primary action is filled.
+5. Hover, active, focus and disabled use the recipes in section 6, nothing bespoke.
+6. Flat surface: translucent border + card shadow. Floating surface: the shadow of the closest existing overlay.
+7. Everything on the 4px grid, line heights included; text from the heading scale.
 8. Colour means state. Decorative colour lives only in explicitly decorative components
    (card gradients, illustrations).
-9. Icons: outline, 1.5 stroke, 20px, inherit colour in buttons, `gray-400` elsewhere.
-10. Motion: 0.15–0.35s, and every decorative animation has a reduced-motion fallback.
+9. Icons: outline, inherit size and colour in controls, `--icon-color` elsewhere.
+10. Motion: control changes use the control duration, and every decorative animation has a
+    reduced-motion fallback.
 
 The long form of these, with examples, is [rules-of-thumb.md](rules-of-thumb.md).

@@ -31,7 +31,7 @@ $check-tokens: defaults(
     --check-indeterminate-bg: #{var-if-default($form-check-input-indeterminate-bg-color, var(--primary), '--control-checked-bg')},
     --check-indeterminate-icon-color: $form-check-input-indeterminate-color,
     --check-indeterminate-border-color: #{var-if-default($form-check-input-indeterminate-border-color, var(--primary), '--check-indeterminate-bg')},
-    --check-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
+    --check-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, $control-disabled-opacity, '--control-disabled-opacity')},
     --check-transition: $form-check-transition,
   ),
   $check-tokens
@@ -153,7 +153,8 @@ $check-selector: ".check, .form-check-input:where(:not([type='radio'], .form-swi
     }
   }
 
-  .check:disabled ~ label {
+  .check:disabled ~ label,
+  .check:disabled ~ .form-field-content {
     cursor: default;
     opacity: $form-check-label-disabled-opacity;
   }

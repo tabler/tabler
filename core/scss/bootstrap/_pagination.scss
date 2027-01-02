@@ -3,14 +3,18 @@
 // Pagination
 
 // scss-docs-start pagination-variables
-$pagination-padding-y: calc(0.25rem + 1px) !default;
+$pagination-padding-y: $input-btn-padding-y !default;
 $pagination-padding-x: 0.25rem !default;
-$pagination-padding-y-sm: 0.25rem !default;
+$pagination-padding-y-sm: $input-btn-padding-y-sm !default;
 $pagination-padding-x-sm: 0.25rem !default;
-$pagination-padding-y-lg: 0.75rem !default;
+$pagination-padding-y-lg: $input-btn-padding-y-lg !default;
 $pagination-padding-x-lg: 0.5rem !default;
 
-$pagination-font-size: $font-size-base !default;
+$pagination-font-size: $input-btn-font-size !default;
+$pagination-line-height: $input-btn-line-height !default;
+$pagination-icon-size: $input-btn-icon-size !default;
+$pagination-icon-size-sm: $input-btn-icon-size-sm !default;
+$pagination-icon-size-lg: $input-btn-icon-size-lg !default;
 
 $pagination-color: var(--body-color) !default;
 $pagination-bg: transparent !default;
@@ -43,22 +47,26 @@ $pagination-transition:
 $pagination-border-radius-sm: $input-btn-border-radius-sm !default;
 $pagination-border-radius-lg: $input-btn-border-radius-lg !default;
 $pagination-gap: 0.25rem !default;
-$pagination-link-min-width: 2rem !default;
-$page-text-padding-x: 0.5rem !default;
+$pagination-link-min-width: var(--pagination-min-height) !default;
+$page-text-padding-x: $input-btn-padding-x !default;
 // scss-docs-end pagination-variables
 
+// stylelint-disable custom-property-no-missing-var-function
 // scss-docs-start pagination-css-vars
 $pagination-tokens: () !default;
 $pagination-tokens: defaults(
   (
+    --pagination-min-height: var(--btn-input-min-height),
     --pagination-padding-x: $pagination-padding-x,
-    --pagination-padding-y: $pagination-padding-y,
-    --pagination-font-size: $pagination-font-size,
+    --pagination-padding-y: #{var-if-default($pagination-padding-y, $input-btn-padding-y, '--btn-input-padding-y')},
+    --pagination-font-size: #{var-if-default($pagination-font-size, $input-btn-font-size, '--btn-input-font-size')},
+    --pagination-line-height: #{var-if-default($pagination-line-height, $input-btn-line-height, '--btn-input-line-height')},
+    --pagination-icon-size: $pagination-icon-size,
     --pagination-color: $pagination-color,
     --pagination-bg: $pagination-bg,
     --pagination-border-width: $pagination-border-width,
     --pagination-border-color: $pagination-border-color,
-    --pagination-border-radius: $pagination-border-radius,
+    --pagination-border-radius: #{var-if-default($pagination-border-radius, $input-btn-border-radius, '--btn-input-border-radius')},
     --pagination-hover-color: $pagination-hover-color,
     --pagination-hover-bg: $pagination-hover-bg,
     --pagination-hover-border-color: $pagination-hover-border-color,
@@ -72,11 +80,12 @@ $pagination-tokens: defaults(
     --pagination-disabled-border-color: $pagination-disabled-border-color,
     --pagination-gap: $pagination-gap,
     --pagination-link-min-width: $pagination-link-min-width,
-    --page-text-padding-x: $page-text-padding-x,
+    --page-text-padding-x: #{var-if-default($page-text-padding-x, $input-btn-padding-x, '--btn-input-padding-x')},
   ),
   $pagination-tokens
 );
 // scss-docs-end pagination-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
 @layer components {
   .pagination {
@@ -88,7 +97,11 @@ $pagination-tokens: defaults(
 
   .page-link {
     position: relative;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: var(--pagination-min-height);
     padding: var(--pagination-padding-y) var(--pagination-padding-x);
     font-size: var(--pagination-font-size);
     color: var(--pagination-color);
@@ -165,11 +178,20 @@ $pagination-tokens: defaults(
   // Sizing
   //
 
+  // The sizes of buttons and inputs, as in Bootstrap 6
   .pagination-lg {
-    @include pagination-size($pagination-padding-y-lg, $pagination-padding-x-lg, $font-size-lg, $pagination-border-radius-lg);
+    --pagination-min-height: var(--btn-input-lg-min-height);
+    --pagination-line-height: var(--btn-input-lg-line-height);
+    --pagination-icon-size: #{$pagination-icon-size-lg};
+    --page-text-padding-x: var(--btn-input-lg-padding-x);
+    @include pagination-size(var-if-default($pagination-padding-y-lg, $input-btn-padding-y-lg, '--btn-input-lg-padding-y'), $pagination-padding-x-lg, var(--btn-input-lg-font-size), var-if-default($pagination-border-radius-lg, $input-btn-border-radius-lg, '--btn-input-lg-border-radius'));
   }
 
   .pagination-sm {
-    @include pagination-size($pagination-padding-y-sm, $pagination-padding-x-sm, $font-size-sm, $pagination-border-radius-sm);
+    --pagination-min-height: var(--btn-input-sm-min-height);
+    --pagination-line-height: var(--btn-input-sm-line-height);
+    --pagination-icon-size: #{$pagination-icon-size-sm};
+    --page-text-padding-x: var(--btn-input-sm-padding-x);
+    @include pagination-size(var-if-default($pagination-padding-y-sm, $input-btn-padding-y-sm, '--btn-input-sm-padding-y'), $pagination-padding-x-sm, var(--btn-input-sm-font-size), var-if-default($pagination-border-radius-sm, $input-btn-border-radius-sm, '--btn-input-sm-border-radius'));
   }
 }

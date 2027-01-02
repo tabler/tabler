@@ -318,6 +318,12 @@ $navbar-nav-tokens: defaults(
         padding: 0;
         overflow-y: visible;
       }
+
+      .drawer-footer {
+        padding: 0;
+        background-color: transparent;
+        border-top: 0;
+      }
     }
   }
   // scss-docs-end navbar-expand-loop
@@ -328,6 +334,16 @@ $navbar-nav-tokens: defaults(
 
   .navbar-light {
     @include deprecate('`.navbar-light`', 'v5.2.0', 'v6.0.0', true);
+  }
+
+  // Without `data-bs-theme`, secondary text in a dark navbar still follows the
+  // color mode of the page. The menus inside keep the colors of the page.
+  .navbar-dark:not([data-bs-theme]) {
+    --secondary-color: #{$navbar-dark-color};
+
+    .menu:not(.menu-dark) {
+      --secondary-color: light-dark(#{$body-secondary-color}, #{$body-secondary-color-dark});
+    }
   }
 
   .navbar-dark,

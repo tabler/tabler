@@ -7,7 +7,12 @@
   @return map.has-key($theme-colors, '' + $color);
 }
 
+// Secondary text is one gray, `--secondary-color`: the same in the components and in the classes
 @function text-color-var($color) {
+  @if $color == 'secondary' or $color == 'muted' {
+    @return var(--secondary-color);
+  }
+
   @return if(sass(has-text-shade($color)): var(--#{$color}-text); else: var(--#{$color}));
 }
 

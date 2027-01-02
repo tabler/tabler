@@ -414,8 +414,9 @@ function componentPath(source: string, file: string, folder: string): string | n
 // ── The rules ───────────────────────────────────────────────────────────────
 
 // A variant prefix does not change what a class is for: `md:col-6` places a
-// component just as `col-6` does, so it is allowed wherever `col-*` is.
-const withoutVariant = (name: string) => name.replace(/^(?:sm|md|lg|xl|xxl|print|hover):/, '')
+// component just as `col-6` does, so it is allowed wherever `col-*` is. `2xl` is the
+// 2.0 name of the largest breakpoint and `xxl` its alias (`.agents/rules/v2.mdc`).
+const withoutVariant = (name: string) => name.replace(/^(?:sm|md|lg|xl|2xl|xxl|print|hover):/, '')
 
 const matches = (name: string, patterns: readonly string[]) => {
   const bare = withoutVariant(name)
