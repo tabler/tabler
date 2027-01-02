@@ -32,7 +32,7 @@ classnames:
       desc: The picture inside the poster button, cropped to fill it
     - class: player-frame
       desc: The frame of the embedded video; fills the whole box
-  state:
+  behavior:
     - class: player-video
       desc: Set on a box with a video; lays the bar over the bottom of the picture
     - class: player-audio
@@ -206,7 +206,9 @@ The `label*` options are the texts read by screen readers. Translate them with a
 | `Player.getInstance(element)`         | Returns the instance for an element, or `null`.                                                                 |
 | `Player.getOrCreateInstance(element)` | Returns the instance, or creates one.                                                                           |
 
-`pause()`, `seek()`, `mute()` and `fullscreen()` work on video and audio files. For an embedded video they do nothing, because the video is inside the provider's frame.
+`pause()`, `seek()` and `mute()` work on video and audio files. For an embedded video they do nothing, because the video is inside the provider's frame. `fullscreen()` works on the `.player` box, so it opens an embedded video on the whole screen too.
+
+An embedded video without a poster has its frame from the start, so `play()` does nothing there.
 
 ### Events
 

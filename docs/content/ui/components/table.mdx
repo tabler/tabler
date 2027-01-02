@@ -1,7 +1,7 @@
 ---
 title: Table
 icon: table
-summary: Tables lay out rows of data, with variants for responsive, sortable, selectable tables, and tables with a sticky header or first column.
+summary: Tables lay out rows of data, with variants for responsive, sortable and selectable tables, and for tables with a sticky header or first column.
 description: Present data in responsive tables. Add hover states, striped rows, sorting, and other options.
 related: [/ui/components/datagrid, /ui/components/pagination, /ui/plugins/datatable]
 source: core/scss/ui/_tables.scss
@@ -493,7 +493,7 @@ The column can cover a link or a button that gets keyboard focus. Set `scroll-pa
 
 Put a `.table-sort` button inside a `th` to get a sortable-looking header. The button shows a neutral arrow, and adding `.asc` or `.desc` marks the current direction.
 
-The classes only style the header. To sort the rows, wrap the table in an element with `data-bs-toggle="datatable"`: the [Datatable plugin](/ui/plugins/datatable) then sorts by the column on a click, sets `.asc` or `.desc` on the button and can add a search field and pagination. Without the plugin the classes still work alone, so you can wire them to your own sorting, for example on the server.
+The classes only style the header. To sort the rows, give each button a `data-sort` key and wrap the table in an element with `data-bs-toggle="datatable"`: the [Datatable plugin](/ui/plugins/datatable) then sorts by the column on a click, sets `.asc` or `.desc` on the button and can add a search field and pagination. Without the plugin the classes still work alone, so you can wire them to your own sorting, for example on the server.
 
 <Example>
 <table class="table">

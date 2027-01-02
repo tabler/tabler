@@ -5,7 +5,7 @@ summary: Show a static star row, or let people pick a score with the built-in Ra
 description: Build star rating UI with the stars classes and the Rating plugin, an accessible rating built on one real input.
 related: [/ui/components/icon]
 source: core/scss/ui/_stars.scss
-css-vars: stars
+css-vars: [stars, rating]
 classnames:
   component:
     - class: stars
@@ -25,7 +25,7 @@ classnames:
       desc: Smaller rating stars
     - class: rating-lg
       desc: Larger rating stars
-  state:
+  behavior:
     - class: active
       desc: Colors a star with the active color, set on star
 ---
@@ -263,5 +263,5 @@ This pattern works for cards, reviews, and product lists.
 - Add a text label near stars, for example `4.0 out of 5`.
 - For read-only stars, keep the value visible in text.
 - The interactive rating is a `radiogroup`. The arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between the stars, and screen readers announce the selected one.
-- Give each rating a name with `aria-label` or `aria-labelledby` on `.rating`. Without one, the plugin uses `Rating`.
+- Give each interactive rating a name with `aria-label` or `aria-labelledby` on `.rating`. Without one, the plugin uses `Rating`. A readonly rating gets its own `aria-label`, for example `3.7 out of 5`.
 - Don't rely on color alone. Pair color with a numeric value.

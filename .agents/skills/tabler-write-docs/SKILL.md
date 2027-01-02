@@ -80,7 +80,7 @@ import Example from '@components/Example.astro';
 ```
 
 - Add 1-2 short sentences before each preview block to explain what the preview shows.
-- Use props when useful: `hideCode`, `centered`, `vertical`, `raw`, `column`, `bg`, `height`, `codeOnly`.
+- Use props when useful: `hideCode`, `centered`, `vertical`, `raw`, `column`, `background`, `height`, `codeOnly`.
 - For a cleaner displayed snippet than the rendered preview, pass `code={...}`.
 - For icons and other shared components inside examples, import them from `@ui/` (for example `<Icon name="plus" />`).
 - Raw HTML in the `Example` slot is reserialized by MDX — keep markup lines attached to tags to avoid stray `<p>` wrapping.

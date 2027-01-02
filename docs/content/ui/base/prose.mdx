@@ -10,7 +10,7 @@ classnames:
       desc: Wrapper that styles the long-form content inside it
   modifier:
     - class: prose-bleed
-      desc: Lets images and other media step out of the text column from the `md` breakpoint up
+      desc: Lets images and other media step out of the text column from the md breakpoint up
 ---
 import Example from '@components/Example.astro';
 import Prose from '@ui/Prose.astro';
@@ -148,7 +148,7 @@ Use ordered lists for steps and unordered lists for related points.
 
 Media can step out of the text column, so an image is wider than the paragraphs around it. The `--tblr-prose-bleed` variable sets how far it goes on each side. It applies to `figure`, `img`, `video`, `iframe` and `picture` elements that are direct children of `.prose`, and to a paragraph that holds only an image.
 
-The default is `0`, because `.prose` often sits in a narrow box. Add the `.prose-bleed` class to turn it on: the bleed is then `2rem` from the `md` breakpoint up. It is always `0` in print.
+The default is `0`, because `.prose` often sits in a narrow box. Add the `.prose-bleed` class to turn it on: the bleed is then `2rem` from the `md` breakpoint up. In print it goes back to `0`. If you set the variable with your own, more specific selector, reset it in `@media print` too.
 
 ```html
 <div class="prose prose-bleed">

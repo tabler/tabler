@@ -5,6 +5,7 @@ summary: Time ago turns a date from the server into relative text such as "5 min
 description: "Show dates as relative time with the Tabler time ago plugin: built on Intl.RelativeTimeFormat, translated by the lang attribute, and kept current while the page is open."
 added-in: '1.9.0'
 related: [/ui/plugins/countup, /ui/components/timeline]
+source: core/js/src/time-ago.ts
 ---
 import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
@@ -62,13 +63,13 @@ Dates in the past read as "… ago", dates ahead read as "in …". Under 45 seco
 By default the plugin uses words where the language has them: "yesterday", "tomorrow", "last year". Set `data-bs-numeric="always"` to always write a number: "1 day ago", "in 1 day", "1 year ago".
 
 <Example centered>
-<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago">15 Jun 2025</time>
-<time datetime="2025-06-15T12:00:00Z" data-bs-toggle="time-ago" data-bs-numeric="always">15 Jun 2025</time>
+<time datetime="2026-01-10T12:00:00Z" data-bs-toggle="time-ago">10 Jan 2026</time>
+<time datetime="2026-01-10T12:00:00Z" data-bs-toggle="time-ago" data-bs-numeric="always">10 Jan 2026</time>
 </Example>
 
 ### Threshold
 
-Relative time is easy to read for recent dates, but "14 months ago" is less useful than a date. Set `data-bs-threshold` in seconds: a date further away than that is shown as an absolute date instead. `604800` is one week.
+Relative time is easy to read for recent dates, but "2 years ago" is less useful than a date. Set `data-bs-threshold` in seconds: a date further away than that is shown as an absolute date instead. `604800` is one week.
 
 <Example
   centered
