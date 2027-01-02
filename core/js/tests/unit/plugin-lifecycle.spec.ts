@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import { dispose, init } from '../../src/init'
-import Dropdown from '../../src/bootstrap/dropdown'
-import Modal from '../../src/bootstrap/modal'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Menu from '../../src/bootstrap/menu'
+import Dialog from '../../src/bootstrap/dialog'
+import Drawer from '../../src/bootstrap/drawer'
 import Popover from '../../src/bootstrap/popover'
 import Tooltip from '../../src/bootstrap/tooltip'
 import Clipboard from '../../src/clipboard'
@@ -108,6 +108,16 @@ describe('plugin lifecycle', () => {
       expect(document.querySelectorAll('.combobox-menu')).toHaveLength(1)
     })
 
+    it('replaces the saved controls of a clearable combobox', () => {
+      fixtureEl.innerHTML = '<select data-bs-toggle="combobox" data-bs-clearable="true"><option value="a">A</option></select>'
+      init(fixtureEl)
+      restore()
+
+      expect(fixtureEl.querySelectorAll('.combobox-control')).toHaveLength(1)
+      expect(fixtureEl.querySelectorAll('.combobox-toggle')).toHaveLength(1)
+      expect(fixtureEl.querySelectorAll('.combobox-menu')).toHaveLength(1)
+    })
+
     it('leaves the menu of a running combobox alone', () => {
       fixtureEl.innerHTML = '<div id="live"><select data-bs-toggle="combobox" data-bs-container="body"><option value="a">A</option></select></div><div id="copy"></div>'
       init(fixtureEl)
@@ -120,7 +130,7 @@ describe('plugin lifecycle', () => {
     })
 
     it('does not send the value of a button combobox twice', () => {
-      fixtureEl.innerHTML = '<form><button type="button" data-bs-toggle="combobox" data-bs-name="color"><span class="combobox-value"></span></button><div class="dropdown-menu"><button type="button" class="dropdown-item selected" data-bs-value="red">Red</button></div></form>'
+      fixtureEl.innerHTML = '<form><button type="button" data-bs-toggle="combobox" data-bs-name="color"><span class="combobox-value"></span></button><div class="menu"><button type="button" class="menu-item selected" data-bs-value="red">Red</button></div></form>'
       init(fixtureEl)
       restore()
 
@@ -269,63 +279,60 @@ describe('plugin lifecycle', () => {
   })
 
   describe('dispose() of an open overlay', () => {
-    const transition = '<style>.fade,.offcanvas{transition:opacity .2s linear}</style>'
+    const transition = '<style>.dialog,.drawer{transition:opacity .2s linear}</style>'
 
-    it.each(['open', 'closing'])('takes a modal that is %s off the page', async (state) => {
-      fixtureEl.innerHTML = `${transition}<div class="modal fade" id="dialog" tabindex="-1" style="display: none"><div class="modal-dialog"></div></div>`
-      const element = find('#dialog')
-      const modal = new Modal(element)
-      await modal.show()
+    it.each(['open', 'closing'])('takes a dialog that is %s off the page', async (state) => {
+      fixtureEl.innerHTML = `${transition}<dialog class="dialog" id="dialog"></dialog>`
+      const element = find<HTMLDialogElement>('#dialog')
+      const dialog = new Dialog(element)
+      await dialog.show()
       if (state === 'closing') {
-        void modal.hide()
+        void dialog.hide()
       }
-      modal.dispose()
+      dialog.dispose()
 
-      expect(element.style.display).toBe('none')
-      expect(element.classList.contains('show')).toBe(false)
-      expect(element.hasAttribute('aria-modal')).toBe(false)
-      expect(document.querySelector('.modal-backdrop')).toBeNull()
+      expect(element.open).toBe(false)
+      expect(element.classList.contains('hiding')).toBe(false)
 
-      const next = new Modal(element)
+      const next = new Dialog(element)
       await next.show()
-      expect(element.style.display).toBe('block')
+      expect(element.open).toBe(true)
       next.dispose()
     })
 
-    it('leaves a modal alone that the plugin did not open', () => {
-      fixtureEl.innerHTML = '<div class="modal show" id="dialog" style="display: block"><div class="modal-dialog"></div></div>'
-      new Modal(find('#dialog')).dispose()
+    it('leaves a dialog alone that the plugin did not open', () => {
+      fixtureEl.innerHTML = '<dialog class="dialog" id="dialog" open></dialog>'
+      new Dialog(find('#dialog')).dispose()
 
-      expect(find('#dialog').style.display).toBe('block')
-      expect(find('#dialog').classList.contains('show')).toBe(true)
+      expect(find<HTMLDialogElement>('#dialog').open).toBe(true)
     })
 
-    it.each(['opening', 'open', 'closing'])('takes an offcanvas that is %s off the page', async (state) => {
-      fixtureEl.innerHTML = `${transition}<div class="offcanvas" id="dialog" tabindex="-1"></div>`
-      const element = find('#dialog')
-      const offcanvas = new Offcanvas(element)
-      const shown = offcanvas.show()
+    it.each(['opening', 'open', 'closing'])('takes a drawer that is %s off the page', async (state) => {
+      fixtureEl.innerHTML = `${transition}<dialog class="drawer" id="dialog"></dialog>`
+      const element = find<HTMLDialogElement>('#dialog')
+      const drawer = new Drawer(element)
+      const shown = drawer.show()
       if (state !== 'opening') {
         await shown
       }
       if (state === 'closing') {
-        void offcanvas.hide()
+        void drawer.hide()
       }
-      offcanvas.dispose()
+      drawer.dispose()
 
       // On a touch device the swipe support leaves its own class, which has no styles here
       element.classList.remove('pointer-event')
-      expect(element.className).toBe('offcanvas')
-      expect(element.hasAttribute('aria-modal')).toBe(false)
+      expect(element.className).toBe('drawer')
+      expect(element.open).toBe(false)
     })
 
     it('closes an open dropdown', () => {
-      fixtureEl.innerHTML = '<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Menu</button><div class="dropdown-menu"></div></div>'
-      const dropdown = new Dropdown(find('#toggle'))
+      fixtureEl.innerHTML = '<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"></div></div>'
+      const dropdown = new Menu(find('#toggle'))
       void dropdown.show()
       dropdown.dispose()
 
-      expect(find('.dropdown-menu').classList.contains('show')).toBe(false)
+      expect(find('.menu').classList.contains('show')).toBe(false)
       expect(find('#toggle').classList.contains('show')).toBe(false)
       expect(find('#toggle').getAttribute('aria-expanded')).toBe('false')
     })

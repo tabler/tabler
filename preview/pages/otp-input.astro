@@ -1,0 +1,216 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import CaptureScript from '@shared/components/CaptureScript.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import OtpInput from '@ui/OtpInput.astro'
+import { tablerJsPath } from '@shared/lib/assets'
+
+// tabler.js is an ES module with no `window.tabler` global, so a script imports
+// the component it drives. Built as strings because the import path depends on
+// the build (`.min` outside development) and `define:vars` cannot carry an import.
+const otpEventsScript = `
+      import { OtpInput } from '${tablerJsPath()}'
+      function initOtpEvents() {
+        const otp = document.getElementById('otp-events')?.closest('.otp')
+        const status = document.getElementById('otp-events-status')
+        if (!otp || !status) return
+
+        otp.addEventListener('input.bs.otpInput', (event) => {
+          if (event.value.length < 6) status.textContent = 'Enter all 6 digits.'
+        })
+        otp.addEventListener('complete.bs.otpInput', (event) => {
+          status.textContent = 'Code entered: ' + event.value
+        })
+
+        document.getElementById('otp-events-fill')?.addEventListener('click', () => {
+          OtpInput.getOrCreateInstance(otp).setValue('123456')
+        })
+        document.getElementById('otp-events-clear')?.addEventListener('click', () => {
+          OtpInput.getOrCreateInstance(otp).clear()
+          status.textContent = 'Enter all 6 digits.'
+        })
+      }
+
+      document.readyState !== 'loading' ? initOtpEvents() : document.addEventListener('DOMContentLoaded', initOtpEvents, { once: true })
+    `
+---
+
+<DefaultLayout title="OTP input" description="An OTP input shows a one-time code as separate slots, but stays one real field for autofill, password managers and screen readers.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/otp-input" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Add <code>data-bs-toggle="otp"</code> to an <code>otp</code> wrapper with a text input inside. <code>data-bs-length</code> sets the number of slots.</CardSubtitle>
+          <FormGroup label="Verification code" for="otp-basic" class="mb-0">
+            <OtpInput id="otp-basic" length={6} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Connected slots</CardTitle>
+          <CardSubtitle>Add <code>otp-connected</code> to merge the slots into one bar with shared borders.</CardSubtitle>
+          <FormGroup label="Verification code" for="otp-connected" class="mb-0">
+            <OtpInput id="otp-connected" length={6} connected />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Groups</CardTitle>
+          <CardSubtitle>Use <code>data-bs-groups</code> to split the slots into groups, such as <code>[3,3]</code>.</CardSubtitle>
+          <FormGroup label="Verification code" for="otp-groups" class="mb-0">
+            <OtpInput id="otp-groups" length={6} groups={[3, 3]} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Separator</CardTitle>
+          <CardSubtitle>Set the character between the groups with <code>data-bs-separator</code>.</CardSubtitle>
+          <FormGroup label="Backup code" for="otp-separator" class="mb-0">
+            <OtpInput id="otp-separator" length={6} groups={[2, 2, 2]} separator="-" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Length</CardTitle>
+          <CardSubtitle>A PIN needs fewer slots. Without <code>data-bs-length</code> the number comes from <code>maxlength</code>.</CardSubtitle>
+          <FormGroup label="PIN" for="otp-length" class="mb-0">
+            <OtpInput id="otp-length" length={4} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a value</CardTitle>
+          <CardSubtitle>The slots show the <code>value</code> of the input from the start.</CardSubtitle>
+          <FormGroup label="Verification code" for="otp-value" class="mb-0">
+            <OtpInput id="otp-value" length={6} value="482" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Sizes</CardTitle>
+          <CardSubtitle>Add <code>otp-sm</code> or <code>otp-lg</code> for a smaller or larger control.</CardSubtitle>
+          <div class="vstack gap-3">
+            <OtpInput length={4} size="sm" ariaLabel="Small PIN" />
+            <OtpInput length={4} ariaLabel="Default PIN" />
+            <OtpInput length={4} size="lg" ariaLabel="Large PIN" />
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Letters and digits</CardTitle>
+          <CardSubtitle>Set <code>data-bs-type</code> to <code>alphanumeric</code> or <code>alpha</code> to accept letters.</CardSubtitle>
+          <div class="vstack gap-3">
+            <FormGroup label="Recovery code" for="otp-alphanumeric" description="Letters and digits" class="mb-0">
+              <OtpInput id="otp-alphanumeric" length={6} type="alphanumeric" value="A7K" />
+            </FormGroup>
+            <FormGroup label="Team code" for="otp-alpha" description="Letters only" class="mb-0">
+              <OtpInput id="otp-alpha" length={6} type="alpha" value="TAB" />
+            </FormGroup>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Masked</CardTitle>
+          <CardSubtitle>Add <code>data-bs-mask="true"</code> to show a mask character in place of the typed value.</CardSubtitle>
+          <FormGroup label="PIN" for="otp-mask" class="mb-0">
+            <OtpInput id="otp-mask" length={4} mask value="12" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to the inner input.</CardSubtitle>
+          <FormGroup label="Verification code" for="otp-disabled" class="mb-0">
+            <OtpInput id="otp-disabled" length={6} value="123456" disabled />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Validation</CardTitle>
+          <CardSubtitle>Add <code>is-valid</code> or <code>is-invalid</code> to the <code>otp</code> wrapper.</CardSubtitle>
+          <div class="vstack gap-3">
+            <FormGroup label="Verification code" for="otp-invalid" invalid error="This code has expired. Request a new one." class="mb-0">
+              <OtpInput id="otp-invalid" length={6} value="481920" state="invalid" />
+            </FormGroup>
+            <FormGroup label="Verification code" for="otp-valid" class="mb-0">
+              <OtpInput id="otp-valid" length={6} value="305718" state="valid" />
+            </FormGroup>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Events and methods</CardTitle>
+          <CardSubtitle><code>complete.bs.otpInput</code> fires when every slot is filled. <code>setValue()</code> and <code>clear()</code> change the code from a script.</CardSubtitle>
+          <FormGroup label="Verification code" for="otp-events" class="mb-3">
+            <OtpInput id="otp-events" length={6} />
+          </FormGroup>
+          <ButtonList>
+            <Button text="Fill" id="otp-events-fill" />
+            <Button text="Clear" id="otp-events-clear" />
+          </ButtonList>
+          <div class="fg-secondary mt-3" id="otp-events-status" role="status">Enter all 6 digits.</div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <CaptureScript>
+    <!-- BEGIN OTP EVENTS -->
+    <script is:inline type="module" set:html={otpEventsScript} />
+    <!-- END OTP EVENTS -->
+  </CaptureScript>
+</DefaultLayout>

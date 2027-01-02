@@ -6,8 +6,8 @@
 //
 // This only guards the SCSS source; the actual incident was a CSS minifier
 // (clean-css, since replaced) stripping a valid `0%` down to `0` post-compile,
-// which is outside what Sass-level tests can see — see .build/build-css.ts's
-// minify(), which leaves values untouched.
+// which is outside what Sass-level tests can see — see
+// stylesheet-pipeline.test.mjs for the minifier, which leaves values untouched.
 @use '../ui/cards' as cards;
 
 @include describe('card-gradient-background') {
@@ -24,7 +24,7 @@
           background:
             radial-gradient(ellipse at center, var(--card-bg) 0%, color-mix(in oklab, var(--card-bg) 0%, transparent) 80%) border-box,
             linear-gradient(var(--card-gradient-direction), color-mix(in oklab, var(--card-bg) var(--card-gradient-opacity), transparent) 0%, var(--card-bg) 40%) border-box,
-            linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) border-box;
+            linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) padding-box var(--card-bg);
         }
       }
     }

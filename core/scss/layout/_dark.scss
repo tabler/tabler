@@ -1,30 +1,32 @@
 @use 'sass:color';
 
-// stylelint-disable declaration-no-important
+@use '../tokens' as *;
 
-@use '../config' as *;
+//
+// Dark mode
+//
+$darken-dark: adjust-lightness-css(var(--dark), -2%) !default;
 
 @if $enable-dark-mode {
   :root {
-    &:not(.theme-dark):not([data-bs-theme='dark'], [data-theme='dark']) {
+    &:not([data-bs-theme='dark'], [data-theme='dark']) {
       .hide-theme-light {
-        display: none !important;
+        display: none;
       }
 
       .img-dark {
-        display: none !important;
+        display: none;
       }
     }
 
-    &.theme-dark,
     &[data-bs-theme='dark'],
     &[data-theme='dark'] {
       .hide-theme-dark {
-        display: none !important;
+        display: none;
       }
 
       .img-light {
-        display: none !important;
+        display: none;
       }
     }
   }
@@ -34,11 +36,26 @@
     // later source wins) — this is what actually flips every light-dark() token to dark.
     color-scheme: dark;
 
-    --btn-color: #{$darken-dark};
+    // The `root` layer keeps it below `.btn` in `components`, so a button with
+    // its own `data-bs-theme` keeps the color from `$btn-tokens`. Unlayered, it
+    // would beat `.btn` whatever its specificity.
+    @layer root {
+      :where(&) {
+        --btn-color: #{$darken-dark};
+      }
+    }
 
     .navbar-brand-autodark {
       .navbar-brand-image {
         @include autodark-image();
+      }
+    }
+
+    @if $enable-sidebar {
+      .sidebar-brand-autodark {
+        .sidebar-brand-image {
+          @include autodark-image();
+        }
       }
     }
   }
@@ -52,10 +69,10 @@
   // every light-dark() token back to its light value regardless of theme.
   @include media-print() {
     :root,
-    .theme-dark,
+    iframe,
     [data-bs-theme='dark'],
     [data-theme='dark'] {
-      color-scheme: light !important;
+      color-scheme: light !important; // stylelint-disable-line declaration-no-important
     }
   }
 }

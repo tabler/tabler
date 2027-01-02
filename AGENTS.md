@@ -1,6 +1,6 @@
 # Tabler — project rules
 
-Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This file is the single source of the project rules: agents that follow the `AGENTS.md` convention read it directly, and Claude Code loads it through `CLAUDE.md`, which only imports it. The rest of the agent configuration lives in `.agents/` (`rules/` + `skills/` + `agents/`); `.claude/{skills,agents}` and `.cursor/{rules,skills,agents}` are symlinks into it.
+Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This file is the single source of the project rules: agents that follow the `AGENTS.md` convention read it directly, and Claude Code loads it through `CLAUDE.md`, which imports it. The rest of the agent configuration lives in `.agents/` (`rules/` + `skills/` + `agents/`); `.claude/{skills,agents}` and `.cursor/{rules,skills,agents}` are symlinks into it, and the root `CLAUDE.md` only `@`-imports this file and `rules/*.mdc` for Claude Code — edit the files under `.agents/` only. Rules in `rules/*.mdc` (`docs`, `v2`) always apply.
 
 ## Project structure
 
@@ -10,6 +10,8 @@ Shared instructions for all AI agents (Claude Code, Cursor, Codex, etc.). This f
 - `shared/` — Astro components (`ui/`, `components/`, `layouts/`, `lib/`) shared by `preview` and `docs` via `@shared`; JSON data in `data/` via `@data`; plus `static/`.
 - `docs/components/` — docs-only Astro components (`Example`, menu, …) via `@components`.
 - Package manager: pnpm workspaces + turbo. Node.js >= 22.12.
+- `DESIGN.md` — the design tokens (generated from `core/scss/`) and when to use each role. Read it before choosing a color, radius or shadow.
+- `shared/ui/<name>.meta.ts` — when not to use a component, its limits and a call to copy. Read it before using the component. After an edit to a page, run `pnpm run check:design-rules`; never add to its baseline to make an error go away.
 
 ## Skills
 
@@ -36,6 +38,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 | `tabler-build-pipeline` | assets missing, stale or growing; editing `.build/` or the asset manifests |
 | `tabler-generate-changeset` | writing a changeset (always — never hand-write the file) |
 | `tabler-mr-description` | drafting an MR/PR title and description |
+| `design-system` | adding or changing anything visible — a component, variant, token, demo page or docs example; the checklist behind the `design-reviewer` agent |
 | `tabler-branch-sync` | merging `main` → `dev` → `next` → `v2-dev` |
 
 ## Language
@@ -61,10 +64,10 @@ The names of these skills start with `tabler-`, and the directory name equals th
 - Use Bootstrap 5 classes plus Tabler's custom classes.
 - Follow Tabler's CSS custom properties pattern: `--component-property`.
 - Cards: `card` for containers, `card-body` for content, `card-header` / `card-title` for headers.
-- Buttons: `btn` for all buttons; `btn-primary` for primary actions; plain `btn` for secondary actions and `btn-ghost` for quiet ones. Never use the secondary colour on a button, anywhere: no `btn-secondary`, `btn-outline-secondary` or `btn-ghost-secondary` (in `Button.astro` that means no `color="secondary"`). `btn-sm` for small buttons; `w-100` for full width.
+- Buttons: `btn` for all buttons; `btn-primary` for primary actions; plain `btn` for secondary actions; `btn btn-text theme-danger` for a destructive action that should not stand out. Never use the secondary colour on a button, anywhere: no `btn-secondary` or `btn-outline-secondary` (in `Button.astro` that means no `color="secondary"`). `btn-sm` for small buttons; `w-100` for full width.
 - `btn-action` is always combined with `btn` (typically `btn btn-action btn-sm` for icon actions in headers and toolbars) — never use `btn-action` on its own.
 - Forms: `form-control` for inputs, `form-label` for labels, `form-check` for checkboxes/radios, `form-select` for dropdowns.
-- Layout: Bootstrap grid (`row`, `col-*`), `container-xl` for main containers, `page-wrapper` / `page-body` for page structure.
+- Layout: Bootstrap grid (`row`, `col-*`), `xl:container` for main containers, `page-wrapper` / `page-body` for page structure.
 - Badges: plain `badge` class; do not use `badge-outline` or `badge-primary`; do not change badge text color.
 - Markdown content: wrap in a `markdown` class container.
 
@@ -118,7 +121,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 
 - **Always use the `tabler-generate-changeset` skill** (`.agents/skills/tabler-generate-changeset/SKILL.md`) to write a changeset — both when asked for one and on your own before committing or opening a PR that touches `core/`, `preview/`, or `docs/`. Do not hand-write the file.
 - Each change gets a separate file in `.changeset/` with a descriptive kebab-case filename (e.g. `progress-sizes.md`).
-- One sentence per changeset, **130 characters or fewer** (hard ceiling 160, only when a longer list is the actual content), starting with an action verb (`Added`, `Updated`, `Fixed`, `Removed`), with backticks for code elements (`.btn-ghost`, `stroke-width`, `1.5`, `arrow-up`). A changeset is one changelog line — keep the reasons, implementation notes, and affected-file lists in the PR description. Always name a concrete component, class, variable, page, or dependency; "Fixed mixed declarations in SCSS" tells a reader nothing.
+- One sentence per changeset, **130 characters or fewer** (hard ceiling 160, only when a longer list is the actual content), starting with an action verb (`Added`, `Updated`, `Fixed`, `Removed`), with backticks for code elements (`.btn-pill`, `stroke-width`, `1.5`, `arrow-up`). A changeset is one changelog line — keep the reasons, implementation notes, and affected-file lists in the PR description. Always name a concrete component, class, variable, page, or dependency; "Fixed mixed declarations in SCSS" tells a reader nothing.
 - Version bumps: **major** = breaking changes; **minor** = new features, components, or pages; **patch** = bug fixes, small improvements, style/accessibility tweaks.
 - Packages: `"@tabler/core"` for SCSS/JS/classes, `"@tabler/preview"` for demo pages, `"@tabler/docs"` for documentation; list multiple packages when the change spans areas.
 - Example:

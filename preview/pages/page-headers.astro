@@ -1,0 +1,361 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import AvatarList from '@ui/AvatarList.astro'
+import Badge from '@ui/Badge.astro'
+import Breadcrumb from '@ui/Breadcrumb.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Icon from '@ui/Icon.astro'
+import InputIcon from '@ui/form/InputIcon.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import PageTitle from '@ui/PageTitle.astro'
+
+const team = ['./static/avatars/002m.jpg', './static/avatars/029m.jpg', './static/avatars/035f.jpg']
+---
+
+<DefaultLayout title="Page headers" description="Page headers hold the title of a page with a pretitle, a breadcrumb, meta information and action buttons.">
+  <DocsLink slot="page-header-actions" path="/ui/layout/page-headers" />
+
+  <div class="row row-cards">
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>The <code>page-header</code> holds a <code>page-pretitle</code>, a <code>page-title</code> and the actions in one row.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-pretitle">Overview</div>
+                  <PageTitle as="div">Dashboard</PageTitle>
+                </div>
+                <div class="col-auto ms-auto">
+                  <ButtonList>
+                    <Button text="New view" />
+                    <Button text="Create new report" icon="plus" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a description</CardTitle>
+          <CardSubtitle>A line of secondary text under the title says what the page holds.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">Invoices</PageTitle>
+                  <div class="fg-secondary mt-1">All invoices sent to your clients this year.</div>
+                </div>
+                <div class="col-auto ms-auto">
+                  <Button text="New invoice" icon="plus" color="primary" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a search</CardTitle>
+          <CardSubtitle>A result count under the title and a search field next to the primary action.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">Gallery</PageTitle>
+                  <div class="fg-secondary mt-1">1-12 of 241 photos</div>
+                </div>
+                <div class="col-auto ms-auto">
+                  <div class="d-flex gap-2">
+                    <div class="d-none md:d-block">
+                      <InputIcon icon="search" type="search" placeholder="Search…" ariaLabel="Search photos" />
+                    </div>
+                    <Button text="Add photo" icon="plus" color="primary" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With an avatar and meta</CardTitle>
+          <CardSubtitle>An avatar before the title and a <code>page-subtitle</code> with meta information introduce a profile.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col-auto">
+                  <Avatar src="./static/avatars/023m.jpg" size="md" />
+                </div>
+                <div class="col">
+                  <PageTitle as="div">Paweł Kuna</PageTitle>
+                  <div class="page-subtitle">
+                    <div class="row">
+                      <div class="col-auto"><Icon name="building-skyscraper" inline /> <a href="#" class="fg-reset">UI Designer at Tabler</a></div>
+                      <div class="col-auto"><Icon name="users" inline /> <a href="#" class="fg-reset">194 friends</a></div>
+                      <div class="col-auto fg-success"><Icon name="check" inline /> Verified</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-auto d-none md:d-flex">
+                  <Button text="Send message" icon="message" color="primary" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a breadcrumb</CardTitle>
+          <CardSubtitle>A breadcrumb above the title shows where the page sits. A long title is cut with <code>text-truncate</code>.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center mw-100">
+                <div class="col">
+                  <div class="mb-1">
+                    <Breadcrumb pages={['Home', 'Library', 'Articles']} muted />
+                  </div>
+                  <PageTitle as="div">
+                    <span class="text-truncate">How to build a dashboard with Tabler, from an empty page to charts, tables and filters that work on a phone</span>
+                  </PageTitle>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Edit" icon="edit" />
+                    <Button text="Publish" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a back link</CardTitle>
+          <CardSubtitle>A link above the title takes the user back to the list the page was opened from.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="mb-1">
+                    <a href="#" class="link-secondary"><Icon name="arrow-left" inline /> Back to invoices</a>
+                  </div>
+                  <PageTitle as="div">Invoice INV-2026-0142</PageTitle>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Download" icon="download" />
+                    <Button text="Send invoice" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a status</CardTitle>
+          <CardSubtitle>A badge next to the title shows the state of the item, with the details in the line below.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">
+                    Order #10482
+                    <Badge text="Paid" color="green" light class="ms-2" />
+                  </PageTitle>
+                  <div class="fg-secondary mt-1">Placed on 14 March 2026 by Jane Smith, 3 items</div>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Refund" />
+                    <Button text="Mark as shipped" icon="truck" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With icon actions</CardTitle>
+          <CardSubtitle>Quiet <code>btn-action</code> buttons hold the less used tasks next to the primary action.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">Quarterly report</PageTitle>
+                  <div class="fg-secondary mt-1">Last edited 2 hours ago</div>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Add to favorites" icon="star" iconOnly action />
+                    <Button text="Print" icon="printer" iconOnly action />
+                    <Button text="Download" icon="download" iconOnly action />
+                    <Button text="Share" icon="share" color="primary" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With a team</CardTitle>
+          <CardSubtitle>A stacked avatar list shows who works on the page, next to the action that adds a person.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <div class="page-pretitle">Project</div>
+                  <PageTitle as="div">Website redesign</PageTitle>
+                </div>
+                <div class="col-auto d-none sm:d-block">
+                  <AvatarList stacked>
+                    {team.map((src) => (
+                      <Avatar src={src} size="sm" />
+                    ))}
+                    <Avatar placeholder="+5" size="sm" />
+                  </AvatarList>
+                </div>
+                <div class="col-auto">
+                  <Button text="Invite" icon="user-plus" color="primary" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>With tabs</CardTitle>
+          <CardSubtitle>A nav under the title row switches between the views of one page.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="page-header mt-0">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">Tabler Inc. tasks</PageTitle>
+                </div>
+                <div class="col-auto">
+                  <Button text="Add board" icon="plus" color="primary" />
+                </div>
+              </div>
+              <div class="mt-3">
+                <Nav variant="bordered">
+                  <NavItem text="View all" active />
+                  <NavItem text="Marketing" />
+                  <NavItem text="Development" />
+                  <NavItem text="Support" />
+                </Nav>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Bordered</CardTitle>
+          <CardSubtitle>Add <code>page-header-border</code> to draw a line under the header and give it a surface background.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded overflow-hidden">
+            <div class="page-header page-header-border px-3">
+              <div class="row align-items-center">
+                <div class="col">
+                  <PageTitle as="div">Improve cards with no border</PageTitle>
+                  <div class="fg-secondary mt-1"><a href="#" class="fg-reset">#693</a> opened by <a href="#" class="fg-body">Jeffie Lewzey</a> in <a href="#" class="fg-body">Calendar Page</a></div>
+                </div>
+                <div class="col-auto">
+                  <ButtonList>
+                    <Button text="Edit" icon="edit" />
+                    <Button text="Subscribe" icon="bell" />
+                  </ButtonList>
+                </div>
+              </div>
+            </div>
+            <p class="fg-secondary p-3 mb-0">The content of the page starts below the line.</p>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>Section title</CardTitle>
+          <CardSubtitle>A <code>page-section-title</code> with a <code>page-section-description</code> splits a long page body into sections.</CardSubtitle>
+          <div class="bg-surface-secondary border rounded p-3">
+            <div class="row row-cards">
+              <div class="col-12">
+                <div class="page-section-title">Line charts</div>
+                <p class="page-section-description">Trends over time, where the change between points matters more than single values.</p>
+              </div>
+              <div class="md:col-6">
+                <Card size="sm">
+                  <CardBody>
+                    <div class="fw-medium">Revenue by plan</div>
+                    <div class="fg-secondary">Monthly revenue of each plan.</div>
+                  </CardBody>
+                </Card>
+              </div>
+              <div class="md:col-6">
+                <Card size="sm">
+                  <CardBody>
+                    <div class="fw-medium">CPU load</div>
+                    <div class="fg-secondary">Load of web servers and workers in one day.</div>
+                  </CardBody>
+                </Card>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

@@ -1,4 +1,4 @@
-// Guards the build-time `--tblr-` prefixing configured in .build/css-var-prefix.ts.
+// Guards the build-time `--tblr-` prefixing of .build/stylesheet-pipeline.ts.
 //
 // Custom properties are authored bare in scss, so a name Tabler owns and a name
 // a vendor library owns look identical in source — only `cssVarIgnore` tells
@@ -14,27 +14,21 @@ import { describe, expect, it } from 'vitest'
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compile as compileSass } from 'sass'
 import postcss from 'postcss'
-import prefixCustomProperties from 'postcss-prefix-custom-properties'
-import { cssVarIgnore, cssVarPrefix, inlineValueComments } from '../../../.build/css-var-prefix.ts'
+import { buildStylesheet, cssVarIgnore, isEntry, prefixStyleQueries } from '../../../.build/stylesheet-pipeline.ts'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-// The same two passes build-css.ts runs before autoprefixer.
 async function buildCustomPropertyNames(entry) {
-  const { css } = compileSass(path.join(scssDir, entry), { loadPaths: ['node_modules'], style: 'expanded' })
-  const result = await postcss([
-    inlineValueComments,
-    prefixCustomProperties({ prefix: cssVarPrefix, ignore: cssVarIgnore }),
-  ]).process(css, { from: undefined })
+  const { expanded } = await buildStylesheet(path.join(scssDir, entry))
+  const root = postcss.parse(expanded.css)
 
   const names = new Set()
-  result.root.walkDecls((decl) => {
+  root.walkDecls((decl) => {
     if (decl.prop.startsWith('--')) names.add(decl.prop)
     for (const [, name] of decl.value.matchAll(/var\(\s*(--[\w-]+)/g)) names.add(name)
   })
-  result.root.walkAtRules('property', (atRule) => names.add(atRule.params.trim()))
+  root.walkAtRules('property', (atRule) => names.add(atRule.params.trim()))
 
   return [...names].sort()
 }
@@ -48,14 +42,37 @@ describe('css custom-property prefixing', () => {
     // A pattern matching nothing means the vendor it protected is gone, or the
     // name drifted — either way the entry no longer guards anything.
     // Every entry point, since foreign names are spread across the bundles.
-    const entries = readdirSync(scssDir).filter((file) => file.endsWith('.scss') && !file.startsWith('_'))
+    const entries = readdirSync(scssDir).filter(isEntry)
     const perEntry = await Promise.all(entries.map(buildCustomPropertyNames))
     const all = [...new Set(perEntry.flat())]
 
     for (const pattern of cssVarIgnore) {
-      const matches =
-        pattern instanceof RegExp ? all.some((name) => pattern.test(name)) : all.includes(pattern)
+      const matches = pattern instanceof RegExp ? all.some((name) => pattern.test(name)) : all.includes(pattern)
       expect(matches, `unused cssVarIgnore entry: ${pattern}`).toBe(true)
     }
+  })
+})
+
+// A style query names a custom property outside a declaration, where
+// postcss-prefix-custom-properties does not look. Left bare, the query asks for
+// a property the build has renamed and never matches, with no error anywhere.
+describe('style queries', () => {
+  const run = (css) => postcss([prefixStyleQueries]).process(css, { from: undefined }).css
+
+  it('prefixes the custom property a style query reads', () => {
+    expect(run('@container style(--navbar-expanded: 1) { a { color: red } }')).toBe('@container style(--tblr-navbar-expanded: 1) { a { color: red } }')
+  })
+
+  it('prefixes every name in a compound query', () => {
+    expect(run('@container card style(--a: 1) and (not style(--b)) { a { color: red } }')).toBe('@container card style(--tblr-a: 1) and (not style(--tblr-b)) { a { color: red } }')
+  })
+
+  it('leaves a vendor name and an already prefixed name alone', () => {
+    expect(run('@container style(--fc-today: 1) { a { color: red } }')).toBe('@container style(--fc-today: 1) { a { color: red } }')
+    expect(run('@container style(--tblr-x: 1) { a { color: red } }')).toBe('@container style(--tblr-x: 1) { a { color: red } }')
+  })
+
+  it('leaves a size query alone', () => {
+    expect(run('@container (width >= 576px) { a { color: red } }')).toBe('@container (width >= 576px) { a { color: red } }')
   })
 })

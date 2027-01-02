@@ -1,7 +1,11 @@
 ---
+import Ribbon from '@ui/Ribbon.astro'
 import Icon from '@ui/Icon.astro'
 import PeopleAvatarList from '@shared/components/demo/PeopleAvatarList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import SwitchIcon from '@ui/SwitchIcon.astro'
 import tasksData from '@data/tasks.json'
 
 interface Column {
@@ -18,24 +22,20 @@ const data = tasksData as unknown as { columns: Column[] }
 ---
 
 <div class={`row${className ? ` ${className}` : ''}`}>
-  {data.columns.map((column) => <div class="col-12 col-md-6 col-lg">
+  {data.columns.map((column) => <div class="col-12 md:col-6 lg:col">
     <h2 class="mb-3">{column.name}</h2>
 
     <div class="mb-4">
       <div class="row row-cards">
         {column.tasks.map((task) => <div class="col-12">
-          <div class="card card-sm">
-            {task.color && <div class={`card-status-top bg-${task.color}`} />}
+          <Card size="sm" status={task.color}>
+            {task.starred && <Ribbon top bookmark color="yellow" label="Starred" />}
 
-            {task.starred && <div class="ribbon ribbon-top ribbon-bookmark bg-yellow">
-              <Icon name="star" />
-            </div>}
-
-            <div class="card-body">
+            <CardBody>
               <CardTitle>{task.name}</CardTitle>
 
               {/* Description may contain markup (e.g. <a>#tag</a>) — rendered with set:html */}
-              {task.description && <div class="text-secondary" set:html={task.description} />}
+              {task.description && <div class="fg-secondary" set:html={task.description} />}
 
               {task.image && <div class="ratio ratio-16x9">
                 <img src={`./${task.image}`} class="rounded object-cover" alt={task.name} />
@@ -52,15 +52,8 @@ const data = tasksData as unknown as { columns: Column[] }
                     </a>
                   </div>}
 
-                  <div class="col-auto text-secondary">
-                    <button class={`switch-icon switch-icon-scale${task.favorite ? ' active' : ''}`} aria-label="Mark as favorite" data-bs-toggle="switch-icon">
-                      <span class="switch-icon-a text-muted">
-                        <Icon name="heart" />
-                      </span>
-                      <span class="switch-icon-b text-red">
-                        <Icon name="heart" class="icon-filled" />
-                      </span>
-                    </button>
+                  <div class="col-auto fg-secondary">
+                    <SwitchIcon icon="heart" variant="scale" active={task.favorite} ariaLabel="Mark as favorite" />
                     {task.likes ? task.likes : ''}
                   </div>
 
@@ -81,12 +74,12 @@ const data = tasksData as unknown as { columns: Column[] }
                 </div>
               </div>
 
-              {task.subtasks && <div class="divide-y-2 mt-4">
-                {task.subtasks.map((subtask: { name: string; done?: boolean }) => <div>
+              {task.subtasks && <div class="divide-y mt-4">
+                {task.subtasks.map((subtask: { name: string; done?: boolean }) => <div class="py-2">
                   {subtask.done ? (
                     <Fragment>
-                      <Icon name="check" inline color="muted" />
-                      <span class="text-secondary text-decoration-line-through">{subtask.name}</span>
+                      <Icon name="check" inline color="secondary" />
+                      <span class="fg-secondary text-decoration-line-through">{subtask.name}</span>
                     </Fragment>
                   ) : (
                     <Fragment>
@@ -96,8 +89,8 @@ const data = tasksData as unknown as { columns: Column[] }
                   )}
                 </div>)}
               </div>}
-            </div>
-          </div>
+            </CardBody>
+          </Card>
         </div>)}
       </div>
     </div>

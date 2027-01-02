@@ -1,0 +1,157 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Ribbon from '@ui/Ribbon.astro'
+
+const colors = ['blue', 'azure', 'purple', 'pink', 'red', 'orange', 'yellow', 'lime', 'green']
+---
+
+<DefaultLayout title="Ribbons" description="Ribbons pin a short label or an icon to the edge of a card, for a status such as new or featured.">
+  <DocsLink slot="page-header-actions" path="/ui/components/ribbon" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Put a <code>ribbon</code> with an icon inside a card. It sits on the end edge, near the top.</CardSubtitle>
+          <Card>
+            <Ribbon label="Featured" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With text</CardTitle>
+          <CardSubtitle>A ribbon can hold a short text instead of an icon.</CardSubtitle>
+          <Card>
+            <Ribbon text="New" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Bottom</CardTitle>
+          <CardSubtitle>Add <code>ribbon-bottom</code> to move the ribbon to the bottom of the end edge.</CardSubtitle>
+          <Card>
+            <Ribbon bottom label="Featured" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Start</CardTitle>
+          <CardSubtitle>Add <code>ribbon-start</code> to move the ribbon to the start edge.</CardSubtitle>
+          <Card>
+            <Ribbon start label="Featured" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Bottom start</CardTitle>
+          <CardSubtitle>Combine <code>ribbon-start</code> with <code>ribbon-bottom</code> for the bottom of the start edge.</CardSubtitle>
+          <Card>
+            <Ribbon start bottom label="Featured" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Top</CardTitle>
+          <CardSubtitle>Add <code>ribbon-top</code> to hang the ribbon from the top edge.</CardSubtitle>
+          <Card>
+            <Ribbon top label="Featured" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Top start</CardTitle>
+          <CardSubtitle>Combine <code>ribbon-top</code> with <code>ribbon-start</code> for the start of the top edge.</CardSubtitle>
+          <Card>
+            <Ribbon top start label="Featured" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Bookmark</CardTitle>
+          <CardSubtitle>Add <code>ribbon-bookmark</code> to give the ribbon a notched end.</CardSubtitle>
+          <Card>
+            <Ribbon bookmark color="orange" label="Saved" icon="bookmark" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Top bookmark</CardTitle>
+          <CardSubtitle>Combine <code>ribbon-bookmark</code> with <code>ribbon-top</code> for a hanging tag with a text.</CardSubtitle>
+          <Card>
+            <Ribbon top bookmark color="green" text="-20%" />
+            <CardBody padding="lg" />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="lg:col-8">
+      <Card>
+        <CardBody>
+          <CardTitle>Colors</CardTitle>
+          <CardSubtitle>Set the ribbon color with a <code>bg-*</code> class.</CardSubtitle>
+          <div class="row g-3">
+            {colors.map((color) => <div class="col-6 sm:col-4">
+              <Card size="sm">
+                <Ribbon color={color} label="Featured" />
+                <CardBody>
+                  <code>bg-{color}</code>
+                </CardBody>
+              </Card>
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <Ribbon text="Popular" color="green" />
+        <CardBody>
+          <CardTitle>On a plan</CardTitle>
+          <CardSubtitle>Mark one card in a group, such as the plan most customers choose.</CardSubtitle>
+          <div class="h1">$29 <span class="fs-4 fw-normal fg-secondary">per month</span></div>
+          <p class="fg-secondary">10 projects, 5 team members and priority support.</p>
+          <Button text="Choose plan" color="primary" block />
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

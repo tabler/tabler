@@ -57,7 +57,7 @@ A changeset is one line in a changelog. It is not a summary of the work.
 - Say **what** changed and **where** (component, page, utility). Then stop.
 - **Name at least one concrete thing**: a component, class, CSS variable, Sass variable, page, data file, or dependency. "Fixed mixed declarations in SCSS" and "Updated flags and avatars styling" name nothing — a reader cannot tell whether the change affects them. There is no minimum length, but an entry under ~40 characters that names nothing is almost always too vague; a dependency bump like `Updated Bootstrap to v5.3.8.` is fine at 28, because the dependency and version are the content.
 - Use **backticks** for code tokens:
-  - Classes: `.btn-ghost`, `.progress-lg`
+  - Classes: `.btn-pill`, `.progress-lg`
   - Properties: `stroke-width`, `border-radius`
   - Values: `1.5`, `0.4`
   - Icons: `arrow-up`
@@ -119,7 +119,7 @@ Too long — trim it:
 Over 130 but justified — the list of components is the content, and cutting it would say nothing:
 
 ```text
-(137) Added missing ARIA roles and states to `Pagination`, `NavSegmented`, `Accordion`, `Steps`, tabs, `Modal`, `Offcanvas` and `CarouselCard`.
+(137) Added missing ARIA roles and states to `Pagination`, `NavSegmented`, `Accordion`, `Steps`, tabs, `Dialog`, `Drawer` and `CarouselCard`.
 ```
 
 Write in **simple English**, even if the user asked in another language.
@@ -134,7 +134,7 @@ Write in **simple English**, even if the user asked in another language.
 ## 5. Pick the filename
 
 - Location: `.changeset/`
-- **Kebab-case**, descriptive: `progress-sizes.md`, `fix-dark-mode-selection-contrast.md`, `button-ghost.md`
+- **Kebab-case**, descriptive: `progress-sizes.md`, `fix-dark-mode-selection-contrast.md`, `button-pill.md`
 - One logical change per file; split unrelated changes into separate changesets
 - Do not overwrite an existing changeset unless the user asks to update it
 

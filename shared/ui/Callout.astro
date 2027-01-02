@@ -1,0 +1,14 @@
+---
+// A tinted box for a tip or a note inside running text (.callout).
+interface Props {
+  class?: string | undefined
+  /** remaining attributes (id, role, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<div class:list={['callout', className]} {...rest}>
+  <slot />
+</div>

@@ -11,6 +11,7 @@ import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type OtpInputType = 'numeric' | 'alphanumeric' | 'alpha'
 
@@ -18,6 +19,8 @@ type ComponentConfig = {
   groups: number[] | null
   length: number | null
   mask: boolean
+  // Changes the pasted text before the characters that do not fit are dropped
+  pasteTransformer: ((text: string) => string) | null
   separator: string
   type: string
 }
@@ -43,7 +46,8 @@ const CLASS_NAME_SLOT_FILLED = 'otp-slot-filled'
 const CLASS_NAME_SLOT_ACTIVE = 'otp-slot-active'
 const CLASS_NAME_SEPARATOR = 'otp-separator'
 
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="otp"], [data-tblr-toggle="otp"]'
+// `data-bs-otp` is the Bootstrap 6 spelling
+const SELECTOR_DATA_TOGGLE = `:is(${Manipulator.dataSelector('toggle', 'otp')}, ${Manipulator.dataSelector('otp')})`
 const SELECTOR_INPUT = 'input'
 
 // Keeps the active-slot highlight in sync with the caret as it moves without typing
@@ -68,6 +72,7 @@ const Default: ComponentConfig = {
   groups: null,
   length: null,
   mask: false,
+  pasteTransformer: null,
   separator: '·',
   type: 'numeric',
 }
@@ -76,6 +81,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   groups: '(array|null)',
   length: '(number|null)',
   mask: 'boolean',
+  pasteTransformer: '(function|null)',
   separator: 'string',
   type: 'string',
 }
@@ -128,7 +134,10 @@ class OtpInput extends BaseComponent {
   }
   _onBeforeInput = (event: Event): void => this._handleBeforeInput(event as InputEvent)
   _onPaste = (event: Event): void => this._handlePaste(event as ClipboardEvent)
-  _onFocus = (): void => this._handleFocus()
+  _onFocus = (): void => {
+    document.addEventListener('selectionchange', this._onSelectionChange)
+    this._handleFocus()
+  }
   _onChange = (): void => {
     // A `change` the browser fired itself already covers the value so far
     if (!this._dispatching) {
@@ -136,6 +145,7 @@ class OtpInput extends BaseComponent {
     }
   }
   _onBlur = (): void => {
+    document.removeEventListener('selectionchange', this._onSelectionChange)
     if (this._valueAtFocus !== null && this._valueAtFocus !== this._input.value) {
       this._dispatchNative('change')
     }
@@ -354,10 +364,12 @@ class OtpInput extends BaseComponent {
       this._input.addEventListener(type, this._onPointerEnd)
     }
 
-    document.addEventListener('selectionchange', this._onSelectionChange)
-
     for (const type of SYNC_EVENTS) {
       this._input.addEventListener(type, this._onSync)
+    }
+
+    if (document.activeElement === this._input) {
+      document.addEventListener('selectionchange', this._onSelectionChange)
     }
   }
 
@@ -409,10 +421,12 @@ class OtpInput extends BaseComponent {
   // The browser cuts a pasted text to `maxlength` before it can be sanitised,
   // so separators would use up the room of real characters.
   _handlePaste(event: ClipboardEvent): void {
-    const text = event.clipboardData?.getData('text')
-    if (!text || this._input.readOnly) {
+    const pasted = event.clipboardData?.getData('text')
+    if (!pasted || this._input.readOnly) {
       return
     }
+
+    const text = this._config.pasteTransformer?.(pasted) ?? pasted
 
     event.preventDefault()
 
@@ -641,3 +655,4 @@ registerPlugin(OtpInput, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end otp-init
 
 export default OtpInput
+export type { ComponentConfig as OtpInputConfig, ComponentConfigInput as OtpInputConfigInput }

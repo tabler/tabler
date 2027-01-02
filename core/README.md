@@ -39,7 +39,7 @@ All files in the package are also available over a CDN:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/css/tabler.min.css" />
-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@latest/dist/js/tabler.min.js"></script>
 ```
 
 If you don't use a package manager, [download the latest release](https://github.com/tabler/tabler/releases) as a ZIP archive.
@@ -52,10 +52,11 @@ Import the compiled files once in your entry file. The JavaScript bundle include
 
 ```js
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
-There's also an ES module build with named exports, which is handy when you create components from code:
+The bundle is ESM only — in a plain HTML page load it with `<script type="module">`. It also has
+named exports, which is handy when you create components from code:
 
 ```js
 import { Tooltip } from '@tabler/core'
@@ -72,6 +73,7 @@ TypeScript declarations are included in `dist/types`.
 | File                   | Adds                                                 |
 | ---------------------- | ---------------------------------------------------- |
 | `tabler-flags.css`     | Country flag icons                                   |
+| `tabler-fonts.css`     | Inter and JetBrains Mono from `dist/fonts`           |
 | `tabler-payments.css`  | Payment provider logos                               |
 | `tabler-socials.css`   | Social media icons                                   |
 | `tabler-marketing.css` | Landing page and marketing layouts                   |
@@ -79,7 +81,7 @@ TypeScript declarations are included in `dist/types`.
 | `tabler-vendors.css`   | Styles for the bundled third-party plugins           |
 | `tabler-props.css`     | Design tokens as CSS custom properties, on their own |
 
-Each file has a `.min` version and a `.rtl` version in `dist/css`.
+Each file has a `.min` version in `dist/css`. The same files work in RTL: set `dir="rtl"` on `<html>`.
 
 ### Sass
 
@@ -96,18 +98,18 @@ The sources write custom properties without a prefix. Add [postcss-prefix-custom
 
 ### Plugins
 
-The third-party libraries used by the demo pages (ApexCharts, Tom Select, Vanilla Calendar Pro, FullCalendar, Dropzone and others) are bundled in `dist/libs`. The list of shipped files is in [libs.json](https://github.com/tabler/tabler/blob/dev/core/libs.json), and each plugin has its own page in the [plugins documentation](https://docs.tabler.io/ui/plugins/).
+The third-party libraries used by the demo pages (Tabler Charts, Vanilla Calendar Pro, FullCalendar, HugeRTE, MapLibre GL JS and SortableJS) are bundled in `dist/libs`. The list of shipped files is in [libs.json](https://github.com/tabler/tabler/blob/dev/core/libs.json), and each plugin has its own page in the [plugins documentation](https://docs.tabler.io/ui/plugins/).
 
 ## What's included
 
 ```text
 @tabler/core/
 ├── dist/
-│   ├── css/       tabler.css and the optional stylesheets, each with .min and .rtl versions
-│   ├── js/        tabler.js and tabler.esm.js, plus the standalone tabler-theme.js
+│   ├── css/       tabler.css and the optional stylesheets, each with a .min version
+│   ├── js/        tabler.js (ESM, load with <script type="module">), plus the standalone tabler-theme.js
 │   ├── libs/      bundled third-party plugins
 │   ├── types/     TypeScript declarations
-│   ├── fonts/
+│   ├── fonts/     Inter and JetBrains Mono, used by tabler-fonts.css
 │   └── img/
 ├── scss/          Sass sources
 ├── js/            TypeScript sources
@@ -120,7 +122,7 @@ Updating from an older version? Read the [upgrade guide](https://docs.tabler.io/
 
 ## Browser support
 
-Tabler works in any current browser. The CSS uses `light-dark()`, `color-mix()`, `:has()` and `@property` without a fallback. That sets the floor at Chrome and Edge 123, Firefox 128, Safari 17.5, Opera 109, iOS 17.5 and Samsung Internet 27. See the [browser support page](https://docs.tabler.io/ui/getting-started/browser-support/) for details.
+Tabler works in any current browser. The CSS uses `light-dark()`, `color-mix()`, `:has()`, `@property` and style queries without a fallback. The minimum versions are Chrome and Edge 138, Safari and iOS 26, the same as in Bootstrap 6, plus Firefox 151, Opera 122 and Samsung Internet 30. See the [browser support page](https://docs.tabler.io/ui/getting-started/browser-support/) for details.
 
 ## Documentation
 
@@ -144,4 +146,4 @@ Tabler is free to use, and its development is funded by sponsors. If it saves yo
 
 Tabler is licensed under the [MIT License](https://github.com/tabler/tabler/blob/dev/LICENSE).
 
-Third-party libraries shipped in `dist/libs` keep their own licenses. One of them deserves a closer look. ApexCharts hasn't been MIT since version 5. It's dual-licensed now. Organizations under $2M in annual revenue can use it for free under the Community license, and anyone above that threshold pays. Redistribution needs a separate OEM license. Check the [ApexCharts license options](https://apexcharts.com/license/) before you ship charts in a commercial product.
+Third-party libraries shipped in `dist/libs` keep their own licenses.

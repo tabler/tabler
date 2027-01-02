@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest'
 import * as VanillaCalendarPro from 'vanilla-calendar-pro'
-import Dropdown from '../../src/bootstrap/dropdown'
-import Modal from '../../src/bootstrap/modal'
-import Offcanvas from '../../src/bootstrap/offcanvas'
+import Menu from '../../src/bootstrap/menu'
+import Dialog from '../../src/bootstrap/dialog'
+import Drawer from '../../src/bootstrap/drawer'
 import Popover from '../../src/bootstrap/popover'
 import Tooltip from '../../src/bootstrap/tooltip'
+import Colorpicker from '../../src/colorpicker'
 import Combobox from '../../src/combobox'
 import Datepicker from '../../src/datepicker'
 import { clearFixture, getFixture } from '../helpers/fixture'
@@ -41,13 +42,13 @@ describe('nested overlays', () => {
   const pressEscape = (target: HTMLElement): boolean => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
 
   const containers = {
-    modal: {
-      html: (body: string, id = 'dialog') => `<div class="modal" id="${id}" tabindex="-1" style="display: none"><div class="modal-dialog"><div class="modal-content"><div class="modal-body">${body}</div></div></div></div>`,
-      create: (element: HTMLElement) => track(new Modal(element)),
+    dialog: {
+      html: (body: string, id = 'dialog') => `<dialog class="dialog" id="${id}"><div class="dialog-body">${body}</div></dialog>`,
+      create: (element: HTMLElement) => track(new Dialog(element)),
     },
-    offcanvas: {
-      html: (body: string, id = 'dialog') => `<div class="offcanvas offcanvas-end" id="${id}" tabindex="-1"><div class="offcanvas-body">${body}</div></div>`,
-      create: (element: HTMLElement) => track(new Offcanvas(element)),
+    drawer: {
+      html: (body: string, id = 'dialog') => `<dialog class="drawer drawer-end" id="${id}"><div class="drawer-body">${body}</div></dialog>`,
+      create: (element: HTMLElement) => track(new Drawer(element)),
     },
   }
 
@@ -76,7 +77,7 @@ describe('nested overlays', () => {
       expect(container._isShown).toBe(false)
     })
 
-    it('leaves the Escape event alone for other listeners', async () => {
+    it('lets other listeners see the Escape, and keeps it from closing the dialog', async () => {
       fixtureEl.innerHTML = html(layers.popover.html)
       const container = create(find('#dialog'))
       await container.show()
@@ -91,7 +92,7 @@ describe('nested overlays', () => {
       const notPrevented = pressEscape(find('#trigger'))
       document.removeEventListener('keydown', listener)
 
-      expect(notPrevented).toBe(true)
+      expect(notPrevented).toBe(false)
       expect(seen).toBe(1)
     })
 
@@ -132,42 +133,41 @@ describe('nested overlays', () => {
     })
   })
 
-  it('hides an open popover with a responsive offcanvas', async () => {
-    fixtureEl.innerHTML = `<div class="offcanvas-lg offcanvas-end" id="dialog" tabindex="-1">${layers.popover.html}</div>`
+  it('hides an open popover with a responsive drawer', async () => {
+    fixtureEl.innerHTML = `<dialog class="lg:drawer drawer-end" id="dialog" open>${layers.popover.html}</dialog>`
     const popover = track(layers.popover.create(find('#trigger')) as Popover)
     await popover.show()
-    find('#dialog').dispatchEvent(new Event('hide.bs.offcanvas'))
+    find('#dialog').dispatchEvent(new Event('hide.bs.drawer', { bubbles: true }))
 
     expect(popover._isShown()).toBe(false)
   })
 
-  it('removes the offcanvas listener of a disposed popover', () => {
-    fixtureEl.innerHTML = containers.offcanvas.html(layers.popover.html)
-    const popover = new Popover(find('#trigger'))
-    const handler = popover._hideModalHandler
+  it('removes the overlay listener of a disposed popover', async () => {
+    fixtureEl.innerHTML = containers.drawer.html(layers.popover.html)
+    const popover = new Popover(find('#trigger'), { animation: false })
+    await popover.show()
     let calls = 0
-    popover._hideModalHandler = handler
     popover.hide = () => {
       calls++
     }
-    find('#dialog').dispatchEvent(new Event('hide.bs.offcanvas'))
+    find('#dialog').dispatchEvent(new Event('hide.bs.drawer', { bubbles: true }))
     popover.dispose()
-    find('#dialog').dispatchEvent(new Event('hide.bs.offcanvas'))
+    find('#dialog').dispatchEvent(new Event('hide.bs.drawer', { bubbles: true }))
 
     expect(calls).toBe(1)
   })
 
-  it('keeps the focus in an offcanvas after a modal above it closes', async () => {
-    fixtureEl.innerHTML = `<button type="button" id="behind">Behind</button>${containers.offcanvas.html('<input id="in-panel">', 'panel')}${containers.modal.html('<input id="in-modal">')}`
-    const panel = containers.offcanvas.create(find('#panel'))
-    const modal = containers.modal.create(find('#dialog'))
+  it('keeps the focus in a drawer after a dialog above it closes', async () => {
+    fixtureEl.innerHTML = `<button type="button" id="behind">Behind</button>${containers.drawer.html('<input id="in-panel">', 'panel')}${containers.dialog.html('<input id="in-dialog">')}`
+    const panel = containers.drawer.create(find('#panel'))
+    const dialog = containers.dialog.create(find('#dialog'))
     await panel.show()
-    await modal.show()
+    await dialog.show()
 
     find('#behind').focus()
-    expect(document.activeElement).toBe(find('#in-modal'))
+    expect(document.activeElement).toBe(find('#in-dialog'))
 
-    await modal.hide()
+    await dialog.hide()
     find('#behind').focus()
     expect(document.activeElement).toBe(find('#in-panel'))
 
@@ -177,16 +177,11 @@ describe('nested overlays', () => {
   })
 
   it('keeps the arrow keys of a combobox away from a dropdown beside it', () => {
-    fixtureEl.innerHTML = [
-      '<form>',
-      '  <select id="select"><option value="a">A</option><option value="b">B</option></select>',
-      '  <div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Actions</button><div class="dropdown-menu" id="menu"><a class="dropdown-item" href="#">Edit</a></div></div>',
-      '</form>',
-    ].join('')
+    fixtureEl.innerHTML = ['<form>', '  <select id="select"><option value="a">A</option><option value="b">B</option></select>', '  <div><button type="button" id="toggle" data-bs-toggle="menu">Actions</button><div class="menu" id="menu"><a class="menu-item" href="#">Edit</a></div></div>', '</form>'].join('')
     const combobox = track(new Combobox(find('#select'), { search: false }))
-    const dropdown = track(new Dropdown(find('#toggle')))
+    const dropdown = track(new Menu(find('#toggle')))
     combobox.show()
-    const items = [...fixtureEl.querySelectorAll<HTMLElement>('.combobox-menu .dropdown-item')]
+    const items = [...fixtureEl.querySelectorAll<HTMLElement>('.combobox-menu .menu-item')]
     items[0].focus()
     items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
 
@@ -194,53 +189,18 @@ describe('nested overlays', () => {
     expect(dropdown._isShown()).toBe(false)
   })
 
-  const zIndexOf = (element: Element): number => Number.parseInt(getComputedStyle(element).zIndex, 10)
+  it('puts a drawer opened over a dialog on top of it', async () => {
+    fixtureEl.innerHTML = containers.dialog.html('<input id="in-dialog">') + containers.drawer.html('<input id="in-panel">', 'panel')
+    await containers.dialog.create(find('#dialog')).show()
+    const panel = containers.drawer.create(find('#panel'))
+    await panel.show()
 
-  // The stylesheet is not loaded here, so the layers get their numbers inline in a <style>
-  const withLayers = (body: string): string => `<style>.modal,.offcanvas{position:fixed}.offcanvas-backdrop{position:fixed;z-index:1040}.offcanvas{z-index:1045}.modal-backdrop{position:fixed;z-index:1050}.modal{z-index:1055}</style>${body}`
+    find('#in-dialog').focus()
+    expect(document.activeElement).toBe(find('#in-panel'))
 
-  describe('stacking order', () => {
-    it('puts an offcanvas opened over a modal on top of it, with its backdrop', async () => {
-      fixtureEl.innerHTML = withLayers(containers.modal.html('Modal') + containers.offcanvas.html('Panel', 'panel'))
-      const modal = containers.modal.create(find('#dialog'))
-      const panel = containers.offcanvas.create(find('#panel'))
-      await modal.show()
-      await panel.show()
-
-      const backdrop = document.querySelector('.offcanvas-backdrop')!
-      expect(zIndexOf(backdrop)).toBeGreaterThan(zIndexOf(modal._element))
-      expect(zIndexOf(panel._element)).toBeGreaterThan(zIndexOf(backdrop))
-
-      await panel.hide()
-      expect(panel._element.style.zIndex).toBe('')
-    })
-
-    it('puts a modal on top of an offcanvas that was lifted over another modal', async () => {
-      fixtureEl.innerHTML = withLayers(containers.modal.html('First') + containers.offcanvas.html('Panel', 'panel') + containers.modal.html('Second', 'second'))
-      const first = containers.modal.create(find('#dialog'))
-      const panel = containers.offcanvas.create(find('#panel'))
-      const second = containers.modal.create(find('#second'))
-      await first.show()
-      await panel.show()
-      await first.hide()
-      await second.show()
-
-      expect(zIndexOf(second._element)).toBeGreaterThan(zIndexOf(panel._element))
-
-      second.dispose()
-      instances = instances.filter((instance) => instance !== second)
-      expect(find('#second').style.zIndex).toBe('')
-    })
-
-    it('leaves the order of the stylesheet when it is already right', async () => {
-      fixtureEl.innerHTML = withLayers(containers.offcanvas.html('Panel', 'panel') + containers.modal.html('Modal'))
-      await containers.offcanvas.create(find('#panel')).show()
-      const modal = containers.modal.create(find('#dialog'))
-      await modal.show()
-
-      expect(find('#panel').style.zIndex).toBe('')
-      expect(modal._element.style.zIndex).toBe('')
-    })
+    await panel.hide()
+    find('#in-dialog').focus()
+    expect(document.activeElement).toBe(find('#in-dialog'))
   })
 
   describe.each(Object.keys(containers) as (keyof typeof containers)[])('popups of a %s', (name) => {
@@ -254,18 +214,15 @@ describe('nested overlays', () => {
       await popover.show()
 
       const field = document.querySelector<HTMLElement>('#in-popover')!
-      expect(find('#dialog').contains(field)).toBe(false)
       field.focus()
       expect(document.activeElement).toBe(field)
     })
 
     it('closes a dropdown and a combobox when it is hidden from code', async () => {
-      fixtureEl.innerHTML = html(
-        '<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown">Menu</button><div class="dropdown-menu"><a class="dropdown-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>',
-      )
+      fixtureEl.innerHTML = html('<div><button type="button" id="toggle" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Item</a></div></div>' + '<select id="inline"><option value="a">A</option></select><select id="body"><option value="a">A</option></select>')
       const container = create(find('#dialog'))
       await container.show()
-      const dropdown = track(new Dropdown(find('#toggle')))
+      const dropdown = track(new Menu(find('#toggle')))
       const inline = track(new Combobox(find('#inline')))
       const onBody = track(new Combobox(find('#body'), { container: 'body' }))
       void dropdown.show()
@@ -315,10 +272,174 @@ describe('nested overlays', () => {
     })
   })
 
+  describe('every popup in every overlay', () => {
+    type Control = { show(): unknown; hide(): unknown }
+
+    const drawer = 'position: fixed; inset: 0 auto 0 0; width: 20rem; --tblr-sidebar-drawer: 1'
+    const native = (element: HTMLElement): Control => ({
+      show: () => (element as HTMLDialogElement).showModal(),
+      hide: () =>
+        new Promise((resolve) => {
+          element.addEventListener('close', resolve, { once: true })
+          ;(element as HTMLDialogElement).close()
+        }),
+    })
+
+    const overlays: Record<string, { open: string; create: (element: HTMLElement) => Control }> = {
+      'dialog': { open: '<dialog class="dialog" id="overlay">', create: (element) => track(new Dialog(element)) },
+      'drawer': { open: '<dialog class="drawer drawer-end" id="overlay">', create: (element) => track(new Drawer(element)) },
+      'responsive drawer': { open: '<dialog class="lg:drawer drawer-end" id="overlay">', create: (element) => track(new Drawer(element)) },
+      'sidebar drawer': { open: `<dialog class="sidebar" id="overlay" style="${drawer}">`, create: (element) => track(new Drawer(element)) },
+      'plain <dialog>': { open: '<dialog id="overlay">', create: native },
+    }
+
+    type Popup = { html: string; create: (element: HTMLElement) => { show(): unknown; dispose(): void; _isShown: unknown }; element: () => HTMLElement | null }
+
+    const popups: Record<string, Popup> = {
+      tooltip: { html: layers.tooltip.html, create: (element) => new Tooltip(element, { animation: false, trigger: 'manual' }), element: () => document.querySelector('.tooltip') },
+      popover: { html: layers.popover.html, create: (element) => new Popover(element, { animation: false }), element: () => document.querySelector('.popover') },
+      menu: { html: '<div><button type="button" id="trigger" data-bs-toggle="menu">Menu</button><div class="menu"><a class="menu-item" href="#">Item</a></div></div>', create: (element) => new Menu(element), element: () => document.querySelector('.menu.show') },
+      datepicker: { html: layers.datepicker.html, create: (element) => new Datepicker(element), element: () => document.querySelector('.vc') },
+      colorpicker: { html: '<input type="text" id="trigger" value="#ff0000">', create: (element) => new Colorpicker(element), element: () => document.querySelector('.colorpicker-panel.show') },
+      combobox: { html: '<select id="trigger"><option value="a">A</option></select>', create: (element) => new Combobox(element), element: () => document.querySelector('.combobox-menu.show') },
+    }
+
+    const isShown = (popup: { _isShown: unknown }): unknown => (typeof popup._isShown === 'function' ? (popup._isShown as () => boolean).call(popup) : popup._isShown)
+    const pairs = Object.keys(overlays).flatMap((overlay) => Object.keys(popups).map((popup) => [popup, overlay] as const))
+
+    it.each(pairs)('shows a %s in a %s, and closes it with the overlay', async (popupName, overlayName) => {
+      fixtureEl.innerHTML = `${overlays[overlayName].open}${popups[popupName].html}</dialog>`
+      const element = find('#overlay')
+      // Created while the overlay is still closed, as the page start does
+      const popup = track(popups[popupName].create(find('#trigger')))
+      const overlay = overlays[overlayName].create(element)
+      await overlay.show()
+      await popup.show()
+
+      expect(isShown(popup)).toBe(true)
+      expect(element.contains(popups[popupName].element())).toBe(true)
+
+      await overlay.hide()
+      expect(isShown(popup)).toBe(false)
+    })
+
+    const parts = {
+      'sidebar': '<dialog class="sidebar" id="overlay" style="display: block">',
+      'responsive drawer': '<dialog class="lg:drawer drawer-end" id="overlay" style="display: block">',
+    }
+
+    const onBody = ['tooltip', 'popover', 'datepicker', 'colorpicker']
+
+    it.each(Object.keys(parts).flatMap((part) => onBody.map((popup) => [popup, part] as const)))('puts a %s on <body> for a %s that is part of the page', async (popupName, partName) => {
+      fixtureEl.innerHTML = `${parts[partName as keyof typeof parts]}${popups[popupName].html}</dialog>`
+      const popup = track(popups[popupName].create(find('#trigger')))
+      await popup.show()
+
+      expect(popups[popupName].element()!.parentElement).toBe(document.body)
+    })
+
+    it.each(onBody)('moves a %s with a sidebar that changes from a drawer to a part of the page', async (popupName) => {
+      fixtureEl.innerHTML = `${overlays['sidebar drawer'].open}${popups[popupName].html}</dialog>`
+      const element = find('#overlay')
+      const popup = track(popups[popupName].create(find('#trigger')))
+      const overlay = overlays['sidebar drawer'].create(element)
+      await overlay.show()
+      await popup.show()
+      expect(popups[popupName].element()!.parentElement).toBe(element)
+
+      await overlay.hide()
+      element.style.display = 'block'
+      await popup.show()
+      expect(popups[popupName].element()!.parentElement).toBe(document.body)
+    })
+
+    it('keeps a container set by the user', async () => {
+      fixtureEl.innerHTML = `<div id="box"></div>${overlays.dialog.open}${layers.tooltip.html}${'<input type="text" id="color">'}</dialog>`
+      await overlays.dialog.create(find('#overlay')).show()
+      const tooltip = track(new Tooltip(find('#trigger'), { animation: false, trigger: 'manual', container: '#box' }))
+      const colorpicker = track(new Colorpicker(find('#color'), { container: '#box' }))
+      await tooltip.show()
+      expect(tooltip.tip!.parentElement).toBe(find('#box'))
+
+      await colorpicker.show()
+      expect(popups.colorpicker.element()!.parentElement).toBe(find('#box'))
+    })
+
+    it('keeps the focus in a combobox menu moved out of a non-modal overlay', () => {
+      fixtureEl.innerHTML = `<dialog id="overlay" open>${popups.combobox.html}</dialog>`
+      const combobox = track(new Combobox(find('#trigger'), { container: 'body', search: false }))
+      combobox.show()
+      const item = document.querySelector<HTMLElement>('body > .combobox-menu .menu-item')!
+      item.focus()
+
+      expect(document.activeElement).toBe(item)
+      expect(combobox._isShown()).toBe(true)
+    })
+
+    it('leaves the calendar of a field in a shadow root there', async () => {
+      const root = fixtureEl.appendChild(document.createElement('div')).attachShadow({ mode: 'open' })
+      root.innerHTML = '<input type="text">'
+      const datepicker = track(new Datepicker(root.querySelector('input')!))
+      await datepicker.show()
+
+      expect(datepicker.calendar!.context.mainElement.getRootNode()).toBe(root)
+    })
+
+    it('closes a tooltip with an overlay in the same shadow root', async () => {
+      const root = fixtureEl.appendChild(document.createElement('div')).attachShadow({ mode: 'open' })
+      root.innerHTML = `${overlays.dialog.open}${layers.tooltip.html}</dialog>`
+      const dialog = track(new Dialog(root.querySelector<HTMLElement>('#overlay')!))
+      await dialog.show()
+      const tooltip = track(new Tooltip(root.querySelector<HTMLElement>('#trigger')!, { animation: false, trigger: 'manual' }))
+      await tooltip.show()
+      expect(tooltip._isShown()).toBe(true)
+
+      await dialog.hide()
+      expect(tooltip._isShown()).toBe(false)
+    })
+
+    it('closes a menu that `container` moved out of the overlay', async () => {
+      fixtureEl.innerHTML = `<div id="box"></div>${overlays.dialog.open}${popups.menu.html}</dialog>`
+      const overlay = overlays.dialog.create(find('#overlay'))
+      await overlay.show()
+      const menu = track(new Menu(find('#trigger'), { container: find('#box') }))
+      await menu.show()
+      expect(find('#box').contains(popups.menu.element())).toBe(true)
+
+      await overlay.hide()
+      expect(menu._isShown()).toBe(false)
+      expect(find('#overlay').contains(menu._menu)).toBe(true)
+    })
+
+    it('ignores a `close` event that is not from a dialog', async () => {
+      fixtureEl.innerHTML = `<div id="box">${layers.tooltip.html}</div>`
+      const tooltip = track(new Tooltip(find('#trigger'), { animation: false, trigger: 'manual' }))
+      await tooltip.show()
+      find('#box').dispatchEvent(new Event('close', { bubbles: true }))
+      document.dispatchEvent(new Event('close'))
+
+      expect(tooltip._isShown()).toBe(true)
+    })
+
+    it('leaves a popup open when its overlay is open again by the time `close` fires', async () => {
+      fixtureEl.innerHTML = `${overlays['plain <dialog>'].open}${layers.tooltip.html}</dialog>`
+      const element = find('#overlay') as HTMLDialogElement
+      const closed = new Promise((resolve) => element.addEventListener('close', resolve, { once: true }))
+      element.showModal()
+      const tooltip = track(new Tooltip(find('#trigger'), { animation: false, trigger: 'manual' }))
+      await tooltip.show()
+      element.close()
+      element.showModal()
+      await closed
+
+      expect(tooltip._isShown()).toBe(true)
+    })
+  })
+
   describe.each(['true', 'outside'])('a field in a dropdown with auto-close "%s"', (autoClose) => {
-    const openDropdown = (field: string): Dropdown => {
-      fixtureEl.innerHTML = `<div class="dropdown"><button type="button" id="toggle" data-bs-toggle="dropdown" data-bs-auto-close="${autoClose}">Filters</button><div class="dropdown-menu">${field}</div></div>`
-      const dropdown = track(new Dropdown(find('#toggle')))
+    const openDropdown = (field: string): Menu => {
+      fixtureEl.innerHTML = `<div><button type="button" id="toggle" data-bs-toggle="menu" data-bs-auto-close="${autoClose}">Filters</button><div class="menu">${field}</div></div>`
+      const dropdown = track(new Menu(find('#toggle')))
       void dropdown.show()
       return dropdown
     }
@@ -348,7 +469,7 @@ describe('nested overlays', () => {
   })
 
   describe('a dialog in the markup of another dialog', () => {
-    const pairs = (['modal', 'offcanvas'] as const).flatMap((outer) => (['modal', 'offcanvas'] as const).map((inner) => [inner, outer] as const))
+    const pairs = (['dialog', 'drawer'] as const).flatMap((outer) => (['dialog', 'drawer'] as const).map((inner) => [inner, outer] as const))
 
     it.each(pairs)('closes only the inner %s of a %s on the first Escape', async (inner, outer) => {
       fixtureEl.innerHTML = containers[outer].html(containers[inner].html('<input id="field">', 'inner'), 'outer')
@@ -365,9 +486,9 @@ describe('nested overlays', () => {
     })
 
     it('keeps both open when the inner one ignores the keyboard', async () => {
-      fixtureEl.innerHTML = containers.offcanvas.html(containers.modal.html('<input id="field">', 'inner'), 'outer')
-      const outer = containers.offcanvas.create(find('#outer'))
-      const inner = track(new Modal(find('#inner'), { keyboard: false }))
+      fixtureEl.innerHTML = containers.drawer.html(containers.dialog.html('<input id="field">', 'inner'), 'outer')
+      const outer = containers.drawer.create(find('#outer'))
+      const inner = track(new Dialog(find('#inner'), { keyboard: false }))
       await outer.show()
       await inner.show()
 

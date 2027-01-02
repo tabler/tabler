@@ -7,14 +7,18 @@ type PolymorphicProps = { as?: HTMLTag }
 
 interface Props extends PolymorphicProps {
   title?: string
+  /** .card-header-light: a tinted header with no line under it */
+  light?: boolean
+  /** no line under the header */
+  borderless?: boolean
   class?: string
 }
 
 // h2 to match CardTitle — cards sit directly under the page h1.
-const { title, as: TitleTag = 'h2', class: className }: Props = Astro.props
+const { title, as: TitleTag = 'h2', light, borderless, class: className }: Props = Astro.props
 ---
 
-<div class:list={['card-header', className]}>
+<div class:list={['card-header', light && 'card-header-light', borderless && 'border-0', className]}>
   {title && <TitleTag class:list={['card-title']}>{title}</TitleTag>}
   <slot />
 </div>

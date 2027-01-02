@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { freeIllustrationSource, iconSvg, iconSourceComment, illustrationSvg } from './svg'
+import { freeIllustrationSource, iconSvg, iconSourceComment, illustrationSvg, isDirectionalIcon } from './svg'
 
 describe('iconSvg', () => {
   it('returns the processed outline svg with a11y attributes and the given classes', () => {
@@ -25,6 +25,16 @@ describe('iconSvg', () => {
 
   it('returns undefined for an unknown icon', () => {
     expect(iconSvg('definitely-not-an-icon')).toBeUndefined()
+  })
+})
+
+describe('isDirectionalIcon', () => {
+  it.each(['arrow-left', 'arrow-right', 'chevron-left', 'chevron-right', 'chevrons-left', 'chevrons-right'])('matches %s', (name) => {
+    expect(isDirectionalIcon(name)).toBe(true)
+  })
+
+  it.each(['arrow-up', 'arrow-up-right', 'arrows-left-right', 'chevron-down', 'check'])('does not match %s', (name) => {
+    expect(isDirectionalIcon(name)).toBe(false)
   })
 })
 

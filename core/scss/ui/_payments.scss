@@ -1,37 +1,219 @@
 @use 'sass:map';
-@use '../config';
+@use '../tokens' as *;
 
-@use '../config' as *;
+$payment-providers: (
+  '2c2p',
+  '2checkout',
+  'ach-transfer',
+  'adyen',
+  'affirm',
+  'afterpay',
+  'airtm',
+  'airwallex',
+  'alipay-plus',
+  'alipay',
+  'allegro-pay',
+  'amazon-pay',
+  'amazon',
+  'americanexpress',
+  'ant-group',
+  'applepay',
+  'authorize',
+  'autopay',
+  'bancontact',
+  'bank-of-america',
+  'barclays',
+  'bbva',
+  'binance-usd',
+  'binance',
+  'bitcoin',
+  'bitpay',
+  'bkash',
+  'blik',
+  'bnb-chain',
+  'bnp-paribas',
+  'braintree',
+  'brex',
+  'capital-one',
+  'cash-app',
+  'chase',
+  'checkout-com',
+  'chime',
+  'china-construction-bank',
+  'cirrus',
+  'citi',
+  'coinbase',
+  'coinkite',
+  'crypto-com',
+  'deutsche-bank',
+  'dinersclub',
+  'directdebit',
+  'discover',
+  'dwolla',
+  'easypaisa',
+  'ebay',
+  'elo',
+  'epayco',
+  'esewa',
+  'ethereum',
+  'eway',
+  'fifth-third-bank',
+  'fiserv',
+  'flutterwave',
+  'fonepay',
+  'gcash',
+  'giropay',
+  'goldman-sachs',
+  'google-pay',
+  'googlewallet',
+  'grabpay',
+  'hsbc',
+  'hubspot',
+  'huntington-bank',
+  'icbc',
+  'ideal',
+  'imepay',
+  'imoje',
+  'ing',
+  'ingenico',
+  'interac',
+  'jazzcash',
+  'jcb',
+  'khalti',
+  'klarna',
+  'kraken',
+  'linepay',
+  'litecoin',
+  'mada',
+  'maestro',
+  'mastercard',
+  'mercado-pago',
+  'mercury',
+  'meta-pay',
+  'metamask',
+  'mir',
+  'mitsubishi-ufj',
+  'mobilepay',
+  'mollie',
+  'monero',
+  'moneygram',
+  'mpesa',
+  'ncr',
+  'neteller',
+  'northone',
+  'nu',
+  'nuvei',
+  'opensea',
+  'oxxo',
+  'paybox',
+  'payconiq',
+  'payka',
+  'payline',
+  'paynow',
+  'payone',
+  'payoneer',
+  'paypal',
+  'paypay',
+  'paypo',
+  'paysafe',
+  'paysafecard',
+  'paystack',
+  'paytm',
+  'payu',
+  'phonepe',
+  'pix',
+  'pnc-bank',
+  'poli',
+  'przelewy24',
+  'rapyd',
+  'razorpay',
+  'revolut-pay',
+  'ripple',
+  'rupay',
+  'samsung-pay',
+  'santander',
+  'sepa',
+  'shop-pay',
+  'shopify',
+  'skrill',
+  'skycash',
+  'sofort',
+  'solana',
+  'spingo',
+  'square',
+  'stax',
+  'stcpay',
+  'stripe',
+  'sumitomo-mitsui',
+  'swift',
+  'swish',
+  'synchrony',
+  'tether',
+  'tpay',
+  'troy',
+  'true-usd',
+  'trustly',
+  'twint',
+  'ubs',
+  'unionpay',
+  'upi',
+  'us-bank',
+  'usdc',
+  'venmo',
+  'verifone',
+  'vipps',
+  'visa',
+  'we-chat-pay',
+  'webmoney',
+  'wells-fargo',
+  'westernunion',
+  'wire-transfer',
+  'wise',
+  'worldpay',
+  'zelle'
+);
 
-.payment {
-  // scss-docs-start payment-css-vars
-  --payment-height: #{config.$avatar-size};
-  --payment-border-radius: var(--border-radius);
-  --payment-box-shadow: 0 0 1px 1px #{color-transparent(var(--shadow-color), 0.25)};
-  // scss-docs-end payment-css-vars
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start payment-css-vars
+$payment-tokens: () !default;
+$payment-tokens: defaults(
+  (
+    --payment-height: #{$avatar-size},
+    --payment-border-radius: var(--border-radius),
+    --payment-box-shadow: var(--shadow-border),
+  ),
+  $payment-tokens
+);
+// scss-docs-end payment-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
-  display: inline-block;
-  height: var(--payment-height);
-  aspect-ratio: 1.66666;
-  font-style: normal;
-  vertical-align: bottom;
-  background: no-repeat center/100% 100%;
-  box-shadow: var(--payment-box-shadow);
-  @include config.border-radius(var(--payment-border-radius));
-}
+@layer components {
+  .payment {
+    @include tokens($payment-tokens);
 
-@each $payment in config.$payment-providers {
-  .payment-provider-#{$payment} {
-    background-image: url('#{config.$assets-base}/img/payments/#{$payment}.svg');
+    display: inline-block;
+    height: var(--payment-height);
+    aspect-ratio: 1.66666;
+    font-style: normal;
+    vertical-align: bottom;
+    background: no-repeat center/100% 100%;
+    box-shadow: var(--payment-box-shadow);
+    @include border-radius(var(--payment-border-radius));
   }
 
-  .payment-provider-#{$payment}-dark {
-    background-image: url('#{config.$assets-base}/img/payments/#{$payment}-dark.svg');
-  }
-}
+  @each $payment in $payment-providers {
+    .payment-provider-#{$payment} {
+      background-image: url('#{$assets-base}/img/payments/#{$payment}.svg');
+    }
 
-@each $payment-size, $size in config.$payment-sizes {
-  .payment-#{$payment-size} {
-    --payment-height: #{map.get($size, size)};
+    .payment-provider-#{$payment}-dark {
+      background-image: url('#{$assets-base}/img/payments/#{$payment}-dark.svg');
+    }
+  }
+
+  @each $payment-size, $size in $payment-sizes {
+    .payment-#{$payment-size} {
+      --payment-height: #{map.get($size, size)};
+    }
   }
 }

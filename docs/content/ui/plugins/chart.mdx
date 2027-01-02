@@ -1,78 +1,89 @@
 ---
 title: Chart
 icon: chart-bar
-docs-libs: [apexcharts]
-summary: Tabler draws charts with ApexCharts and ships a container class, a color palette and theme tokens that make them match the interface.
-description: Build interactive line, bar, pie, and other charts with ApexCharts. Copy ready-to-use configurations styled to match Tabler.
-related: [/ui/plugins/countup, /ui/components/trending]
+docs-libs: [tabler-charts]
+summary: Tabler draws charts with Tabler Charts. You write a chart in HTML, and it takes its colors, font and dark mode from the theme.
+description: Build line, bar, donut and other charts with Tabler Charts, an MIT-licensed SVG library. Copy ready-to-use HTML that follows your Tabler theme.
+related: [/ui/plugins/countup, /ui/components/legend, /ui/components/trending]
 sass-vars: chart
 ---
 
 import Example from '@components/Example.astro'
 import Chart from '@shared/components/demo/Chart.astro'
 import ChartSparkline from '@ui/ChartSparkline.astro'
-import CdnImportPlugin from '@components/CdnImportPlugin.astro';
 import TabsPackage from '@components/TabsPackage.astro';
 import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
 
 ## Overview
 
-Tabler draws charts with [ApexCharts](https://apexcharts.com/). ApexCharts renders the SVG and handles the data, and Tabler supplies the container class and a theme that makes the result match the rest of the interface.
+Tabler draws charts with [Tabler Charts](https://github.com/tabler/tabler-charts), an SVG chart library with no dependencies. It has the same MIT license as Tabler.
 
-Tabler doesn't initialize charts for you. You create each chart in JavaScript and point it at an empty element.
+You write a chart in HTML. The `data-tc-*` attributes set the type and the options, and the data is JSON inside the element. The script finds these elements and draws them, so you don't write any JavaScript for a chart.
 
 ## Installation
 
-Install ApexCharts with npm:
+Include the script from a CDN:
 
-<TabsPackage name="apexcharts" />
+<Code lang="html" code={`<script src="${site.cdnUrl}/dist/libs/@tabler/charts-bootstrap/dist/tabler-charts-bootstrap.min.js"></script>`} />
 
-Or include it from a CDN:
+The script adds its own styles, so you don't need another stylesheet. It draws every chart that is on the page when it loads. Add the `data-observe` attribute to the script tag if you also add charts later.
 
-<Code lang="html" code={`<script src="${site.cdnUrl}/dist/libs/apexcharts/dist/apexcharts.min.js"></script>`} />
+Or install the packages with npm:
 
-ApexCharts draws with its own default colors, grid and tooltip. Tabler restyles all of it, and those styles live in the vendors plugin, so include `tabler-vendors.css` as well:
+<TabsPackage name="@tabler/charts @tabler/charts-bootstrap" />
 
-<CdnImportPlugin plugins={['vendors']} />
+With npm you import the styles and start the charts yourself:
 
-### License
+```js
+import '@tabler/charts/style.css'
+import '@tabler/charts-bootstrap/tabler.css'
+import { init } from '@tabler/charts-bootstrap'
 
-<Warning title="Tabler is MIT licensed, ApexCharts is not">
-  From version 5 on ApexCharts is dual-licensed: free under its Community license for organizations under $2 million in annual revenue, paid above that, with a separate OEM license for redistributing it inside a product you ship to others.
-</Warning>
-
-Tabler bundles the built file in `dist/libs` so the examples work out of the box, but the license stays with ApexCharts. Read the [ApexCharts license options](https://apexcharts.com/license/) before you use charts in a commercial product.
+init()
+```
 
 ## Usage
 
-Add an empty element with the `chart` class, then pass it to ApexCharts. The class reserves a minimum height, so the card doesn't jump while the chart is loading.
+Set the chart type in `data-tc-chart` and put the data in a JSON script inside the element. `labels` are the names on the x-axis, and each series has a `name` and its `values`. Use `null` for a missing value.
 
 ```html
-<div id="chart-revenue" class="chart"></div>
+<div class="chart" data-tc-chart="line" data-tc-height="240" data-tc-title="Monthly revenue">
+  <script type="application/json">
+    {
+      "labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+      "series": [{ "name": "Revenue", "values": [37, 45, 32, 58, 41, 63] }]
+    }
+  </script>
+</div>
 ```
 
-```js
-new ApexCharts(document.getElementById('chart-revenue'), {
-  chart: { type: 'line', fontFamily: 'inherit', height: 240 },
-  series: [{ name: 'Revenue', data: [37, 45, 32, 58, 41, 63] }],
-}).render();
+### Options
+
+Every other `data-tc-*` attribute is an option. Write the name in kebab case, so `valueLabels` is `data-tc-value-labels`. A value can be text, a number, `true` or `false`, or JSON:
+
+```html
+<div
+  data-tc-chart="bar"
+  data-tc-stacked="true"
+  data-tc-legend="bottom"
+  data-tc-y='{ "format": { "suffix": "K" } }'
+></div>
 ```
 
-Set `fontFamily: 'inherit'` so the chart labels use your interface font instead of the ApexCharts default.
+To load the data from a URL, use `data-tc-src` in place of the JSON script:
+
+```html
+<div data-tc-chart="line" data-tc-src="/api/sales.json"></div>
+```
 
 ### Chart size
 
-Set the height in the ApexCharts config, not in CSS. After it renders, ApexCharts writes its own `min-height` onto the container as an inline style, and that beats any height a class sets.
+A chart is as wide as its container. Set the height in pixels with `data-tc-height`. Without it, the chart is half as high as it is wide. Change that ratio with `data-tc-aspect-ratio`.
 
-```js
-new ApexCharts(element, {
-  chart: { type: 'line', height: 40 },
-  // ...
-}).render();
-```
+The size classes below reserve space before the chart is drawn, so the layout doesn't jump. Match the class to the height you set.
 
-The size classes below reserve space before the chart renders, so the layout doesn't jump. Match the class to the height you pass to ApexCharts.
+A chart with two or more series has a legend, and the legend adds to that height. Set `data-tc-legend='{ "withinHeight": true }'` to fit both in the height you set.
 
 | Class | Reserved height |
 | --- | --- |
@@ -84,14 +95,25 @@ The size classes below reserve space before the chart renders, so the layout doe
 <Example>
 <div class="card">
   <div class="card-body">
-    <Chart chartId="demo-line" id="demo-line-sm" size="sm" label="Small chart example" />
+    <Chart chartId="revenue-bg" size="sm" label="Small chart example" />
   </div>
 </div>
 </Example>
 
 ### Sparklines
 
-A sparkline is a small chart with no axes, grid or tooltip, meant to sit inline next to a number. Use the `chart-sparkline` class and turn on the ApexCharts `sparkline` option.
+A sparkline is a small chart with no axes, meant to sit inline next to a number. Use the `chart-sparkline` class and the `sparkline` type. The data is a list of numbers, and `data-tc-variant` sets the shape: `line`, `area` or `bar`.
+
+```html
+<div
+  class="chart-sparkline"
+  data-tc-chart="sparkline"
+  data-tc-variant="bar"
+  data-tc-height="40"
+  data-tc-data="[4, 9, 6, 10, 7, 12, 8]"
+  aria-hidden="true"
+></div>
+```
 
 <Example centered>
 <ChartSparkline id="docs-sparkline-bar" type="bar" data="4,9,6,10,7,12,8" />
@@ -99,7 +121,7 @@ A sparkline is a small chart with no axes, grid or tooltip, meant to sit inline 
 <ChartSparkline id="docs-sparkline-donut" type="donut" color="azure" percentage="68" />
 </Example>
 
-Add `chart-sparkline-sm` for a shorter sparkline, `chart-sparkline-square` for a pie or radial one, and `chart-sparkline-wide` when the default width is too narrow.
+Add `chart-sparkline-sm` for a shorter sparkline, `chart-sparkline-square` for a pie or a ring, and `chart-sparkline-wide` when the default width is too narrow.
 
 ### Colors
 
@@ -122,42 +144,54 @@ Override them to recolor every chart at once, the same way `--tblr-primary` reco
 }
 ```
 
-To color one series, pass the color in the ApexCharts config as usual:
+To color one series, set its `color` in the data:
 
-```js
-new ApexCharts(element, {
-  colors: ['var(--tblr-chart-2)'],
-  // ...
-}).render();
+```json
+{ "name": "Revenue", "color": "var(--tblr-green)", "values": [37, 45, 32] }
 ```
 
 ### Theme tokens
 
-ApexCharts reads its own design tokens from the chart element, and Tabler sets them to its theme colors. Text, gridlines and the chart surface follow the color mode on their own. That includes charts you build yourself, without any Tabler helper.
+A chart is styled with CSS variables that point to Tabler's theme colors. Text, gridlines and the tooltip follow the color mode on their own.
 
 | Token | Used for | Tabler value |
 | --- | --- | --- |
-| `--apx-fore` | labels, axis titles, legend | `--tblr-secondary` |
-| `--apx-grid` | gridlines and axis lines | `--tblr-border-color` |
-| `--apx-surface` | chart background | `--tblr-bg-surface` |
-| `--apx-accent` | single-series color | `--tblr-chart-1` |
-| `--apx-series-1` … `--apx-series-5` | multi-series palette | `--tblr-chart-1` … `--tblr-chart-5` |
+| `--tc-color-1` | first series | `--tblr-chart-1` |
+| `--tc-text-color` | main text, such as the legend | `--tblr-body-color` |
+| `--tc-text-muted` | axis labels | `--tblr-secondary` |
+| `--tc-grid-color` | gridlines | `--tblr-border-color-translucent` |
+| `--tc-baseline-color` | axis line | `--tblr-border-color` |
+| `--tc-surface` | gaps between the parts of a chart | `--tblr-bg-surface` |
 
 Set a token on a single card to change only that chart:
 
 ```css
 .card-dark-chart {
-  --apx-grid: rgba(255, 255, 255, 0.1);
+  --tc-grid-color: rgba(255, 255, 255, 0.1);
 }
 ```
 
+### Work with a chart in JavaScript
+
+`TablerCharts.getChart()` returns the chart of an element. Use it to change the data or the options after the chart is drawn:
+
+```js
+const chart = TablerCharts.getChart(document.getElementById('chart-revenue'))
+
+chart.setData({ labels: ['Jan', 'Feb'], series: [{ name: 'Revenue', values: [40, 52] }] })
+chart.update({ stacked: true })
+chart.toggleSeries('Revenue')
+```
+
+With npm, import `getChart` from `@tabler/charts-bootstrap`.
+
 ## Chart types
 
-See the [ApexCharts documentation](https://apexcharts.com/docs/) for the full list of options behind each of these.
+Each example names the `data-tc-chart` type it uses. See the [Tabler Charts README](https://github.com/tabler/tabler-charts/tree/main/packages/core#chart-types) for every type and its options.
 
 ### Line chart
 
-A line chart shows how values change over time, such as traffic or sales per day. This example has three series: session duration, page views and total visits:
+A line chart shows how values change over time, such as traffic or sales per day. Use the `line` type:
 
 <Example>
   <div class="card">
@@ -167,9 +201,11 @@ A line chart shows how values change over time, such as traffic or sales per day
   </div>
 </Example>
 
+The line is smooth by default, and `data-tc-curve` changes it to `linear` or `step`. This example has straight lines. Its labels are dates, so it sets `data-tc-x` to `{ "type": "time" }`.
+
 ### Area chart
 
-An area chart is a line chart with the space under the line filled in, which makes the size of each series easier to compare. This example has two series and smooth curves:
+An area chart is a line chart with the space under the line filled in, which makes the size of each series easier to compare. Use the `area` type:
 
 <Example>
   <div class="card">
@@ -181,7 +217,7 @@ An area chart is a line chart with the space under the line filled in, which mak
 
 ### Bar chart
 
-A bar chart compares values across categories. This example stacks the bars, so each bar also shows the total:
+A bar chart compares values across categories. Use the `bar` type:
 
 <Example>
   <div class="card">
@@ -191,9 +227,11 @@ A bar chart compares values across categories. This example stacks the bars, so 
   </div>
 </Example>
 
+This example sets `data-tc-stacked="true"`, so each bar also shows the total, and `data-tc-orientation="horizontal"`.
+
 ### Pie chart
 
-A pie chart shows how a whole splits into parts. This example shows the share of each category:
+A pie chart shows how a whole splits into parts. Use the `pie` type, or `donut` for a ring, as in this example:
 
 <Example>
   <div class="card">
@@ -203,9 +241,11 @@ A pie chart shows how a whole splits into parts. This example shows the share of
   </div>
 </Example>
 
+The data is a list of `{ name, value }` objects.
+
 ### Heatmap chart
 
-A heatmap encodes each value as a color, which makes a pattern in a large grid easy to see. This example shows a distribution across a grid:
+A heatmap encodes each value as a color, which makes a pattern in a large grid easy to see. Use the `heatmap` type:
 
 <Example>
   <div class="card">
@@ -215,9 +255,11 @@ A heatmap encodes each value as a color, which makes a pattern in a large grid e
   </div>
 </Example>
 
+Each series is a row, and `--tc-heat-color` sets the color.
+
 ### Radar chart
 
-Radar charts compare a few series across the same set of categories. They work best for scores and ratings, where every axis uses the same scale. Set `chart.type` to `radar` and pass the axis names in `xaxis.categories`:
+Radar charts compare a few series across the same set of categories. Use the `radar` type and pass the axis names in `labels`:
 
 <Example>
   <div class="card">
@@ -227,21 +269,11 @@ Radar charts compare a few series across the same set of categories. They work b
   </div>
 </Example>
 
-### Polar area chart
-
-A polar area chart is a pie chart where each slice keeps the same angle and grows outwards with its value. Use it when the parts of a whole differ a lot in size. Set `chart.type` to `polarArea` and pass plain numbers in `series`:
-
-<Example>
-  <div class="card">
-    <div class="card-body">
-      <Chart chartId="polar-area" label="Polar area chart example" height={15} />
-    </div>
-  </div>
-</Example>
+They work best for scores and ratings, where every axis uses the same scale.
 
 ### Treemap chart
 
-Treemaps show parts of a whole as blocks. The bigger the value, the bigger the block, so they fit storage, budgets and other breakdowns with many entries. Set `chart.type` to `treemap` and pass `{ x, y }` points, where `x` is the label:
+Treemaps show parts of a whole as blocks, so they fit storage, budgets and other breakdowns with many entries. Use the `treemap` type and pass a list of `{ name, value }` objects:
 
 <Example>
   <div class="card">
@@ -251,9 +283,11 @@ Treemaps show parts of a whole as blocks. The bigger the value, the bigger the b
   </div>
 </Example>
 
+The bigger the value, the bigger the block. `data-tc-color-by="value"` makes the smaller blocks lighter.
+
 ### Timeline chart
 
-A timeline puts one bar per row between a start and an end date. Use it for roadmaps, releases and schedules. Set `chart.type` to `rangeBar`, turn on `plotOptions.bar.horizontal`, set `xaxis.type` to `datetime` and pass `y` as a `[start, end]` pair of timestamps:
+A timeline puts one bar per row between a start and an end date, for roadmaps, releases and schedules. Use the `range-bar` type:
 
 <Example>
   <div class="card">
@@ -263,21 +297,11 @@ A timeline puts one bar per row between a start and an end date. Use it for road
   </div>
 </Example>
 
-### Box plot chart
-
-Box plots show how values spread out, not just their average. Each box covers the middle half of the data, the line inside it is the median, and the whiskers reach the lowest and highest values. Set `chart.type` to `boxPlot` and pass `y` as `[min, q1, median, q3, max]`:
-
-<Example>
-  <div class="card">
-    <div class="card-body">
-      <Chart chartId="box-plot" label="Box plot chart example" height={15} />
-    </div>
-  </div>
-</Example>
+Set `data-tc-x` to `{ "type": "time" }` and pass a list of `{ name, from, to }` objects.
 
 ### Bubble chart
 
-Bubble charts add a third value to a scatter plot: the size of the point. Set `chart.type` to `bubble` and pass `{ x, y, z }` points, where `z` is the bubble size:
+Bubble charts add a third value to a scatter plot: the size of the point. Use the `scatter` type and give each series `points` with `x`, `y` and `size`:
 
 <Example>
   <div class="card">
@@ -287,9 +311,11 @@ Bubble charts add a third value to a scatter plot: the size of the point. Set `c
   </div>
 </Example>
 
+Leave out `size` for a plain scatter plot.
+
 ### Funnel chart
 
-A funnel shows how many items are left at each step of a process. It's a horizontal bar chart with `plotOptions.bar.isFunnel` turned on. Turn on `distributed` as well, so every stage gets its own color, and keep the legend on, because a funnel hides the y-axis labels:
+A funnel shows how many items are left at each step of a process. Use the `funnel` type and pass a list of `{ name, value }` objects in the order of the process:
 
 <Example>
   <div class="card">
@@ -299,9 +325,11 @@ A funnel shows how many items are left at each step of a process. It's a horizon
   </div>
 </Example>
 
+The name, the value and the share of the first step are written above each step.
+
 ### Advanced example
 
-You can combine several series and custom options in one chart. This example shows referrals from Facebook, Twitter and Dribbble:
+You can combine several series and options in one chart. This example shows referrals from Facebook, Twitter and Dribbble on a time axis with vertical gridlines:
 
 <Example>
   <div class="card">
@@ -313,11 +341,11 @@ You can combine several series and custom options in one chart. This example sho
 
 ## Axes, annotations and zoom
 
-The ApexCharts options in this section add a second y-axis, annotations, a brush with zoom, and charts that stay in sync.
+The options in this section add a second y-axis, annotations, a brush with zoom, and charts that stay in sync.
 
 ### Two y-axes
 
-Series with different units need their own scale. Pass an array to `yaxis`, bind each entry to a serie with `seriesName`, and set `opposite` on the second one to move it to the right side.
+Series with different units need their own scale. Give a series `"axis": "y2"` in the data, and it uses a second scale on the right. Name the axes with a `title` in `data-tc-y` and `data-tc-y2`.
 
 <Example>
   <div class="card">
@@ -327,11 +355,11 @@ Series with different units need their own scale. Pass an array to `yaxis`, bind
   </div>
 </Example>
 
-Mixing shapes works the same way: give a serie its own `type` (`column`, `line`, `area`) and ApexCharts draws that serie differently from the rest.
+You can mix shapes in a `bar` chart. Give a series `"type": "line"` or `"type": "area"` in the data, and it is drawn over the bars.
 
 ### Annotations
 
-Annotations draw a line across the plot. Use `annotations.yaxis` for a target or a limit, and `annotations.xaxis` for a moment in time, like a release or a campaign.
+Annotations draw a line across the plot. Pass a list in `data-tc-annotations`. Use `y` for a target or a limit, and `x` for a moment in time, like a release or a campaign.
 
 <Example>
   <div class="card">
@@ -341,7 +369,14 @@ Annotations draw a line across the plot. Use `annotations.yaxis` for a target or
   </div>
 </Example>
 
-Each annotation takes a value, a `borderColor` and an optional `label`. On a category axis the value is the category name, on a datetime axis it's a timestamp.
+Each annotation can also have a `label` and a `color`. The `x` value is one of the labels of the chart, or a date on a time axis:
+
+```html
+<div
+  data-tc-chart="area"
+  data-tc-annotations='[{ "x": "Apr", "label": "Spring campaign", "color": "var(--tblr-azure)" }]'
+></div>
+```
 
 <Example>
   <div class="card">
@@ -353,7 +388,14 @@ Each annotation takes a value, a `borderColor` and an optional `label`. On a cat
 
 ### Brush and zoom
 
-A brush is a small chart that picks the range of a bigger one. Give the main chart an `id`, then point the small one at it with `chart.brush`, and set the starting range in `chart.selection`. Render the main chart first. The brush looks its target up by id.
+A brush is a small chart that picks the range of a bigger one. Give both charts the same data and the same `data-tc-sync` name. Set `data-tc-zoom="true"` on the big chart and `data-tc-brush="true"` on the small one. The starting range is in `data-tc-view` and `data-tc-selection`, as the index of the first and the last label:
+
+```html
+<div data-tc-chart="area" data-tc-sync="traffic" data-tc-zoom="true" data-tc-view='{ "start": 40, "end": 70 }'></div>
+<div data-tc-chart="line" data-tc-sync="traffic" data-tc-brush="true" data-tc-selection='{ "start": 40, "end": 70 }'></div>
+```
+
+With npm, also add `import '@tabler/charts/zoom'`.
 
 <Example>
   <div class="card">
@@ -366,7 +408,7 @@ A brush is a small chart that picks the range of a bigger one. Give the main cha
 
 ### Synced charts
 
-Charts that share a `chart.group` name move together. Hover one and the others show the same point, zoom one and the others follow. Every chart in the group needs its own `chart.id` and the same x values.
+Charts with the same `data-tc-sync` name share the hover. Point at one, and the others show the same label.
 
 <Example>
   <div class="card">
@@ -380,29 +422,22 @@ Charts that share a `chart.group` name move together. Hover one and the others s
 
 ## Legend key
 
-ApexCharts draws its own legend, but you can also build a plain-HTML legend next to a chart's title, for example to label the series above the chart instead of below it. Use the [Legend](/ui/components/legend) component: a `legend-list` of `legend` elements, colored with `legend-{color}`.
+A chart with more than one series has its own legend. Move it with `data-tc-legend`, for example `bottom`, or turn it off with `false`. You can also build a plain-HTML legend, for example next to the title of a card. Use the [Legend](/ui/components/legend) component: a `legend-list` of `legend` elements, colored with a [theme class](/ui/base/theme-classes).
 
 <Example>
 <div class="legend-list">
-  <span class="legend legend-primary"><span class="legend-dot"></span> This year</span>
-  <span class="legend legend-secondary"><span class="legend-dot"></span> Last year</span>
+  <span class="legend theme-primary"><span class="legend-dot"></span> This year</span>
+  <span class="legend theme-secondary"><span class="legend-dot"></span> Last year</span>
 </div>
 </Example>
 
 ## Accessibility
 
-A chart is a picture, and a screen reader reads the SVG inside it as a pile of numbers and labels in drawing order.
+Each chart is an SVG with `role="img"` and a name for screen readers. A line, area or bar chart also has a hidden table with the same numbers.
 
-- Give the container `role="img"` and an `aria-label` that says what the chart shows. That replaces the SVG contents with one sentence.
-- Don't let color carry the meaning on its own. ApexCharts labels each series in its legend, so keep the legend on, or label the series in text next to the chart.
-- Put the same numbers somewhere readable: a table, a caption, or the summary line above the card. That serves screen reader users and anyone who prints the page.
-- Charts animate on first render. Set `chart.animations.enabled: false` when the page respects `prefers-reduced-motion`.
-
-```html
-<div
-  id="chart-revenue"
-  class="chart"
-  role="img"
-  aria-label="Monthly revenue, January to June 2026"
-></div>
-```
+- Set `data-tc-title` to say what the chart shows. It names the chart and its table. Don't put your own `role` or `aria-label` on the container.
+- Don't let color carry the meaning on its own. Keep the legend on, or label the series in text next to the chart.
+- Put the most important numbers in visible text too, in a caption or a summary line above the chart.
+- A sparkline next to its number repeats what the text says. Hide it with `aria-hidden="true"`.
+- The arrow keys move through the values of a focused chart.
+- Charts don't animate when the user asks for less motion with `prefers-reduced-motion`.

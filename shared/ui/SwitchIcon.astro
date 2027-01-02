@@ -8,7 +8,7 @@ interface Props {
   icon?: string
   /** icon shown in the on state; defaults to the filled variant of `icon` */
   activeIcon?: string | undefined
-  /** text-{activeColor} on the switched-on icon */
+  /** fg-{activeColor} on the switched-on icon */
   activeColor?: string
   variant?: SwitchIconVariant | undefined
   /** initial state: active + aria-pressed="true" */
@@ -24,7 +24,8 @@ interface Props {
   [key: string]: unknown
 }
 
-const { icon = 'heart', activeIcon, activeColor = 'red', variant, active, loading, action, ariaLabel, class: className, ...rest } = Astro.props
+// `slot` places the toggle in a parent component, such as ListGroupItem; it is not an attribute to forward
+const { icon = 'heart', activeIcon, activeColor = 'red', variant, active, loading, action, ariaLabel, class: className, slot: _slot, ...rest } = Astro.props
 
 const defaultLabels: Record<string, string> = { 'heart': 'Like', 'star': 'Add to favorites', 'bookmark': 'Bookmark', 'bell': 'Notify me', 'thumb-up': 'Vote up' }
 const label = ariaLabel ?? defaultLabels[icon] ?? 'Toggle'
@@ -42,17 +43,17 @@ const rootAttrs = { 'data-bs-toggle': 'switch-icon', 'aria-pressed': active ? ('
       <span class="switch-icon-a">
         <Icon name={icon} />
       </span>
-      <span class={`switch-icon-b text-${activeColor}`}>
+      <span class={`switch-icon-b fg-${activeColor}`}>
         <Icon name={activeIcon ?? icon} class={resolvedIconBClass} />
       </span>
     </span>
   </button>
 ) : (
   <button type="button" class:list={[...switchClass, className]} {...rootAttrs}>
-    <span class="switch-icon-a text-muted">
+    <span class="switch-icon-a fg-secondary">
       <Icon name={icon} />
     </span>
-    <span class={`switch-icon-b text-${activeColor}`}>
+    <span class={`switch-icon-b fg-${activeColor}`}>
       <Icon name={activeIcon ?? icon} class={resolvedIconBClass} />
     </span>
   </button>

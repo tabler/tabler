@@ -1,0 +1,115 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Mention from '@ui/Mention.astro'
+import Prose from '@ui/Prose.astro'
+---
+
+<DefaultLayout title="Mentions" description="Mentions are inline chips in running text that point at a person, a tag, an app or a color.">
+  <DocsLink slot="page-header-actions" path="/ui/components/mention" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>The <code>mention</code> class turns a word in a sentence into a chip.</CardSubtitle>
+          <Prose>
+            <p>The fix is planned for <Mention text="v2.4" /> and tracked in <Mention text="#1482" />.</p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>As a link</CardTitle>
+          <CardSubtitle>Use an <code>a</code> element when the chip leads somewhere. It gets a hover and an active state.</CardSubtitle>
+          <Prose>
+            <p>Read the <Mention text="release notes" href="#" /> or open the <Mention text="changelog" href="#" />.</p>
+            <p>States: <Mention text="default" href="#" /> <Mention text="hover" href="#" state="hover" /> <Mention text="active" href="#" state="active" /></p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With an avatar</CardTitle>
+          <CardSubtitle>Put a <code>mention-avatar</code> first to show the person the chip refers to.</CardSubtitle>
+          <Prose>
+            <p><Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /> assigned the task to <Mention text="EganPoetz" href="#" avatar="./static/avatars/029m.jpg" />.</p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With an app</CardTitle>
+          <CardSubtitle>A <code>mention-app</code> shows a square logo of a service or a brand.</CardSubtitle>
+          <Prose>
+            <p>Keep files in <Mention text="Dropbox" href="#" app="./static/brands/dropbox.svg" /> and send alerts to <Mention text="Slack" href="#" app="./static/brands/slack.svg" />.</p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a color</CardTitle>
+          <CardSubtitle>A <code>mention-color</code> swatch takes any <code>bg-*</code> class and sits before the color value.</CardSubtitle>
+          <Prose>
+            <p>Use <Mention text="#066fd1" color="blue" /> for links, <Mention text="#2fb344" color="green" /> for success and <Mention text="#d63939" color="red" /> for errors.</p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a count</CardTitle>
+          <CardSubtitle>Add a <code>mention-count</code> at the end for a muted number, such as the posts with a tag.</CardSubtitle>
+          <Prose>
+            <p>
+              Popular tags: <Mention text="#WebDevelopment" href="#" count={16} />
+              <Mention text="#Tabler" href="#" count={4} />
+              <Mention text="#Design" href="#" count={128} />
+            </p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>In a comment</CardTitle>
+          <CardSubtitle>Different chips can share one paragraph. A chip wraps with the text around it.</CardSubtitle>
+          <Prose>
+            <p>
+              Hey <Mention text="JohnDoe" href="#" avatar="./static/avatars/002m.jpg" />, have you seen the latest posts in <Mention text="#WebDevelopment" href="#" count={16} />? <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /> shared the new brand color <Mention text="#066fd1" color="blue" />
+              and a mockup in <Mention text="Figma" href="#" app="./static/brands/figma.svg" />.
+            </p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Text sizes</CardTitle>
+          <CardSubtitle>A chip follows the font size of the text it sits in.</CardSubtitle>
+          <Prose>
+            <div class="h2">Review by <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /></div>
+            <p>Reviewed by <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /> on Monday.</p>
+            <p class="small fg-secondary">Last edited by <Mention text="JaneSmith" href="#" avatar="./static/avatars/035f.jpg" /></p>
+          </Prose>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

@@ -11,7 +11,7 @@ interface Props {
 
 const { type = 'border', color, size, class: className, ...rest } = Astro.props
 
-const classes = [`spinner-${type}`, color && `text-${color}`, size && `spinner-${type}-${size}`, className]
+const classes = [`spinner-${type}`, color && `fg-${color}`, size && `spinner-${type}-${size}`, className]
 ---
 
 <div class:list={classes} role="status" {...rest}></div>

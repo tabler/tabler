@@ -6,33 +6,24 @@
 // Loaded last from `tabler.scss`, after `_extends.scss`: the aliases are built
 // with `@extend`, which only reaches modules upstream of this one.
 //
-// Removed in 2.0, together with this file and `_deprecated-props.scss`.
+// Removed in 2.0, together with this file.
+//
+// The tokens stay unlayered like every other token. Each rule sits in the
+// layer of the rule it patches (`forms`, `components`, `helpers`), so a
+// utility still wins over an alias the way it wins over the original. An
+// `@extend` cannot cross into a layer, so the extending rule stays outside
+// and only its own declarations are layered.
 @use 'sass:map';
-@use 'sass:meta';
-@use 'config' as *;
+@use 'tokens' as *;
 @use 'core';
-@use 'deprecated-props' as *;
+
+// deprecated(3.0): `$enable-rfs` used to turn responsive font sizes on
+@if $enable-rfs and $enable-deprecation-messages != false {
+  @warn '$enable-rfs has been removed in 2.0 together with RFS and no longer rescales font sizes. Set a clamp() value on the font-size variables you want fluid.';
+}
 
 @if $enable-deprecated {
-  @include deprecated-color-props();
-
   :root {
-    --white-rgb: #{deprecated-rgb-triplet($white)};
-    --black-rgb: #{deprecated-rgb-triplet($black)};
-    --body-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --body-bg-rgb: #{deprecated-rgb-triplet($body-bg)};
-    --emphasis-color-rgb: #{deprecated-rgb-triplet($body-emphasis-color)};
-    --secondary-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --secondary-bg-rgb: #{deprecated-rgb-triplet($body-secondary-bg)};
-    --tertiary-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --tertiary-bg-rgb: #{deprecated-rgb-triplet($body-tertiary-bg)};
-    @if meta.type-of($link-color) == 'color' {
-      --link-color-rgb: #{deprecated-rgb-triplet($link-color)};
-    }
-    @if meta.type-of($link-hover-color) == 'color' {
-      --link-hover-color-rgb: #{deprecated-rgb-triplet($link-hover-color)};
-    }
-
     // deprecated(2.0): `$input-btn-focus-width` and `$input-btn-focus-color`
     // were the way to restyle the focus ring from Sass
     @if $input-btn-focus-width != 0.25rem {
@@ -40,24 +31,6 @@
     }
     @if $input-btn-focus-color != color-transparent(var(--primary), $input-btn-focus-color-opacity) {
       --focus-ring-color: #{$input-btn-focus-color};
-    }
-  }
-
-  @if $enable-dark-mode {
-    @include color-mode(dark, true) {
-      --body-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --body-bg-rgb: #{deprecated-rgb-triplet($body-bg-dark)};
-      --emphasis-color-rgb: #{deprecated-rgb-triplet($body-emphasis-color-dark)};
-      --secondary-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --secondary-bg-rgb: #{deprecated-rgb-triplet($body-secondary-bg-dark)};
-      --tertiary-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --tertiary-bg-rgb: #{deprecated-rgb-triplet($body-tertiary-bg-dark)};
-      @if meta.type-of($link-color-dark) == 'color' {
-        --link-color-rgb: #{deprecated-rgb-triplet($link-color-dark)};
-      }
-      @if meta.type-of($link-hover-color-dark) == 'color' {
-        --link-hover-color-rgb: #{deprecated-rgb-triplet($link-hover-color-dark)};
-      }
     }
   }
 
@@ -72,25 +45,28 @@
   // (from `bootstrap/forms/_form-text.scss`).
   .form-hint {
     @extend .form-text;
-    --form-hint-margin-top: #{$form-hint-margin-top};
-    --form-hint-label-offset: #{$form-hint-label-offset};
-    --form-hint-control-margin-top: #{$form-hint-control-margin-top};
 
-    // Kept from the old rule, so an inline element still gets the top margin.
-    display: block;
+    @layer forms {
+      --form-hint-margin-top: #{$form-hint-margin-top};
+      --form-hint-label-offset: #{$form-hint-label-offset};
+      --form-hint-control-margin-top: #{$form-hint-control-margin-top};
 
-    + .form-control {
-      margin-top: var(--form-hint-margin-top);
-    }
+      // Kept from the old rule, so an inline element still gets the top margin.
+      display: block;
 
-    .form-label + & {
-      margin-top: var(--form-hint-label-offset);
-    }
+      + .form-control {
+        margin-top: var(--form-hint-margin-top);
+      }
 
-    .input-group + &,
-    .form-control + &,
-    .form-select + & {
-      margin-top: var(--form-hint-control-margin-top);
+      .form-label + & {
+        margin-top: var(--form-hint-label-offset);
+      }
+
+      .input-group + &,
+      .form-control + &,
+      .form-select + & {
+        margin-top: var(--form-hint-control-margin-top);
+      }
     }
   }
 
@@ -98,85 +74,118 @@
   // `.legend` is deprecated, use `.legend-dot` instead (from `ui/_legend.scss`).
   .legend:empty {
     @extend .legend-dot;
-    padding: 0;
+
+    @layer components {
+      padding: 0;
+    }
   }
 
-  // deprecated(2.0): `--tblr-status-color-rgb`, use `--tblr-status-color`
-  .status {
-    --status-color-rgb: #{deprecated-rgb-triplet($text-secondary)};
-  }
+  @layer utilities {
+    // deprecated(2.0): `.divide-x-1`…`.divide-x-6` and `.divide-y-1`…`.divide-y-6`
+    // separated the children with a border and padding, use `.divide-x` or
+    // `.divide-y` with padding on the children.
+    @each $name, $size in map.remove($spacers, 0) {
+      .divide-y-#{$name} {
+        > :not(template) ~ :not(template) {
+          border-top: var(--border-width) var(--border-style) var(--border-color-translucent);
+        }
 
-  @each $name, $color in map.merge($theme-colors, $social-colors) {
-    @if meta.type-of($color) == 'color' {
-      .status-#{$name} {
-        --status-color-rgb: var(--#{$name}-rgb);
+        > :not(template):not(:first-child) {
+          padding-top: $size;
+        }
+
+        > :not(template):not(:last-child) {
+          padding-bottom: $size;
+        }
+      }
+
+      .divide-x-#{$name} {
+        > :not(template) ~ :not(template) {
+          border-inline-start: var(--border-width) var(--border-style) var(--border-color-translucent);
+        }
+
+        > :not(template):not(:first-child) {
+          padding-inline-start: $size;
+        }
+
+        > :not(template):not(:last-child) {
+          padding-inline-end: $size;
+        }
       }
     }
   }
 
-  // deprecated(2.0): the focus ring is an outline. A project that set one of
-  // the old box-shadow tokens still gets its shadow, next to the outline.
-  // A button has a shadow of its own, so the fallback is that one and an
-  // untouched project looks the same. `.btn-link` sets `box-shadow: none`
-  // directly and needs its own fallback.
-  .btn:focus-visible:not(:active, .active, .show),
-  .btn-check:focus-visible:not(:checked) + .btn {
-    @if $btn-focus-box-shadow != $focus-ring-box-shadow {
-      --btn-focus-box-shadow: #{$btn-focus-box-shadow};
+  @layer components {
+    // deprecated(2.0): the focus ring is an outline. A project that set one of
+    // the old box-shadow tokens still gets its shadow, next to the outline.
+    // A button has a shadow of its own, so the fallback is that one and an
+    // untouched project looks the same. `.btn-link` sets `box-shadow: none`
+    // directly and needs its own fallback.
+    .btn:focus-visible:not(:active, .active, .show),
+    .btn-check:focus-visible:not(:checked) + .btn,
+    .btn.btn-check:has(> input:focus-visible:not(:checked)) {
+      @if $btn-focus-box-shadow != $focus-ring-box-shadow {
+        --btn-focus-box-shadow: #{$btn-focus-box-shadow};
+      }
+      box-shadow: var(--btn-focus-box-shadow, var(--btn-box-shadow));
     }
-    box-shadow: var(--btn-focus-box-shadow, var(--btn-box-shadow));
-  }
 
-  .btn-link:focus-visible:not(:active) {
-    box-shadow: var(--btn-focus-box-shadow, none);
-  }
-
-  // The same for the other buttons that set `box-shadow` directly: the rule
-  // above outranks them and would give them the plain button's shadow.
-  .btn-action:focus-visible:not(:active, .active, .show),
-  .input-group .btn:focus-visible:not(:active, .active, .show) {
-    box-shadow: var(--btn-focus-box-shadow, none);
-  }
-
-  .btn-floating:focus-visible:not(:active, .active, .show) {
-    box-shadow: var(--btn-focus-box-shadow, var(--shadow-dropdown));
-  }
-
-  .btn-close:focus-visible {
-    @if $btn-close-focus-shadow != $focus-ring-box-shadow {
-      --btn-close-focus-shadow: #{$btn-close-focus-shadow};
+    .btn-link:focus-visible:not(:active) {
+      box-shadow: var(--btn-focus-box-shadow, none);
     }
-    box-shadow: var(--btn-close-focus-shadow, none);
-  }
 
-  .page-link:focus-visible {
-    @if $pagination-focus-box-shadow != $focus-ring-box-shadow {
-      --pagination-focus-box-shadow: #{$pagination-focus-box-shadow};
+    // The same for the other buttons that set `box-shadow` directly: the rule
+    // above outranks them and would give them the plain button's shadow.
+    .btn-action:focus-visible:not(:active, .active, .show),
+    .input-group .btn:focus-visible:not(:active, .active, .show) {
+      box-shadow: var(--btn-focus-box-shadow, none);
     }
-    box-shadow: var(--pagination-focus-box-shadow, none);
-  }
 
-  .accordion-button:focus-visible {
-    @if $accordion-btn-focus-box-shadow != $focus-ring-box-shadow {
-      --accordion-btn-focus-box-shadow: #{$accordion-btn-focus-box-shadow};
+    .btn-floating:focus-visible:not(:active, .active, .show) {
+      box-shadow: var(--btn-focus-box-shadow, var(--shadow-dropdown));
     }
-    box-shadow: var(--accordion-btn-focus-box-shadow, none);
+
+    .btn-close:focus-visible {
+      @if $btn-close-focus-shadow != $focus-ring-box-shadow {
+        --btn-close-focus-shadow: #{$btn-close-focus-shadow};
+      }
+      box-shadow: var(--btn-close-focus-shadow, none);
+    }
+
+    .page-link:focus-visible {
+      @if $pagination-focus-box-shadow != $focus-ring-box-shadow {
+        --pagination-focus-box-shadow: #{$pagination-focus-box-shadow};
+      }
+      box-shadow: var(--pagination-focus-box-shadow, none);
+    }
+
+    .accordion-header:focus-visible {
+      @if $accordion-btn-focus-box-shadow != $focus-ring-box-shadow {
+        --accordion-btn-focus-box-shadow: #{$accordion-btn-focus-box-shadow};
+      }
+      box-shadow: var(--accordion-btn-focus-box-shadow, none);
+    }
   }
 
-  // deprecated(2.0): `--tblr-focus-ring-x`, `-y` and `-blur` moved and blurred
-  // the `.focus-ring` helper's shadow. All three default to `0`, which draws nothing.
-  .focus-ring:focus-visible {
-    box-shadow: var(--focus-ring-x, 0) var(--focus-ring-y, 0) var(--focus-ring-blur, 0) 0 var(--focus-ring-color);
+  @layer helpers {
+    // deprecated(2.0): `--tblr-focus-ring-x`, `-y` and `-blur` moved and blurred
+    // the `.focus-ring` helper's shadow. All three default to `0`, which draws nothing.
+    .focus-ring:focus-visible {
+      box-shadow: var(--focus-ring-x, 0) var(--focus-ring-y, 0) var(--focus-ring-blur, 0) 0 var(--focus-ring-color);
+    }
   }
 
-  // deprecated(2.0): the check mark and the switch knob are masks now. An
-  // image set through the old token is still painted, under the mask.
-  .form-check-input:checked,
-  .form-check-input:indeterminate {
-    background-image: var(--form-check-bg-image, none);
-  }
+  @layer forms {
+    // deprecated(2.0): the check mark and the switch knob are masks now. An
+    // image set through the old token is still painted, under the mask.
+    .form-check-input:checked,
+    .form-check-input:indeterminate {
+      background-image: var(--form-check-bg-image, none);
+      background-size: var(--check-size, var(--radio-size));
+    }
 
-  .form-switch .form-check-input {
-    background-image: var(--form-switch-bg, none);
+    .form-switch .form-check-input {
+      background-image: var(--form-switch-bg, none);
+    }
   }
 }

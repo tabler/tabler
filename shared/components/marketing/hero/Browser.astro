@@ -1,4 +1,5 @@
 ---
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import { site } from '@shared/lib/site'
 import { relativeBase } from '@shared/lib/url'
@@ -14,10 +15,10 @@ const base = relativeBase(Astro.url.pathname)
     <div class="my-5">
       <div class="row g-3 justify-content-center">
         <div class="col-auto">
-          <a href="#" class="btn btn-lg">See features</a>
+          <Button href="#" text="See features" size="lg" />
         </div>
         <div class="col-auto">
-          <a href="#" class="btn btn-lg btn-primary" target="_blank" rel="noopener noreferrer">Preview template</a>
+          <Button href="#" text="Preview template" color="primary" size="lg" external />
         </div>
       </div>
     </div>
@@ -25,7 +26,7 @@ const base = relativeBase(Astro.url.pathname)
       <div class="browser">
         <div class="browser-header">
           <div class="row align-items-center">
-            <div class="col-auto col-md-2">
+            <div class="col-auto md:col-2">
               <div class="browser-dots browser-dots-colored">
                 <div class="browser-dot"></div>
                 <div class="browser-dot"></div>

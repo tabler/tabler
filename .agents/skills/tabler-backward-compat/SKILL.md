@@ -19,13 +19,13 @@ Anything a user can write in their own project. If it is in the list, it cannot 
 | Surface | Examples | Breaks when |
 | --- | --- | --- |
 | Class names | `.legend`, `.form-hint`, `.card-options` | removed, renamed, or the same name starts to mean something else |
-| Custom properties | `--tblr-primary-rgb`, `--tblr-btn-focus-box-shadow` | no longer emitted, or no longer read by the component |
+| Custom properties | `--tblr-primary-lt`, `--tblr-btn-focus-box-shadow` | no longer emitted, or no longer read by the component |
 | Sass variables, maps and keys | `$focus-ring-blur`, a key of `$form-validation-states` | removed, renamed, or the expected type changes (a color becomes a `var()`) |
 | Sass mixins and functions | `focus-ring($show-border)` | removed, a parameter renamed or reordered, a positional argument changes meaning |
 | Data attributes and their options | `data-countup='{…}'`, `data-bs-toggle="…"` | removed, renamed, an option dropped, or a value that used to be accepted now throws |
-| JS exports and globals | `tabler.Modal`, `window.tabler.*`, named exports, published types | removed, renamed, a method signature changed |
+| JS exports and globals | `tabler.Dialog`, `window.tabler.*`, named exports, published types | removed, renamed, a method signature changed |
 | Events | `change.bs.switch-icon` | renamed, no longer fired, fired at a different moment |
-| Files in the package | `dist/libs/litepicker/…`, `dist/css/tabler.rtl.css` | the path 404s after an update |
+| Files in the package | `dist/libs/litepicker/…`, `dist/css/tabler-flags.css` | the path 404s after an update, or `exports` in `core/package.json` stops resolving it (`test:exports` checks this) |
 | Dependencies | `dependencies`, `peerDependencies` | a user must install or uninstall something for the update to work |
 | Behaviour defaults | `forceFallback`, the color mode, when a component starts | an untouched project behaves differently in a way the user did not ask for. How it **looks** is a separate rule, see below |
 | Browser support | `.browserslistrc` | the minimum version of any browser goes up |
@@ -52,13 +52,12 @@ Everything kept only for old projects goes into files named `deprecated`, so tha
 
 | File | Holds | Why it is separate |
 | --- | --- | --- |
-| `core/scss/_variables-deprecated.scss` | old `$variables`, each `!default`, with the default they had when they were removed | `@use … with ($x: …)` on a variable that does not exist is a compile error, and so is reading one, so the variable has to stay declared. Forwarded from `_config.scss` **after** `variables`, because old defaults are built from current ones. Nothing in Tabler reads these; `_deprecated.scss` compares each with its default and, when a project changed it, emits the matching new token. The file is excluded from `lint:scss:vars` |
+| `core/scss/_variables-deprecated.scss` | old `$variables`, each `!default`, with the default they had when they were removed | `@use … with ($x: …)` on a variable that does not exist is a compile error, and so is reading one, so the variable has to stay declared. Forwarded from `_tokens.scss` **after** `variables`, because old defaults are built from current ones. Nothing in Tabler reads these; `_deprecated.scss` compares each with its default and, when a project changed it, emits the matching new token. The file is excluded from `lint:scss:vars` |
 | `core/scss/mixins/_deprecated.scss` | old functions and mixins as thin wrappers around the new ones | emits no CSS; forwarded from `_mixins.scss`. A mixin calls `@include deprecate('<name>', '<since>', '<removed in>')` from `mixins/bootstrap/_deprecate.scss`; a function cannot include a mixin, so it calls the private `-deprecated()` helper in the same file. Either way the user gets a warning when compiling |
 | `core/scss/_deprecated.scss` | everything that emits CSS: class aliases (`.form-hint`, `.legend:empty`), old custom properties, hooks like `box-shadow: var(--btn-focus-box-shadow, var(--btn-box-shadow))`, and the wiring from a customised old Sass variable to its new token | forwarded last from `tabler.scss`, after `_extends.scss`. It `@use`s `core`, because an alias built with `@extend` only reaches modules upstream of it. The whole file sits inside `@if $enable-deprecated { … }` |
-| `core/scss/_deprecated-props.scss` | the `--tblr-*-rgb` triplets, as mixins | three bundles emit them (`tabler.css`, `tabler-props.css`, `tabler-themes.css`), and a module that `@use`s `core` cannot be loaded from the small ones. This module emits nothing by itself |
 | `core/js/src/deprecated.ts` | old exports and globals, such as the `tabler` namespace with `getColor()` | one import to delete in the next major |
 
-`$enable-deprecated: true !default` lives in `_variables.scss`, next to `$enable-deprecation-messages`. A project that has migrated sets it to `false` and gets about 1.4 kB (gzip) back; the next major flips the default, and the one after deletes the files.
+`$enable-deprecated: true !default` lives in `_config.scss`, next to `$enable-deprecation-messages`. A project that has migrated sets it to `false` and gets about 1.4 kB (gzip) back; the next major flips the default, and the one after deletes the files.
 
 A hook must not change a project that never used the old token. Give `var()` the value the element has anyway as its fallback, not `none`, and check it in the browser: `.btn:focus-visible { box-shadow: var(--btn-focus-box-shadow, none) }` would strip the shadow from every focused button.
 
@@ -68,7 +67,7 @@ Some compatibility cannot move into those files: a fallback inside a component r
 // deprecated(2.0): `$show-border` is the old name of `$offset`
 ```
 
-`grep -rn "deprecated(2.0)" core/ .build/` plus the five files is then the full list of what the next major removes.
+`grep -rn "deprecated(2.0)" core/ .build/` plus the four files is then the full list of what the next major removes.
 
 ## 3. How to make the change compatible
 
@@ -120,7 +119,7 @@ It reports what the release has and the build lost, one key per line:
 | Key | Means |
 | --- | --- |
 | `css:tabler.css:.legend` | a class is gone from that stylesheet |
-| `css:tabler.css:--tblr-primary-rgb` | a custom property is gone |
+| `css:tabler.css:--tblr-primary-lt` | a custom property is gone |
 | `sass:$focus-ring-blur` | a Sass variable is gone |
 | `sass:@function url-svg` | a function or mixin is gone |
 | `sass:@mixin focus-ring($show-border)` | that parameter was renamed or moved |
@@ -128,6 +127,8 @@ It reports what the release has and the build lost, one key per line:
 | `file:dist/libs/litepicker/dist/litepicker.js` | a file is gone from the package |
 
 Fix each one with the patterns from section 3, then run it again. Known breaks are listed in `.build/compat-baseline.txt`; when you fix one, delete its line, or the check fails on the stale entry. Never add a line to the baseline to make a PR green. A line gets ` # accepted: <why>` only after the maintainers decided to ship that break. The file's `# against: <version>` line names the release the list was written for. Once a newer release is on npm, every listed break shipped in it, so the check ignores the list and only warns; run `pnpm run check:compat --reset` and commit the emptied file. CI runs the check after the build. The Release workflow runs it with `--strict` on every push to `dev`, before it opens the versions pull request or publishes, so nothing reaches npm while an unaccepted line is left.
+
+The comparison is `compatBreaks(released, current)` in `.build/compat-surface.ts`; it takes two package directories. When you change what counts as a break, add a case to `.build/tests/compat-surface.test.ts` and run `pnpm run test:build`. The list file follows the Baseline rules in `.build/baseline.ts`, shared with `check:css-vars` and `check:markup-classes`.
 
 `check:compat` compares names. `check:compat-fixture` covers behaviour: `.build/compat-fixture/` is a small project written the way a user of the last release would write it (`@use … with` on old variables, old functions, `rgba(var(--tblr-primary-rgb), .5)`, an empty `.legend`, the libraries in `dist/libs`, `tabler.tabler.getColor()`), and the check runs it against the release and against the working tree. Every assertion has to give the same answer on both.
 
@@ -140,7 +141,7 @@ Do not edit the fixture to make it pass: it stands for code you cannot reach. Ad
 Even the two checks together cannot see everything. They do not know about data attributes and their options, events, default values, a Sass variable whose type changed, or behaviour. For those, read the diff against the release tag with the table from section 1 in hand:
 
 ```shell
-git diff "@tabler/core@$(npm view @tabler/core version)"..HEAD -- core/scss/_variables.scss core/js .browserslistrc
+git diff "@tabler/core@$(npm view @tabler/core version)"..HEAD -- core/scss core/js .browserslistrc
 ```
 
 ## 5. Changesets and the upgrade guide

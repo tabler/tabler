@@ -1,105 +1,130 @@
+@use 'sass:list';
 @use 'sass:map';
 
-@use '../config' as *;
+@use '../tokens' as *;
 
-.banner {
-  // scss-docs-start banner-css-vars
-  --banner-variant-color: var(--dark);
-  --banner-bg: var(--banner-variant-color);
-  --banner-color: var(--dark-fg);
-  --banner-padding-x: #{$banner-padding-x};
-  --banner-padding-y: #{$banner-padding-y};
-  --banner-font-size: #{$banner-font-size};
-  --banner-link-font-weight: #{$banner-link-font-weight};
-  --banner-icon-gap: #{$banner-icon-gap};
-  // scss-docs-end banner-css-vars
-  position: relative;
-  padding: var(--banner-padding-y) var(--banner-padding-x);
-  font-size: var(--banner-font-size);
-  color: var(--banner-color);
-  text-align: center;
-  background-color: var(--banner-bg);
+// scss-docs-start banner-variables
+$banner-padding-y: 0.5rem !default;
+$banner-padding-x: 1rem !default;
+$banner-font-size: $font-size-base !default;
+$banner-link-font-weight: $font-weight-medium !default;
+$banner-icon-gap: 0.5rem !default;
+$banner-subtle-mix: 12% !default;
+$banner-btn-close-opacity: 0.75 !default;
+$banner-btn-close-hover-opacity: 1 !default;
+// scss-docs-end banner-variables
 
-  &:has(> .btn-close) {
-    padding-inline: calc(var(--banner-padding-x) * 2 + var(--btn-close-size, #{$btn-close-width}));
-  }
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start banner-css-vars
+$banner-tokens: () !default;
+$banner-tokens: defaults(
+  (
+    --banner-variant-color: var(--theme-bg, var(--dark)),
+    --banner-bg: var(--banner-variant-color),
+    --banner-color: var(--theme-contrast, var(--dark-fg)),
+    --banner-padding-x: $banner-padding-x,
+    --banner-padding-y: $banner-padding-y,
+    --banner-font-size: $banner-font-size,
+    --banner-link-font-weight: $banner-link-font-weight,
+    --banner-icon-gap: $banner-icon-gap,
+  ),
+  $banner-tokens
+);
+// scss-docs-end banner-css-vars
+// stylelint-enable custom-property-no-missing-var-function
 
-  a:not(.btn) {
-    font-weight: var(--banner-link-font-weight);
-    color: inherit;
-    text-decoration: underline;
+@layer components {
+  .banner {
+    @include tokens($banner-tokens);
+    position: relative;
+    padding: var(--banner-padding-y) var(--banner-padding-x);
+    font-size: var(--banner-font-size);
+    color: var(--banner-color);
+    text-align: center;
+    background-color: var(--banner-bg);
 
-    &:hover {
-      text-decoration: none;
+    &:has(> .btn-close) {
+      padding-inline: calc(var(--banner-padding-x) * 2 + var(--btn-close-size, #{$btn-close-width}));
+    }
+
+    a:not(.btn) {
+      font-weight: var(--banner-link-font-weight);
+      color: inherit;
+      text-decoration: underline;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+
+    > .icon {
+      margin-inline-end: var(--banner-icon-gap);
+    }
+
+    > .btn-close {
+      --btn-close-opacity: #{$banner-btn-close-opacity};
+      --btn-close-hover-opacity: #{$banner-btn-close-hover-opacity};
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: var(--banner-padding-x);
+      margin-block: auto;
+    }
+
+    @include media-print() {
+      display: none;
     }
   }
 
-  > .icon {
-    margin-inline-end: var(--banner-icon-gap);
-  }
+  .banner-start {
+    text-align: start;
 
-  > .btn-close {
-    --btn-close-opacity: #{$banner-btn-close-opacity};
-    --btn-close-hover-opacity: #{$banner-btn-close-hover-opacity};
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: var(--banner-padding-x);
-    margin-block: auto;
-  }
-
-  @include media-print() {
-    display: none;
-  }
-}
-
-.banner-start {
-  text-align: start;
-
-  &:has(> .btn-close) {
-    padding-inline-start: var(--banner-padding-x);
-  }
-}
-
-@each $name, $color in $theme-colors {
-  .banner-#{$name} {
-    --banner-variant-color: var(--#{$name});
-    --banner-color: var(--#{$name}-fg);
-  }
-}
-
-.banner-lt {
-  --banner-bg: color-mix(in oklab, var(--banner-variant-color) #{$banner-lt-mix}, var(--bg-surface));
-  --banner-color: var(--body-color);
-}
-
-@if $enable-navbar-vertical {
-  @each $breakpoint in map.keys($grid-breakpoints) {
-    $next: breakpoint-next($breakpoint, $grid-breakpoints);
-    $infix: breakpoint-infix($next, $grid-breakpoints);
-
-    @include media-breakpoint-up($next) {
-      .banner:has(~ .navbar-vertical.navbar-expand#{$infix}) {
-        margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
-      }
-
-      .banner:has(~ .navbar-vertical.navbar-expand#{$infix}:is(.navbar-right, .navbar-end)) {
-        margin-inline-start: 0;
-        margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
-      }
+    &:has(> .btn-close) {
+      padding-inline-start: var(--banner-padding-x);
     }
   }
 
-  .banner:has(~ .navbar-vertical:is(.navbar-folded, .navbar-folded-hover)) {
-    --sidebar-width: var(--sidebar-folded-width);
+  // Deprecated for the colors that have a theme class: use `.banner.theme-{color}`.
+  @each $name, $color in component-color-classes() {
+    .banner-#{$name} {
+      --banner-variant-color: var(--#{$name});
+      --banner-color: var(--#{$name}-fg);
+    }
   }
 
-  .banner:has(~ .navbar-floating.navbar-vertical),
-  html[data-bs-navbar-style='floating'] .page > .banner:has(~ .navbar-vertical) {
-    --sidebar-gap: calc(2 * #{$navbar-floating-margin});
+  .banner-subtle {
+    --banner-bg: color-mix(in oklab, var(--banner-variant-color) #{$banner-subtle-mix}, var(--bg-surface));
+    --banner-color: var(--body-color);
   }
 
-  html:not([data-bs-navbar-position='vertical']):not([data-bs-navbar-position='combined']) .page:has(> [class*='navbar-expand']:not(.navbar-vertical)) > .banner {
-    --sidebar-width: 0px;
-    --sidebar-gap: 0px;
+  // A banner above a sidebar keeps clear of it, like the sidebar's other
+  // siblings (see layout/_sidebar.scss). It comes before the sidebar in the
+  // markup, so it finds it with :has().
+  @if $enable-sidebar {
+    @include sidebar-breakpoints() using ($breakpoint, $sidebar) {
+      @include media-breakpoint-up($breakpoint) {
+        .banner:has(~ #{$sidebar}) {
+          margin-inline-start: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+        }
+
+        .banner:has(~ #{$sidebar}.sidebar-end) {
+          margin-inline-start: 0;
+          margin-inline-end: calc(var(--sidebar-width) + var(--sidebar-gap, 0px));
+        }
+      }
+    }
+
+    .banner:has(~ .sidebar:is(.sidebar-folded, .sidebar-folded-hover)) {
+      --sidebar-width: var(--sidebar-folded-width);
+    }
+
+    .banner:has(~ .sidebar-floating),
+    html[data-bs-navbar-style='floating'] .page > .banner:has(~ .sidebar) {
+      --sidebar-gap: calc(2 * #{$sidebar-floating-margin});
+    }
+
+    html:not([data-bs-navbar-position='vertical']):not([data-bs-navbar-position='combined']) .page:has(> [class*='navbar-expand']) > .banner {
+      --sidebar-width: 0px;
+      --sidebar-gap: 0px;
+    }
   }
 }

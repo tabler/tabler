@@ -15,8 +15,8 @@ describe('validation icon in an input with a trailing icon', () => {
     const css = compile('ui/forms/_validation.scss')
     const end = 'var(--form-feedback-icon-end, var(--form-feedback-icon-inset))'
     expect(css).toContain(`padding-inline-end: calc(var(--form-feedback-icon-size) + var(--form-feedback-icon-inset) + ${end}) !important;`)
-    expect(css).toContain(`background-position: right ${end} center !important;`)
-    expect(css).toContain(`background-position: top var(--form-feedback-icon-inset) right ${end} !important;`)
+    expect(css).toContain(`background-position: calc(50% + var(--dir) * (50% - ${end})) center !important;`)
+    expect(css).toContain(`background-position: calc(50% + var(--dir) * (50% - ${end})) var(--form-feedback-icon-inset) !important;`)
   })
 })
 

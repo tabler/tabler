@@ -92,6 +92,7 @@ Read both sides before editing: `git diff <merge-base> <source> -- <file>` shows
 | Changesets the source deleted in a release               | Delete them, also when the target edited them: they are published. Changesets only the target has stay.                                                          |
 | `bundlewatch` limits in `core/package.json`              | Keep the target's. If the build no longer fits, raise them by as much as the source raised its own, and report it. Growth beyond that is for the user to decide. |
 | `skills/**`, `docs/lib/agent-skills/**/tokens.md`        | Generated. Take the target's side, then run `pnpm run generate:agent-skills`.                                                                                    |
+| `DESIGN.md` front matter                                 | Generated. Take either side, then run `pnpm run generate:design`.                                                                                                |
 | `pnpm-lock.yaml`                                         | Take the target's, then run `pnpm install`.                                                                                                                      |
 | Anything on `v2-dev`                                     | Also `.agents/agents/dev-sync.md`, sections 3 and 4, and `.agents/rules/v2.mdc` on that branch.                                                                  |
 
@@ -111,6 +112,7 @@ git diff --name-only --diff-filter=A HEAD...MERGE_HEAD
 
 - On `v2-dev` there is no `window.tabler` global. A new page or component that calls `tabler.Carousel` has to import the class in a module script: see `preview/pages/confetti.astro` there.
 - Classes, Sass variables and files the target removed or renamed, such as `.badge-outline` on `v2-dev`.
+- On `v2-dev` the sidebar is its own component: `.sidebar` in `core/scss/layout/_sidebar.scss`, not `.navbar.navbar-vertical`. A change to a `.navbar-vertical`, `.navbar-folded` or `.navbar-footer` rule on `dev` or `next` merges without a conflict and has no effect. Apply it by hand to the matching `.sidebar` rule, and port new markup to `<dialog class="sidebar">` with `sidebar-header`, `sidebar-body` and `sidebar-footer`.
 - Two names for one thing, when both branches solved the same problem. Keep the target's name and report it.
 
 ## 5. Gates

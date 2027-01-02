@@ -1,0 +1,33 @@
+---
+// A list of links or tabs (.nav). In a list the items are NavItem. A vertical or segmented nav has no list: put
+// NavLink in it. For a switch between values, with no page or panel behind it, use NavSegmented.
+interface Props {
+  /** nav-{variant} */
+  variant?: 'tabs' | 'pills' | 'underline' | 'bordered' | 'segmented' | undefined
+  /** the links switch TabPane panels on this page: role="tablist" */
+  tabs?: boolean | undefined
+  /** nav-vertical: links under each other */
+  vertical?: boolean | undefined
+  /** <ul> for NavItem; off for a vertical or segmented nav */
+  list?: boolean | undefined
+  /** nav-fill: the items share the whole width */
+  fill?: boolean | undefined
+  /** card-header-tabs or card-header-pills: for a nav in a CardHeader */
+  card?: boolean | undefined
+  /** nav-tabs-bottom: tabs under their panels */
+  bottom?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the nav */
+  [key: string]: unknown
+}
+
+const { variant, tabs = false, vertical = false, list = !vertical && variant !== 'segmented', fill = false, card = false, bottom = false, class: className, slot: _slot, ...rest } = Astro.props
+
+// Without a name a <nav> is only noise in the list of landmarks
+const Element = list ? 'ul' : !tabs && rest['aria-label'] ? 'nav' : 'div'
+const classes = ['nav', variant && `nav-${variant}`, vertical && 'nav-vertical', fill && 'nav-fill', card && (variant === 'pills' ? 'card-header-pills' : 'card-header-tabs'), bottom && 'nav-tabs-bottom', className]
+---
+
+<Element class:list={classes} role={tabs ? 'tablist' : undefined} aria-orientation={tabs && vertical ? 'vertical' : undefined} {...rest}>
+  <slot />
+</Element>

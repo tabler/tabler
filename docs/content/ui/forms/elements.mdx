@@ -3,12 +3,26 @@ title: Elements
 icon: forms
 seoTitle: Form elements
 summary: Inputs, selects, textareas, checkboxes, radios and switches, with their sizes, states and the input group add-ons.
-docs-libs: [nouislider]
 description: Styled inputs, selects, checkboxes and radios, with states, sizes and layout options.
 order: 1
-related: [/ui/forms/validation, /ui/forms/helpers, /ui/forms/fieldset, /ui/plugins/date-picker, /ui/plugins/advanced-select]
+related: [/ui/forms/validation, /ui/forms/helpers, /ui/forms/fieldset, /ui/plugins/date-picker, /ui/forms/combobox]
 css-vars: control
 sass-vars: input
+classnames:
+  component:
+    - class: check
+      desc: Checkbox, set on the input itself
+    - class: radio
+      desc: Radio button, set on the input itself
+    - class: switch
+      desc: Switch track, a wrapper around a checkbox input with role="switch"
+  size:
+    - class: check-sm check-lg
+      desc: Smaller and larger checkbox
+    - class: radio-sm radio-lg
+      desc: Smaller and larger radio button
+    - class: switch-sm switch-lg
+      desc: Smaller and larger switch
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro'
@@ -93,12 +107,12 @@ Put an [icon](/ui/components/icon) inside an input to hint at what goes in it, o
   <div class="input-icon mb-3">
     <input type="text" value="" class="form-control" placeholder="Loading…" />
     <span class="input-icon-addon">
-      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+      <div class="spinner-border spinner-border-sm fg-secondary" role="status"></div>
     </span>
   </div>
   <div class="input-icon mb-3">
     <span class="input-icon-addon">
-      <div class="spinner-border spinner-border-sm text-secondary" role="status"></div>
+      <div class="spinner-border spinner-border-sm fg-secondary" role="status"></div>
     </span>
     <input type="text" value="" class="form-control" placeholder="Loading…" />
   </div>
@@ -128,6 +142,65 @@ The icon follows the size of the input, set with `.form-control-sm` or `.form-co
 </div>
 </Example>
 
+## Input with adornments
+
+Use `form-adorn` to put icons or text, such as a currency or a unit, inside the frame of an input. Put `form-control` and `form-adorn` on a `<label>`, and `form-ghost` on the input inside it. The space next to the input follows the width of the adornment, and a click anywhere in the frame moves the focus to the input.
+
+<Example column>
+<div class="mb-3">
+  <label class="form-label" for="adorn-search">Search</label>
+  <label class="form-control form-adorn">
+    <span class="form-adorn-icon" aria-hidden="true"><Icon name="search" /></span>
+    <input type="search" class="form-ghost" id="adorn-search" placeholder="Search…" />
+  </label>
+</div>
+<div class="mb-3">
+  <label class="form-label" for="adorn-price">Price</label>
+  <label class="form-control form-adorn">
+    <span class="form-adorn-text" aria-hidden="true">$</span>
+    <input type="text" class="form-ghost" id="adorn-price" inputmode="decimal" placeholder="0.00" />
+    <span class="form-adorn-text" aria-hidden="true">USD</span>
+  </label>
+</div>
+<div>
+  <label class="form-label" for="adorn-domain">Website</label>
+  <label class="form-control form-adorn">
+    <span class="form-adorn-text" aria-hidden="true">https://</span>
+    <input type="text" class="form-ghost" id="adorn-domain" placeholder="example.com" />
+  </label>
+</div>
+</Example>
+
+Add `form-adorn-end` to move the adornment to the end without a change in the markup. The other `form-control` classes, such as `form-control-sm`, `form-control-lg`, `form-control-rounded` and `form-control-flush`, go on the wrapper.
+
+<Example column>
+<label class="form-control form-control-lg form-adorn form-adorn-end mb-2">
+  <span class="form-adorn-icon" aria-hidden="true"><Icon name="mail" /></span>
+  <input type="email" class="form-ghost" placeholder="Large input" aria-label="Large input" />
+</label>
+<label class="form-control form-adorn form-adorn-end mb-2">
+  <span class="form-adorn-icon" aria-hidden="true"><Icon name="mail" /></span>
+  <input type="email" class="form-ghost" placeholder="Default input" aria-label="Default input" />
+</label>
+<label class="form-control form-control-sm form-adorn form-adorn-end">
+  <span class="form-adorn-icon" aria-hidden="true"><Icon name="mail" /></span>
+  <input type="email" class="form-ghost" placeholder="Small input" aria-label="Small input" />
+</label>
+</Example>
+
+Add `is-invalid` or `is-valid` to the input. The frame takes the color of the state, the input shows the state icon, and the feedback after the wrapper shows up.
+
+<Example column>
+<label class="form-control form-adorn">
+  <span class="form-adorn-text" aria-hidden="true">$</span>
+  <input type="text" class="form-ghost is-invalid" value="abc" aria-label="Amount" aria-invalid="true" aria-describedby="adorn-amount-error" />
+</label>
+<div class="invalid-feedback" id="adorn-amount-error">Enter a number.</div>
+</Example>
+
+- Hide the adornments from screen readers with `aria-hidden="true"`. Without it, they become a part of the name of the input.
+- Do not put a button or a link in the wrapper, because a `<label>` must not hold other controls. Use an input group for them.
+
 ## Separated inputs
 
 Add another element next to the input, such as a [button](/ui/components/button) that submits its value.
@@ -150,7 +223,7 @@ Add another element next to the input, such as a [button](/ui/components/button)
 
 Use a multi-line text input control for longer pieces of text. A textarea keeps its height as users type. To let it grow with the text, add [autosize](/ui/plugins/autosize).
 
-Use a select, either a dropdown or a multiple choice list, to let users pick from a set of options.
+Use a select, either a menu or a multiple choice list, to let users pick from a set of options.
 
 <Example column>
 <div class="mb-3">
@@ -224,6 +297,66 @@ Use the `datalist` element to add autocomplete to an input. The list opens when 
 
 Use a switch for an on/off choice.
 
+A switch is a `switch` element around a checkbox. The wrapper draws the track and the knob, and the checkbox covers it as an invisible layer. Add `role="switch"` to the `input`, so that assistive technology announces a switch and not a checkbox. Put it in a [form field](/ui/forms/field) to add a label.
+
+<Example column>
+<div class="vstack gap-2">
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" id="switch-on" checked />
+    </div>
+    <label for="switch-on">Option 1</label>
+  </div>
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" id="switch-off" />
+    </div>
+    <label for="switch-off">Option 2</label>
+  </div>
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" id="switch-disabled" disabled />
+    </div>
+    <label for="switch-disabled">Disabled</label>
+  </div>
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" id="switch-disabled-on" checked disabled />
+    </div>
+    <label for="switch-disabled-on">Disabled and on</label>
+  </div>
+</div>
+</Example>
+
+Add `switch-sm` or `switch-lg` to change the size. The label next to it follows.
+
+<Example column>
+<div class="vstack gap-2">
+  <div class="form-field">
+    <div class="switch switch-sm">
+      <input type="checkbox" role="switch" id="switch-sm" checked />
+    </div>
+    <label for="switch-sm">Small switch</label>
+  </div>
+  <div class="form-field">
+    <div class="switch">
+      <input type="checkbox" role="switch" id="switch-md" checked />
+    </div>
+    <label for="switch-md">Default switch</label>
+  </div>
+  <div class="form-field">
+    <div class="switch switch-lg">
+      <input type="checkbox" role="switch" id="switch-lg" checked />
+    </div>
+    <label for="switch-lg">Large switch</label>
+  </div>
+</div>
+</Example>
+
+### Switches with the 1.x classes
+
+The `form-check form-switch` wrapper with a `form-check-input` inside works as in 1.x and looks the same. Here the `input` draws the switch itself and the `label` can wrap it.
+
 <Example column>
 <div class="mb-3">
   <div class="form-label">Toggle switches</div>
@@ -264,6 +397,38 @@ Use a switch for an on/off choice.
 
 Use radio buttons when users must pick exactly one option from two or more.
 
+Add the `radio` class to an `input` of the type `radio`. Put it in a [form field](/ui/forms/field) to add a label.
+
+<Example column>
+<fieldset class="form-group">
+  <legend class="form-label">Radios</legend>
+  <div class="form-field">
+    <input type="radio" class="radio" id="radio-1" name="radios-field" checked />
+    <label for="radio-1">Option 1</label>
+  </div>
+  <div class="form-field">
+    <input type="radio" class="radio" id="radio-2" name="radios-field" />
+    <label for="radio-2">Option 2</label>
+  </div>
+  <div class="form-field">
+    <input type="radio" class="radio" id="radio-3" name="radios-field" disabled />
+    <label for="radio-3">Disabled</label>
+  </div>
+</fieldset>
+</Example>
+
+Add `radio-sm` or `radio-lg` to change the size.
+
+<Example centered>
+<input type="radio" class="radio radio-sm" name="radio-sizes" aria-label="Small radio" checked />
+<input type="radio" class="radio" name="radio-sizes" aria-label="Default radio" />
+<input type="radio" class="radio radio-lg" name="radio-sizes" aria-label="Large radio" />
+</Example>
+
+### Radios with the 1.x classes
+
+The `form-check` wrapper with a `form-check-input` and a `form-check-label` works as in 1.x and looks the same.
+
 <Example column>
 <div class="mb-3">
   <div class="form-label">Radios</div>
@@ -290,7 +455,7 @@ Use radio buttons when users must pick exactly one option from two or more.
 
 <Example column>
 <div class="mb-3">
-  <div class="form-label">Inline Radios</div>
+  <div class="form-label">Inline radios</div>
   <div>
     <label class="form-check form-check-inline">
       <input class="form-check-input" type="radio" name="radios-inline" checked />
@@ -312,7 +477,39 @@ Use radio buttons when users must pick exactly one option from two or more.
 
 Use checkboxes to let users pick several options from a set, or to turn a single option on or off.
 
-Checks, radios and switches share their state colors through `--tblr-control-checked-bg`, `--tblr-control-checked-border-color`, `--tblr-control-disabled-bg` and `--tblr-control-disabled-opacity` on `:root`. Each control also has its own tokens: `--tblr-form-check-*` on `.form-check-input` and `--tblr-form-switch-*` on `.form-switch`.
+Checks, radios and switches share their state colors through `--tblr-control-checked-bg`, `--tblr-control-checked-border-color`, `--tblr-control-disabled-bg` and `--tblr-control-disabled-opacity` on `:root`. Each control also has its own tokens: `--tblr-check-*`, `--tblr-radio-*` and `--tblr-switch-*`. The `--tblr-form-check-*` and `--tblr-form-switch-*` names of 1.x still work. See [form variables](/ui/forms/css-variables).
+
+Add the `check` class to an `input` of the type `checkbox`. Put it in a [form field](/ui/forms/field) to add a label.
+
+<Example column>
+<fieldset class="form-group">
+  <legend class="form-label">Checkboxes</legend>
+  <div class="form-field">
+    <input type="checkbox" class="check" id="check-1" checked />
+    <label for="check-1">Option 1</label>
+  </div>
+  <div class="form-field">
+    <input type="checkbox" class="check" id="check-2" />
+    <label for="check-2">Option 2</label>
+  </div>
+  <div class="form-field">
+    <input type="checkbox" class="check" id="check-3" checked disabled />
+    <label for="check-3">Disabled</label>
+  </div>
+</fieldset>
+</Example>
+
+Add `check-sm` or `check-lg` to change the size.
+
+<Example centered>
+<input type="checkbox" class="check check-sm" aria-label="Small checkbox" checked />
+<input type="checkbox" class="check" aria-label="Default checkbox" checked />
+<input type="checkbox" class="check check-lg" aria-label="Large checkbox" checked />
+</Example>
+
+### Checkboxes with the 1.x classes
+
+The `form-check` wrapper with a `form-check-input` and a `form-check-label` works as in 1.x and looks the same.
 
 <Example column>
 <div class="mb-3">
@@ -333,7 +530,7 @@ Checks, radios and switches share their state colors through `--tblr-control-che
   </div>
 </div>
 <div class="mb-3">
-  <div class="form-label">Inline Checkboxes</div>
+  <div class="form-label">Inline checkboxes</div>
   <div>
     <label class="form-check form-check-inline">
       <input class="form-check-input" type="checkbox" />
@@ -351,14 +548,35 @@ Checks, radios and switches share their state colors through `--tblr-control-che
 </div>
 </Example>
 
+### Small checks
+
+Add `form-check-sm` to a `form-check` to make it smaller. Use it beside small fields and buttons. The label takes the text size of a small field. The class works for checkboxes, radios and switches.
+
+<Example column>
+<div class="mb-3">
+  <label class="form-check form-check-sm">
+    <input class="form-check-input" type="checkbox" checked />
+    <span class="form-check-label">Small checkbox</span>
+  </label>
+  <label class="form-check form-check-sm">
+    <input class="form-check-input" type="radio" name="radios-small" checked />
+    <span class="form-check-label">Small radio</span>
+  </label>
+  <label class="form-check form-check-sm form-switch">
+    <input class="form-check-input" type="checkbox" checked />
+    <span class="form-check-label">Small switch</span>
+  </label>
+</div>
+</Example>
+
 ## Range input
 
-Add a [range slider](/ui/plugins/range-slider) to let users set a value or a range, such as a price range or a time frame.
+Add a range input to let users set a value on a track. Put the input in a `.form-range` wrapper to get a filled track, a value bubble and ticks: see [Range](/ui/forms/range). For two handles, such as a price range or a time frame, use the [range slider](/ui/plugins/range-slider).
 
 The track and the thumb read `--tblr-range-*` custom properties on `.form-range`: `--tblr-range-track-height`, `--tblr-range-track-bg`, `--tblr-range-thumb-width`, `--tblr-range-thumb-bg`, `--tblr-range-thumb-border` and the rest of the `track-*` and `thumb-*` set.
 
 <Example column>
-<div class="mb-3"> <label class="form-label">Range input</label> <input type="range" class="form-range mb-2" value="40" min="0" max="100" step="10" /> <div class="form-range mb-2 text-green" id="range-color"></div> </div> <script is:inline set:html={`document.addEventListener("DOMContentLoaded", function () { window.noUiSlider && noUiSlider.create(document.getElementById("range-color"), { start: 40, connect: [true, false], step: 10, range: { min: 0, max: 100, }, }); });`} />
+<div class="mb-3"> <label class="form-label">Range input</label> <input type="range" class="form-range mb-2" value="40" min="0" max="100" step="10" aria-label="Default range" /> <div class="range-slider" data-bs-toggle="range-slider" style="--tblr-range-slider-thumb-bg: var(--tblr-green)"> <input type="range" class="form-range" value="40" min="0" max="100" step="10" aria-label="Colored range" /> </div> </div>
 </Example>
 
 ## Input group
@@ -428,14 +646,14 @@ Add text before or after the value the user types.
 
 ## Input with appended link
 
-Add a link inside the input, for example to show a password.
+Add a link or a button inside the input, for example to show a password. See [Password toggle](/ui/forms/password-toggle) for all the options.
 
 <Example column>
 <div class="mb-3">
   <label class="form-label">Input with appended link</label>
   <div class="input-group input-group-flat">
     <input type="password" class="form-control" value="ultrastrongpassword" autocomplete="off" />
-    <span class="input-group-text"><a href="#" class="input-group-link">Show password</a></span>
+    <span class="input-group-text"><button type="button" class="input-group-link" data-bs-toggle="password"><span class="password-toggle-show">Show password</span><span class="password-toggle-hide">Hide password</span></button></span>
   </div>
 </div>
 </Example>
@@ -519,6 +737,8 @@ Wrap the buttons that close a form in `form-footer`. It only adds the top margin
 - When the design has no room for a visible label, keep the `label` and hide it with `visually-hidden` rather than dropping it.
 - Tie help text and errors to the field with `aria-describedby`, so they are read together with it. See [form helpers](/ui/forms/helpers) and [validation states](/ui/forms/validation).
 - Mark a required field with the `required` attribute, not only with an asterisk in the label.
+- Add `role="switch"` to the checkbox of a switch. Without it a screen reader says "checkbox", and "checked" where it should say "on".
+- A `check`, a `radio` and a `switch` keep the native `input`, so the keyboard, the focus ring and form submission work as in the browser. In forced colors mode the checked state is drawn with system colors.
 - Group related checkboxes or radios in a `fieldset` with a `legend`. The legend is the only thing that names the group. See [fieldsets](/ui/forms/fieldset).
 - Keep `input` types honest. `email`, `tel`, `url` and `number` change the on-screen keyboard on phones and let the browser validate for you.
 - Don't disable a field to make it read-only. `disabled` removes it from the tab order and from the submitted data, but `readonly` keeps both.

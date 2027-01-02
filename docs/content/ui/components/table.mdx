@@ -1,9 +1,9 @@
 ---
 title: Table
 icon: table
-summary: Tables lay out rows of data, with variants for responsive, sortable, selectable and sticky-header tables.
+summary: Tables lay out rows of data, with variants for responsive, sortable, selectable tables, and tables with a sticky header or first column.
 description: Present data in responsive tables. Add hover states, striped rows, sorting, and other options.
-related: [/ui/components/datagrid, /ui/components/pagination]
+related: [/ui/components/datagrid, /ui/components/pagination, /ui/plugins/datatable]
 source: core/scss/ui/_tables.scss
 css-vars: table
 classnames:
@@ -24,8 +24,10 @@ classnames:
       desc: Removes the background
   modifier:
     - class: table-responsive
-      desc: Scrolls sideways, or with table-responsive-{breakpoint} only below that width
-    - class: table-mobile-{breakpoint}
+      desc: Scrolls sideways when the table is wider than its container
+    - class: "{breakpoint}:table-responsive"
+      desc: Scrolls sideways only below the breakpoint
+    - class: "{breakpoint}:table-mobile"
       desc: Stacks rows into blocks below the breakpoint, using data-label on each cell
     - class: table-vcenter
       desc: Centers cell content vertically
@@ -33,6 +35,10 @@ classnames:
       desc: Centers cell content horizontally
     - class: table-nowrap
       desc: Stops cell text from wrapping
+    - class: table-sticky
+      desc: Keeps the header visible while the page or the table wrapper scrolls
+    - class: table-sticky-start
+      desc: Keeps the first column visible while the table scrolls sideways
   behavior:
     - class: table-hover
       desc: Highlights the row under the cursor
@@ -73,39 +79,39 @@ The `.table` class adds basic styling to a table:
     <tbody>
       <tr>
         <td>Paweł Kuna</td>
-        <td class="text-secondary">UI Designer, Training</td>
-        <td class="text-secondary">
-          <a href="#" class="text-reset">paweluna&#64;howstuffworks.com</a>
+        <td class="fg-secondary">UI Designer, Training</td>
+        <td class="fg-secondary">
+          <a href="#" class="fg-reset">paweluna&#64;howstuffworks.com</a>
         </td>
-        <td class="text-secondary">User</td>
+        <td class="fg-secondary">User</td>
         <td><a href="#">Edit</a></td>
       </tr>
       <tr>
         <td>Jeffie Lewzey</td>
-        <td class="text-secondary">Chemical Engineer, Support</td>
-        <td class="text-secondary"><a href="#" class="text-reset">jlewzey1&#64;seesaa.net</a></td>
-        <td class="text-secondary">Admin</td>
+        <td class="fg-secondary">Chemical Engineer, Support</td>
+        <td class="fg-secondary"><a href="#" class="fg-reset">jlewzey1&#64;seesaa.net</a></td>
+        <td class="fg-secondary">Admin</td>
         <td><a href="#">Edit</a></td>
       </tr>
       <tr>
         <td>Mallory Hulme</td>
-        <td class="text-secondary">Geologist IV, Support</td>
-        <td class="text-secondary"><a href="#" class="text-reset">mhulme2&#64;domainmarket.com</a></td>
-        <td class="text-secondary">User</td>
+        <td class="fg-secondary">Geologist IV, Support</td>
+        <td class="fg-secondary"><a href="#" class="fg-reset">mhulme2&#64;domainmarket.com</a></td>
+        <td class="fg-secondary">User</td>
         <td><a href="#">Edit</a></td>
       </tr>
       <tr>
         <td>Dunn Slane</td>
-        <td class="text-secondary">Research Nurse, Sales</td>
-        <td class="text-secondary"><a href="#" class="text-reset">dslane3&#64;epa.gov</a></td>
-        <td class="text-secondary">Owner</td>
+        <td class="fg-secondary">Research Nurse, Sales</td>
+        <td class="fg-secondary"><a href="#" class="fg-reset">dslane3&#64;epa.gov</a></td>
+        <td class="fg-secondary">Owner</td>
         <td><a href="#">Edit</a></td>
       </tr>
       <tr>
         <td>Emmy Levet</td>
-        <td class="text-secondary">VP Product Management, Accounting</td>
-        <td class="text-secondary"><a href="#" class="text-reset">elevet4&#64;senate.gov</a></td>
-        <td class="text-secondary">Admin</td>
+        <td class="fg-secondary">VP Product Management, Accounting</td>
+        <td class="fg-secondary"><a href="#" class="fg-reset">elevet4&#64;senate.gov</a></td>
+        <td class="fg-secondary">Admin</td>
         <td><a href="#">Edit</a></td>
       </tr>
     </tbody>
@@ -115,56 +121,58 @@ The `.table` class adds basic styling to a table:
 
 ## Responsive tables
 
-Use the `.table-responsive` class across each breakpoint for horizontal scrolling tables. If you want to create responsive tables up to a specific breakpoint, use `.table-responsive{-sm|-md|-lg|-xl}`. From that breakpoint and up, the table will behave normally, rather than scroll horizontally.
+Use the `.table-responsive` class across each breakpoint for horizontal scrolling tables. If you want to create responsive tables up to a specific breakpoint, use `.{sm|md|lg|xl}:table-responsive`. From that breakpoint and up, the table will behave normally, rather than scroll horizontally.
 
 When a wide table has no rows, [keep the empty state in the visible area](/ui/components/empty#empty-state-in-a-scrolling-table) instead of centering it across all columns.
 
 <Example>
-<table class="table table-responsive">
-  <thead>
-    <tr>
-      <th>#</th>
-      <th class="text-nowrap">Heading 1</th>
-      <th class="text-nowrap">Heading 2</th>
-      <th class="text-nowrap">Heading 3</th>
-      <th class="text-nowrap">Heading 4</th>
-      <th class="text-nowrap">Heading 5</th>
-      <th class="text-nowrap">Heading 6</th>
-      <th class="text-nowrap">Heading 7</th>
-      <th class="text-nowrap">Heading 8</th>
-      <th class="text-nowrap">Heading 9</th>
-      <th class="text-nowrap">Heading 10</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>1</th>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-  </tbody>
-</table>
+<div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th class="text-nowrap">Heading 1</th>
+        <th class="text-nowrap">Heading 2</th>
+        <th class="text-nowrap">Heading 3</th>
+        <th class="text-nowrap">Heading 4</th>
+        <th class="text-nowrap">Heading 5</th>
+        <th class="text-nowrap">Heading 6</th>
+        <th class="text-nowrap">Heading 7</th>
+        <th class="text-nowrap">Heading 8</th>
+        <th class="text-nowrap">Heading 9</th>
+        <th class="text-nowrap">Heading 10</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th>1</th>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+      <tr>
+        <th>2</th>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+        <td>Cell</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 </Example>
 
 ## No wrap
@@ -187,11 +195,11 @@ If you don't want the table cell content to wrap to another line, use the `table
     <tbody>
       <tr>
         <td>Paweł Kuna</td>
-        <td class="text-secondary">UI Designer, Training</td>
-        <td class="text-secondary">
-          <a href="#" class="text-reset">paweluna&#64;howstuffworks.com</a>
+        <td class="fg-secondary">UI Designer, Training</td>
+        <td class="fg-secondary">
+          <a href="#" class="fg-reset">paweluna&#64;howstuffworks.com</a>
         </td>
-        <td class="text-secondary">User</td>
+        <td class="fg-secondary">User</td>
         <td> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Animi, commodi cupiditate debitis deserunt expedita hic incidunt iste modi molestiae nesciunt non nostrum perferendis perspiciatis placeat praesentium quaerat quo repellendus, voluptates. </td>
         <td><a href="#">Edit</a></td>
       </tr>
@@ -265,117 +273,231 @@ Use contextual classes such as `.table-primary` or `.table-danger` on a `<tr>` e
 
 ## Table with sticky header
 
-Add the `.sticky-top` class to the `<thead>` element to keep the header row visible while users scroll through a long table.
+Add `.table-sticky` to a table to keep its header visible while the rows scroll. It needs no JavaScript. The header sticks to the nearest element that scrolls, so the same class works in two ways:
 
-<Example height="42rem">
-<table class="table">
-  <thead class="sticky-top">
-    <tr>
-      <th scope="col">Class</th>
-      <th scope="col">Heading</th>
-      <th scope="col">Heading</th>
-    </tr>
+- inside a wrapper with a limited height, the header stays at the top of the wrapper,
+- with no scrolling wrapper, the header stays at the top of the page.
+
+### Inside a scrolling wrapper
+
+Set a `max-height` on `.table-responsive`. The rows scroll inside the wrapper, and a wide table can scroll sideways at the same time. Add `tabindex="0"`, `role="region"` and an `aria-label`, so people can scroll the wrapper with the keyboard.
+
+<Example background="primary" centered>
+  <div class="card w-100">
+    <div class="card-header">
+      <h3 class="card-title">Team</h3>
+    </div>
+    <div class="table-responsive" style="max-height: 16rem" tabindex="0" role="region" aria-label="Team">
+      <table class="table table-sticky card-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">City</th>
+            <th scope="col">Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Elliot Fisher</th>
+            <td>Adelaide</td>
+            <td>Designer</td>
+          </tr>
+          <tr>
+            <th scope="row">Beverly Mills</th>
+            <td>Bristol</td>
+            <td>Developer</td>
+          </tr>
+          <tr>
+            <th scope="row">Marcus Reid</th>
+            <td>Chicago</td>
+            <td>Manager</td>
+          </tr>
+          <tr>
+            <th scope="row">Nina Kowalska</th>
+            <td>Gdynia</td>
+            <td>Analyst</td>
+          </tr>
+          <tr>
+            <th scope="row">Oscar Lind</th>
+            <td>Malmö</td>
+            <td>Developer</td>
+          </tr>
+          <tr>
+            <th scope="row">Priya Shah</th>
+            <td>Leeds</td>
+            <td>Designer</td>
+          </tr>
+          <tr>
+            <th scope="row">Tomas Novak</th>
+            <td>Brno</td>
+            <td>Support</td>
+          </tr>
+          <tr>
+            <th scope="row">Wendy Clarke</th>
+            <td>Perth</td>
+            <td>Manager</td>
+          </tr>
+          <tr>
+            <th scope="row">Yusuf Demir</th>
+            <td>Izmir</td>
+            <td>Analyst</td>
+          </tr>
+          <tr>
+            <th scope="row">Zoe Martin</th>
+            <td>Lyon</td>
+            <td>Support</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</Example>
+
+### On a scrolling page
+
+Use the table without a scrolling wrapper, and the header sticks to the top of the page.
+
+```html
+<table class="table table-sticky">
+  <thead>
+    ...
   </thead>
   <tbody>
-    <tr>
-      <th scope="row">Default</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Primary</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Secondary</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Success</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Danger</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Warning</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Info</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Light</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr class="table-dark">
-      <th scope="row">Dark</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Default</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Primary</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Secondary</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Success</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Danger</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Warning</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Info</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr>
-      <th scope="row">Light</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
-    <tr class="table-dark">
-      <th scope="row">Dark</th>
-      <td>Cell</td>
-      <td>Cell</td>
-    </tr>
+    ...
   </tbody>
 </table>
+```
+
+If the page has a sticky navbar, set `--tblr-table-sticky-top` on the table to the height of the navbar. The header then stops below it. Rows opened from an anchor link also stop below the header. This works for a header with one line of labels. If your header is taller, set `scroll-margin-top` on the rows to the height of the header plus the offset.
+
+```html
+<table class="table table-sticky" style="--tblr-table-sticky-top: 3.5rem">
+  ...
+</table>
+```
+
+`.table-responsive` is a scroll container, so a header inside it can't stick to the page. Either limit the height of the wrapper, or use a breakpoint variant such as `.md:table-responsive`. With the variant, the header sticks to the page from that breakpoint and up.
+
+To turn the sticky header on from a breakpoint only, use `.md:sticky-top` or another [sticky position class](/ui/utilities/position) on the `<thead>` instead.
+
+## Table with sticky first column
+
+Add `.table-sticky-start` to a table to keep its first column visible while the table scrolls sideways. Use it when the first column holds the name or the ID of the row. It needs no JavaScript, and in right-to-left layouts the column stays on the right.
+
+Add `.table-sticky` too, and limit the height of the wrapper, to keep both the header and the first column visible.
+
+<Example background="primary" centered>
+  <div class="card w-100">
+    <div class="card-header">
+      <h3 class="card-title">Sales by month</h3>
+    </div>
+    <div class="table-responsive" style="max-height: 14rem" tabindex="0" role="region" aria-label="Sales by month">
+      <table class="table table-sticky table-sticky-start table-nowrap card-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col" class="text-end">
+              January
+            </th>
+            <th scope="col" class="text-end">
+              February
+            </th>
+            <th scope="col" class="text-end">
+              March
+            </th>
+            <th scope="col" class="text-end">
+              April
+            </th>
+            <th scope="col" class="text-end">
+              May
+            </th>
+            <th scope="col" class="text-end">
+              June
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Standing desk</th>
+            <td class="text-end">€12,400.00</td>
+            <td class="text-end">€13,100.00</td>
+            <td class="text-end">€11,800.00</td>
+            <td class="text-end">€14,200.00</td>
+            <td class="text-end">€15,050.00</td>
+            <td class="text-end">€14,700.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Office chair</th>
+            <td class="text-end">€8,200.00</td>
+            <td class="text-end">€7,900.00</td>
+            <td class="text-end">€8,600.00</td>
+            <td class="text-end">€9,100.00</td>
+            <td class="text-end">€9,400.00</td>
+            <td class="text-end">€8,800.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Desk lamp</th>
+            <td class="text-end">€2,100.00</td>
+            <td class="text-end">€2,350.00</td>
+            <td class="text-end">€1,980.00</td>
+            <td class="text-end">€2,200.00</td>
+            <td class="text-end">€2,460.00</td>
+            <td class="text-end">€2,510.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Monitor arm</th>
+            <td class="text-end">€4,300.00</td>
+            <td class="text-end">€4,150.00</td>
+            <td class="text-end">€4,620.00</td>
+            <td class="text-end">€4,800.00</td>
+            <td class="text-end">€4,750.00</td>
+            <td class="text-end">€5,010.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Bookshelf</th>
+            <td class="text-end">€3,600.00</td>
+            <td class="text-end">€3,200.00</td>
+            <td class="text-end">€3,450.00</td>
+            <td class="text-end">€3,900.00</td>
+            <td class="text-end">€4,100.00</td>
+            <td class="text-end">€3,850.00</td>
+          </tr>
+          <tr>
+            <th scope="row">Whiteboard</th>
+            <td class="text-end">€1,500.00</td>
+            <td class="text-end">€1,720.00</td>
+            <td class="text-end">€1,640.00</td>
+            <td class="text-end">€1,810.00</td>
+            <td class="text-end">€1,900.00</td>
+            <td class="text-end">€1,780.00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </Example>
+
+The first cell of every row sticks, so keep these rules in mind:
+
+- In a header with two rows, set `rowspan` on the first cell. Don't use `rowspan` in the first column of the `<tbody>`: the next row then starts with a cell of the second column, and that cell sticks too.
+- Only one column sticks. If the first column holds checkboxes, put the checkbox and the name in the same cell.
+- Keep the column narrow, so there is room for the other columns on a phone. Long names can wrap, or you can limit their width.
+
+The column can cover a link or a button that gets keyboard focus. Set `scroll-padding-inline-start` on the wrapper to the width of the column, and the browser scrolls the focused element clear of it.
+
+```html
+<div class="table-responsive" style="scroll-padding-inline-start: 10rem" tabindex="0" role="region" aria-label="Sales by month">
+  <table class="table table-sticky-start">
+    ...
+  </table>
+</div>
+```
 
 ## Sortable headers
 
 Put a `.table-sort` button inside a `th` to get a sortable-looking header. The button shows a neutral arrow, and adding `.asc` or `.desc` marks the current direction.
 
-Sorting itself is up to you. The classes only style the header. Tabler's own demo uses [List.js](https://listjs.com) and passes the field through `data-sort`.
+The classes only style the header. To sort the rows, wrap the table in an element with `data-bs-toggle="datatable"`: the [Datatable plugin](/ui/plugins/datatable) then sorts by the column on a click, sets `.asc` or `.desc` on the button and can add a search field and pagination. Without the plugin the classes still work alone, so you can wire them to your own sorting, for example on the server.
 
 <Example>
 <table class="table">
@@ -426,7 +548,7 @@ Inside such a row you can swap content with `.on-checked` and `.on-unchecked`. T
       <td>Prepare the release notes</td>
       <td>
         <span class="on-checked">Selected</span>
-        <span class="on-unchecked text-secondary">Not selected</span>
+        <span class="on-unchecked fg-secondary">Not selected</span>
       </td>
     </tr>
     <tr>
@@ -436,7 +558,7 @@ Inside such a row you can swap content with `.on-checked` and `.on-unchecked`. T
       <td>Review the pull request</td>
       <td>
         <span class="on-checked">Selected</span>
-        <span class="on-unchecked text-secondary">Not selected</span>
+        <span class="on-unchecked fg-secondary">Not selected</span>
       </td>
     </tr>
   </tbody>
@@ -453,14 +575,14 @@ For bulk actions, put a `.selection-toolbar` before the table. Inside it, `.on-c
 <div data-bs-toggle="select-all">
   <div class="selection-toolbar border-bottom pb-2">
     <div class="on-unchecked">
-      <span class="text-secondary">3 tasks</span>
+      <span class="fg-secondary">3 tasks</span>
       <input type="text" class="form-control form-control-sm w-auto ms-auto" placeholder="Search…" aria-label="Search tasks" />
     </div>
     <div class="on-checked">
       <span class="fw-medium" aria-live="polite"><span data-bs-select-all-count>0</span> of <span data-bs-select-all-total>3</span> selected</span>
       <div class="btn-list ms-auto">
         <button type="button" class="btn btn-sm">Archive</button>
-        <button type="button" class="btn btn-sm btn-ghost-danger">Delete</button>
+        <button type="button" class="btn btn-sm btn-text theme-danger">Delete</button>
       </div>
     </div>
   </div>
@@ -535,10 +657,10 @@ table.addEventListener('change.bs.selectAll', (event) => {
 
 ## Stacked table on small screens
 
-A wide table can stack into a list instead of scrolling sideways. Use `.table-mobile-{breakpoint}` (`.table-mobile-md` stacks below `md`) and give every cell a `data-label`, which becomes the label above its value.
+A wide table can stack into a list instead of scrolling sideways. Use `.{breakpoint}:table-mobile` (`.md:table-mobile` stacks below `md`) and give every cell a `data-label`, which becomes the label above its value.
 
 <Example>
-<table class="table table-mobile-md">
+<table class="table md:table-mobile">
   <thead>
     <tr>
       <th>Name</th>
@@ -619,5 +741,5 @@ A table is read cell by cell, so the structure has to say what each cell means.
 - Use `th` with `scope="col"` or `scope="row"` for headers. Without a scope, a screen reader can't tie a value back to its column.
 - Add a `caption` when the table needs a title. It's announced first and stays tied to the table, unlike a heading above it.
 - In a selectable table, give every checkbox its own `aria-label`. "Select task" is enough, and "Select all rows" for the one in the header.
-- `.table-sort` is a real `button`, so it's reachable by keyboard. Once you wire up sorting, also set `aria-sort` on the `th` to `ascending`, `descending` or `none`.
-- A stacked `.table-mobile-*` still keeps its header cells in the markup, so the reading order stays correct while the `data-label` text carries the column name visually.
+- `.table-sort` is a real `button`, so it's reachable by keyboard. The [Datatable plugin](/ui/plugins/datatable) sets `aria-sort` on the `th` of the sorted column. When you write the sorting yourself, set `aria-sort` to `ascending` or `descending` on that `th` too.
+- A stacked `.{breakpoint}:table-mobile` still keeps its header cells in the markup, so the reading order stays correct while the `data-label` text carries the column name visually.

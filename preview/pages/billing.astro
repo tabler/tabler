@@ -1,4 +1,6 @@
 ---
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -13,10 +15,11 @@ import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
-import Icon from '@ui/Icon.astro'
 import Payment from '@ui/Payment.astro'
 import Progress from '@ui/Progress.astro'
 import NumberInput from '@ui/NumberInput.astro'
+import SelectGroup from '@ui/form/SelectGroup.astro'
+import SelectGroupItem from '@ui/form/SelectGroupItem.astro'
 import type { PaymentProvider } from '@shared/lib/tokens'
 
 const usage = { used: 7420, limit: 10000 }
@@ -41,11 +44,11 @@ const invoiceStatus = {
 }
 ---
 
-<DefaultLayout title="Billing" pageMenu="extra.billing" cssPlugins={['payments']} description="Manage your plan, payment methods, and invoices.">
+<DefaultLayout title="Billing" cssPlugins={['payments']} description="Manage your plan, payment methods, and invoices.">
   <Button slot="page-header-actions" text="Manage subscription" color="primary" icon="settings" />
 
   <div class="row row-cards">
-    <div class="col-lg-8">
+    <div class="lg:col-8">
       <div class="row row-cards">
         <div class="col-12">
           <Card>
@@ -60,7 +63,7 @@ const invoiceStatus = {
               <CardActions class="d-flex align-items-center gap-3">
                 <div class="d-flex align-items-baseline">
                   <span class="h1 m-0">$49</span>
-                  <span class="text-secondary">/month</span>
+                  <span class="fg-secondary">/month</span>
                 </div>
                 <Button text="Change plan" size="sm" />
               </CardActions>
@@ -70,11 +73,11 @@ const invoiceStatus = {
                 <div class="fw-medium">Monthly requests</div>
                 <div>
                   <strong>{usage.used.toLocaleString('en-US')}</strong>
-                  <span class="text-secondary">/ {usage.limit.toLocaleString('en-US')}</span>
+                  <span class="fg-secondary">/ {usage.limit.toLocaleString('en-US')}</span>
                 </div>
               </div>
               <Progress value={usagePercent} color="primary" size="sm" class="mb-2" />
-              <div class="text-secondary">{usagePercent}% of the included usage. The counter resets at the start of each billing period.</div>
+              <div class="fg-secondary">{usagePercent}% of the included usage. The counter resets at the start of each billing period.</div>
             </CardBody>
             <CardBody>
               <Datagrid>
@@ -83,7 +86,7 @@ const invoiceStatus = {
                 <DatagridItem title="Seats">
                   <div class="d-flex align-items-center gap-2">
                     <NumberInput size="sm" value={10} min={8} max={100} ariaLabel="Seats in the plan" />
-                    <span class="text-secondary">8 used</span>
+                    <span class="fg-secondary">8 used</span>
                   </div>
                 </DatagridItem>
               </Datagrid>
@@ -101,18 +104,18 @@ const invoiceStatus = {
                 <Button text="View all" size="sm" href="./invoice.html" />
               </CardActions>
             </CardHeader>
-            <ListGroup class="card-list-group" hoverable>
+            <ListGroup card hoverable>
               {invoices.map((invoice) => <ListGroupItem>
                 <div class="row align-items-center g-3">
-                  <div class="col-12 col-sm">
+                  <div class="col-12 sm:col">
                     <div class="fw-medium">{invoice.date}</div>
-                    <div class="text-secondary">{invoice.number}</div>
+                    <div class="fg-secondary">{invoice.number}</div>
                   </div>
                   <div class="col-auto fw-medium">{invoice.amount}</div>
                   <div class="col-auto">
                     <Badge text={invoiceStatus[invoice.status].text} color={invoiceStatus[invoice.status].color} light />
                   </div>
-                  <div class="col-auto ms-auto ms-sm-0">
+                  <div class="col-auto ms-auto sm:ms-0">
                     <ButtonList>
                       {invoice.status === 'open' && <Button text="Pay now" size="sm" color="primary" />}
                       <Button icon="download" iconOnly text={`Download invoice ${invoice.number}`} size="sm" />
@@ -125,7 +128,7 @@ const invoiceStatus = {
         </div>
       </div>
     </div>
-    <div class="col-lg-4">
+    <div class="lg:col-4">
       <div class="row row-cards">
         <div class="col-12">
           <Card>
@@ -139,43 +142,27 @@ const invoiceStatus = {
               </CardActions>
             </CardHeader>
             <CardBody>
-              <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
-                {paymentMethods.map((method) => <div class="form-selectgroup-item flex-fill">
-                  <input type="radio" id={`payment-method-${method.provider}`} name="payment-method" value={method.provider} class="form-selectgroup-input" checked={method.isDefault} />
-                  <div class="form-selectgroup-label d-flex align-items-center p-3">
-                    <label for={`payment-method-${method.provider}`} class="d-flex align-items-center flex-fill mb-0">
-                      <div class="me-3">
-                        <span class="form-selectgroup-check" />
-                      </div>
-                      <Payment payment={method.provider} size="sm" class="me-3" />
-                      <div class="me-auto">
-                        <div class="fw-medium">{method.title}</div>
-                        <div class="text-secondary">{method.description}</div>
-                      </div>
-                      {method.isDefault && <Badge text="Default" color="primary" light class="me-2" />}
-                    </label>
-                    <div class="dropdown">
-                      <button type="button" class="btn btn-action btn-sm" data-bs-toggle="dropdown" aria-expanded="false" aria-label={`Actions for ${method.title}`}>
-                        <Icon name="dots-vertical" />
-                      </button>
-                      <div class="dropdown-menu dropdown-menu-end">
-                        {!method.isDefault && <button type="button" class="dropdown-item">
-                          <Icon name="star" class="dropdown-item-icon" />
-                          Set as default
-                        </button>}
-                        <button type="button" class="dropdown-item">
-                          <Icon name="pencil" class="dropdown-item-icon" />
-                          Edit
-                        </button>
-                        <button type="button" class="dropdown-item text-danger">
-                          <Icon name="trash" class="dropdown-item-icon" />
-                          Remove
-                        </button>
-                      </div>
+              <SelectGroup variant="boxes" ariaLabel="Payment methods">
+                {paymentMethods.map((method) => <SelectGroupItem box id={`payment-method-${method.provider}`} name="payment-method" value={method.provider} checked={method.isDefault}>
+                  <div class="d-flex align-items-center">
+                    <Payment payment={method.provider} size="sm" class="me-3" />
+                    <div>
+                      <div class="fw-medium">{method.title}</div>
+                      <div class="fg-secondary">{method.description}</div>
                     </div>
                   </div>
-                </div>)}
-              </div>
+                  {method.isDefault && <Badge slot="end" text="Default" color="primary" light class="me-2" />}
+                  <div slot="actions">
+                    <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text={`Actions for ${method.title}`} size="sm" menu action aria-expanded="false" />
+                    <Menu>
+                      {!method.isDefault && <MenuItem icon="star" text="Set as default" />}
+                      <MenuItem icon="pencil" text="Edit" />
+                      <div class="menu-divider"></div>
+                      <MenuItem icon="trash" text="Remove" color="danger" />
+                    </Menu>
+                  </div>
+                </SelectGroupItem>)}
+              </SelectGroup>
             </CardBody>
           </Card>
         </div>
@@ -205,7 +192,7 @@ const invoiceStatus = {
             <CardBody>
               <CardTitle>Cancel subscription</CardTitle>
               <CardSubtitle>Your plan stays active until the end of the current billing period. After that the workspace switches to the free plan and API access is paused.</CardSubtitle>
-              <Button text="Cancel subscription" color="danger" variant="ghost" size="sm" icon="x" />
+              <Button text="Cancel subscription" color="danger" variant="text" size="sm" icon="x" />
             </CardBody>
           </Card>
         </div>

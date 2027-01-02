@@ -1,0 +1,29 @@
+---
+import Button from '@ui/Button.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Signature from '@ui/Signature.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogClose from '@ui/DialogClose.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogTitle from '@ui/DialogTitle.astro'
+---
+
+<DialogClose />
+<DialogBody>
+  <DialogTitle id="dialog-signature-title">Confirm transfer</DialogTitle>
+  <CardSubtitle>Please confirm the transfer of funds by signing below.</CardSubtitle>
+  <form>
+    <FormGroup label="Signature" required associate={false}>
+      <div class="position-relative user-select-none">
+        <Signature id="default" clear width={684} height={400} />
+      </div>
+    </FormGroup>
+  </form>
+  <div class="fg-secondary">I agree that the signature and initials will be the electronic representation of my signature and initials for all purposes when I (or my agent) use them on documents, including legally binding contracts - just the same as a pen-and-paper signature or initial.</div>
+</DialogBody>
+
+<DialogFooter>
+  <Button text="Cancel" dismiss class="me-auto" />
+  <Button text="Confirm transfer" color="primary" dismiss />
+</DialogFooter>

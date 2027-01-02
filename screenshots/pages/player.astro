@@ -1,0 +1,23 @@
+---
+// The Player plugin on a video file: the poster with the round play button in
+// the middle and the bar of controls under it. The video is paused, which is
+// the state where both are visible, so the picture needs no click and no
+// network.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import InlinePlayer from '@ui/InlinePlayer.astro'
+import { staticPath } from '@shared/lib/assets'
+---
+
+<ScreenshotLayout title="Player" columns={2}>
+  <Card>
+    <CardBody>
+      <CardTitle>Hover gallery</CardTitle>
+      <CardSubtitle>Move the pointer over a product photo to see its other views.</CardSubtitle>
+      <InlinePlayer id="clip" src={staticPath('videos/hover-gallery.mp4')} poster={staticPath('videos/hover-gallery.jpg')} title="Hover gallery" />
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

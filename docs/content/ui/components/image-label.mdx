@@ -26,10 +26,11 @@ classnames:
       desc: Moves the label to the bottom start corner
   color:
     - class: bg-{color}
-      desc: Any base color, for example bg-red, used with the matching text-red-fg
+      desc: Any base color, for example bg-red, used with the matching fg-contrast-red
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Default markup
 
@@ -37,7 +38,7 @@ Wrap the image in an `.img-labeled` element and put an `.img-label` next to the 
 
 <Example centered>
 <div class="img-labeled">
-  <img src="/static/photos/book-on-the-grass.jpg" class="rounded" width="240" alt="A book on the grass" />
+  <img src={photoAt(28).src} class="rounded" width="240" alt={photoAt(28).title} />
   <span class="img-label">AI</span>
 </div>
 </Example>
@@ -49,19 +50,19 @@ Move the label to another corner with `.img-label-top-start`, `.img-label-top-en
 <Example centered>
 <div class="d-flex flex-wrap gap-3">
   <div class="img-labeled">
-    <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" class="rounded" width="160" alt="A woman working on a laptop" />
+    <img src={photoAt(38).src} class="rounded" width="160" alt={photoAt(38).title} />
     <span class="img-label img-label-top-start">Top start</span>
   </div>
   <div class="img-labeled">
-    <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" class="rounded" width="160" alt="A woman working on a laptop" />
+    <img src={photoAt(38).src} class="rounded" width="160" alt={photoAt(38).title} />
     <span class="img-label img-label-top-end">Top end</span>
   </div>
   <div class="img-labeled">
-    <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" class="rounded" width="160" alt="A woman working on a laptop" />
+    <img src={photoAt(38).src} class="rounded" width="160" alt={photoAt(38).title} />
     <span class="img-label img-label-bottom-start">Bottom start</span>
   </div>
   <div class="img-labeled">
-    <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" class="rounded" width="160" alt="A woman working on a laptop" />
+    <img src={photoAt(38).src} class="rounded" width="160" alt={photoAt(38).title} />
     <span class="img-label">Bottom end</span>
   </div>
 </div>
@@ -74,11 +75,11 @@ A label can hold an icon, a text, or both. The icon is scaled down to match the 
 <Example centered>
 <div class="d-flex flex-wrap gap-3">
   <div class="img-labeled">
-    <img src="/static/photos/brainstorming-session-with-creative-designers.jpg" class="rounded" width="200" alt="A brainstorming session" />
+    <img src={photoAt(2).src} class="rounded" width="200" alt={photoAt(2).title} />
     <span class="img-label"><Icon name="player-play" /> 1:24</span>
   </div>
   <div class="img-labeled">
-    <img src="/static/photos/blond-using-her-laptop-at-her-bedroom.jpg" class="rounded" width="200" alt="A woman using a laptop" />
+    <img src={photoAt(25).src} class="rounded" width="200" alt={photoAt(25).title} />
     <span class="img-label img-label-icon"><Icon name="crown" /><span class="visually-hidden">Premium</span></span>
   </div>
 </div>
@@ -86,21 +87,21 @@ A label can hold an icon, a text, or both. The icon is scaled down to match the 
 
 ## Colors
 
-Change the color with a background utility and its matching text color, for example `.bg-red` with `.text-red-fg`.
+Change the color with a background utility and its matching text color, for example `.bg-red` with `.fg-contrast-red`.
 
 <Example centered>
 <div class="d-flex flex-wrap gap-3">
   <div class="img-labeled">
-    <img src="/static/photos/a-visit-to-the-bookstore.jpg" class="rounded" width="160" alt="A visit to the bookstore" />
-    <span class="img-label bg-primary text-primary-fg">New</span>
+    <img src={photoAt(74).src} class="rounded" width="160" alt={photoAt(74).title} />
+    <span class="img-label bg-primary fg-contrast-primary">New</span>
   </div>
   <div class="img-labeled">
-    <img src="/static/photos/a-visit-to-the-bookstore.jpg" class="rounded" width="160" alt="A visit to the bookstore" />
-    <span class="img-label bg-red text-red-fg">-20%</span>
+    <img src={photoAt(74).src} class="rounded" width="160" alt={photoAt(74).title} />
+    <span class="img-label bg-red fg-contrast-red">-20%</span>
   </div>
   <div class="img-labeled">
-    <img src="/static/photos/a-visit-to-the-bookstore.jpg" class="rounded" width="160" alt="A visit to the bookstore" />
-    <span class="img-label bg-green text-green-fg">Free</span>
+    <img src={photoAt(74).src} class="rounded" width="160" alt={photoAt(74).title} />
+    <span class="img-label bg-green fg-contrast-green">Free</span>
   </div>
 </div>
 </Example>
@@ -111,8 +112,8 @@ Put several labels on one image, each in its own corner.
 
 <Example centered>
 <div class="img-labeled">
-  <img src="/static/photos/brainstorming-session-with-creative-designers-2.jpg" class="rounded" width="320" alt="Designers at a brainstorming session" />
-  <span class="img-label img-label-top-start bg-red text-red-fg">Live</span>
+  <img src={photoAt(42).src} class="rounded" width="320" alt={photoAt(42).title} />
+  <span class="img-label img-label-top-start bg-red fg-contrast-red">Live</span>
   <span class="img-label img-label-top-end"><Icon name="lock" /> Members</span>
   <span class="img-label">4K</span>
 </div>
@@ -124,7 +125,7 @@ Set the `--tblr-img-label-*` variables on the label to change its offset, size o
 
 <Example centered>
 <div class="img-labeled">
-  <img src="/static/photos/book-on-the-grass.jpg" class="rounded" width="240" alt="A book on the grass" />
+  <img src={photoAt(28).src} class="rounded" width="240" alt={photoAt(28).title} />
   <span class="img-label" style="--tblr-img-label-offset: 0.75rem; --tblr-img-label-font-size: 0.875rem; --tblr-img-label-bg: rgba(255, 255, 255, 0.8); --tblr-img-label-color: #000">Sponsored</span>
 </div>
 </Example>

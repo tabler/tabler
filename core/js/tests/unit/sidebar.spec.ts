@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest'
 import { clearFixture, getFixture } from '../helpers/fixture'
-import { Dropdown } from '../../src/bootstrap'
+import { Menu } from '../../src/bootstrap'
 
 import '../../src/sidebar'
 
@@ -59,11 +59,11 @@ describe('sidebar folded toggle', () => {
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ folded: true })
   })
 
-  it('closes an open sidebar dropdown on an outside click when folded', () => {
+  it('closes an open sidebar menu on an outside click when folded', () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
-    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>', '<button type="button" id="outside">Outside</button>'].join('')
+    fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>', '</aside>', '<button type="button" id="outside">Outside</button>'].join('')
     const hide = vi.fn()
-    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+    vi.spyOn(Menu, 'getInstance').mockReturnValue({ hide } as never)
 
     fixtureEl.querySelector<HTMLButtonElement>('#outside')!.click()
 
@@ -71,25 +71,25 @@ describe('sidebar folded toggle', () => {
     vi.restoreAllMocks()
   })
 
-  it('closes a sidebar dropdown written with data-tblr-toggle on an outside click when folded', () => {
+  it('closes a sidebar menu written with data-tblr-toggle on an outside click when folded', () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
-    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-tblr-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>', '<button type="button" id="outside">Outside</button>'].join('')
+    fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div class="nav-item"><a class="menu-toggle" data-tblr-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>', '</aside>', '<button type="button" id="outside">Outside</button>'].join('')
     const hide = vi.fn()
-    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide, toggle: vi.fn() } as never)
+    vi.spyOn(Menu, 'getInstance').mockReturnValue({ hide, toggle: vi.fn() } as never)
 
     fixtureEl.querySelector<HTMLButtonElement>('#outside')!.click()
     expect(hide).toHaveBeenCalledTimes(1)
 
-    fixtureEl.querySelector<HTMLElement>('[data-tblr-toggle="dropdown"]')!.click()
+    fixtureEl.querySelector<HTMLElement>('[data-tblr-toggle="menu"]')!.click()
     expect(hide).toHaveBeenCalledTimes(1)
     vi.restoreAllMocks()
   })
 
-  it('keeps an open sidebar dropdown when clicking inside its menu when folded', () => {
+  it('keeps an open sidebar menu when clicking inside it when folded', () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
-    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"><button type="button" id="inside">Item</button></div></div>', '</aside>'].join('')
+    fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"><button type="button" id="inside">Item</button></div></div>', '</aside>'].join('')
     const hide = vi.fn()
-    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+    vi.spyOn(Menu, 'getInstance').mockReturnValue({ hide } as never)
 
     fixtureEl.querySelector<HTMLButtonElement>('#inside')!.click()
 
@@ -99,9 +99,9 @@ describe('sidebar folded toggle', () => {
 
   it('closes open submenus when the pointer leaves a hover-variant sidebar', () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
-    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>'].join('')
+    fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>', '</aside>'].join('')
     const hide = vi.fn()
-    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+    vi.spyOn(Menu, 'getInstance').mockReturnValue({ hide } as never)
 
     fixtureEl.querySelector('aside')!.dispatchEvent(new MouseEvent('mouseleave'))
 
@@ -111,9 +111,9 @@ describe('sidebar folded toggle', () => {
 
   it('keeps flyouts open when the pointer leaves a static folded sidebar', () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded')
-    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>'].join('')
+    fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>', '</aside>'].join('')
     const hide = vi.fn()
-    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+    vi.spyOn(Menu, 'getInstance').mockReturnValue({ hide } as never)
 
     fixtureEl.querySelector('aside')!.dispatchEvent(new MouseEvent('mouseleave'))
 
@@ -167,20 +167,20 @@ describe('sidebar folded toggle', () => {
 
   it('ignores the pointer leaving an element that is not the sidebar', () => {
     document.documentElement.setAttribute('data-bs-sidebar', 'folded-hover')
-    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>'].join('')
+    fixtureEl.innerHTML = ['<aside class="sidebar">', '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>', '</aside>'].join('')
     const hide = vi.fn()
-    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+    vi.spyOn(Menu, 'getInstance').mockReturnValue({ hide } as never)
 
-    fixtureEl.querySelector('.dropdown')!.dispatchEvent(new MouseEvent('mouseleave'))
+    fixtureEl.querySelector('.nav-item')!.dispatchEvent(new MouseEvent('mouseleave'))
 
     expect(hide).not.toHaveBeenCalled()
     vi.restoreAllMocks()
   })
 
-  it('closes open submenus when the pointer leaves a sidebar with .navbar-folded-hover', () => {
-    fixtureEl.innerHTML = ['<aside class="navbar navbar-vertical navbar-folded-hover">', '  <div class="dropdown"><a class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="true"></a><div class="dropdown-menu show"></div></div>', '</aside>'].join('')
+  it('closes open submenus when the pointer leaves a sidebar with .sidebar-folded-hover', () => {
+    fixtureEl.innerHTML = ['<aside class="sidebar sidebar-folded-hover">', '  <div class="nav-item"><a class="menu-toggle" data-bs-toggle="menu" aria-expanded="true"></a><div class="menu show"></div></div>', '</aside>'].join('')
     const hide = vi.fn()
-    vi.spyOn(Dropdown, 'getInstance').mockReturnValue({ hide } as never)
+    vi.spyOn(Menu, 'getInstance').mockReturnValue({ hide } as never)
 
     fixtureEl.querySelector('aside')!.dispatchEvent(new MouseEvent('mouseleave'))
 

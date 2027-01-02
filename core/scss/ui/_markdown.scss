@@ -1,79 +1,174 @@
-@use '../config' as *;
+@use '../tokens' as *;
+
+// Markdown
+$markdown-heading-margin-top: 2.5rem !default;
+$markdown-blockquote-margin-y: 1.5rem !default;
+$markdown-blockquote-padding-y: 0.5rem !default;
+$markdown-blockquote-padding-x: 1.5rem !default;
+$markdown-pre-max-height: 20rem !default;
+$markdown-pre-font-size: 0.8125em !default;
+$markdown-bleed: 0rem !default;
+$markdown-bleed-max: 2rem !default;
 
 $markdown-font-size: var(--font-size-h3) !default;
 $markdown-line-height: var(--line-height-lg) !default;
 
-// Prose (formerly markdown)
-.prose,
-.markdown {
-  --markdown-heading-margin-top: #{$markdown-heading-margin-top};
-  --markdown-blockquote-margin-y: #{$markdown-blockquote-margin-y};
-  --markdown-blockquote-padding-y: #{$markdown-blockquote-padding-y};
-  --markdown-blockquote-padding-x: #{$markdown-blockquote-padding-x};
-  --markdown-pre-max-height: #{$markdown-pre-max-height};
-  font-size: $markdown-font-size;
-  line-height: $markdown-line-height;
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 
-  > :first-child {
-    margin-top: 0;
+// scss-docs-start markdown-css-vars
+$markdown-tokens: () !default;
+$markdown-tokens: defaults(
+  (
+    --markdown-heading-margin-top: $markdown-heading-margin-top,
+    --markdown-blockquote-margin-y: $markdown-blockquote-margin-y,
+    --markdown-blockquote-padding-y: $markdown-blockquote-padding-y,
+    --markdown-blockquote-padding-x: $markdown-blockquote-padding-x,
+    --markdown-pre-max-height: $markdown-pre-max-height,
+    --prose-bleed: $markdown-bleed,
+  ),
+  $markdown-tokens
+);
+// scss-docs-end markdown-css-vars
+
+// stylelint-enable custom-property-no-missing-var-function
+
+// `.not-prose` opts a block out, as in Bootstrap 6: every element rule below
+// ends with this suffix, so it skips the block and all that is inside it. Both
+// parts sit in `:where()`, which adds no specificity. `.prose` inside
+// `.not-prose` is not styled again.
+$-not-prose: ':not(:where(.not-prose, .not-prose *))';
+
+@layer content {
+  /**
+Prose (formerly markdown)
+ */
+  .prose,
+  .markdown {
+    @include tokens($markdown-tokens);
+    font-size: $markdown-font-size;
+    line-height: $markdown-line-height;
+
+    > :first-child#{$-not-prose} {
+      margin-top: 0;
+    }
+
+    > :last-child#{$-not-prose},
+    > :last-child .highlight#{$-not-prose} {
+      margin-bottom: 0;
+    }
+
+    > hr#{$-not-prose} {
+      @include media-breakpoint-up(md) {
+        margin-top: 3em;
+        margin-bottom: 3em;
+      }
+    }
+
+    > {
+      h1#{$-not-prose},
+      h2#{$-not-prose},
+      h3#{$-not-prose},
+      h4#{$-not-prose},
+      h5#{$-not-prose},
+      h6#{$-not-prose} {
+        font-weight: $headings-font-weight;
+      }
+
+      h2#{$-not-prose},
+      h3#{$-not-prose},
+      h4#{$-not-prose},
+      h5#{$-not-prose},
+      h6#{$-not-prose} {
+        margin-top: var(--markdown-heading-margin-top);
+      }
+    }
+
+    > table#{$-not-prose} {
+      // The `@extend .table, .table-bordered, .table-sm` part lives in
+      // `_extends.scss` — its targets span modules loaded after this one.
+      font-size: var(--body-font-size);
+    }
+
+    // Bleed: media steps out of the text column by `--prose-bleed` on each
+    // side. The value is 0 by default, because `.prose` often sits in a narrow
+    // box; `.prose-bleed` turns it on.
+    > :is(figure, img, video, iframe, picture)#{$-not-prose},
+    > p:has(> img:only-child)#{$-not-prose},
+    > p:has(> video:only-child)#{$-not-prose},
+    > p:has(> picture:only-child)#{$-not-prose},
+    > p:has(> a:only-child > img:only-child)#{$-not-prose} {
+      margin-inline: calc(var(--prose-bleed) * -1);
+    }
+
+    > picture#{$-not-prose},
+    > p > a:only-child:has(> img:only-child)#{$-not-prose} {
+      display: block;
+    }
+
+    // `min-width` stretches the media to the bled width only when the bleed is
+    // not 0: with 0 the second value wins and the media keeps its own size.
+    > :is(img, video, iframe)#{$-not-prose} {
+      min-width: min(calc(100% + var(--prose-bleed) * 2), calc(var(--prose-bleed) * 9999));
+      max-width: calc(100% + var(--prose-bleed) * 2);
+    }
+
+    > :is(figure, p, picture) :is(img, video)#{$-not-prose} {
+      min-width: min(100%, calc(var(--prose-bleed) * 9999));
+      max-width: 100%;
+    }
+
+    > :is(img, video)#{$-not-prose},
+    > :is(figure, p, picture) :is(img, video)#{$-not-prose} {
+      height: auto;
+    }
+
+    @include media-print() {
+      --prose-bleed: 0rem;
+    }
+
+    > blockquote#{$-not-prose} {
+      padding: var(--markdown-blockquote-padding-y) var(--markdown-blockquote-padding-x);
+      margin: var(--markdown-blockquote-margin-y) 0;
+      font-size: $h3-font-size;
+    }
+
+    > img#{$-not-prose},
+    > p > img#{$-not-prose},
+    > figure > img#{$-not-prose} {
+      @include border-radius(var(--border-radius));
+      border: var(--border-width) var(--border-style) var(--border-color);
+    }
+
+    pre#{$-not-prose} {
+      max-height: var(--markdown-pre-max-height);
+      font-size: $markdown-pre-font-size;
+    }
+
+    > .code-block:not(:last-child)#{$-not-prose} {
+      margin-bottom: 1rem;
+    }
   }
 
-  > :last-child,
-  > :last-child .highlight {
-    margin-bottom: 0;
-  }
-
-  > hr {
+  // Turns the bleed on from `md` up, where a text column usually has room
+  // around it.
+  .prose-bleed {
     @include media-breakpoint-up(md) {
-      margin-top: 3em;
-      margin-bottom: 3em;
+      --prose-bleed: #{$markdown-bleed-max};
+    }
+
+    @include media-print() {
+      --prose-bleed: 0rem;
     }
   }
+}
 
-  > {
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-      font-weight: $headings-font-weight;
-    }
-
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
-      margin-top: var(--markdown-heading-margin-top);
-    }
-  }
-
-  > table {
-    // The `@extend .table, .table-bordered, .table-sm` part lives in
-    // `_extends.scss` — its targets span modules loaded after this one.
+// The size and line height of `.prose` are inherited, so no suffix can stop
+// them. This puts the body values back. It has no specificity and sits in the
+// `reboot` layer, so an element with a size of its own (`h2`, `pre`, `small`)
+// keeps it, and so does anything with a font-size or line-height class.
+@layer reboot {
+  :where(.prose, .markdown) :where(.not-prose) {
     font-size: var(--body-font-size);
-  }
-
-  > blockquote {
-    padding: var(--markdown-blockquote-padding-y) var(--markdown-blockquote-padding-x);
-    margin: var(--markdown-blockquote-margin-y) 0;
-    font-size: $h3-font-size;
-  }
-
-  > img,
-  > p > img,
-  > figure > img {
-    @include border-radius(var(--border-radius));
-    border: var(--border-width) var(--border-style) var(--border-color);
-  }
-
-  pre {
-    max-height: var(--markdown-pre-max-height);
-    font-size: $markdown-pre-font-size;
-  }
-
-  > .code-block:not(:last-child) {
-    margin-bottom: 1rem;
+    line-height: var(--body-line-height);
   }
 }

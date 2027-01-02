@@ -15,6 +15,8 @@ classnames:
       desc: Fills the shape with the current text color
     - class: icon-inline
       desc: Aligns the icon with the surrounding line of text
+    - class: icon-flip-rtl
+      desc: Mirrors the icon in RTL, for arrows and chevrons
   behavior:
     - class: icon-pulse
       desc: Pulsing animation
@@ -68,7 +70,7 @@ An icon matches the font size of its parent by default. Use a size class to set 
 | --- | --- |
 | `icon-sm` | 1rem, for icons inside small text or a badge |
 | `icon-md` | 1.5rem, with a thinner stroke |
-| `icon-lg` | 2.5rem, for an empty state or a modal heading |
+| `icon-lg` | 2.5rem, for an empty state or a dialog heading |
 
 <Example centered>
 <Icon name="heart" size="sm" />
@@ -78,21 +80,30 @@ An icon matches the font size of its parent by default. Use a size class to set 
 
 Add `icon-inline` when the icon sits inside a line of text, so it lines up with the letters instead of the line box.
 
+## Directional icons
+
+Add `icon-flip-rtl` to an arrow or a chevron that points to the previous or next item. It mirrors the icon in [right-to-left layouts](/ui/getting-started/rtl) and changes nothing in left-to-right ones. Leave it off icons without a direction, such as a logo or a check mark.
+
+<Example centered>
+<div dir="rtl"><Icon name="arrow-right" /></div>
+<div dir="ltr"><Icon name="arrow-right" /></div>
+</Example>
+
 ## Icon colors
 
-Add a `text-*` class from the [color palette](/ui/base/colors) to the icon or its parent to change its color.
+Add a `fg-*` class from the [color palette](/ui/base/colors) to the icon or its parent to change its color.
 
 ```html
-<span class="text-red">
+<span class="fg-red">
   <!-- Icon code here -->
 </span>
 ```
 
 <Example centered>
-<span class="text-red"><Icon name="heart" filled /></span>
-<span class="text-yellow"><Icon name="star" filled /></span>
-<span class="text-blue"><Icon name="circle" /></span>
-<span class="text-green"><Icon name="square-rounded" /></span>
+<span class="fg-red"><Icon name="heart" filled /></span>
+<span class="fg-yellow"><Icon name="star" filled /></span>
+<span class="fg-blue"><Icon name="circle" /></span>
+<span class="fg-green"><Icon name="square-rounded" /></span>
 </Example>
 
 ## Icon animations

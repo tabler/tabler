@@ -1,0 +1,101 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CharCount from '@ui/CharCount.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import FormText from '@ui/FormText.astro'
+import Input from '@ui/form/Input.astro'
+import Textarea from '@ui/form/Textarea.astro'
+
+const bio = 'Designer and developer based in Barcelona.'
+const title = 'Pricing'
+const summary = 'A short text about the product that is a little too long'
+const message = 'Hello'
+const note = 'Call the client back on Monday.'
+const username = 'jane.smith'
+---
+
+<DefaultLayout title="Character counter" description="A character counter shows how much of a field's limit is used and follows the text as the user types.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/char-count" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>In the label</CardTitle>
+          <CardSubtitle>Add <code>data-bs-char-count</code> to an element in the label. The limit comes from <code>maxlength</code>.</CardSubtitle>
+          <FormGroup label="Bio" for="char-count-label" charCount={{ value: bio, max: 200 }} class="mb-0">
+            <Textarea id="char-count-label" rows="4" maxlength="200" value={bio} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Under the field</CardTitle>
+          <CardSubtitle>Put the counter in a <code>form-text</code> and point it at the field with <code>data-bs-input</code>.</CardSubtitle>
+          <FormGroup label="Page title" for="char-count-under" class="mb-0">
+            <Input id="char-count-under" maxlength="60" value={title} />
+            <FormText>
+              <div class="text-end"><CharCount value={title} max={60} input="#char-count-under" /></div>
+            </FormText>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Soft limit</CardTitle>
+          <CardSubtitle>Set the limit with <code>data-bs-max</code> and leave out <code>maxlength</code>. The counter turns red past the limit.</CardSubtitle>
+          <FormGroup label="Summary" for="char-count-soft" charCount={{ value: summary, max: 40 }} class="mb-0">
+            <Textarea id="char-count-soft" rows="3" value={summary} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Characters left</CardTitle>
+          <CardSubtitle>Change the text with <code>data-bs-format</code>. It can use <code>&#123;count&#125;</code>, <code>&#123;max&#125;</code> and <code>&#123;remaining&#125;</code>.</CardSubtitle>
+          <FormGroup label="Message" for="char-count-format" charCount={{ value: message, max: 160, format: '{remaining} left' }} class="mb-0">
+            <Textarea id="char-count-format" rows="3" maxlength="160" value={message} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Without a limit</CardTitle>
+          <CardSubtitle>A field with no <code>maxlength</code> and no <code>data-bs-max</code> shows only the number of characters.</CardSubtitle>
+          <FormGroup label="Note" for="char-count-free" charCount={{ value: note }} class="mb-0">
+            <Textarea id="char-count-free" rows="3" value={note} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>On a text input</CardTitle>
+          <CardSubtitle>The counter works the same way with a one-line <code>input</code>.</CardSubtitle>
+          <FormGroup label="Username" for="char-count-input" charCount={{ value: username, max: 20 }} class="mb-0">
+            <Input id="char-count-input" maxlength="20" value={username} />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content'
 import type { CollectionEntry } from 'astro:content'
+import { normalizeDocsUrl } from '@shared/lib/docs-menu'
 
 export type DocsPage = {
   url: string
@@ -10,12 +11,6 @@ export type DocsPage = {
 }
 
 const segments = (url: string) => url.split('/').filter(Boolean)
-
-/** Canonical docs URL form: leading slash, no trailing slash, root stays "/". */
-const normalizeUrl = (url: string) => {
-  const parts = segments(url)
-  return parts.length ? `/${parts.join('/')}` : '/'
-}
 
 /** Collection id → docs URL: `ui/components` → `/ui/components`, `index` → `/`. */
 export const docsUrlFromId = (id: string) => (id === 'index' ? '/' : `/${id}`)
@@ -34,19 +29,19 @@ const allPages = () => (pages ??= getCollection('docs').then((entries) => entrie
 
 /** Card data (title, description, icon) for a single docs url, or null when unknown. */
 export async function getDocsPage(url: string): Promise<DocsPage | null> {
-  const target = normalizeUrl(url)
+  const target = normalizeDocsUrl(url)
   return (await allPages()).find((page) => page.url === target) ?? null
 }
 
 /** Direct child pages of a docs index url. */
 export async function getDocsChildren(parentUrl: string): Promise<DocsPage[]> {
-  const parent = normalizeUrl(parentUrl)
+  const parent = normalizeDocsUrl(parentUrl)
   const depth = segments(parent).length + 1
 
   return (await allPages())
     .filter((page) => {
       const parts = segments(page.url)
-      return parts.length === depth && normalizeUrl(parts.slice(0, -1).join('/')) === parent
+      return parts.length === depth && normalizeDocsUrl(parts.slice(0, -1).join('/')) === parent
     })
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
 }

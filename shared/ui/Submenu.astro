@@ -1,0 +1,35 @@
+---
+// A menu inside a Menu (.submenu, core/scss/bootstrap/_menu.scss): the item that opens
+// it, then the nested menu with the default slot as its items. The Menu plugin of the toggle
+// around it opens the submenu on click, on hover and with the arrow keys, so it has no toggle
+// attribute of its own. A submenu can hold another Submenu.
+import MenuItem from './MenuItem.astro'
+import Menu from './Menu.astro'
+
+interface Props {
+  /** the label of the item that opens the submenu */
+  text: string
+  icon?: string | undefined
+  /** fg-{color} on the item */
+  color?: string | undefined
+  /** a page inside the submenu is the current one */
+  active?: boolean | undefined
+  disabled?: boolean | undefined
+  /** open when the page loads */
+  show?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, …) are forwarded to the wrapper */
+  [key: string]: unknown
+}
+
+const { text, icon, color, active, disabled, show, class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<div class:list={['submenu', show && 'show', className]} {...rest}>
+  <MenuItem {text} {icon} {color} {active} {disabled} aria-current={undefined} aria-haspopup="true" aria-expanded={show ? 'true' : 'false'}>
+    <slot name="item" />
+  </MenuItem>
+  <Menu {show}>
+    <slot />
+  </Menu>
+</div>

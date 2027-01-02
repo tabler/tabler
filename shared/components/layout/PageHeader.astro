@@ -25,8 +25,8 @@ const actionsSlot = ((await Astro.slots.render('actions')) ?? '').trim();
 {file === 'uptime' && <HeaderUptime />}
 {
 	!file && title && (
-		<div class={`page-header${className ? ` ${className}` : ''} d-print-none`}>
-			<div class="container-xl">
+		<div class={`page-header${className ? ` ${className}` : ''} print:d-none`}>
+			<div class="xl:container">
 				<div class="row g-2 align-items-center">
 					<div class="col">
 						{pretitle && (
@@ -40,13 +40,13 @@ const actionsSlot = ((await Astro.slots.render('actions')) ?? '').trim();
 							{title}
 						</PageTitle>
 
-						{description && <div class="text-secondary mt-1">{description}</div>}
+						{description && <div class="fg-secondary mt-1">{description}</div>}
 					</div>
 
 					{actionsSlot && (
 						<Fragment>
 							<Fragment set:html={'<!-- BEGIN PAGE HEADER ACTIONS -->'} />
-							<div class="col-auto ms-auto d-print-none">
+							<div class="col-auto ms-auto print:d-none">
 								<Fragment set:html={actionsSlot} />
 							</div>
 							<Fragment set:html={'<!-- END PAGE HEADER ACTIONS -->'} />

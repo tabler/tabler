@@ -1,0 +1,50 @@
+---
+// Rail as a bus route: a card with the stops of a line that has two starts.
+// The depot joins the main line at Market Hall, a stop on request is a ring,
+// and the first and last stops are larger. The script draws it on load.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Rail from '@ui/Rail.astro'
+import RailItem from '@ui/RailItem.astro'
+
+interface Stop {
+  name: string
+  id?: string
+  parents?: string[]
+  lane?: number
+  terminus?: boolean
+  onRequest?: boolean
+}
+
+const route: Stop[] = [
+  { name: 'Central Station', terminus: true },
+  { name: 'President Hotel', id: 'hotel' },
+  { name: 'Bus Depot', id: 'depot', parents: [], terminus: true },
+  { name: 'Long Street' },
+  { name: 'Airmen Square', id: 'airmen' },
+  { name: 'Market Hall', parents: ['hotel', 'airmen'] },
+  { name: 'Academy of Arts' },
+  { name: 'Old Church', onRequest: true },
+  { name: 'Weavers Street' },
+  { name: 'Senator Street', lane: 1, onRequest: true },
+  { name: 'Riverside Boulevard' },
+  { name: 'Shopping Centre', terminus: true },
+]
+---
+
+<ScreenshotLayout title="Rail bus route" columns={1} pageLibs={['rail']}>
+  <Card>
+    <CardHeader>
+      <CardTitle>Line 12</CardTitle>
+    </CardHeader>
+    <Rail class="list-group list-group-flush" style="--tblr-rail-lanes: 2; --tblr-rail-color: var(--tblr-green); --tblr-list-group-item-padding-y: 0.5rem">
+      {route.map((stop) => <RailItem class="list-group-item" nodeId={stop.id} parents={stop.parents} lane={stop.lane} hollow={stop.onRequest} size={stop.terminus ? 'lg' : undefined}>
+        <span class:list={[stop.terminus && 'fw-bold']}>{stop.name}</span>
+        {stop.onRequest && <Badge text="On request" class="ms-1" />}
+      </RailItem>)}
+    </Rail>
+  </Card>
+</ScreenshotLayout>

@@ -20,7 +20,7 @@ The preview HTML is the product: users copy a page out of `preview/dist` and exp
 
 Always `<script is:inline>`. A plain `<script>` is bundled, hashed, and moved into a module chunk — invisible in the copied HTML — and a plain `<style>` makes Astro stamp `data-astro-cid-*` on every element of the component.
 
-An inline script is plain JavaScript. Type annotations, `as HTMLInputElement`, `function (this: …)` — anything the browser cannot parse — is the tell that a script is still being bundled, whatever the comment markers around it say. Two modal scripts shipped that way for months: the `BEGIN` / `END` comments wrapped nothing, and the copied modal had a validator that never ran. Use `getElementById()` with a null guard instead of a cast, and check the built page: the code must sit between its markers, not in a `_astro/*.js` chunk.
+An inline script is plain JavaScript. Type annotations, `as HTMLInputElement`, `function (this: …)` — anything the browser cannot parse — is the tell that a script is still being bundled, whatever the comment markers around it say. Two dialog scripts shipped that way for months: the `BEGIN` / `END` comments wrapped nothing, and the copied dialog had a validator that never ran. Use `getElementById()` with a null guard instead of a cast, and check the built page: the code must sit between its markers, not in a `_astro/*.js` chunk.
 
 ## 2. Where the script ends up
 
@@ -36,7 +36,7 @@ Scripts render at the **end of `<body>`**, not where the component sits, so they
 - The registry does not dedupe. Two instances of a component emit two scripts — write them so that is harmless (see section 6).
 - Both registries are keyed by `Astro.request` (a `WeakMap`, see `shared/lib/page-scripts.ts`). Astro renders pages concurrently in the build, the dev server and the `html-diff` / `check-html` crawlers, so a module-level array would hand one page's scripts to another. Keep it that way when touching the registry, and pass `Astro.request` from both the capture and the drain side.
 
-Modals take the same route: `<CaptureModal>` → `addPageModal()` → `shared/lib/page-modals.ts` → `<PageModals />` at the end of `<body>`, before the settings panel. Same rules: synchronous registration, keyed by `Astro.request`, no dedupe — a component that wraps a modal in `CaptureModal` and is rendered twice emits two modals with the same `id`, so such a component takes an `id` prop like a script does.
+Dialogs take the same route: `<CaptureDialog>` → `addPageDialog()` → `shared/lib/page-dialogs.ts` → `<PageDialogs />` at the end of `<body>`, before the settings panel. Same rules: synchronous registration, keyed by `Astro.request`, no dedupe — a component that wraps a dialog in `CaptureDialog` and is rendered twice emits two dialogs with the same `id`, so such a component takes an `id` prop like a script does.
 
 ## 3. The standard snippet
 
@@ -77,7 +77,7 @@ const selector = `#wysiwyg-${id}`
 
 Two known snags:
 
-- **Astro wraps a `define:vars` script in an IIFE.** Anything the markup calls (`onclick="setPageListItems(this)"`) must be assigned to `window` explicitly — see `shared/components/demo/AdvancedTable.astro`. If several instances define the same global, make it stateless and resolve the instance from the clicked element.
+- **Astro wraps a `define:vars` script in an IIFE.** Anything the markup calls (`onclick="setPageSize(this)"`) must be assigned to `window` explicitly (`window.setPageSize = function setPageSize(el) { … }`). If several instances define the same global, make it stateless and resolve the instance from the clicked element.
 - The type checker does not see `define:vars` bindings used inside template literals. `shared/components/marketing/hero/Side.astro` carries a `// @ts-nocheck` for exactly that; copy the comment with its explanation rather than restructuring the script.
 
 ## 5. No caller-supplied JS
@@ -85,7 +85,7 @@ Two known snags:
 Never accept JavaScript as a string — no raw-JS props, no expressions in data files turned into code with `new Function` or `set:html`. They are `eval` sinks and block a strict CSP. Instead:
 
 - Page-specific behaviour goes in the page's own `<CaptureScript>` and reaches the plugin instance through its `window.tabler_*` registry (see `preview/pages/signatures.astro`).
-- Behaviour picked from data uses a whitelist of names mapped to real functions inside the script (see the chart `x-formatter` / `y-formatter` in `shared/components/demo/Chart.astro`).
+- Behaviour picked from data uses a whitelist of names mapped to real functions inside the script.
 
 ## 6. Instance registries
 
@@ -96,15 +96,15 @@ window.tabler_rating ??= {}
 window.tabler_rating[ratingKey] = new StarRating(ratingSelector, { … })
 ```
 
-`window.tabler_list`, `window.tabler_rating`, … follow the same shape. Never store an instance in a bare global.
+Other plugins follow the same shape. Charts are the exception: `TablerCharts.getChart(element)` returns the instance. Never store an instance in a bare global.
 
 ## 7. Loading the library
 
 The library itself is not imported — it is a global loaded from `libs.json`:
 
-1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `head`); add an entry if it is missing.
-2. Preview pages declare it on the layout: `pageLibs={['nouislider', 'tom-select']}` on `DefaultLayout` / `BaseLayout`.
-3. Docs pages declare it in front matter: `docs-libs: apexcharts` (and `css-plugins:` for extra `tabler-*.css`).
+1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `module`, `addon`, `maps`); add an entry if it is missing. `shared/lib/page-libs.ts` turns the entry into the urls every layout loads, so a new field is handled there, not in a layout.
+2. Preview pages declare it on the layout: `pageLibs={['vanilla-calendar-pro', 'tabler-charts']}` on `DefaultLayout` / `BaseLayout`.
+3. Docs pages declare it in front matter: `docs-libs: tabler-charts` (and `css-plugins:` for extra `tabler-*.css`).
 
 A component that silently assumes a global is a broken page whenever someone forgets the prop — say which lib it needs in a frontmatter comment and in the docs page.
 

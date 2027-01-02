@@ -48,12 +48,12 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
+Tabler JavaScript is required for interactive components such as menus, dialogs, and tooltips.
 
 If you use `jsbundling-rails`, import Tabler JS in `app/javascript/application.js`:
 
 ```js
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
 If you use `importmap-rails` without npm bundling, prefer the CDN for Tabler JS. You can also add the compiled files to your asset pipeline and include them from your layout.
@@ -84,11 +84,11 @@ Then add a simple page in `app/views/home/index.html.erb`:
 ```html
 <div class="page">
   <div class="page-wrapper">
-    <div class="container-xl py-4">
+    <div class="xl:container py-4">
       <div class="card">
         <div class="card-body">
           <h3 class="card-title">Rails + Tabler</h3>
-          <p class="text-secondary mb-0">Your Tabler setup is working.</p>
+          <p class="fg-secondary mb-0">Your Tabler setup is working.</p>
         </div>
       </div>
     </div>

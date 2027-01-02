@@ -1,0 +1,139 @@
+---
+description: Tabler 2.0 policy — target branch, Bootstrap 6 compatibility as a superset, what stays from 1.x, proof required per phase
+globs:
+alwaysApply: true
+---
+
+# Tabler 2.0 — branch and compatibility policy
+
+Applies to every change on `v2-dev`. The plan, phases and open questions live in
+`BOOTSTRAP-V6-MIGRATION.md` at the repo root — read sections 2 and 3 before starting 2.0 work.
+
+## Branches
+
+- All 2.0 work targets **`v2-dev`**. Cut feature branches from it and open PRs back into it.
+- `dev` is frozen for 1.x maintenance. Never merge 2.0 work into `dev`.
+- Every 2.0 PR names the phase it belongs to and carries that phase's proof (below).
+- Every PR into `v2-dev` goes into the GitHub milestone **2.0**: `gh pr create --base v2-dev --milestone "2.0" …` (or `gh pr edit <n> --milestone "2.0"` afterwards).
+
+## Bootstrap 6 compatibility — the rule
+
+Decided 2026-12-30. The terms are in `GLOSSARY.md`, the reasons in
+`docs/adr/0001-bootstrap-6-compatibility-as-superset.md`.
+
+- Tabler 2.0 is a **superset of Bootstrap 6**: markup and JavaScript written for Bootstrap 6 work on
+  Tabler without changes. Every name of the reference version exists in Tabler; Tabler's own names
+  and the names kept from 1.x live next to them.
+- The **reference version** is `bootstrap@6.0.0-alpha.2`. It is pinned and moves only on purpose,
+  when a newer release is reviewed.
+- The **compatibility surface** is: classes with their markup structure; the JavaScript API (data
+  attributes, events, options, methods, exports); the custom properties read at runtime, under the
+  `--tblr-` prefix in place of `--bs-`. The Sass API is outside of it.
+- **Names, structure and behaviour are compatible. The values of the scales are Tabler's design**:
+  `$spacers`, `.rounded-N`, the breakpoint and container widths, and the colours keep Tabler's
+  values. A key that only v6 has (`.p-7`…`.p-12`, `.rounded-6`…`.rounded-9`) is added with a value
+  that fits Tabler's scale.
+- When a name of v6 is missing, it is added. When Tabler has the same thing under another name, the
+  v6 name becomes the authored one and Tabler's name stays as an alias for one major (`.tag` →
+  `.chip`, `xxl:` → `2xl:`, `--primary` → `--primary-base`).
+- When a name exists on both sides with a different meaning, the meaning of v6 wins. Tabler's
+  version gets a new name of its own and an entry in the upgrade guide; no alias is possible.
+- A token of the reference version is compatible when it is declared where v6 declares it (on the
+  component or on `:root`) and overriding it changes the component.
+- A name left out or defined differently on purpose is a **deviation**. It is listed, with its
+  reason, in the Baseline of the compatibility Gate. A missing name nobody decided on is a gap, and
+  the list of gaps must be empty before 2.0 is released.
+- The Gate is `pnpm run check:bootstrap`, part of `pnpm run lint`. The Baseline is
+  `core/.build/bootstrap-baseline.txt` and the gaps are in `core/.build/bootstrap-gaps.txt`. After you
+  add a v6 name, run `pnpm run check:bootstrap --prune`. Never add a line to the gaps by hand.
+- A component is confirmed compatible after both proofs: the Gate over names, and its page of
+  markup taken from the Bootstrap 6 documentation checked in the browser.
+- After 2.0, a new release of Bootstrap 6 is reviewed on its own: new names arrive in a minor, a
+  renamed one gets an alias and waits for 3.0.
+
+## Kept from 1.x — next to the Bootstrap 6 names
+
+- Class names: `.btn-primary`, `.fs-1`…`.fs-6`, `.rounded-*`, and every class documented for 1.x. The exceptions are the responsive, print and state variants, the sidebar, the text colours, and the components that took the v6 names with no alias — see below.
+- Where a 1.x name and a v6 name both stay for good (`.fs-1`…`.fs-6` and `.fs-xs`…`.fs-6xl`, `.mw-*` and `.max-w-*`), Tabler's own markup, docs and examples use the 1.x name, and the class reference lists the v6 name as its equal. Where Tabler's name is a one-major alias, everything moves to the v6 name.
+- `data-bs-*` attributes and their values (`data-bs-toggle="tooltip"`), with the `data-tblr-*` alias still working. `data-bs-*` is part of the compatibility surface and is never dropped.
+- Event names (`shown.bs.tooltip`), JavaScript plugin names and methods (`Tooltip.getInstance`, `show`, `hide`, `dispose`).
+- The **values** behind existing utilities: `$spacers`, `.rounded-N`, `.fs-N`, breakpoints and container widths do not change silently.
+
+## Adopted from v6, against the rule above
+
+- The **variant prefixes** (decided 2026-09-10). This is a deliberate exception to "v5 class names
+  stay":
+  - responsive `md:` — `.col-md-6` is now `.md\:col-6`, `.d-md-none` is `.md\:d-none`;
+  - `print:` — `.d-print-none` is now `.print\:d-none`;
+  - state `hover:` — `.link-opacity-50-hover` is now `.hover\:link-opacity-50`, `.hover-shadow-sm` is
+    `.hover\:shadow-sm`. `hover:` is the only state the 1.x utilities had; a new state variant takes
+    the same form (`focus:`, `active:`).
+- The largest breakpoint is authored as `2xl`, as in v6 (decided 2026-12-30): `.2xl\:col-6`. The
+  `xxl:` spelling of earlier 2.0 work and the 1.x names (`.col-xxl-6`) are aliases on the frozen
+  list. Its width stays Tabler's.
+- Nothing breaks in existing markup: `.build/postcss-legacy-classes.ts` adds every 1.x name back as a
+  second selector on the same rule, from the frozen list in `.build/legacy-class-map.txt`, for one
+  major. A class renamed later is added to that list by hand; the list is never regenerated.
+- A prefix marks a **variant of an existing class**. A class whose name only contains the word stays
+  as it is: `.table-hover`, `.hover-elevate-up`, `.sidebar-folded-hover`, `.focus-ring`, and every
+  size modifier (`.btn-sm`, `.dialog-lg`).
+- A pure rename, with no change in behaviour: `md:navbar-expand` expands from `md` up, exactly as
+  `.navbar-expand-md` did, even though it now reads like the opposite of `md:table-mobile`.
+
+## Removed without an alias
+
+- The **sidebar** is a component of its own (#4093): `.navbar-vertical` is now `<dialog class="sidebar">`,
+  and its modifiers and zones are `.sidebar-*` (`.navbar-folded` is `.sidebar-folded`). The markup
+  changes too, so an alias on the old name could not work. The attributes on `<html>`
+  (`data-bs-navbar-position`, `data-bs-sidebar`, …) keep their names. The old and the new markup are
+  in the 2.0 upgrade guide.
+- The **`--tblr-*-rgb` custom properties** (#4216), as in v6: they only served the `rgba()` pattern.
+  Use `color-mix(in oklab, var(--tblr-primary) 20%, transparent)`. The replacement for each one is in
+  the 2.0 upgrade guide. The Sass variable `$theme-colors-rgb` and the function `to-rgb()` stay.
+
+## Taken from v6 with the 1.x names removed
+
+- The Menu (decided 2026-12-30): the dropdown takes the v6 names. `.menu`, `.menu-item`, `.menu-header`, `.menu-divider`, `data-bs-toggle="menu"`, `data-bs-placement` on the toggle, `*.bs.menu` events and the `Menu` export replace `.dropdown-menu`, `.dropdown-item`, `.dropup`/`.dropend`/`.dropstart`, `.dropdown-menu-end` and `Dropdown`, with no aliases. `.menu-toggle` is Tabler's name for the caret class, because v6 has none.
+- The Dialog (decided 2026-12-30): the modal takes the v6 names. `<dialog class="dialog">` with `.dialog-header`, `.dialog-body` and `.dialog-footer` directly inside, `data-bs-toggle="dialog"`, `data-bs-dismiss="dialog"`, `*.bs.dialog` events, the `--dialog-*` tokens and the `Dialog` export replace `.modal`, `.modal-dialog`, `.modal-content`, `.modal-*` and `Modal`, with no aliases. `.dialog-status`, `.dialog-blur`, `.dialog-full-width` and `.dialog-top` are Tabler's own.
+- The Drawer (decided 2026-12-30): the offcanvas takes the v6 names. `<dialog class="drawer">` with `.drawer-header`, `.drawer-body` and `.drawer-footer`, `.lg:drawer`, `data-bs-toggle="drawer"`, `data-bs-dismiss="drawer"`, `*.bs.drawer` events, the `--drawer-*` tokens and the `Drawer` export replace `.offcanvas`, `.offcanvas-*` and `Offcanvas`, with no aliases. The theme setting is `data-bs-drawer-style`. `.drawer-narrow`, `.drawer-floating` and `.drawer-inset` are Tabler's own.
+- The Accordion (decided 2026-12-30): it is rebuilt on `<details>` / `<summary>` with the v6 names. `.accordion-button` and `.accordion-collapse` are removed with no aliases. `.accordion-button-toggle` and `.accordion-tabs` are one-major aliases of `.accordion-icon` and `.accordion-gap`. `.accordion-inverted`, `.accordion-button-icon` and `.accordion-button-toggle-plus` are Tabler's own.
+- The text colours (decided 2026-12-31, #4189): `.fg-{color}`, `.fg-contrast-{color}` (text on a solid `.bg-{color}`), `.fg-emphasis-{color}`, `.fg-1`…`.fg-3`, `.fg-opacity-*` and `.fg-reset` replace every `.text-*` class that sets a colour, with no aliases. The other `.text-*` classes (alignment, wrapping, case, decoration, truncation) stay. `.text-bg-{color}` is `.bg-{color} .fg-contrast-{color}`. The palette names, the grays and the steps 25 and 75 of `.fg-opacity-*` are Tabler's own.
+- The soft tints (decided 2026-12-29): `.theme-{color} .theme-subtle` replaces `.bg-{color}-lt`, `.stepper-subtle` replaces `.stepper-{color}-lt` and `.steps-{color}-lt`, and `.banner-subtle` replaces `.banner-lt`, with no aliases. The `--{color}-lt` custom properties stay until the role tokens replace them.
+
+## Added from v6 next to the 1.x names
+
+- Utilities: `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`, `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-10`…`.link-100`. They are second names on the same rules where a 1.x class does the same thing.
+- Markup: `.btn-check` on the `<label>`, `<select class="form-control">`, and validation with `data-bs-validate` and `:user-invalid` all work, and the 1.x markup (`.btn-check` on the input, `.form-select`, `.was-validated`) works next to them.
+- Colour tokens: the role tokens of v6 (`--primary-base`, `-bg`, `-bg-muted`, `-border`, `-contrast`, `-fg-emphasis`, `-focus-ring`) are the authored names, with `--primary`, `--primary-text-emphasis` and `--primary-border-subtle` as one-major aliases; the full `025`…`975` palette, computed from Tabler's base colours; the `accent` and `inverse` roles, `.theme-subtle` and `.theme-border`. `light` and `dark` stay as roles of Tabler's own.
+- `.badge-outline` is back, with the v6 definition.
+- JavaScript: `Combobox`, `Datepicker`, `OtpInput` and `Strength` take the options, attributes, events and methods of v6, with Tabler's extensions as additions. `floatingConfig` is a second name of `positionConfig`.
+
+## Not adopted from v6
+
+- The **values** of the v6 scales: `$spacers`, `.rounded-*`, breakpoint and container widths. The names and keys are adopted, the values are not.
+- Removing a 1.x name only because v6 removed it. `.form-select`, `.was-validated`, `.carousel-caption` and the like stay; a removal is its own decision, per component.
+
+## Adopted from v6 — the architecture
+
+- Token files `_config` / `_colors` / `_theme` / `_root` with the `defaults()` + `tokens()` pattern; cascade `@layer`; custom properties prefixed by PostCSS, never by a Sass `$prefix`.
+- `oklch()` colours, `color-mix()` scales, `.theme-*` tokens — **emitted by the v5 classes**, not replacing them in markup (`.btn-primary` sets the theme tokens; markup never needs `.btn-solid .theme-primary`).
+- Logical properties in spacing and border utilities (class names unchanged).
+- Native `<dialog>` for dialog and drawer, `<details>` for accordion, CSS scroll snap for carousel. The carousel keeps the v5 names, events and data attributes next to the v6 ones; the accordion takes the v6 names.
+- Floating UI instead of Popper; one `focus-ring()` mixin; the numeric `$radii` scale mapped so `.rounded-N` keeps its v5 values.
+- ESM-only JavaScript: no UMD bundle, no `window.tabler` global in 2.0.
+- Component parity with v6 for `.avatar`, `.chip`, `.stepper`, `.progress`, `.status`: Tabler's versions are reworked to match the v6 class names, modifiers and tokens; a Tabler-only name such as `.steps` or `.tag` stays as an alias for one major — see phase 9 of the plan.
+- The internal Sass API (variable names, maps, mixins, file layout) is **not** promised and may change, as long as compiled output stays as intended.
+
+## Proof per phase
+
+- Output-neutral phases (1 Sass split, 3 token scales, 4 logical properties): byte-identical `core/dist/css/tabler.css` and a zero `html-diff` run — see the `tabler-html-diff` skill.
+- Phase 2 (colours): contrast gate passed, dark mode reviewed by screenshot.
+- Phase 6 (native components): the a11y checklist — focus trap, Escape, backdrop click, focus returns to the trigger, `aria-*` unchanged — and a note that `html-diff` differs by design.
+- Every phase: a changeset (`tabler-generate-changeset` skill), updated `classnames` front matter when a class moved (`tabler-class-reference` skill).
+
+## Agents
+
+- Before opening a PR into `v2-dev`, run the `v2-policy-reviewer` agent on the diff and fix its blockers.
+- When the diff touches something visible (`core/scss/ui/**`, `shared/ui/**`, `preview/pages/**`, a docs example), also run the `design-reviewer` agent; it checks the change against the `design-system` skill and reports known deviations by number.
+- To learn how Bootstrap v6 implements something, ask the `bootstrap-v6-reference` agent; it reads the upstream source and reports mechanism, not names.
+- The open questions in section 5 of the plan are decided by the maintainer and recorded in the plan — never implied by code.

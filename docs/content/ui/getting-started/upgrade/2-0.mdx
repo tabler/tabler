@@ -1,0 +1,714 @@
+---
+title: Upgrade to 2.0
+summary: Move a project from Tabler 1.9 to 2.0. Responsive, print and hover classes are written with a prefix now, so col-md-6 becomes md:col-6, and the vertical navbar is a sidebar component of its own.
+description: Upgrade guide from Tabler 1.9 to 2.0 with the new prefix for responsive, print and hover classes, the script that rewrites your markup, the Sass function that replaces breakpoint-infix(), and the new sidebar markup.
+added-in: '2.0.0'
+order: 1
+related: [/ui/getting-started/upgrade/1-9, /ui/layout/sidebar, /ui/components/menu, /ui/plugins/chart, /ui/layout/page-layouts, /ui/utilities/display]
+---
+
+<Info>
+  Tabler 2.0 is in development. This guide grows as breaking changes land, and it does not list all of them yet.
+</Info>
+
+Tabler 2.0 writes the variant of a class as a prefix. `.col-md-6` is `.md:col-6`, `.d-print-none` is `.print:d-none`, and `.link-opacity-50-hover` is `.hover:link-opacity-50`. This is the same naming as Bootstrap 6.
+
+The old variant names don't break when you update. Every one of them is still in the stylesheet in 2.0 and does the same thing, so you can move your markup when it suits you. The old names are deprecated and go away in 3.0.
+
+Nine changes are different, and you need to change your code when you update:
+
+- The vertical navbar is a [sidebar](#sidebar) component of its own now, and the old `navbar-vertical` class is removed.
+- The dropdown is now the [Menu](#dropdown-is-now-menu), and the old `dropdown-*` classes are removed.
+- The modal is now the [Dialog](#modal-is-now-dialog), and the old `modal-*` classes are removed.
+- The offcanvas is now the [Drawer](#offcanvas-is-now-drawer), and the old `offcanvas-*` classes are removed.
+- `.space-*` and `.divide-*` keep their names but [work differently](#space-and-divide).
+- Charts use [Tabler Charts](#apexcharts-is-now-tabler-charts), and ApexCharts is no longer part of the package.
+- The [ghost buttons](#ghost-buttons-are-removed), `btn-ghost` and `btn-ghost-*`, are removed.
+- The [text colors](#text-colors-are-now-fg) are `.fg-*` now, and the `.text-*` classes that set a color are removed.
+- The [`--tblr-*-rgb` variables](#rgb-color-variables-are-removed) are removed.
+
+If you're coming from 1.8 or older, do the [1.9 upgrade](/ui/getting-started/upgrade/1-9) first.
+
+## Overview
+
+If you…|You need to…
+---|---
+Use responsive classes such as `.col-md-6`, `.d-lg-none` or `.navbar-expand-md`|Switch to the prefix before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Use print classes such as `.d-print-none`|Switch to `.print:d-none` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Use hover classes such as `.link-opacity-50-hover` or `.hover-shadow`|Switch to `.hover:link-opacity-50` and `.hover:shadow` before 3.0, see [Variant classes have a prefix](#variant-classes-have-a-prefix)
+Use a modal|Change it to a dialog when you update, see [Modal is now Dialog](#modal-is-now-dialog)
+Use an offcanvas|Change it to a drawer when you update, see [Offcanvas is now Drawer](#offcanvas-is-now-drawer)
+Select one of these classes in your own CSS or JavaScript|Escape the colon, see [Selectors in CSS and JavaScript](#selectors-in-css-and-javascript)
+Use a vertical navbar, `navbar-vertical`|Rewrite it as a [sidebar](#sidebar)
+Have a `.sidebar` class of your own|Rename it, see [Your own `.sidebar` class](#your-own-sidebar-class)
+Use `navbar-folded`, `navbar-folded-hover`, `navbar-end` or `navbar-right` on it|Use the [`sidebar-*` names](#sidebar-class-names)
+Use dropdowns: `.dropdown-menu`, `data-bs-toggle="dropdown"` or the `Dropdown` class|Rename them when you update, see [Dropdown is now Menu](#dropdown-is-now-menu)
+Use `.hstack`|Check the vertical alignment, see [Horizontal stack](#horizontal-stack)
+Use `.space-*` or `.divide-*`|Check the containers and add padding to the divided children, see [Space and divide](#space-and-divide)
+Draw charts with ApexCharts|Move them to Tabler Charts, or install ApexCharts yourself, see [ApexCharts is now Tabler Charts](#apexcharts-is-now-tabler-charts)
+Color a component with `.alert-{color}`, `.banner-{color}`, `.legend-{color}`, `.signal-{color}`, `.list-group-item-{color}` or `.map-marker-{color}`|Switch to a theme class before 3.0, see [Theme classes](#theme-classes)
+Use `.btn-ghost` or `.btn-ghost-danger`|Switch to `.btn` or `.btn-text`, see [Ghost buttons are removed](#ghost-buttons-are-removed)
+Use a text color such as `.text-secondary`, `.text-primary-fg` or `.text-bg-dark`|Rename it to `.fg-*` when you update, see [Text colors are now fg](#text-colors-are-now-fg)
+Use a `--tblr-*-rgb` variable such as `--tblr-primary-rgb`|Switch to `color-mix()` when you update, see [RGB color variables are removed](#rgb-color-variables-are-removed)
+Call `breakpoint-infix()` in your Sass|Switch to `breakpoint-prefix()` before 3.0, see [Sass changes](#sass-changes)
+Set `$navbar-vertical-breakpoints` or `$enable-navbar-vertical` in Sass|Use the [new variables](#sass-changes)
+Set `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` or `data-bs-sidebar` on `<html>`|Nothing
+
+## Update the package
+
+Install the new version:
+
+```sh
+npm install --save @tabler/core@2.0.0
+```
+
+Or update the CDN links:
+
+```html
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/@tabler/core@2.0.0/dist/css/tabler.min.css"
+/>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@tabler/core@2.0.0/dist/js/tabler.min.js"></script>
+```
+
+## Modal is now Dialog
+
+The modal takes the name, the markup and the JavaScript API of the Bootstrap 6 dialog. The old names are removed, so change them when you update.
+
+- `.modal` is `.dialog`, on a native `<dialog>` element. The same goes for the parts and the sizes: `.dialog-header`, `.dialog-body`, `.dialog-lg`.
+- `.modal-dialog` and `.modal-content` are gone. The header, the body and the footer go directly inside the `<dialog>`, and the size class goes on it.
+- Remove `.fade` and `.modal-dialog-centered`. A dialog has a transition and opens in the middle of the window on its own.
+- `data-bs-toggle` and `data-bs-dismiss` take the value `dialog`.
+- In JavaScript, `Modal` is `Dialog` and the events end with `.bs.dialog`.
+
+```diff
+-<div class="modal fade" id="example" tabindex="-1" role="dialog" aria-labelledby="example-title" aria-hidden="true">
+-  <div class="modal-dialog modal-lg modal-dialog-centered">
+-    <div class="modal-content">
+-      <div class="modal-header">...</div>
+-      <div class="modal-body">...</div>
+-      <div class="modal-footer">...</div>
+-    </div>
+-  </div>
+-</div>
++<dialog class="dialog dialog-lg" id="example" aria-labelledby="example-title">
++  <div class="dialog-header">...</div>
++  <div class="dialog-body">...</div>
++  <div class="dialog-footer">...</div>
++</dialog>
+```
+
+`.modal-fullscreen-md-down` is `.md-down:dialog-fullscreen`. Every other option is on the [Dialog](/ui/components/dialog) page.
+
+## Offcanvas is now Drawer
+
+The offcanvas takes the name and the JavaScript API of the Bootstrap 6 drawer. The old names are removed, so change them when you update.
+
+- `.offcanvas` is `.drawer`, on a native `<dialog>` element. The same goes for the parts and the directions: `.drawer-header`, `.drawer-body`, `.drawer-end`.
+- `.offcanvas-lg` is `.lg:drawer`, for every breakpoint.
+- `data-bs-toggle` and `data-bs-dismiss` take the value `drawer`.
+- An open panel has the `open` attribute in place of the `.show` class. To show a panel when the page loads, write `open` in the markup.
+- In JavaScript, `Offcanvas` is `Drawer` and the events end with `.bs.drawer`.
+- The theme setting `data-bs-offcanvas-style` is `data-bs-drawer-style`.
+
+```diff
+-<div class="offcanvas offcanvas-end" id="example" tabindex="-1" aria-labelledby="example-title">
+-  <div class="offcanvas-header">...</div>
+-  <div class="offcanvas-body">...</div>
+-</div>
++<dialog class="drawer drawer-end" id="example" aria-labelledby="example-title">
++  <div class="drawer-header">...</div>
++  <div class="drawer-body">...</div>
++</dialog>
+```
+
+Every option is on the [Drawer](/ui/components/drawer) page.
+
+## Variant classes have a prefix
+
+A variant is a class that applies only from a breakpoint, only in print, or only on hover. In 1.x the variant was a part inside the name. In 2.0 it is a prefix in front of the name, followed by a colon.
+
+1.x|2.0
+---|---
+`.col-md-6`|`.md:col-6`
+`.d-md-none`|`.md:d-none`
+`.offset-lg-2`, `.g-lg-3`|`.lg:offset-2`, `.lg:g-3`
+`.container-xl`|`.xl:container`
+`.navbar-expand-md`|`.md:navbar-expand`
+`.table-responsive-md`|`.md:table-responsive`
+`.table-mobile-md`|`.md:table-mobile`
+`.list-group-horizontal-md`|`.md:list-group-horizontal`
+`.sticky-md-top`|`.md:sticky-top`
+`.stepper-horizontal-md`|`.md:stepper-horizontal`
+`.d-print-none`|`.print:d-none`
+`.link-opacity-50-hover`|`.hover:link-opacity-50`
+`.hover-shadow`, `.hover-shadow-sm`|`.hover:shadow`, `.hover:shadow-sm`
+
+The breakpoints are the same as before: `sm`, `md`, `lg`, `xl` and `xxl`. A class does the same thing under its new name. `.md:navbar-expand` expands from `md` up, as `.navbar-expand-md` did.
+
+```diff
+-<div class="col-12 col-md-6 col-lg-4 d-print-none">
++<div class="col-12 md:col-6 lg:col-4 print:d-none">
+```
+
+```diff
+-<header class="navbar navbar-expand-md">
+-  <div class="container-xl">
++<header class="navbar md:navbar-expand">
++  <div class="xl:container">
+```
+
+Classes that only have one of these words in their name are not variants and keep their name. That covers sizes such as `.btn-sm`, `.dialog-lg` and `.avatar-md`, and classes such as `.table-hover` and `.hover-elevate-up`.
+
+The old names still work in 2.0. They are deprecated and will be removed in 3.0.
+
+### Rewrite your markup
+
+The Tabler repository has a script that does the rename for you. It only changes names from the list of renamed classes, so `.col-md-6` is rewritten and `.btn-sm` is left alone.
+
+Get a copy of the [Tabler repository](https://github.com/tabler/tabler) and run `pnpm install` in it. Then run the script from the root of your own project. It reads the files that git tracks there: HTML, Markdown, JSON, JavaScript and TypeScript, and templates such as `.astro`, `.jsx`, `.vue`, `.svelte`, `.php`, `.twig` and `.erb`.
+
+```sh
+# Show what would change
+npx tsx path/to/tabler/.build/codemod-class-prefix.ts --dry
+
+# Rewrite the files in these folders
+npx tsx path/to/tabler/.build/codemod-class-prefix.ts src/ templates/
+```
+
+Look at the diff before you commit. The script can't see a class that your code puts together from parts, such as `` `navbar-expand-${breakpoint}` ``. Change those by hand:
+
+```diff
+-const className = `navbar-expand-${breakpoint}`
++const className = `${breakpoint}:navbar-expand`
+```
+
+### Selectors in CSS and JavaScript
+
+A colon has a meaning in a selector, so escape it with a backslash when you select one of these classes yourself. In HTML you write the class as it is.
+
+```diff
+-.col-md-6 > .card {
++.md\:col-6 > .card {
+   height: 100%;
+ }
+```
+
+In a JavaScript string the backslash is doubled:
+
+```diff
+-document.querySelector('.navbar-expand-lg')
++document.querySelector('.lg\\:navbar-expand')
+```
+
+`classList` takes the plain name, with no backslash: `element.classList.add('md:d-none')`.
+
+An attribute selector that looks for the start of a class name may need a second form. `[class^='container']` matches `container-xl` but not `xl:container`:
+
+```diff
+-[class^='container'] {
++[class^='container'],
++[class*=':container'] {
+   padding: 0;
+ }
+```
+
+## Sidebar
+
+In 1.x the sidebar was a navbar with a second class, `navbar-vertical`. In 2.0 it is a component of its own, [`sidebar`](/ui/layout/sidebar). The `navbar-vertical` class is removed and has no alias, so a page that still uses it gets a horizontal navbar.
+
+The new sidebar is a `dialog` element with three zones. It has no `container-fluid` and no `navbar-collapse`.
+
+1.9:
+
+```html
+<aside class="navbar navbar-vertical navbar-expand-lg">
+  <div class="container-fluid">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <a href="." class="navbar-brand navbar-brand-autodark">
+      <img src="logo.svg" alt="Tabler" class="navbar-brand-image" />
+    </a>
+    <nav class="collapse navbar-collapse" id="sidebar-menu">
+      <ul class="navbar-nav">
+        <li class="nav-item">...</li>
+      </ul>
+      <div class="navbar-side">
+        <ul class="navbar-nav">
+          <li class="nav-item">...</li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</aside>
+```
+
+2.0:
+
+```html
+<dialog class="sidebar" id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-header">
+    <a href="." class="sidebar-brand sidebar-brand-autodark">
+      <img src="logo.svg" alt="Tabler" class="sidebar-brand-image" />
+    </a>
+  </div>
+  <nav class="sidebar-body" aria-label="Main">
+    <ul class="sidebar-nav">
+      <li class="nav-item">...</li>
+    </ul>
+  </nav>
+  <div class="sidebar-footer">
+    <ul class="sidebar-nav">
+      <li class="nav-item">...</li>
+    </ul>
+  </div>
+</dialog>
+<div class="navbar lg:d-none">
+  <div class="xl:container justify-content-start">
+    <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</div>
+```
+
+What to do:
+
+- Change the element to `dialog`, give it an `id` and an `aria-label`, and remove the `container-fluid` wrapper.
+- Move the brand to `sidebar-header`, the menu to `sidebar-body` and the trailing links and the user block to `sidebar-footer`.
+- Rename `navbar-nav` to `sidebar-nav` inside the sidebar. `nav-item`, `nav-link`, `nav-link-icon`, `nav-link-title` and `nav-section-title` stay the same. Submenus use the [new menu names](#dropdown-is-now-menu).
+- Move the toggler out of the sidebar, into a plain `navbar` right after it. The button uses `data-bs-toggle="drawer"` now, because the sidebar opens as a drawer below its breakpoint. Hide that navbar from the breakpoint up, with `lg:d-none` for the default.
+- Drop `navbar-expand-lg`. A plain `sidebar` expands at `lg`.
+
+### Your own `.sidebar` class
+
+`sidebar` is a common name. In 1.x Tabler had no styles for it, so your project may use it for an element of its own. In 2.0 that element gets the Tabler styles: it is `position: fixed` and turns into a hidden drawer below `lg`. Tabler's JavaScript looks for the class too. Search your markup, CSS and JavaScript for `sidebar`, `sidebar-header`, `sidebar-body`, `sidebar-nav`, `sidebar-footer` and `sidebar-brand`, and rename your class:
+
+```diff
+-<div class="sidebar">
++<div class="app-sidebar">
+```
+
+If you compile Tabler from `scss/` and don't use its sidebar, set `$enable-sidebar: false` to leave the styles out.
+
+### Sidebar class names
+
+1.9|2.0
+---|---
+`navbar navbar-vertical`|`sidebar`
+`navbar-expand-lg` on the sidebar|Nothing, `lg` is the default
+`navbar-expand-{sm\|md\|xl\|xxl}` on the sidebar|`{sm\|md\|xl\|xxl}:sidebar-expand`
+`navbar-expand` on the sidebar|`sidebar-expand`
+`navbar-folded`|`sidebar-folded`
+`navbar-folded-hover`|`sidebar-folded-hover`
+`navbar-end`, `navbar-right`|`sidebar-end`
+`navbar-transparent` on the sidebar|`sidebar-transparent`
+`navbar-floating` on the sidebar|`sidebar-floating`
+`navbar-brand`, `navbar-brand-image`, `navbar-brand-autodark`, `navbar-brand-gray` in the sidebar|`sidebar-brand`, `sidebar-brand-image`, `sidebar-brand-autodark`, `sidebar-brand-gray`
+`navbar-nav` in the sidebar|`sidebar-nav`
+`navbar-collapse` in the sidebar|`sidebar-body`
+`navbar-side`, `navbar-footer` in the sidebar|`sidebar-footer`
+
+The same classes on a horizontal navbar are not changed.
+
+The attributes on `<html>` keep their names and values: `data-bs-navbar-position`, `data-bs-navbar-theme`, `data-bs-navbar-style` and `data-bs-sidebar`. The `tabler:sidebar-folded` event and the `data-bs-toggle="sidebar-folded"` button work as before.
+
+The sidebar reads its own custom properties now, `--tblr-sidebar-*`. If your CSS sets a `--tblr-navbar-*` property to style the sidebar, set the matching `--tblr-sidebar-*` one. The [sidebar](/ui/layout/sidebar) page lists them.
+
+## Dropdown is now Menu
+
+The dropdown is the Menu now, with the names of Bootstrap 6. The old classes, attributes, events and exports are removed, so change them when you update.
+
+1.x|2.0
+---|---
+`.dropdown-menu`|`.menu`
+`.dropdown-item`|`.menu-item`
+`.dropdown-item-text`|`.menu-text`
+`.dropdown-header`, `.dropdown-divider`|`.menu-header`, `.menu-divider`
+`.dropdown-toggle`, `.dropdown-toggle-split`|`.menu-toggle`, `.menu-toggle-split`
+`.dropdown-menu-arrow`, `.dropdown-menu-card`, `.dropdown-menu-columns`, `.dropdown-menu-column`, `.dropdown-menu-dark`, `.dropdown-menu-scrollable`|`.menu-arrow`, `.menu-card`, `.menu-columns`, `.menu-column`, `.menu-dark`, `.menu-scrollable`
+`.dropdown-item-icon`, `.dropdown-item-indicator`|`.menu-item-icon`, `.menu-item-indicator`
+`.dropdown` wrapper|Remove the class. The wrapper needs no class.
+`data-bs-toggle="dropdown"`|`data-bs-toggle="menu"`
+`.dropup`, `.dropend`, `.dropstart` on the wrapper|`data-bs-placement="top-start"`, `"end-start"`, `"start-start"` on the toggle
+`.dropdown-center`, `.dropup-center` on the wrapper|`data-bs-placement="bottom"`, `"top"` on the toggle
+`.dropdown-menu-end` on the menu|`data-bs-placement="bottom-end"` on the toggle
+`.dropdown-menu-md-end` on the menu|`data-bs-placement="bottom-start md:bottom-end"` on the toggle
+`show.bs.dropdown`, `shown.bs.dropdown`, `hide.bs.dropdown`, `hidden.bs.dropdown`|`show.bs.menu`, `shown.bs.menu`, `hide.bs.menu`, `hidden.bs.menu`
+`Dropdown` export, `DropdownConfig` type|`Menu`, `MenuConfig`
+`--tblr-dropdown-*`, `--tblr-dropdown-link-*`|`--tblr-menu-*`, `--tblr-menu-item-*`
+`$dropdown-*`, `$zindex-dropdown`|`$menu-*`, `$zindex-menu`
+A menu in a `.dropend` wrapper inside a menu|A `.submenu` wrapper, see [Menu](/ui/components/menu#submenu)
+
+```diff
+- <div class="dropdown">
+-   <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown">Actions</button>
+-   <div class="dropdown-menu dropdown-menu-end">
+-     <a class="dropdown-item" href="#">Edit</a>
+-     <div class="dropdown-divider"></div>
+-     <a class="dropdown-item" href="#">Delete</a>
++ <div>
++   <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end">Actions</button>
++   <div class="menu">
++     <a class="menu-item" href="#">Edit</a>
++     <div class="menu-divider"></div>
++     <a class="menu-item" href="#">Delete</a>
+    </div>
+  </div>
+```
+
+```diff
+- import { Dropdown } from '@tabler/core'
+- Dropdown.getOrCreateInstance(toggle).show()
+- toggle.addEventListener('shown.bs.dropdown', onShown)
++ import { Menu } from '@tabler/core'
++ Menu.getOrCreateInstance(toggle).show()
++ toggle.addEventListener('shown.bs.menu', onShown)
+```
+
+The shadow token `--tblr-shadow-dropdown` keeps its name.
+
+## Horizontal stack
+
+`.hstack` has the values of Bootstrap 6 now. Its children are aligned to the top, not centered, and the stack grows to fill a flex parent. To get the 1.x look back, add `align-items-center`, and `flex-grow-0` if the stack is inside a flex container:
+
+```diff
+-<div class="hstack gap-2">
++<div class="hstack gap-2 align-items-center flex-grow-0">
+```
+
+`.vstack` looks the same as before. Both classes have responsive variants now, see [Responsive stacks](/ui/utilities/gap#responsive-stacks).
+
+## Space and divide
+
+`.space-*` and `.divide-*` have the same meaning as in Bootstrap 6 now. They only style the direct children of the container.
+
+Class|1.x|2.0
+---|---|---
+`.space-x-*`, `.space-y-*`|Makes the container a flex box with a `gap`|Adds a margin after every child except the last one. The container keeps its `display`.
+`.divide-x`, `.divide-y`|Adds a border and padding between the children|Adds only the border
+`.divide-x-0`, `.divide-y-0`|Adds a border without padding|Removes the border
+
+Add `d-flex` where you used `.space-x-*` to put items in a row:
+
+```diff
+-<div class="space-x-2">
++<div class="d-flex space-x-2">
+```
+
+`.space-y-*` needs block children. If the children are inline, such as buttons or badges, use `vstack gap-*`:
+
+```diff
+-<div class="space-y-2">
++<div class="vstack gap-2">
+```
+
+Put the padding on the children of `.divide-*`:
+
+```diff
+ <div class="divide-y">
+-  <div>First</div>
+-  <div>Second</div>
++  <div class="py-3">First</div>
++  <div class="py-3">Second</div>
+ </div>
+```
+
+If you used `.divide-x-0` or `.divide-y-0`, change it to `.divide-x` or `.divide-y`. The classes `.divide-x-1` to `.divide-x-6` and `.divide-y-1` to `.divide-y-6` still add a border and padding. They are deprecated and go away in 3.0.
+
+Both utilities have responsive variants, such as `.md:space-y-4` and `.md:divide-x`. See [Space](/ui/utilities/space) and [Divide](/ui/utilities/divide).
+
+## ApexCharts is now Tabler Charts
+
+Tabler draws its charts with [Tabler Charts](/ui/plugins/chart) now, a library under the same MIT license as Tabler. ApexCharts is removed:
+
+- `dist/libs/apexcharts` is not in the package. A script tag that links it gets a 404.
+- `tabler-vendors.css` has no ApexCharts styles and doesn't set the `--apx-*` tokens.
+
+The palette `--tblr-chart-1` to `--tblr-chart-5` keeps its names and colors. It is in `tabler.css` now, so charts don't need `tabler-vendors.css`. The `.chart`, `.chart-sm`, `.chart-lg`, `.chart-square` and `.chart-sparkline` classes are not changed.
+
+Change the script tag:
+
+```diff
+-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.9.0/dist/libs/apexcharts/dist/apexcharts.min.js"></script>
++<script src="https://cdn.jsdelivr.net/npm/@tabler/core@2.0.0/dist/libs/@tabler/charts-bootstrap/dist/tabler-charts-bootstrap.min.js"></script>
+```
+
+Then write each chart in HTML, in place of the JavaScript config:
+
+```diff
+-<div id="chart-revenue" class="chart"></div>
+-<script>
+-  new ApexCharts(document.getElementById('chart-revenue'), {
+-    chart: { type: 'bar', height: 240, stacked: true },
+-    series: [
+-      { name: 'Online', data: [37, 45, 32] },
+-      { name: 'Store', data: [12, 18, 15] },
+-    ],
+-    xaxis: { categories: ['Jan', 'Feb', 'Mar'] },
+-  }).render()
+-</script>
++<div id="chart-revenue" class="chart" data-tc-chart="bar" data-tc-height="240" data-tc-stacked="true" data-tc-title="Revenue">
++  <script type="application/json">
++    {
++      "labels": ["Jan", "Feb", "Mar"],
++      "series": [
++        { "name": "Online", "values": [37, 45, 32] },
++        { "name": "Store", "values": [12, 18, 15] }
++      ]
++    }
++  </script>
++</div>
+```
+
+These are the options most charts use:
+
+ApexCharts|Tabler Charts
+---|---
+`chart.type: 'line'`, `'area'`, `'bar'`, `'pie'`, `'donut'`, `'radar'`, `'heatmap'`, `'treemap'`, `'candlestick'`|The same name in `data-tc-chart`
+`chart.type: 'radialBar'`|`gauge`
+`chart.type: 'rangeBar'`|`range-bar`
+`chart.type: 'bubble'`|`scatter`, with a `size` on each point
+`plotOptions.bar.isFunnel`|`funnel`
+`chart.sparkline.enabled`|`sparkline`
+`chart.height`|`data-tc-height`
+`chart.stacked`|`data-tc-stacked`
+`plotOptions.bar.horizontal`|`data-tc-orientation="horizontal"`
+`stroke.curve: 'smooth'`, `'straight'`, `'stepline'`|The default, `data-tc-curve="linear"`, `data-tc-curve="step"`
+`xaxis.categories`|`labels` in the data
+`xaxis.type: 'datetime'`|`data-tc-x='{ "type": "time" }'`
+`series[].data`|`series[].values`
+`colors`|`color` on each series in the data
+`legend.show: false`|`data-tc-legend="false"`
+`annotations.yaxis`, `annotations.xaxis`|`data-tc-annotations`
+`chart.group`|`data-tc-sync`
+`chart.brush`|`data-tc-brush`
+`chart.updateSeries()`, `chart.updateOptions()`|`chart.setData()`, `chart.update()`
+`chart.toggleSeries()`|The same
+
+To get the chart of an element in JavaScript, call `TablerCharts.getChart(element)`.
+
+### Keep ApexCharts
+
+You can keep ApexCharts and move your charts later. Install it yourself, or link it from its own package. Read its [license](https://apexcharts.com/license/) first.
+
+```diff
+-<script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.9.0/dist/libs/apexcharts/dist/apexcharts.min.js"></script>
++<script src="https://cdn.jsdelivr.net/npm/apexcharts@7.0.0/dist/apexcharts.min.js"></script>
+```
+
+Then give it the Tabler colors in your own CSS:
+
+```css
+:root {
+  --apx-accent: var(--tblr-chart-1);
+  --apx-fore: var(--tblr-secondary);
+  --apx-grid: var(--tblr-border-color);
+  --apx-series-1: var(--tblr-chart-1);
+  --apx-series-2: var(--tblr-chart-2);
+  --apx-series-3: var(--tblr-chart-3);
+  --apx-series-4: var(--tblr-chart-4);
+  --apx-series-5: var(--tblr-chart-5);
+}
+```
+
+If this CSS goes through the PostCSS step that [adds the `--tblr-` prefix](/ui/getting-started/customize#customize-with-sass), add `/^--apx-/` to its `ignore` list. Without it, the names become `--tblr-apx-*` and ApexCharts doesn't read them.
+
+The tooltip has the default ApexCharts look then, because its Tabler styles are removed too.
+
+## Theme classes
+
+Tabler 2.0 has the [theme classes](/ui/base/theme-classes) of Bootstrap 6. One class, `.theme-{color}`, sets the color of a component, and of the components inside a container.
+
+The color classes of these components still work in 2.0, and they will be removed in 3.0:
+
+Deprecated|Use instead
+---|---
+`.alert-{color}`|`.alert.theme-{color}`
+`.banner-{color}`|`.banner.theme-{color}`
+`.legend-{color}`|`.theme-{color}` on the `.legend` or the `.legend-dot`
+`.signal-{color}`|`.signal.theme-{color}`
+`.list-group-item-{color}`|`.list-group-item.theme-{color}`
+`.map-marker-{color}`|`.map-marker.theme-{color}`
+
+```diff
+-<div class="alert alert-success" role="alert">Your changes are saved.</div>
++<div class="alert theme-success" role="alert">Your changes are saved.</div>
+```
+
+Two things are different from the old classes:
+
+- **The theme is inherited.** A theme class on an alert also colors a button with a variant class inside it, such as `.btn-solid`. Add `.theme-reset` to an element that must keep its default color.
+- **`dark` has no theme class.** In 1.x `.theme-dark` turned on dark mode, so the name is not used for a color. Keep `.alert-dark`, `.banner-dark` and the other `-dark` classes; they are not deprecated.
+
+If you compile Tabler from `scss/`, set `$enable-deprecated: false` to build without the deprecated classes and check that your markup no longer needs them.
+
+Other color classes are not deprecated, because a theme class does not replace them: buttons (`.btn-primary`), `.table-{color}` on a row or a cell and `.list-marker-{color}` on one entry.
+
+## The `-lt` classes are removed
+
+The soft tint of a color now comes from a [theme class](/ui/base/theme-classes). `theme-{color}` picks the color, and `theme-subtle` paints the tint with a matching text color. The old classes have no alias, so an element that still has one loses its background.
+
+Removed|Use instead
+---|---
+`.bg-{color}-lt`|`.theme-{color} .theme-subtle`
+`.bg-dark-lt`, `.bg-muted-lt`|`.theme-secondary .theme-subtle`
+`.bg-white-lt`|`.bg-white .bg-opacity-10 .fg-white`
+`.stepper-{color}-lt`|`.stepper .theme-{color} .stepper-subtle`
+`.steps-{color}-lt`|`.stepper .theme-{color} .stepper-subtle`
+`.banner-lt`|`.banner-subtle`
+
+```diff
+-<span class="badge bg-green-lt">Paid</span>
++<span class="badge theme-green theme-subtle">Paid</span>
+```
+
+Two things are different from the old classes:
+
+- **The theme is inherited.** Components inside the element that read the theme take the same color. Add `.theme-reset` to an inner element that must keep its default color. A list group item or a table with a theme class takes the full colored variant, not only the tint.
+- **`.bg-opacity-*` has no effect on the tint.** Mix your own background from `--tblr-theme-base` when you need another strength.
+
+The `--tblr-{color}-lt` variables stay.
+
+## Ghost buttons are removed
+
+The `btn-ghost` classes are removed and have no alias. A button that still has one looks like a plain `.btn`. The colored ones are replaced by the text button of Bootstrap 6: `.btn-text` sets the look and a `theme-{color}` class sets the color.
+
+Removed|Use instead
+---|---
+`.btn-ghost`|`.btn`, or `.btn.btn-action` for a button with only an icon
+`.btn-ghost-{color}`|`.btn-text.theme-{color}`
+`.btn-ghost-dark`|`.btn`
+
+```diff
+- <button type="button" class="btn btn-ghost-danger">Delete</button>
++ <button type="button" class="btn btn-text theme-danger">Delete</button>
+```
+
+On hover a text button gets a soft tint of its color. A ghost button was filled with the full color. See [Theme classes](/ui/components/button#theme-classes) for the other variants.
+
+## Text colors are now fg
+
+Tabler 2.0 uses the names of Bootstrap 6 for the color of text. `fg` stands for foreground. The old classes are removed and have no alias, so text that still has one takes the color of its parent.
+
+Removed|Use instead
+---|---
+`.text-{color}`, such as `.text-secondary`, `.text-red` or `.text-gray-500`|`.fg-{color}`
+`.text-{color}-fg`|`.fg-contrast-{color}`
+`.text-{color}-emphasis`|`.fg-emphasis-{color}`
+`.text-bg-{color}`|`.bg-{color}` with `.fg-contrast-{color}`
+`.text-bg-white`|`.bg-white` with `.fg-black`
+`.text-body`, `.text-white`, `.text-black`|`.fg-body`, `.fg-white`, `.fg-black`
+`.text-body-emphasis`|`.fg-1`
+`.text-body-secondary`|`.fg-2`
+`.text-body-tertiary`|`.fg-3`
+`.text-white-50`, `.text-black-50`|`.fg-white.fg-opacity-50`, `.fg-black.fg-opacity-50`
+`.text-opacity-{25\|50\|75\|100}`|`.fg-opacity-{25\|50\|75\|100}`
+`.text-reset`|`.fg-reset`
+
+```diff
+-<p class="text-secondary">Updated 2 hours ago</p>
+-<span class="bg-red text-red-fg">Failed</span>
++<p class="fg-secondary">Updated 2 hours ago</p>
++<span class="bg-red fg-contrast-red">Failed</span>
+```
+
+Take care with the old `-fg` suffix: `.text-red-fg` was the text **on** red, so it is `.fg-contrast-red`. `.fg-red` is red text.
+
+The `.text-*` classes that don't set a color keep their names: `.text-center`, `.text-nowrap`, `.text-truncate`, `.text-uppercase`, `.text-decoration-none` and the rest. See [Text](/ui/utilities/text) for these and [Text colors](/ui/base/colors#text-colors) for the new color classes.
+
+If your CSS sets `--tblr-text-opacity`, use a `.fg-opacity-*` class instead. The color of a text class is in `--tblr-fg` now.
+
+## RGB color variables are removed
+
+The variables that end in `-rgb`, such as `--tblr-primary-rgb: 6, 111, 209`, are removed, as in Bootstrap 6. They were deprecated in 1.6, and Tabler itself does not read them. They have no alias, so a declaration that still uses one has no effect.
+
+Mix the color with `transparent` instead. The opacity becomes a percentage:
+
+```diff
+ .my-highlight {
+-  background-color: rgba(var(--tblr-primary-rgb), 0.2);
++  background-color: color-mix(in oklab, var(--tblr-primary) 20%, transparent);
+ }
+```
+
+For a solid color, use the variable itself: `rgb(var(--tblr-primary-rgb))` is `var(--tblr-primary)`.
+
+For most variables, remove `-rgb` from the name. A few need a different one:
+
+Removed|Use in `color-mix()`
+---|---
+`--tblr-{color}-rgb`|`--tblr-{color}`
+`--tblr-white-rgb`, `--tblr-black-rgb`|`--tblr-white`, `--tblr-black`
+`--tblr-body-color-rgb`, `--tblr-body-bg-rgb`, `--tblr-emphasis-color-rgb`|`--tblr-body-color`, `--tblr-body-bg`, `--tblr-emphasis-color`
+`--tblr-secondary-bg-rgb`, `--tblr-tertiary-bg-rgb`|`--tblr-secondary-bg`, `--tblr-tertiary-bg`
+`--tblr-secondary-color-rgb`, `--tblr-tertiary-color-rgb`|`--tblr-body-color`. Both held the body color, and `--tblr-secondary-color` and `--tblr-tertiary-color` are already transparent.
+`--tblr-{color}-lt-rgb`|Nothing. Use `var(--tblr-{color}-lt)`, a transparent tint of the color.
+`--tblr-status-color-rgb`|`--tblr-status-color`
+
+If you set a color yourself, set only the color and delete the `-rgb` line. The transparent colors follow it:
+
+```diff
+ :root {
+   --tblr-primary: #f11d46;
+-  --tblr-primary-rgb: 241, 29, 70;
+ }
+```
+
+To find every place to change, search your CSS, inline styles and JavaScript for `-rgb`.
+
+## Sass changes
+
+This part is for projects that compile Tabler from `scss/`.
+
+`breakpoint-infix()` is deprecated. It still returns the 1.x part (`-md`), so Sass written for 1.x compiles to the same class names as before, and it prints a warning. It will be removed in 3.0.
+
+Deprecated|Use instead
+---|---
+`breakpoint-infix($name, $breakpoints)`|`breakpoint-prefix($name, $breakpoints)`
+
+`breakpoint-prefix()` returns the prefix with the escaped colon, or an empty string for the smallest breakpoint. Put it in front of the class name:
+
+```diff
+ @each $breakpoint in map.keys($grid-breakpoints) {
+-  $infix: breakpoint-infix($breakpoint, $grid-breakpoints);
++  $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
+
+   @include media-breakpoint-up($breakpoint) {
+-    .panel#{$infix}-wide {
++    .#{$prefix}panel-wide {
+       width: 20rem;
+     }
+   }
+ }
+```
+
+Don't pass the result of `breakpoint-infix()` to `generate-utility()`. That mixin takes a prefix now.
+
+The sidebar variables have new names:
+
+Removed|Use instead
+---|---
+`$enable-navbar-vertical`|`$enable-sidebar`
+`$navbar-vertical-breakpoints`|`$sidebar-breakpoints`
+
+`$sidebar-breakpoint` is new. It sets the breakpoint of a plain `sidebar` and is `lg` by default.
+
+```diff
+ @use '@tabler/core/scss/tabler' with (
+-  $navbar-vertical-breakpoints: (lg)
++  $sidebar-breakpoints: (lg)
+ );
+```
+
+The maps `$utilities-text`, `$utilities-text-colors` and `$utilities-text-emphasis-colors` are removed. The `.fg-*` classes are built from `$theme-colors` and `$gray-colors`.
+
+The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color` and the rest of the `$sidebar-*` family. Their defaults come from the matching `$navbar-*` variables, so a project that only sets the navbar ones keeps its sidebar colors.
+
+## Visual changes
+
+The renamed classes change no styles. A page looks the same with the old names and with the new ones. There are two exceptions, which keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).
+
+[Charts](#apexcharts-is-now-tabler-charts) have a new look. Bars have rounded corners, areas have a gradient, gridlines are solid, and the built-in legend is above the chart.

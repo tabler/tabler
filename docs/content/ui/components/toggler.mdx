@@ -35,7 +35,7 @@ Use `data-bs-target` to change another element. Put `data-bs-value` on the targe
 
 <Example>
 <button type="button" class="btn mb-3" data-bs-toggle="toggler" data-bs-target="#toggler-target">Toggle</button>
-<div id="toggler-target" class="p-3 rounded border" data-bs-value="bg-primary-lt">The button toggles bg-primary-lt here.</div>
+<div id="toggler-target" class="p-3 rounded border" data-bs-value="theme-primary theme-subtle">The button toggles theme-primary theme-subtle here.</div>
 </Example>
 
 ### Multiple elements
@@ -44,8 +44,8 @@ When the selector in `data-bs-target` matches many elements, Toggler changes eve
 
 <Example>
 <button type="button" class="btn mb-3" data-bs-toggle="toggler" data-bs-target="[data-toggler-demo]">Toggle all</button>
-<div class="p-3 mb-2 rounded border" data-toggler-demo data-bs-value="bg-blue-lt">Toggles bg-blue-lt</div>
-<div class="p-3 rounded border" data-toggler-demo data-bs-value="bg-green-lt">Toggles bg-green-lt</div>
+<div class="p-3 mb-2 rounded border" data-toggler-demo data-bs-value="theme-blue theme-subtle">Toggles theme-blue theme-subtle</div>
+<div class="p-3 rounded border" data-toggler-demo data-bs-value="theme-green theme-subtle">Toggles theme-green theme-subtle</div>
 </Example>
 
 ### Toggle an attribute
@@ -73,7 +73,9 @@ You can use the same pattern to toggle `disabled` on a `fieldset` and lock all c
 Toggler is made to avoid writing JavaScript, but you can also use it from code.
 
 ```js
-const toggler = tabler.Toggler.getOrCreateInstance('#my-element', {
+import { Toggler } from '@tabler/core'
+
+const toggler = Toggler.getOrCreateInstance('#my-element', {
   attribute: 'class',
   value: 'active',
 })

@@ -1,0 +1,504 @@
+---
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import Submenu from '@ui/Submenu.astro'
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import MenuExample from '@components/demo/MenuExample.astro'
+import MenuAll from '@components/demo/MenuAll.astro'
+import Check from '@ui/form/Check.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import countries from '@data/countries.json'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import Button from '@ui/Button.astro'
+import ButtonGroup from '@ui/ButtonGroup.astro'
+import Icon from '@ui/Icon.astro'
+import Avatar from '@ui/Avatar.astro'
+import Badge from '@ui/Badge.astro'
+import Flag from '@ui/Flag.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Input from '@ui/form/Input.astro'
+import { people } from '@shared/lib/people'
+
+const countryNames = (countries as { name: string }[]).slice(0, 15).map((country) => country.name)
+
+const user = people[0]!
+const assignees = people.slice(1, 6)
+const languages = [
+  { flag: 'us', name: 'English', active: true },
+  { flag: 'pl', name: 'Polski' },
+  { flag: 'de', name: 'Deutsch' },
+  { flag: 'fr', name: 'Français' },
+  { flag: 'es', name: 'Español' },
+] as const
+const statuses = [
+  { name: 'Backlog', color: 'secondary' },
+  { name: 'In progress', color: 'blue', active: true },
+  { name: 'In review', color: 'orange' },
+  { name: 'Done', color: 'green' },
+]
+const notifications = [
+  { person: people[6]!, text: 'commented on your pull request', time: '2 min ago' },
+  { person: people[7]!, text: 'assigned you to a task', time: '1 hour ago' },
+  { person: people[8]!, text: 'mentioned you in a reply', time: 'Yesterday' },
+]
+const menuDescriptions = [
+  { icon: 'world', title: 'Public', text: 'Anyone with the link can view' },
+  { icon: 'users', title: 'Team', text: 'Only members of your team' },
+  { icon: 'lock', title: 'Private', text: 'Only you can view' },
+]
+const menuPeople = people.slice(9, 12)
+const menuLabels = [
+  { name: 'Bug', color: 'red', count: 12 },
+  { name: 'Feature', color: 'blue', count: 8 },
+  { name: 'Design', color: 'purple', count: 5 },
+  { name: 'Docs', color: 'green', count: 3 },
+]
+---
+
+<DefaultLayout title="Menus" cssPlugins={['flags']} description="Menus for actions, filters, and selections.">
+  <DocsLink slot="page-header-actions" path="/ui/components/menu" />
+
+  <div class="row">
+    <div class="sm:col-6 lg:col-3">
+      <MenuAll show />
+      <Menu class="menu-demo">
+        {menuDescriptions.map((item) => (
+          <MenuItem icon={item.icon} text={item.title} description={item.text} />
+        ))}
+      </Menu>
+      <Menu class="menu-demo">
+        <div class="menu-text d-flex align-items-center gap-2">
+          <Avatar person={user} size="sm" />
+          <span>
+            <span class="d-block fw-medium">{user.full_name}</span>
+            <span class="d-block small fg-secondary">{user.email}</span>
+          </span>
+        </div>
+        <div class="menu-divider"></div>
+        <MenuItem icon="user" text="Profile" />
+        <MenuItem icon="settings" text="Settings" />
+        <div class="menu-divider"></div>
+        <MenuItem icon="logout" text="Sign out" />
+      </Menu>
+      <Menu class="menu-demo">
+        <span class="menu-header">Recent searches</span>
+        <span class="menu-text fg-secondary">No recent searches yet.</span>
+      </Menu>
+      <Menu class="menu-demo">
+        <MenuItem icon="edit" text="Edit" />
+        <MenuItem icon="copy" text="Duplicate" />
+        <MenuItem icon="archive" text="Archive" />
+        <div class="menu-divider"></div>
+        <MenuItem icon="trash" text="Delete" color="danger" />
+      </Menu>
+    </div>
+    <div class="sm:col-6 lg:col-3">
+      <MenuExample show />
+      <MenuExample show separated />
+      <MenuExample show active />
+      <MenuExample show disabled />
+      <MenuExample show header />
+      <MenuExample show icons header />
+      <MenuExample show arrow />
+      <Menu class="menu-demo">
+        <span class="menu-header">Recent</span>
+        <MenuItem icon="file-text" text="Quarterly report.pdf" />
+        <MenuItem icon="file-text" text="Roadmap 2027.docx" />
+        <div class="menu-divider"></div>
+        <span class="menu-header">Shared with you</span>
+        <MenuItem icon="folder" text="Design assets" />
+        <MenuItem icon="folder" text="Marketing" />
+      </Menu>
+      <Menu class="menu-demo">
+        <span class="menu-header">Sort by</span>
+        <MenuItem text="Newest first" active><Icon name="check" class="ms-auto" /></MenuItem>
+        <MenuItem text="Oldest first" />
+        <MenuItem text="Name A–Z" />
+      </Menu>
+    </div>
+    <div class="sm:col-6 lg:col-3">
+      <MenuExample show icons />
+      <MenuExample show badge />
+      <MenuExample show check />
+      <MenuExample show radio />
+      <Menu class="menu-demo">
+        {menuPeople.map((person) => <MenuItem text={person.full_name} description={person.job_title}><Avatar person={person} size="sm" slot="start" /></MenuItem>)}
+      </Menu>
+      <Menu class="menu-demo">
+        <span class="menu-header">Labels</span>
+        {menuLabels.map((label) => <MenuItem text={label.name}>
+          <Badge color={label.color} slot="start" />
+          <span class="fg-secondary ms-auto">{label.count}</span>
+        </MenuItem>)}
+      </Menu>
+      <Menu class="menu-demo">
+        <MenuItem icon="edit" text="Rename" />
+        <Submenu icon="folder" text="Move to">
+          <MenuItem text="Inbox" />
+          <MenuItem text="Archive" />
+        </Submenu>
+        <Submenu icon="share" text="Share">
+          <MenuItem text="Email" />
+          <MenuItem text="Copy link" />
+        </Submenu>
+        <div class="menu-divider"></div>
+        <MenuItem icon="download" text="Download" />
+      </Menu>
+      <Menu class="menu-demo">
+        <MenuItem icon="refresh" text="Sync now" />
+        <MenuItem icon="settings" text="Sync settings" />
+        <div class="menu-divider"></div>
+        <span class="menu-text small fg-secondary">Last synced 5 minutes ago</span>
+      </Menu>
+    </div>
+    <div class="sm:col-6 lg:col-3">
+      <MenuExample show dark separated />
+      <MenuExample show arrow dark icons />
+      <Menu class="menu-demo" data-bs-theme="dark">
+        <MenuItem icon="copy" text="Copy" shortcut="⌘C" />
+        <MenuItem icon="clipboard" text="Paste" shortcut="⌘V" />
+        <div class="menu-divider"></div>
+        <MenuItem icon="trash" text="Delete" shortcut="⌫" color="danger" />
+      </Menu>
+      <Menu class="menu-demo">
+        <span class="menu-header">Preferences</span>
+        <MenuItem element="label" class="form-switch"><Check legacy role="switch" checked /> Email notifications</MenuItem>
+        <MenuItem element="label" class="form-switch"><Check legacy role="switch" /> Push notifications</MenuItem>
+        <MenuItem element="label" class="form-switch"><Check legacy role="switch" checked /> Weekly digest</MenuItem>
+      </Menu>
+      <MenuExample show people />
+      <MenuExample show flag />
+      <Menu class="menu-demo" scrollable>
+        {countryNames.map((name) => (
+          <MenuItem text={name} href="#" />
+        ))}
+      </Menu>
+    </div>
+  </div>
+
+  <div class="row row-cards mt-4">
+    <div class="col-12">
+      <h2 class="page-section-title">Examples</h2>
+      <p class="page-section-description">Common menus with a working toggle. Click one to open its menu.</p>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Account menu</CardTitle>
+          <CardSubtitle>An avatar toggle with the user's name and email in a <code>menu-text</code>.</CardSubtitle>
+          <div>
+            <button type="button" class="border-0 bg-transparent p-0 rounded-circle" data-bs-toggle="menu" aria-expanded="false" aria-label="Open account menu">
+              <Avatar person={user} size="sm" />
+            </button>
+            <Menu>
+              <div class="menu-text">
+                <div class="fw-medium">{user.full_name}</div>
+                <div class="fg-secondary small">{user.email}</div>
+              </div>
+              <div class="menu-divider"></div>
+              <MenuItem icon="user" text="Profile" href="#" />
+              <MenuItem icon="settings" text="Settings" href="#" />
+              <MenuItem icon="bell" text="Notifications" href="#" />
+              <div class="menu-divider"></div>
+              <MenuItem icon="logout" text="Log out" href="#" />
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Row actions</CardTitle>
+          <CardSubtitle>An icon button with an end-aligned menu, and a destructive action at the end.</CardSubtitle>
+          <div>
+            <Button data-bs-placement="bottom-end" menu icon="dots-vertical" iconOnly text="More actions" action aria-expanded="false" />
+            <Menu>
+              <MenuItem icon="edit" text="Edit" />
+              <MenuItem icon="copy" text="Duplicate" />
+              <MenuItem icon="archive" text="Archive" />
+              <div class="menu-divider"></div>
+              <MenuItem icon="trash" text="Delete" color="danger" />
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Split button</CardTitle>
+          <CardSubtitle>The main action on the left, more options behind <code>menu-toggle-split</code>.</CardSubtitle>
+          <ButtonGroup>
+            <Button icon="download" text="Export" color="primary" />
+            {/* design-rules-allow too-many: the two halves of a split button are one action */}
+            <Button menu color="primary" caret class="menu-toggle-split" aria-expanded="false" aria-label="More export options" />
+            <Menu>
+              <MenuItem text="Export as CSV" />
+              <MenuItem text="Export as Excel" />
+              <MenuItem text="Export as PDF" />
+            </Menu>
+          </ButtonGroup>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Filter</CardTitle>
+          <CardSubtitle>Checkboxes with <code>data-bs-auto-close="outside"</code>, so the menu stays open while you pick.</CardSubtitle>
+          <div>
+            <Button menu icon="filter" text="Filter" caret data-bs-auto-close="outside" aria-expanded="false" />
+            <Menu>
+              <span class="menu-header">Status</span>
+              <MenuItem element="label"><Check checked /> Open</MenuItem>
+              <MenuItem element="label"><Check /> Closed</MenuItem>
+              <MenuItem element="label"><Check checked /> Draft</MenuItem>
+              <div class="menu-divider"></div>
+              <div class="d-flex gap-2 px-2 py-1">
+                <Button text="Reset" size="sm" class="flex-fill" />
+                <Button text="Apply" size="sm" color="primary" class="flex-fill" />
+              </div>
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Compact menu</CardTitle>
+          <CardSubtitle>Actions and settings in one <code>menu-compact</code>, with short rows and inset dividers.</CardSubtitle>
+          <div>
+            <Button menu icon="dots" iconOnly text="Document options" action data-bs-auto-close="outside" aria-expanded="false" />
+            <Menu compact>
+              <MenuItem text="Open in new tab" />
+              <MenuItem text="Copy link" />
+              <div class="menu-divider"></div>
+              <MenuItem text="View history" />
+              <div class="menu-divider"></div>
+              <MenuItem element="label"><Check checked /> Auto-save</MenuItem>
+              <MenuItem element="label" disabled><Check disabled /> Publish when approved</MenuItem>
+              <MenuItem element="label"><Check /> Archive after publishing</MenuItem>
+              <div class="menu-divider"></div>
+              <MenuItem text="Convert to draft" />
+              <div class="menu-divider"></div>
+              <MenuItem text="Remove" />
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Sort</CardTitle>
+          <CardSubtitle>One choice marked with <code>active</code> and a check at the end of the item.</CardSubtitle>
+          <div>
+            <Button menu icon="arrows-sort" text="Newest first" caret aria-expanded="false" />
+            <Menu>
+              <MenuItem text="Newest first" active><Icon name="check" class="ms-auto" /></MenuItem>
+              <MenuItem text="Oldest first" />
+              <MenuItem text="Name A–Z" />
+              <MenuItem text="Name Z–A" />
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Status picker</CardTitle>
+          <CardSubtitle>The current status as a badge in the toggle, and the same badges in the menu.</CardSubtitle>
+          <div>
+            <Button menu caret aria-expanded="false"><Badge text="In progress" color="blue" light /></Button>
+            <Menu>
+              {statuses.map((status) => <MenuItem active={status.active}>
+                <Badge text={status.name} color={status.color} light />
+              </MenuItem>)}
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Language</CardTitle>
+          <CardSubtitle>Flags at the start of each item, with the current language marked.</CardSubtitle>
+          <div>
+            <Button menu caret aria-expanded="false"><Flag flag="us" size="xs" class="me-2" /> English</Button>
+            <Menu>
+              {languages.map((language) => <MenuItem active={'active' in language}><Flag flag={language.flag} size="xs" /> {language.name}</MenuItem>)}
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Assignee</CardTitle>
+          <CardSubtitle>A search field above a scrollable list of people.</CardSubtitle>
+          <div>
+            <Button menu icon="user" text="Assign" caret data-bs-auto-close="outside" aria-expanded="false" />
+            <Menu scrollable>
+              <div slot="header" class="px-1 pb-1">
+                <Input type="search" placeholder="Search people…" aria-label="Search people" size="sm" />
+              </div>
+              {assignees.map((person) => <MenuItem><Avatar person={person} size="xs" /> {person.full_name}</MenuItem>)}
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Notifications</CardTitle>
+          <CardSubtitle>A card inside the menu with <code>menu-card</code>.</CardSubtitle>
+          <div>
+            <Button data-bs-placement="bottom-end" menu icon="bell" iconOnly text="Show notifications" action aria-expanded="false" />
+            <Menu card>
+              <Card>
+                <CardHeader title="Notifications" as="h4" />
+                <ListGroup flush>
+                  {notifications.map((notification) => <ListGroupItem as="a" href="#" action class="d-flex gap-3">
+                    <Avatar person={notification.person} size="sm" />
+                    <div>
+                      <div><strong>{notification.person.full_name}</strong> {notification.text}</div>
+                      <div class="fg-secondary small">{notification.time}</div>
+                    </div>
+                  </ListGroupItem>)}
+                </ListGroup>
+                <CardFooter class="text-center">
+                  <a href="#">View all</a>
+                </CardFooter>
+              </Card>
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Columns</CardTitle>
+          <CardSubtitle>Group a long menu into <code>menu-columns</code>.</CardSubtitle>
+          <div>
+            <Button menu icon="plus" text="Create" caret aria-expanded="false" />
+            <Menu>
+              <div class="menu-columns">
+                <div class="menu-column">
+                  <span class="menu-header">Content</span>
+                  <MenuItem icon="file-text" text="Document" />
+                  <MenuItem icon="folder" text="Folder" />
+                  <MenuItem icon="pin" text="Note" />
+                </div>
+                <div class="menu-column">
+                  <span class="menu-header">Planning</span>
+                  <MenuItem icon="calendar" text="Event" />
+                  <MenuItem icon="mail" text="Email" />
+                  <MenuItem icon="star" text="Goal" />
+                </div>
+              </div>
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Keyboard shortcuts</CardTitle>
+          <CardSubtitle>Put a <code>kbd</code> at the end of each item with <code>ms-auto</code>.</CardSubtitle>
+          <div>
+            <Button menu text="Edit" caret aria-expanded="false" />
+            <Menu>
+              <MenuItem text="Copy" shortcut="⌘C" />
+              <MenuItem text="Paste" shortcut="⌘V" />
+              <MenuItem text="Duplicate" shortcut="⌘D" />
+              <div class="menu-divider"></div>
+              <MenuItem text="Select all" shortcut="⌘A" />
+            </Menu>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Submenu</CardTitle>
+          <CardSubtitle>Wrap an item and a nested menu in <code>Submenu</code>. It opens on click, on hover and with the arrow keys; <code>data-bs-submenu-trigger</code> limits it to one of them.</CardSubtitle>
+          <ButtonList>
+            <div>
+              <Button menu text="File" caret aria-expanded="false" />
+              <Menu>
+                <MenuItem icon="file-plus" text="New file" />
+                <Submenu icon="folder-open" text="Open recent">
+                  <MenuItem text="Annual report" />
+                  <MenuItem text="Invoice template" />
+                  <Submenu text="More">
+                    <MenuItem text="Meeting notes" />
+                    <MenuItem text="Release plan" />
+                  </Submenu>
+                </Submenu>
+                <Submenu icon="share" text="Share">
+                  <MenuItem icon="mail" text="Email" />
+                  <MenuItem icon="link" text="Copy link" />
+                </Submenu>
+                <div class="menu-divider"></div>
+                <MenuItem icon="download" text="Download" />
+              </Menu>
+            </div>
+            <div>
+              <Button menu text="Click only" caret aria-expanded="false" data-bs-submenu-trigger="click" />
+              <Menu>
+                <MenuItem text="Rename" />
+                <Submenu text="Move to">
+                  <MenuItem text="Inbox" />
+                  <MenuItem text="Archive" />
+                </Submenu>
+                <Submenu text="Label">
+                  <MenuItem text="Bug" />
+                  <MenuItem text="Feature" />
+                </Submenu>
+              </Menu>
+            </div>
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle as="h3">Placement</CardTitle>
+          <CardSubtitle>Open the menu up, to the start or to the end with <code>data-bs-placement</code> on the toggle.</CardSubtitle>
+          <ButtonList>
+            {(
+              [
+                { placement: 'top-start', label: 'Top' },
+                { placement: 'start-start', label: 'Start' },
+                { placement: 'end-start', label: 'End' },
+              ] as const
+            ).map((item) => <div>
+              <Button menu text={item.label} caret data-bs-placement={item.placement} aria-expanded="false" />
+              <Menu>
+                <MenuItem text="Action" />
+                <MenuItem text="Another action" />
+              </Menu>
+            </div>)}
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

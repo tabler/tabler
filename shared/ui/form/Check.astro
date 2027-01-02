@@ -1,49 +1,114 @@
 ---
-import { capitalize } from '@shared/lib/string-format'
+import { nextPageId } from '../../lib/page-ids'
+
+/**
+ * `.check-sm` / `.check-lg`, `.radio-sm` / `.radio-lg` and `.switch-sm` / `.switch-lg`
+ * (core/scss/bootstrap/forms/_check.scss, _radio.scss, _switch.scss).
+ * In the 1.x markup 'sm' is `.form-check-sm` for every type, 'lg' is `.form-switch-lg` and needs `switch`
+ * (core/scss/ui/forms/_form-check.scss).
+ */
+type CheckSize = 'sm' | 'lg'
 
 interface Props {
   type?: 'checkbox' | 'radio'
   checked?: boolean
-  /** Switch mode (prop name isSwitch; `switch` is reserved). */
+  /** .switch around the <input>, with role="switch" */
   switch?: boolean
-  title?: string | false
-  name?: string
-  /** core/scss/ui/forms/_form-check.scss `.form-switch-{size}` — only 'lg' exists */
-  size?: 'lg' | undefined
+  /** visible label; use the default slot for a label with markup, such as a link */
+  title?: string | undefined
+  /** .form-text under the label, inside a .form-field-content */
+  description?: string | undefined
+  /** label that depends on the state: both .form-check-label-on and .form-check-label-off are rendered. Renders the 1.x markup. */
   titleOn?: string
   titleOff?: string
-  class?: string
+  /** accessible name of a check without a visible label, as in a table cell */
+  ariaLabel?: string | undefined
+  /** id of the <input>, which the <label for> points at; one is made up when it is left out */
+  id?: string | undefined
+  name?: string | undefined
+  value?: string | number | undefined
+  disabled?: boolean
+  required?: boolean
+  /** .required asterisk after the label. Renders the 1.x markup. */
+  showRequired?: boolean
+  /** .form-check-inline: checks next to each other on one line. Renders the 1.x markup. */
+  inline?: boolean
+  /**
+   * the 1.x markup: a <label class="form-check"> around a .form-check-input and a .form-check-label,
+   * with .form-switch for a switch. For an example that shows the 1.x names.
+   */
+  legacy?: boolean
+  size?: CheckSize | undefined
+  class?: string | undefined
+  /** remaining attributes (data-*, aria-*, …) are forwarded to the <input> */
+  [key: string]: unknown
 }
 
-const { type = 'checkbox', checked = false, switch: isSwitch = false, title: titleProp = false, name, size, titleOn, titleOff, class: className } = Astro.props
-const disabled = false
+// `slot` places the check in a parent component, such as ListGroupItem; it is not an attribute to forward
+const { type = 'checkbox', checked = false, switch: isSwitch = false, title, description, titleOn, titleOff, ariaLabel, id, name, value, disabled = false, required = false, showRequired = false, inline = false, legacy = false, size, class: className, slot: _slot, ...rest } = Astro.props
 
-let title = titleProp
-if (!title) {
-  let t = ''
-  if (disabled) t += ' disabled'
-  if (checked) t += ' checked'
-  if (isSwitch) t += ' switch'
-  t += ' ' + type
-  t += ' input'
-  t = t.replace(/^\s+/, '')
-  t = capitalize(t)
-  title = t
-}
+const hasStateLabel = Boolean(titleOn && titleOff)
+const hasLabel = Boolean(title || hasStateLabel || Astro.slots.has('default'))
+// A state label, the asterisk and the inline layout exist only as `.form-check-*` classes
+const isLegacy = legacy || inline || hasStateLabel || showRequired
 
-const labelClasses = ['form-check', isSwitch && 'form-switch', isSwitch && size && `form-switch-${size}`, className]
+// The label is a sibling of the control, so the two are tied with `for` and an id. Without a label the
+// name comes from `ariaLabel` or from a <label> around the component, and the control stands alone.
+const control = isSwitch ? 'switch' : type === 'radio' ? 'radio' : 'check'
+const controlClasses = [control, size && `${control}-${size}`]
+const inputId = id ?? (hasLabel && !isLegacy ? nextPageId(Astro.request, control) : undefined)
+const inputAttrs = { type, 'role': isSwitch ? ('switch' as const) : undefined, 'id': inputId, 'name': name || undefined, value, checked, disabled, required, 'aria-label': ariaLabel, ...rest }
 
-const inputClasses = ['form-check-input']
+// 1.x: without a label the root is not a <label>. A switch and a size are set on a wrapper; a plain check needs none.
+const hasWrapper = hasLabel || isSwitch || Boolean(size)
+const Root = hasLabel ? 'label' : hasWrapper ? 'span' : Fragment
+const rootClasses = ['form-check', !hasLabel && 'form-check-single d-inline-block align-top ps-0', inline && 'form-check-inline', isSwitch && 'form-switch', size === 'sm' && 'form-check-sm', isSwitch && size === 'lg' && 'form-switch-lg', className]
+const rootAttrs = hasWrapper ? { 'class:list': rootClasses } : {}
+const labelClasses = ['form-check-label', showRequired && 'required']
+const inputClasses = ['form-check-input', !hasWrapper && 'm-0', !hasWrapper && className]
 ---
 
-<label class:list={labelClasses}>
-  <input class:list={inputClasses} type={type} name={name || undefined} checked={checked} disabled={disabled} />
-  {titleOn && titleOff ? (
-    <Fragment>
-      <span class="form-check-label form-check-label-on">{titleOn}</span>
-      <span class="form-check-label form-check-label-off">{titleOff}</span>
-    </Fragment>
-  ) : (
-    <span class="form-check-label">{title}</span>
-  )}
-</label>
+{isLegacy ? (
+  <Root {...rootAttrs}>
+    <input class:list={inputClasses} {...inputAttrs} />
+    {hasStateLabel ? (
+      <Fragment>
+        <span class="form-check-label form-check-label-on">{titleOn}</span>
+        <span class="form-check-label form-check-label-off">{titleOff}</span>
+      </Fragment>
+    ) : (
+      hasLabel && <span class:list={labelClasses}>
+        <slot>{title}</slot>
+      </span>
+    )}
+    {description && <span class="form-check-description">{description}</span>}
+  </Root>
+) : hasLabel ? (
+  <div class:list={['form-field', className]}>
+    {isSwitch ? (
+      <div class:list={controlClasses}>
+        <input {...inputAttrs} />
+      </div>
+    ) : (
+      <input class:list={controlClasses} {...inputAttrs} />
+    )}
+    {description ? (
+      <div class="form-field-content">
+        <label for={inputId}>
+          <slot>{title}</slot>
+        </label>
+        <small class="form-text">{description}</small>
+      </div>
+    ) : (
+      <label for={inputId}>
+        <slot>{title}</slot>
+      </label>
+    )}
+  </div>
+) : isSwitch ? (
+  <span class:list={[controlClasses, 'm-0', className]}>
+    <input {...inputAttrs} />
+  </span>
+) : (
+  <input class:list={[controlClasses, 'm-0', className]} {...inputAttrs} />
+)}

@@ -1,0 +1,22 @@
+---
+// One field with a character counter, for the video recorder (`pnpm run record
+// char-count-input`): the title is typed past its soft limit, the counter turns
+// red, and the extra words are deleted again. Driven by
+// steps/char-count-input.json; the still shows the empty field.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import FormGroup from '@ui/FormGroup.astro'
+---
+
+<ScreenshotLayout title="Character counter input" columns={1.3} zoom={1.4}>
+  <Card class="position-relative">
+    <CardBody class="p-4">
+      <FormGroup label="Article title" for="shot-count-input" class="mb-0" charCount={{ value: '', max: 30 }}>
+        <input type="text" id="shot-count-input" class="form-control" placeholder="Give it a short title" autocomplete="off" />
+      </FormGroup>
+    </CardBody>
+    {/* where the cursor rests, so it does not cover the typed text */}
+    <span id="cursor-rest" class="position-absolute" style="width: 1px; height: 1px; bottom: -2.5rem; right: 3rem" />
+  </Card>
+</ScreenshotLayout>

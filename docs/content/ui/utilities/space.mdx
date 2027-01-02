@@ -1,0 +1,56 @@
+---
+title: Space
+icon: spacing-vertical
+description: Utility classes that add space between the direct children of a container.
+summary: Add space between the direct children of a container with one class on the parent, and change it per breakpoint.
+related: [/ui/utilities/divide, /ui/utilities/gap, /ui/utilities/margins]
+---
+import Example from '@components/Example.astro';
+
+Use `.space-x-*` and `.space-y-*` to add space between the direct children of a container. You put one class on the parent, so no child needs a margin class.
+
+## Vertical space
+
+`.space-y-*` adds `margin-block-end` to every child except the last one. Choose a size from `0` to `6`. `.space-y` without a number uses the default spacer, 1rem.
+
+The children need to be block or flex items, because a vertical margin does nothing on inline elements.
+
+<Example background="primary">
+<div class="space-y-3">
+  <div class="p-2 theme-primary theme-subtle rounded">One</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Two</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Three</div>
+</div>
+</Example>
+
+## Horizontal space
+
+`.space-x-*` adds `margin-inline-end` to every child except the last one, so it follows the text direction. Use it on a flex container or on inline children.
+
+<Example background="primary">
+<div class="d-flex space-x-3">
+  <div class="p-2 theme-primary theme-subtle rounded">One</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Two</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Three</div>
+</div>
+</Example>
+
+## Responsive
+
+Add a breakpoint prefix to change the space on larger screens, like `.md:space-y-4` or `.lg:space-x-0`.
+
+<Example background="primary">
+<div class="d-flex flex-column md:flex-row space-y-2 md:space-y-0 md:space-x-3">
+  <div class="p-2 theme-primary theme-subtle rounded">One</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Two</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Three</div>
+</div>
+</Example>
+
+## Override one child
+
+A utility on a child wins over the space from its parent, so `.mb-0` or `.mb-5` changes the space after that child only.
+
+## Space or gap
+
+`.space-*` sets margins and does not change how the container is displayed. If the container is already a flex or grid container, or if its items wrap, use [gap](/ui/utilities/gap) instead.

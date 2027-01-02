@@ -1,7 +1,7 @@
 // String/number formatting helpers used by the demo data across components.
 import { site } from './site'
 
-/** Builds a docs.tabler.io URL from a path, e.g. "/ui/components/button#ghost-buttons". */
+/** Builds a docs.tabler.io URL from a path, e.g. "/ui/components/button#pill-buttons". */
 export function getDocsUrl(path: string): string {
   return `${site.docsUrl}${path}`
 }
@@ -31,6 +31,21 @@ export function firstLetters(s: string): string {
 /** Adds thousands separators to a number. */
 export function formatNumber(value: number): string {
   return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+}
+
+/** Shortens a number with a k/M/B suffix and up to two decimals, e.g. 1880000 -> "1.88M", 974 -> "974". */
+export function formatCompact(value: number): string {
+  const units: [number, string][] = [
+    [1e9, 'B'],
+    [1e6, 'M'],
+    [1e3, 'k'],
+  ]
+  for (const [limit, suffix] of units) {
+    if (Math.abs(value) >= limit) {
+      return `${parseFloat((value / limit).toFixed(2))}${suffix}`
+    }
+  }
+  return formatNumber(value)
 }
 
 /** Lowercases and collapses non-alphanumeric runs into single dashes, trimming edge dashes (e.g. "Create your URL" -> "create-your-url"). */

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest'
 import BaseComponent from '../../../src/bootstrap/base-component'
-import { enableDismissTrigger, eventActionOnPlugin, getRegistry, registerPlugin } from '../../../src/bootstrap/util/component-functions'
+import { enableDismissTrigger, eventActionOnPlugin, getRegistry, getTriggers, registerPlugin, registerTrigger } from '../../../src/bootstrap/util/component-functions'
 import { clearFixture, createEvent, getFixture } from '../../helpers/fixture'
 
 class DummyClass extends BaseComponent {
@@ -264,6 +264,72 @@ describe('Component Functions', () => {
       expect(DummyClass.getInstance(fixtureEl.querySelector<HTMLElement>('#fine'))).toBeInstanceOf(DummyClass)
 
       spyError.mockRestore()
+    })
+  })
+
+  describe('registerTrigger', () => {
+    const click = () => new MouseEvent('click', { bubbles: true, cancelable: true })
+
+    it('should leave the event alone when `when` says no', () => {
+      fixtureEl.innerHTML = '<a href="#" data-bs-toggle="trigger-when"></a>'
+      const action = vi.fn()
+      registerTrigger(DummyClass, { event: 'click.trigger-when', selector: '[data-bs-toggle="trigger-when"]', when: () => false, preventDefault: 'always', action })
+
+      const event = click()
+      fixtureEl.querySelector('a')!.dispatchEvent(event)
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(action).not.toHaveBeenCalled()
+    })
+
+    it('should prevent the default action of a disabled trigger it skips', () => {
+      fixtureEl.innerHTML = '<a href="#" class="disabled" data-bs-toggle="trigger-disabled"></a>'
+      const action = vi.fn()
+      registerTrigger(DummyClass, { event: 'click.trigger-disabled', selector: '[data-bs-toggle="trigger-disabled"]', action })
+
+      const event = click()
+      fixtureEl.querySelector('a')!.dispatchEvent(event)
+
+      expect(event.defaultPrevented).toBe(true)
+      expect(action).not.toHaveBeenCalled()
+    })
+
+    it('should give every element `targets` returns', () => {
+      fixtureEl.innerHTML = '<button data-bs-toggle="trigger-many" data-bs-target=".many"></button><div class="many"></div><div class="many"></div>'
+      const action = vi.fn()
+      registerTrigger(DummyClass, { event: 'click.trigger-many', selector: '[data-bs-toggle="trigger-many"]', targets: () => [...fixtureEl.querySelectorAll<HTMLElement>('.many')], action })
+
+      fixtureEl.querySelector('button')!.dispatchEvent(click())
+
+      expect(action.mock.calls[0][0].targets).toEqual([...fixtureEl.querySelectorAll('.many')])
+    })
+
+    it('should do nothing when `targets` finds none', () => {
+      fixtureEl.innerHTML = '<button data-bs-toggle="trigger-none"></button>'
+      const action = vi.fn()
+      registerTrigger(DummyClass, { event: 'click.trigger-none', selector: '[data-bs-toggle="trigger-none"]', targets: () => null, action })
+
+      fixtureEl.querySelector('button')!.dispatchEvent(click())
+
+      expect(action).not.toHaveBeenCalled()
+    })
+
+    it('should reach a trigger that is added after the declaration', () => {
+      const action = vi.fn()
+      registerTrigger(DummyClass, { event: 'click.trigger-late', selector: '[data-bs-toggle="trigger-late"]', action })
+      fixtureEl.innerHTML = '<button data-bs-toggle="trigger-late"><span></span></button>'
+
+      fixtureEl.querySelector('span')!.dispatchEvent(click())
+
+      expect(action.mock.calls[0][0].trigger).toBe(fixtureEl.querySelector('button'))
+    })
+
+    it('should take the triggers a registration declares', () => {
+      class WithTrigger extends DummyClass {}
+      const options = { event: 'click.trigger-declared', selector: '[data-bs-toggle="trigger-declared"]', action: vi.fn() }
+      registerPlugin(WithTrigger, { triggers: [options] })
+
+      expect(getTriggers().filter((trigger) => trigger.Plugin === WithTrigger)).toEqual([{ Plugin: WithTrigger, ...options }])
     })
   })
 })

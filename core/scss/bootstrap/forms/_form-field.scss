@@ -1,0 +1,128 @@
+//
+// Form field
+//
+// A grid that lays out one control with its label, help text and validation
+// feedback, as in Bootstrap 6. A `.check`, `.radio` or `.switch` as a direct
+// child turns it into two columns: the control, then everything else.
+//
+// The distance between the parts comes from the parts, as everywhere else in
+// Tabler: `.form-label` keeps its bottom margin, `.form-text` and the feedback
+// their top margin. So a `.form-field` and a plain `<div>` with the same
+// children look the same.
+
+@use '../../tokens' as *;
+
+// scss-docs-start form-field-variables
+$form-field-column-gap: $form-check-padding-start - $form-check-input-width !default;
+$form-field-switch-column-gap: 0.5rem !default;
+$form-field-card-padding: 0.75rem !default;
+$form-group-gap: $form-check-margin-bottom !default;
+// scss-docs-end form-field-variables
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start form-field-css-vars
+$form-field-tokens: () !default;
+$form-field-tokens: defaults(
+  (
+    --form-field-column-gap: $form-field-column-gap,
+  ),
+  $form-field-tokens
+);
+// scss-docs-end form-field-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer forms {
+  .form-field {
+    @include tokens($form-field-tokens);
+
+    position: relative;
+    display: grid;
+    // A track of `1fr` cannot get narrower than its content: a long word or an
+    // input with a `size` would push the field out of its parent.
+    grid-template-columns: minmax(0, 1fr);
+
+    > label,
+    > .form-label {
+      justify-self: start;
+    }
+
+    &:has(> .check, > .radio, > .switch) {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--form-field-column-gap);
+      align-items: start;
+
+      > .check,
+      > .radio,
+      > .switch {
+        grid-column: 1;
+      }
+
+      // Listed by tag: a `:has()` rule that ends in a part matching any
+      // element is expensive, see `tests/has-selectors.test.mjs`.
+      > label,
+      > div:not(.switch),
+      > small,
+      > span,
+      > p {
+        grid-column: 2;
+      }
+
+      > .form-label {
+        grid-column: 1 / -1;
+      }
+    }
+
+    // The gap of the 1.x switch: its width plus 0.5rem
+    &:has(> .switch) {
+      --form-field-column-gap: #{$form-field-switch-column-gap};
+    }
+  }
+
+  .form-field-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .form-field-card {
+    --form-field-card-padding: #{$form-field-card-padding};
+
+    padding: var(--form-field-card-padding);
+    cursor: pointer;
+    border: var(--border-width) var(--border-style) transparent;
+    @include border-radius(var(--border-radius));
+
+    &:hover {
+      background-color: var(--hover-bg);
+    }
+
+    &:has(:checked) {
+      background-color: var(--active-bg);
+      border-color: var(--border-color);
+    }
+
+    // The whole card is the click target of its label
+    label::before {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+  }
+
+  .form-group {
+    --form-group-gap: #{$form-group-gap};
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    > label,
+    > .form-label,
+    > legend {
+      justify-self: start;
+    }
+
+    > .form-field + .form-field {
+      margin-top: var(--form-group-gap);
+    }
+  }
+}

@@ -1,0 +1,233 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import InputGroup from '@ui/InputGroup.astro'
+import InputGroupText from '@ui/InputGroupText.astro'
+import Input from '@ui/form/Input.astro'
+import NativeSelect from '@ui/form/NativeSelect.astro'
+import Textarea from '@ui/form/Textarea.astro'
+
+const countries = ['Germany', 'Poland', 'United States']
+---
+
+<DefaultLayout title="Floating labels" description="Floating labels put the label inside the field. It covers the empty field and moves up when the user types or picks a value.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/floating-labels" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Wrap a field and its label in a <code>form-floating</code>. The field comes first and needs a <code>placeholder</code>.</CardSubtitle>
+          <div class="form-floating">
+            <Input type="email" id="floating-basic" placeholder="name@example.com" autocomplete="off" />
+            <label for="floating-basic">Email address</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a value</CardTitle>
+          <CardSubtitle>The label stays at the top when the field has a value.</CardSubtitle>
+          <div class="form-floating">
+            <Input type="email" id="floating-value" placeholder="name@example.com" value="jane.smith@example.com" autocomplete="off" />
+            <label for="floating-value">Email address</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Input types</CardTitle>
+          <CardSubtitle>Floating labels work with every text field, such as <code>text</code>, <code>password</code> and <code>number</code>.</CardSubtitle>
+          <div class="form-floating mb-3">
+            <Input id="floating-type-text" placeholder="Jane Smith" autocomplete="off" />
+            <label for="floating-type-text">Full name</label>
+          </div>
+          <div class="form-floating mb-3">
+            <Input type="password" id="floating-type-password" placeholder="Password" autocomplete="off" />
+            <label for="floating-type-password">Password</label>
+          </div>
+          <div class="form-floating">
+            <Input type="number" id="floating-type-number" placeholder="0" autocomplete="off" />
+            <label for="floating-type-number">Seats</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Textarea</CardTitle>
+          <CardSubtitle>A <code>textarea</code> in a <code>form-floating</code> gets the same height as an input.</CardSubtitle>
+          <div class="form-floating">
+            <Textarea id="floating-textarea" placeholder="Your comment" />
+            <label for="floating-textarea">Comment</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Textarea height</CardTitle>
+          <CardSubtitle>Set <code>--tblr-form-floating-height</code> on the <code>form-floating</code> when the text needs more room.</CardSubtitle>
+          <div class="form-floating" style="--tblr-form-floating-height: 8rem">
+            <Textarea id="floating-textarea-height" placeholder="Your message" />
+            <label for="floating-textarea-height">Message</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Select</CardTitle>
+          <CardSubtitle>A <code>form-select</code> always shows a value, so its label stays at the top.</CardSubtitle>
+          <div class="form-floating">
+            <NativeSelect id="floating-select">
+              {countries.map((country) => <option selected={country === 'Poland'}>{country}</option>)}
+            </NativeSelect>
+            <label for="floating-select">Country</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Readonly plaintext</CardTitle>
+          <CardSubtitle>Use <code>form-control-plaintext</code> on a <code>readonly</code> field to show a value without the border.</CardSubtitle>
+          <div class="form-floating">
+            <Input type="email" id="floating-plaintext" plaintext readonly placeholder="name@example.com" value="jane.smith@example.com" />
+            <label for="floating-plaintext">Email address</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to the field. The label turns gray with it.</CardSubtitle>
+          <div class="form-floating mb-3">
+            <Input id="floating-disabled" placeholder="Workspace" value="Tabler" disabled />
+            <label for="floating-disabled">Workspace</label>
+          </div>
+          <div class="form-floating">
+            <NativeSelect id="floating-disabled-select" disabled>
+              <option>Team</option>
+            </NativeSelect>
+            <label for="floating-disabled-select">Plan</label>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Input group</CardTitle>
+          <CardSubtitle>Put the <code>form-floating</code> in an <code>input-group</code> to join it with a text or a button.</CardSubtitle>
+          <InputGroup class="mb-3">
+            <InputGroupText text="@" />
+            <div class="form-floating">
+              <Input id="floating-group-username" placeholder="Username" autocomplete="off" />
+              <label for="floating-group-username">Username</label>
+            </div>
+          </InputGroup>
+          <InputGroup>
+            <div class="form-floating">
+              <Input type="search" id="floating-group-search" placeholder="Search" autocomplete="off" />
+              <label for="floating-group-search">Search</label>
+            </div>
+            <Button text="Go" color="primary" />
+          </InputGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Validation</CardTitle>
+          <CardSubtitle>Add <code>is-valid</code> or <code>is-invalid</code> to the field and put the message after the label.</CardSubtitle>
+          <div class="form-floating mb-3">
+            <Input type="email" id="floating-valid" placeholder="name@example.com" value="jane.smith@example.com" state="valid" aria-describedby="floating-valid-feedback" />
+            <label for="floating-valid">Email address</label>
+            <div class="valid-feedback" id="floating-valid-feedback">Looks good!</div>
+          </div>
+          <div class="form-floating">
+            <Input type="email" id="floating-invalid" placeholder="name@example.com" value="jane.smith@" state="invalid" aria-describedby="floating-invalid-feedback" />
+            <label for="floating-invalid">Email address</label>
+            <div class="invalid-feedback" id="floating-invalid-feedback">Enter a valid email address.</div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Form in a grid</CardTitle>
+          <CardSubtitle>Place the fields in a <code>row</code>. Each field keeps its own <code>form-floating</code>.</CardSubtitle>
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="form-floating">
+                <Input id="floating-grid-first" placeholder="Jane" autocomplete="off" />
+                <label for="floating-grid-first">First name</label>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="form-floating">
+                <Input id="floating-grid-last" placeholder="Smith" autocomplete="off" />
+                <label for="floating-grid-last">Last name</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-floating">
+                <Input type="email" id="floating-grid-email" placeholder="name@example.com" autocomplete="off" />
+                <label for="floating-grid-email">Work email</label>
+              </div>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Sign in form</CardTitle>
+          <CardSubtitle>Floating labels keep a sign in form short, because a label does not take its own line.</CardSubtitle>
+          <form>
+            <div class="form-floating mb-2">
+              <Input type="email" id="floating-signin-email" placeholder="name@example.com" autocomplete="off" />
+              <label for="floating-signin-email">Email address</label>
+            </div>
+            <div class="form-floating mb-3">
+              <Input type="password" id="floating-signin-password" placeholder="Password" autocomplete="off" />
+              <label for="floating-signin-password">Password</label>
+            </div>
+            <Button text="Sign in" color="primary" block />
+          </form>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

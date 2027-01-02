@@ -5,11 +5,13 @@ import mdx from '@astrojs/mdx'
 import { satteri } from '@astrojs/markdown-satteri'
 import { unwrapJsxParagraphs } from './lib/satteri-unwrap-jsx-paragraphs.mjs'
 import { colorSwatches } from './lib/satteri-color-swatches.mjs'
+import { wrapCode } from './lib/satteri-wrap-code.mjs'
 import { wrapTables } from './lib/satteri-wrap-tables.mjs'
 import { fileURLToPath } from 'node:url'
 import { copyAssets } from '../.build/copy-assets'
 import { redirects } from './lib/redirects.ts'
 import { pagefindIndex } from './lib/pagefind-integration.ts'
+import { SHIKI_THEMES, SHIKI_TRANSFORMERS } from '../shared/lib/shiki-theme.ts'
 
 /** @param {string} p */
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -114,10 +116,11 @@ export default defineConfig({
     processor: satteri({
       features: { smartPunctuation: false },
       mdastPlugins: [unwrapJsxParagraphs],
-      hastPlugins: [wrapTables, colorSwatches],
+      hastPlugins: [wrapTables, wrapCode, colorSwatches],
     }),
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: SHIKI_THEMES,
+      transformers: SHIKI_TRANSFORMERS,
       defaultColor: false,
     },
   },

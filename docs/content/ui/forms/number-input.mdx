@@ -161,8 +161,10 @@ Tabler creates a `NumberInput` for every element matching `[data-bs-toggle="numb
 Create one manually, or get an existing instance:
 
 ```javascript
+import { NumberInput } from '@tabler/core'
+
 const el = document.querySelector('#quantity')
-const numberInput = tabler.NumberInput.getOrCreateInstance(el, { min: 1, max: 10 })
+const numberInput = NumberInput.getOrCreateInstance(el, { min: 1, max: 10 })
 ```
 
 The input itself fires the usual `input` and `change` events whenever a button or the API changes it, so a form, a framework binding or validation sees a stepped value like a typed one. On top of that, `change.bs.numberInput` fires on the element the plugin was created on with both values:

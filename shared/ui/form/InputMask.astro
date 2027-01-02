@@ -15,9 +15,10 @@ interface Props {
   prefix?: string
   suffix?: string
   padFractionalZeros?: boolean
+  disabled?: boolean
 }
 
-const { mask, visible, placeholder, type, format, ranges, placeholderChar, scale, radix, thousandsSeparator, min, max, prefix, suffix, padFractionalZeros } = Astro.props
+const { mask, visible, placeholder, type, format, ranges, placeholderChar, scale, radix, thousandsSeparator, min, max, prefix, suffix, padFractionalZeros, disabled } = Astro.props
 const name = 'mask'
 const pattern = type ? undefined : (mask ?? '00/00/0000')
 ---
@@ -42,4 +43,5 @@ const pattern = type ? undefined : (mask ?? '00/00/0000')
   data-mask-pad-fractional-zeros={padFractionalZeros ? 'true' : undefined}
   placeholder={placeholder ?? pattern ?? format}
   autocomplete="off"
+  disabled={disabled}
 />

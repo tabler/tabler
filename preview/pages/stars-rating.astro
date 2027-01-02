@@ -8,25 +8,25 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 ---
 
-<DefaultLayout title="Star Ratings" pageMenu="base.stars-rating" pageLibs={['star-rating.js']} description="An interactive star rating built on the star-rating.js widget, backed by a hidden select for accessibility and forms.">
+<DefaultLayout title="Star ratings" description="An accessible star rating built on one real input, with half stars, a clearable value and a readonly mode.">
   <DocsLink slot="page-header-actions" path="/ui/components/star-rating" />
 
   <div class="row row-cards mb-5">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Basic</CardTitle>
-          <CardSubtitle>Click a star to set the value.</CardSubtitle>
+          <CardSubtitle>Click a star, or focus one and use the arrow keys, to set the value.</CardSubtitle>
           <Rating id="basic" value={4} />
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Icons</CardTitle>
-          <CardSubtitle>Swap the star for any icon by passing a different SVG to the <code>stars</code> option.</CardSubtitle>
-          <div class="space-y">
+          <CardSubtitle>Swap the star for any icon with the <code>icon</code> prop.</CardSubtitle>
+          <div class="vstack gap-3">
             <Rating id="icon-star" value={4} />
             <Rating id="icon-heart" icon="heart" value={4} color="red" />
             <Rating id="icon-ghost" icon="ghost" value={4} color="azure" />
@@ -35,30 +35,57 @@ import DocsLink from '@ui/DocsLink.astro'
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Sizes</CardTitle>
-          <CardSubtitle>Match the rating to surrounding text with an <code>icon-sm</code> or <code>icon-lg</code> class on the star.</CardSubtitle>
-          <div class="space-y">
+          <CardSubtitle>Match the rating to surrounding text with the <code>size</code> prop.</CardSubtitle>
+          <div class="vstack gap-3">
             <Rating id="size-sm" value={3} size="sm" />
-            <Rating id="size-md" value={3} size="md" />
+            <Rating id="size-default" value={3} />
             <Rating id="size-lg" value={3} size="lg" />
           </div>
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Colors</CardTitle>
-          <CardSubtitle>Color the star with a <code>text-*</code> class, any theme or extended color, to match the rest of the page.</CardSubtitle>
-          <div class="space-y">
+          <CardSubtitle>Color the star with a <code>fg-*</code> class, any theme or extended color, to match the rest of the page.</CardSubtitle>
+          <div class="vstack gap-3">
             <Rating id="color-default" value={3} />
             <Rating id="color-primary" color="primary" value={3} />
             <Rating id="color-red" color="red" value={3} />
             <Rating id="color-lime" color="lime" value={3} />
           </div>
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Half stars</CardTitle>
+          <CardSubtitle>Add <code>half</code> for steps of 0.5. Each star gets two hit areas, one for each half.</CardSubtitle>
+          <Rating id="half" value={3.5} half />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Clearable</CardTitle>
+          <CardSubtitle>Add <code>clearable</code> so that a click on the selected star clears the value.</CardSubtitle>
+          <Rating id="clearable" value={4} clearable />
+        </CardBody>
+      </Card>
+    </div>
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Readonly</CardTitle>
+          <CardSubtitle>Add <code>readonly</code> to only show a value. The stars fill in part, so 3.7 shows as 3.7 stars.</CardSubtitle>
+          <Rating id="readonly" value={3.7} readonly />
         </CardBody>
       </Card>
     </div>

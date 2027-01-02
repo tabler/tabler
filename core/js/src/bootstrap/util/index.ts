@@ -6,6 +6,7 @@
  */
 
 import type { JQueryPluginStatic, JQueryStaticLike } from '../types'
+import Manipulator from '../dom/manipulator'
 
 const MAX_UID = 1_000_000
 const MILLISECONDS_MULTIPLIER = 1000
@@ -204,7 +205,7 @@ const reflow = (element: HTMLElement): void => {
 const isRTL = (): boolean => document.documentElement.dir === 'rtl'
 
 const getjQuery = (): JQueryStaticLike | null => {
-  if (window.jQuery && !document.body.hasAttribute('data-bs-no-jquery') && !document.body.hasAttribute('data-tblr-no-jquery')) {
+  if (window.jQuery && !Manipulator.hasAttribute(document.body, 'no-jquery')) {
     return window.jQuery
   }
 

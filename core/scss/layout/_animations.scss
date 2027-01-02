@@ -1,4 +1,4 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
 @keyframes pulse {
   0% {
@@ -29,20 +29,20 @@
 
   10%,
   5% {
-    transform: scale3d(0.9, 0.9, 0.9) rotate3d(0, 0, 1, -5deg);
+    transform: scale3d(0.9, 0.9, 0.9) rotate3d(0, 0, 1, dir-flip(-5deg));
   }
 
   15%,
   25%,
   35%,
   45% {
-    transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, 5deg);
+    transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, dir-flip(5deg));
   }
 
   20%,
   30%,
   40% {
-    transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, -5deg);
+    transform: scale3d(1.1, 1.1, 1.1) rotate3d(0, 0, 1, dir-flip(-5deg));
   }
 
   50% {
@@ -56,7 +56,6 @@
   }
 
   to {
-    /* rtl:ignore */
     transform: rotate(360deg);
   }
 }
@@ -81,18 +80,18 @@
   }
 
   20% {
-    transform: scale3d(0.9, 0.9, 0.9) rotate(-5deg);
+    transform: scale3d(0.9, 0.9, 0.9) rotate(dir-flip(-5deg));
   }
 
   50%,
   70%,
   90% {
-    transform: scale3d(1.25, 1.25, 1.25) rotate(5deg);
+    transform: scale3d(1.25, 1.25, 1.25) rotate(dir-flip(5deg));
   }
 
   60%,
   80% {
-    transform: scale3d(1.25, 1.25, 1.25) rotate(-5deg);
+    transform: scale3d(1.25, 1.25, 1.25) rotate(dir-flip(-5deg));
   }
 
   100% {

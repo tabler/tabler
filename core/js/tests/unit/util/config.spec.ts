@@ -38,6 +38,41 @@ describe('Config', () => {
   })
 
   describe('mergeConfigObj', () => {
+    it('should read the text of an attribute when the guessed type does not fit the option', () => {
+      fixtureEl.innerHTML = '<div id="test" data-bs-year="2024" data-bs-empty="" data-tblr-word="true" data-bs-flag data-bs-count="5" data-bs-parent="null" data-bs-off="false"></div>'
+
+      vi.spyOn(DummyConfigClass, 'DefaultType', 'get').mockReturnValue({
+        year: 'string',
+        empty: 'string',
+        word: 'string',
+        flag: 'boolean',
+        count: '(number|string)',
+        parent: '(null|string)',
+        off: 'boolean',
+      })
+
+      const instance = new DummyConfigClass()
+      const result = instance._mergeConfigObj({}, fixtureEl.querySelector('#test')!)
+
+      expect(result).toEqual({ year: '2024', empty: '', word: 'true', flag: true, count: 5, parent: null, off: false })
+      expect(() => instance._typeCheckConfig(result)).not.toThrow()
+
+      vi.restoreAllMocks()
+    })
+
+    it('should leave a value that cannot be read as the option type for the type check', () => {
+      fixtureEl.innerHTML = '<div id="test" data-bs-flag="5"></div>'
+
+      vi.spyOn(DummyConfigClass, 'DefaultType', 'get').mockReturnValue({ flag: 'boolean' })
+
+      const instance = new DummyConfigClass()
+      const result = instance._mergeConfigObj({}, fixtureEl.querySelector('#test')!)
+
+      expect(() => instance._typeCheckConfig(result)).toThrow(TypeError)
+
+      vi.restoreAllMocks()
+    })
+
     it('should parse data attributes and merge with defaults, data attributes excel defaults', () => {
       fixtureEl.innerHTML = '<div id="test" data-bs-test-bool="false" data-bs-test-int="8" data-bs-test-string1="bar"></div>'
 

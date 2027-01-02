@@ -1,0 +1,211 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Check from '@ui/form/Check.astro'
+import Input from '@ui/form/Input.astro'
+
+const contactOptions = ['By email', 'By phone', 'Do not contact me']
+const notifications = [
+  { title: 'Comments', description: 'Someone replies to your comment.' },
+  { title: 'Mentions', description: 'Someone mentions you in a task.' },
+  { title: 'Newsletter', description: 'Product news, once a month.' },
+]
+const privacy = ['Show my profile to the team', 'Show my email address', 'Show when I am online']
+const languages = ['English', 'German', 'Polish']
+const plans = [
+  { title: 'Free', description: 'One project and three members.' },
+  { title: 'Team', description: 'Unlimited projects and members.' },
+]
+---
+
+<DefaultLayout title="Fieldset" description="A fieldset groups related fields under a legend, which makes a long form easier to scan and gives the group a name.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/fieldset" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>Wrap related fields in a <code>fieldset</code> with <code>form-fieldset</code> and name the group with a <code>legend</code>.</CardSubtitle>
+          <FormGroup as="fieldset" box label="Contact details" class="mb-0">
+            <FormGroup label="Full name" for="fieldset-basic-name" required>
+              <Input id="fieldset-basic-name" autocomplete="off" required />
+            </FormGroup>
+            <FormGroup label="Email" for="fieldset-basic-email" required class="mb-0">
+              <Input type="email" id="fieldset-basic-email" autocomplete="off" required />
+            </FormGroup>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Radios</CardTitle>
+          <CardSubtitle>Radios that answer one question always go in a <code>fieldset</code>. The <code>legend</code> is the question.</CardSubtitle>
+          <FormGroup as="fieldset" box label="How should we contact you?" group class="mb-0">
+            {contactOptions.map((option, index) => (
+              <Check type="radio" name="fieldset-radios" value={option} checked={index === 0} title={option} />
+            ))}
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Checkboxes</CardTitle>
+          <CardSubtitle>A set of checkboxes needs a <code>fieldset</code> too, so each option is read with the name of the group.</CardSubtitle>
+          <FormGroup as="fieldset" box label="Email notifications" group class="mb-0">
+            {notifications.map((item, index) => (
+              <Check name="fieldset-checkboxes" value={item.title} checked={index !== 2} title={item.title} description={item.description} />
+            ))}
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Switches</CardTitle>
+          <CardSubtitle>Group the switches of one setting the same way.</CardSubtitle>
+          <FormGroup as="fieldset" box label="Privacy" group class="mb-0">
+            {privacy.map((option, index) => (
+              <Check switch name="fieldset-switches" value={option} checked={index === 0} title={option} />
+            ))}
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to the <code>fieldset</code> to turn off every control inside it at once.</CardSubtitle>
+          <FormGroup as="fieldset" box label="Billing address" class="mb-0" disabled>
+            <FormGroup label="Street" for="fieldset-disabled-street">
+              <Input id="fieldset-disabled-street" value="12 Market Street" />
+            </FormGroup>
+            <FormGroup label="City" for="fieldset-disabled-city">
+              <Input id="fieldset-disabled-city" value="San Francisco" />
+            </FormGroup>
+            <Check title="Use as the shipping address" checked />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a description</CardTitle>
+          <CardSubtitle>Put a short text after the <code>legend</code> to explain the group.</CardSubtitle>
+          <FormGroup as="fieldset" box label="Password" class="mb-0">
+            <p class="fg-secondary">Use at least 12 characters with a number and a symbol.</p>
+            <FormGroup label="New password" for="fieldset-description-new">
+              <Input type="password" id="fieldset-description-new" autocomplete="new-password" />
+            </FormGroup>
+            <FormGroup label="Repeat the password" for="fieldset-description-repeat" class="mb-0">
+              <Input type="password" id="fieldset-description-repeat" autocomplete="new-password" />
+            </FormGroup>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Fields in a grid</CardTitle>
+          <CardSubtitle>Use a <code>row</code> inside the <code>fieldset</code> to place short fields next to each other.</CardSubtitle>
+          <FormGroup as="fieldset" box label="Address" class="mb-0">
+            <FormGroup label="Street" for="fieldset-grid-street">
+              <Input id="fieldset-grid-street" autocomplete="off" />
+            </FormGroup>
+            <div class="row g-2">
+              <div class="col-8">
+                <FormGroup label="City" for="fieldset-grid-city" class="mb-0">
+                  <Input id="fieldset-grid-city" autocomplete="off" />
+                </FormGroup>
+              </div>
+              <div class="col-4">
+                <FormGroup label="ZIP code" for="fieldset-grid-zip" class="mb-0">
+                  <Input id="fieldset-grid-zip" autocomplete="off" />
+                </FormGroup>
+              </div>
+            </div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Without the box</CardTitle>
+          <CardSubtitle>A plain <code>fieldset</code> groups the fields the same way, without the background and the border.</CardSubtitle>
+          <FormGroup as="fieldset" label="Preferred language" group class="mb-0">
+            {languages.map((language, index) => (
+              <Check type="radio" name="fieldset-plain" value={language} checked={index === 0} title={language} />
+            ))}
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Custom padding</CardTitle>
+          <CardSubtitle>Set <code>--tblr-form-fieldset-padding</code> to change the space inside the box.</CardSubtitle>
+          <FormGroup as="fieldset" box label="Newsletter" class="mb-0" style="--tblr-form-fieldset-padding: 1.5rem">
+            <FormGroup label="Email" for="fieldset-padding-email" class="mb-0">
+              <Input type="email" id="fieldset-padding-email" placeholder="name@example.com" autocomplete="off" />
+            </FormGroup>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="lg:col-8">
+      <Card>
+        <CardBody>
+          <CardTitle>Several groups in a form</CardTitle>
+          <CardSubtitle>Split a long form into a <code>fieldset</code> for each topic. The groups keep a gap between them.</CardSubtitle>
+          <form>
+            <div class="row">
+              <div class="md:col-6">
+                <FormGroup as="fieldset" box label="Account">
+                  <FormGroup label="Username" for="fieldset-form-username" required>
+                    <Input id="fieldset-form-username" autocomplete="off" required />
+                  </FormGroup>
+                  <FormGroup label="Email" for="fieldset-form-email" required class="mb-0">
+                    <Input type="email" id="fieldset-form-email" autocomplete="off" required />
+                  </FormGroup>
+                </FormGroup>
+              </div>
+              <div class="md:col-6">
+                <FormGroup as="fieldset" box label="Plan" group>
+                  {plans.map((plan, index) => (
+                    <Check type="radio" name="fieldset-form-plan" value={plan.title} checked={index === 1} title={plan.title} description={plan.description} />
+                  ))}
+                </FormGroup>
+              </div>
+            </div>
+            <Button text="Create account" type="submit" color="primary" />
+          </form>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>
