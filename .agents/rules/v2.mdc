@@ -43,6 +43,9 @@ Decided 2026-12-30. The terms are in `GLOSSARY.md`, the reasons in
 - A name left out or defined differently on purpose is a **deviation**. It is listed, with its
   reason, in the Baseline of the compatibility Gate. A missing name nobody decided on is a gap, and
   the list of gaps must be empty before 2.0 is released.
+- The Gate is `pnpm run check:bootstrap`, part of `pnpm run lint`. The Baseline is
+  `core/.build/bootstrap-baseline.txt` and the gaps are in `core/.build/bootstrap-gaps.txt`. After you
+  add a v6 name, run `pnpm run check:bootstrap --prune`. Never add a line to the gaps by hand.
 - A component is confirmed compatible after both proofs: the Gate over names, and its page of
   markup taken from the Bootstrap 6 documentation checked in the browser.
 - After 2.0, a new release of Bootstrap 6 is reviewed on its own: new names arrive in a minor, a
