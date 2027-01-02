@@ -1,5 +1,3 @@
-@use '../config';
-
 @use '../config' as *;
 
 // Logos for `.credit-card` (ui/_credit-card.scss). They are in `tabler-payments`,
@@ -10,6 +8,12 @@
   height: var(--credit-card-network-height);
   margin-inline-start: auto;
   background: center / contain no-repeat;
+
+  // The marks are masks and backgrounds, which forced colors would remove
+  @media (forced-colors: active) {
+    --credit-card-contrast-color: CanvasText;
+    forced-color-adjust: none;
+  }
 }
 
 // One-color wordmarks: brand color on a light card, white on a dark one, the
@@ -61,6 +65,12 @@
   --credit-card-network-start: var(--credit-card-mark-color, #ed0006);
   --credit-card-network-end: var(--credit-card-mark-color, #f9a000);
   --credit-card-network-shared: var(--credit-card-contrast-color, #ff5e00);
+
+  // Forced colors drop the custom background, so the brand colors fit again
+  @media (forced-colors: active) {
+    --credit-card-contrast-color: initial;
+    --credit-card-mark-color: initial;
+  }
 }
 
 .credit-card-network-maestro {
@@ -93,6 +103,6 @@
 
 @each $network, $file in $credit-card-network-images {
   .credit-card-network-#{$network} {
-    background-image: url('#{config.$assets-base}/img/#{$file}.svg');
+    background-image: url('#{$assets-base}/img/#{$file}.svg');
   }
 }

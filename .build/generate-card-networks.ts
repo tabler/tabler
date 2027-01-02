@@ -27,11 +27,16 @@ const marks: Record<string, Mark> = {
 
 const tile = /^(<svg[^>]*?) width="100" height="60"([^>]*?) viewBox="0 0 100 60">\s*<path fill="[^"]+" d="M0 0h100v60H0z"\/>/
 
-/** Drops the tile and crops the file to the mark. */
+/** Some payment files draw every path twice. Keeps the last copy, which is the one on top. */
+function dropRepeatedPaths(svg: string): string {
+  return svg.replace(/<path[^>]*\/>/g, (path, offset: number) => (svg.includes(path, offset + path.length) ? '' : path))
+}
+
+/** Drops the tile and the repeated paths, and crops the file to the mark. */
 export function extractMark(svg: string, { viewBox, under = '' }: Mark): string {
   if (!tile.test(svg)) throw new Error('generate-card-networks: the file does not start with a 100x60 tile')
   const [, , width, height] = viewBox
-  return svg.replace(tile, `$1 width="${width}" height="${height}"$2 viewBox="${viewBox.join(' ')}">${under}`)
+  return dropRepeatedPaths(svg).replace(tile, `$1 width="${width}" height="${height}"$2 viewBox="${viewBox.join(' ')}">${under}`)
 }
 
 export function generateCardNetworks(): void {

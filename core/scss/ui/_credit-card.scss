@@ -43,7 +43,6 @@ $credit-card-tokens: defaults(
   isolation: isolate;
   border: var(--border-width) solid var(--credit-card-line-color, var(--credit-card-border-color));
   container-type: inline-size; // the sizes inside are in cqw, so they follow the width of the card
-  forced-color-adjust: none; // a picture of a card; the marks are masks that would disappear
   @include border-radius(var(--credit-card-border-radius));
 }
 
@@ -166,6 +165,10 @@ $credit-card-tokens: defaults(
     --pattern-color: currentColor;
     --pattern-opacity-factor: 2;
   }
+
+  @media (forced-colors: active) {
+    display: none;
+  }
 }
 
 .credit-card-pattern-rings {
@@ -195,6 +198,7 @@ $credit-card-tokens: defaults(
   height: 12cqw;
   margin-top: 6cqw;
   background: $credit-card-stripe-bg;
+  forced-color-adjust: none;
 }
 
 // The strip for the signature, with the security code at its end
@@ -210,6 +214,7 @@ $credit-card-tokens: defaults(
   font-variant-numeric: tabular-nums;
   color: $credit-card-signature-color;
   background: $credit-card-signature-bg;
+  forced-color-adjust: none;
   border-radius: 1cqw;
 }
 
@@ -260,9 +265,13 @@ $credit-card-tokens: defaults(
   padding: 0;
   background: transparent;
   border: 0;
-  @include border-radius($credit-card-border-radius);
 
+  // The ring is on the side in view, so it follows the corners of the card
   &:focus-visible {
-    @include focus-ring($offset: true);
+    outline: 0;
+
+    ~ .credit-card {
+      @include focus-ring($offset: true);
+    }
   }
 }
