@@ -1,1 +1,220 @@
 @use '../tokens' as *;
+
+// scss-docs-start chip-variables
+$chip-font-size: var(--body-font-size) !default;
+$chip-font-weight: var(--font-weight-normal) !default;
+$chip-line-height: 1.25rem !default;
+$chip-border-radius: var(--border-radius-pill) !default;
+$chip-img-size: 1.25rem !default;
+$chip-img-margin-start: -0.375rem !default;
+$chip-icon-size: 1rem !default;
+$chip-dismiss-opacity: 0.65 !default;
+$chip-dismiss-hover-opacity: 1 !default;
+$chip-color: var(--body-color) !default;
+$chip-bg: var(--fill-tertiary) !default;
+$chip-hover-bg: var(--fill-secondary) !default;
+$chip-border-color: var(--border-light-color-translucent) !default;
+$chip-selected-color: var(--primary-fg) !default;
+$chip-selected-bg: var(--primary) !default;
+$chip-selected-border-color: var(--primary) !default;
+$chip-selected-hover-opacity: 0.9 !default;
+$chip-addon-margin-start: -0.25rem !default;
+$chip-check-size: 1rem !default;
+$chip-badge-padding-y: 0.125rem !default;
+$chip-badge-padding-x: 0.25rem !default;
+$chip-badge-margin-end: -0.25rem !default;
+// scss-docs-end chip-variables
+
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
+
+// scss-docs-start chip-css-vars
+$chip-tokens: () !default;
+$chip-tokens: defaults(
+  (
+    --chip-height: $chip-height,
+    --chip-padding-x: $chip-padding-x,
+    --chip-gap: $chip-gap,
+    --chip-font-size: $chip-font-size,
+    --chip-font-weight: $chip-font-weight,
+    --chip-line-height: $chip-line-height,
+    --chip-border-radius: $chip-border-radius,
+    --chip-img-size: $chip-img-size,
+    --chip-img-margin-start: $chip-img-margin-start,
+    --chip-icon-size: $chip-icon-size,
+    --chip-dismiss-size: $chip-dismiss-size,
+    --chip-dismiss-opacity: $chip-dismiss-opacity,
+    --chip-dismiss-hover-opacity: $chip-dismiss-hover-opacity,
+    --chip-color: $chip-color,
+    --chip-bg: $chip-bg,
+    --chip-hover-bg: $chip-hover-bg,
+    --chip-border-color: $chip-border-color,
+    --chip-selected-color: $chip-selected-color,
+    --chip-selected-bg: $chip-selected-bg,
+    --chip-selected-border-color: $chip-selected-border-color,
+    --chip-selected-hover-opacity: $chip-selected-hover-opacity,
+    --chip-addon-margin-start: $chip-addon-margin-start,
+    --chip-check-size: $chip-check-size,
+  ),
+  $chip-tokens
+);
+// scss-docs-end chip-css-vars
+
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  .chip {
+    @include tokens($chip-tokens);
+    display: inline-flex;
+    gap: var(--chip-gap);
+    align-items: center;
+    height: var(--chip-height);
+    padding-block: 0;
+    padding-inline: var(--chip-padding-x);
+    font-size: var(--chip-font-size);
+    font-weight: var(--chip-font-weight);
+    line-height: var(--chip-line-height);
+    color: var(--chip-color);
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: middle;
+    background-color: var(--chip-bg);
+    border: var(--border-width) solid var(--chip-border-color);
+    @include border-radius(var(--chip-border-radius));
+
+    &:focus-visible {
+      @include focus-ring();
+    }
+
+    &.active {
+      --chip-color: var(--chip-selected-color);
+      --chip-bg: var(--chip-selected-bg);
+      --chip-border-color: var(--chip-selected-border-color);
+    }
+
+    &:is(:any-link, button, [role='button'], [role='link']):not(:disabled, .disabled, [aria-disabled='true']),
+    :is(:any-link, button, [role='button'], [role='link']):not(:disabled, .disabled, [aria-disabled='true']) & {
+      cursor: pointer;
+
+      &:hover {
+        color: var(--chip-color);
+        text-decoration: none;
+        background-color: var(--chip-hover-bg);
+      }
+
+      &.active:hover {
+        background-color: var(--chip-bg);
+        opacity: var(--chip-selected-hover-opacity);
+      }
+    }
+
+    &:has(.chip-check) {
+      cursor: pointer;
+    }
+
+    &.disabled,
+    &:disabled,
+    &[aria-disabled='true'] {
+      pointer-events: none;
+      opacity: var(--control-disabled-opacity);
+    }
+  }
+
+  .chip-img {
+    width: var(--chip-img-size);
+    height: var(--chip-img-size);
+    object-fit: cover;
+    @include border-radius(50%);
+
+    &:first-child {
+      margin-inline-start: var(--chip-img-margin-start);
+    }
+  }
+
+  .chip-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: calc(var(--chip-gap) * -0.25);
+
+    > svg,
+    > img {
+      display: block;
+      width: var(--chip-icon-size);
+      height: var(--chip-icon-size);
+    }
+
+    > img {
+      object-fit: cover;
+      @include border-radius(50%);
+    }
+  }
+
+  .chip-dismiss {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--chip-dismiss-size);
+    height: var(--chip-dismiss-size);
+    padding: 0;
+    margin-inline-end: calc(var(--chip-padding-x) * -0.25);
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    @include border-radius(50%);
+    opacity: var(--chip-dismiss-opacity);
+
+    // The button stays 16px as in Bootstrap, but takes clicks on 24px (WCAG 2.5.8).
+    &::after {
+      position: absolute;
+      inset: calc((var(--chip-dismiss-size) - 1.5rem) / 2);
+      content: '';
+    }
+
+    &:hover {
+      opacity: var(--chip-dismiss-hover-opacity);
+    }
+
+    &:focus-visible {
+      opacity: 1;
+      @include focus-ring();
+    }
+
+    > svg {
+      display: block;
+      width: var(--chip-dismiss-size);
+      height: var(--chip-dismiss-size);
+    }
+  }
+
+  .chip-flag,
+  .chip-payment,
+  .chip-check {
+    flex-shrink: 0;
+    margin-inline-start: var(--chip-addon-margin-start);
+  }
+
+  .chip-check {
+    width: var(--chip-check-size);
+    height: var(--chip-check-size);
+    margin-block: 0;
+    background-size: var(--chip-check-size);
+  }
+
+  .chip-badge {
+    --chip-badge-padding-y: #{$chip-badge-padding-y};
+    --chip-badge-padding-x: #{$chip-badge-padding-x};
+    --chip-badge-margin-end: #{$chip-badge-margin-end};
+    --badge-font-size: #{$h6-font-size};
+    --badge-padding-x: var(--chip-badge-padding-x);
+    --badge-padding-y: var(--chip-badge-padding-y);
+    margin-inline-end: var(--chip-badge-margin-end);
+  }
+
+  .chip-list {
+    @include elements-list();
+  }
+}

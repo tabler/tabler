@@ -9,6 +9,8 @@ import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import Icon from '@ui/Icon.astro'
+import Chip from '@ui/Chip.astro'
+import ChipList from '@ui/ChipList.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import Signal from '@ui/Signal.astro'
@@ -108,18 +110,22 @@ const sections = [
         <CardHeader>
           <div>
             <CardTitle as="h3">Horizontal lists</CardTitle>
-            <CardSubtitle>Set <code>direction</code> to <code>horizontal</code> for rows of tags, and drag them between the two rows.</CardSubtitle>
+            <CardSubtitle>Set <code>direction</code> to <code>horizontal</code> for rows of chips, and drag them between the two rows.</CardSubtitle>
           </div>
         </CardHeader>
         <CardBody>
           <Subheader class="mb-2">Selected</Subheader>
-          <div class="tag-list mb-4" data-sortable='{"group":"topics","animation":150,"direction":"horizontal","emptyInsertThreshold":40}'>
-            {selectedTopics.map((topic) => <span class="tag cursor-move">{topic}</span>)}
-          </div>
+          <ChipList class="mb-4" data-sortable='{"group":"topics","animation":150,"direction":"horizontal","emptyInsertThreshold":40}'>
+            {selectedTopics.map((topic) => (
+              <Chip text={topic} class="cursor-move" />
+            ))}
+          </ChipList>
           <Subheader class="mb-2">Available</Subheader>
-          <div class="tag-list" data-sortable='{"group":"topics","animation":150,"direction":"horizontal","emptyInsertThreshold":40}'>
-            {availableTopics.map((topic) => <span class="tag cursor-move">{topic}</span>)}
-          </div>
+          <ChipList data-sortable='{"group":"topics","animation":150,"direction":"horizontal","emptyInsertThreshold":40}'>
+            {availableTopics.map((topic) => (
+              <Chip text={topic} class="cursor-move" />
+            ))}
+          </ChipList>
         </CardBody>
       </Card>
     </div>
