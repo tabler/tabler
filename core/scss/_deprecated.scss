@@ -6,7 +6,7 @@
 // Loaded last from `tabler.scss`, after `_extends.scss`: the aliases are built
 // with `@extend`, which only reaches modules upstream of this one.
 //
-// Removed in 2.0, together with this file and `_deprecated-props.scss`.
+// Removed in 2.0, together with this file.
 //
 // The tokens stay unlayered like every other token. Each rule sits in the
 // layer of the rule it patches (`forms`, `components`, `helpers`), so a
@@ -14,10 +14,8 @@
 // `@extend` cannot cross into a layer, so the extending rule stays outside
 // and only its own declarations are layered.
 @use 'sass:map';
-@use 'sass:meta';
 @use 'tokens' as *;
 @use 'core';
-@use 'deprecated-props' as *;
 
 // deprecated(3.0): `$enable-rfs` used to turn responsive font sizes on
 @if $enable-rfs and $enable-deprecation-messages != false {
@@ -25,25 +23,7 @@
 }
 
 @if $enable-deprecated {
-  @include deprecated-color-props();
-
   :root {
-    --white-rgb: #{deprecated-rgb-triplet($white)};
-    --black-rgb: #{deprecated-rgb-triplet($black)};
-    --body-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --body-bg-rgb: #{deprecated-rgb-triplet($body-bg)};
-    --emphasis-color-rgb: #{deprecated-rgb-triplet($body-emphasis-color)};
-    --secondary-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --secondary-bg-rgb: #{deprecated-rgb-triplet($body-secondary-bg)};
-    --tertiary-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --tertiary-bg-rgb: #{deprecated-rgb-triplet($body-tertiary-bg)};
-    @if meta.type-of($link-color) == 'color' {
-      --link-color-rgb: #{deprecated-rgb-triplet($link-color)};
-    }
-    @if meta.type-of($link-hover-color) == 'color' {
-      --link-hover-color-rgb: #{deprecated-rgb-triplet($link-hover-color)};
-    }
-
     // deprecated(2.0): `$input-btn-focus-width` and `$input-btn-focus-color`
     // were the way to restyle the focus ring from Sass
     @if $input-btn-focus-width != 0.25rem {
@@ -51,24 +31,6 @@
     }
     @if $input-btn-focus-color != color-transparent(var(--primary), $input-btn-focus-color-opacity) {
       --focus-ring-color: #{$input-btn-focus-color};
-    }
-  }
-
-  @if $enable-dark-mode {
-    @include color-mode(dark, true) {
-      --body-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --body-bg-rgb: #{deprecated-rgb-triplet($body-bg-dark)};
-      --emphasis-color-rgb: #{deprecated-rgb-triplet($body-emphasis-color-dark)};
-      --secondary-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --secondary-bg-rgb: #{deprecated-rgb-triplet($body-secondary-bg-dark)};
-      --tertiary-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --tertiary-bg-rgb: #{deprecated-rgb-triplet($body-tertiary-bg-dark)};
-      @if meta.type-of($link-color-dark) == 'color' {
-        --link-color-rgb: #{deprecated-rgb-triplet($link-color-dark)};
-      }
-      @if meta.type-of($link-hover-color-dark) == 'color' {
-        --link-hover-color-rgb: #{deprecated-rgb-triplet($link-hover-color-dark)};
-      }
     }
   }
 
@@ -154,19 +116,6 @@
   }
 
   @layer components {
-    // deprecated(2.0): `--tblr-status-color-rgb`, use `--tblr-status-color`
-    .status {
-      --status-color-rgb: #{deprecated-rgb-triplet($text-secondary)};
-    }
-
-    @each $name, $color in $theme-colors {
-      @if meta.type-of($color) == 'color' {
-        .status-#{$name} {
-          --status-color-rgb: var(--#{$name}-rgb);
-        }
-      }
-    }
-
     // deprecated(2.0): the focus ring is an outline. A project that set one of
     // the old box-shadow tokens still gets its shadow, next to the outline.
     // A button has a shadow of its own, so the fallback is that one and an

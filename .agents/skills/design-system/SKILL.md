@@ -88,9 +88,8 @@ and are never used for UI chrome.
 
 For every theme colour `X`: `--X`, `--X-fg` (auto light/dark foreground), `--X-darken`
 (hover: 80% colour + 20% transparent), `--X-lt` (10% tint on transparent, used for soft
-badges/alerts), `--X-200` (20% tint). `--X-rgb` still exists but is 1.x only: phase 2 of the
-migration plan removes it together with every `rgba(var(--X-rgb))` site, so build with
-`color-mix()` or `--X-lt` instead.
+badges/alerts), `--X-200` (20% tint). There is no `--X-rgb` in 2.0: for a transparent color use
+`color-mix(in oklab, var(--X) 20%, transparent)` or `--X-lt`.
 
 ### Rules
 
