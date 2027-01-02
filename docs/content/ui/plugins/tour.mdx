@@ -278,7 +278,7 @@ The events fire on the element the tour belongs to, and they bubble.
 | `end.bs.tour`   | Fires before the tour ends. Call `preventDefault()` to keep it open. The event has `index` and `completed`.                                                                                                                  |
 | `ended.bs.tour` | Fires once the tour is gone. The event has `index` and `completed`.                                                                                                                                                          |
 
-`completed` is `true` when the user clicked Done on the last step, and `false` when the tour was closed before that.
+`completed` is `true` when the user went past the last step, with the Done button or the forward arrow key, or when your code called `next()` there. It is `false` when the tour was closed in another way.
 
 This shows a tour on the first visit only. It remembers the tour once the user has finished it; a user who closed it early sees it again next time:
 
@@ -301,7 +301,7 @@ if (!localStorage.getItem('dashboard-tour-seen')) {
 
 - The popover has `role="dialog"`. Its name is the title of the step and its description is the text of the step.
 - When a step is shown, focus moves to the Next button. Focus stays inside the popover while the tour runs, and goes back to the element that had it when the tour ends.
-- <kbd>Escape</kbd> ends the tour. <kbd>→</kbd> goes to the next step and <kbd>←</kbd> to the step before. In a right-to-left page the two arrows are swapped. Set `keyboard` to `false` to turn the keys off; the buttons still work.
+- <kbd>Escape</kbd> ends the tour. <kbd>→</kbd> goes to the next step and <kbd>←</kbd> to the step before. On the last step, the forward arrow key ends the tour, like Done. In a right-to-left page the two arrows are swapped. Set `keyboard` to `false` to turn the keys off; the buttons still work.
 - The page under the tour cannot be clicked, and that includes the lit element. Say in the text what the element does, not "click here".
 - The close button has an accessible name, "Close". Translate it with `labelClose`.
 - The lit area moves from one element to the next in 0.3 seconds. With `prefers-reduced-motion` it jumps, and the page scrolls without an animation.
@@ -326,12 +326,14 @@ Until version 1.8 the tour demo used the [Driver.js](https://driverjs.com/) libr
 | `progressText: '{{current}} of {{total}}'`                   | `labelProgress: '{current} of {total}'`, with single braces                                                                                                      |
 | `nextBtnText`, `prevBtnText`, `doneBtnText`, `closeBtnLabel` | `labelNext`, `labelPrevious`, `labelDone`, `labelClose`                                                                                                          |
 | `stagePadding`, `popoverOffset`                              | `padding`, `offset`                                                                                                                                              |
-| `overlayColor`, `overlayOpacity`, `stageRadius`              | `--tblr-tour-backdrop-bg`, `--tblr-tour-backdrop-opacity`, `--tblr-tour-highlight-border-radius`                                                                 |
-| `animate: false`                                             | `--tblr-tour-transition-duration: 0s`                                                                                                                            |
+| `overlayColor`, `overlayOpacity`, `stageRadius`              | `--tblr-tour-backdrop-bg`, `--tblr-tour-backdrop-opacity`, `--tblr-tour-highlight-border-radius`, in a rule for `.tour-highlight`                                |
+| `animate: false`                                             | `--tblr-tour-transition-duration: 0s`, in a rule for `.tour-highlight`                                                                                           |
 | `allowKeyboardControl`                                       | `keyboard`                                                                                                                                                       |
 | `scrollIntoView`                                             | `scroll`                                                                                                                                                         |
 | `onHighlightStarted`, `onHighlighted`                        | `step.bs.tour`, `shown.bs.tour`                                                                                                                                  |
 | `onDestroyStarted`, `onDestroyed`                            | `end.bs.tour`, `ended.bs.tour`                                                                                                                                   |
+
+In dark mode the opacity of the backdrop is `--tblr-tour-backdrop-opacity-dark`.
 
 The plugin does less than Driver.js on purpose. These have no equivalent:
 

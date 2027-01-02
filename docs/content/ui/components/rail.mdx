@@ -5,7 +5,7 @@ docs-libs: [rail]
 description: Draw lines and nodes next to the rows of a list or a table, for the stops of a route, the commits of a repository or the steps of a process, from data attributes.
 summary: A rail draws a graph of lines and nodes next to the rows of a list or a table. Tabler puts the rows on lanes and draws the branches and merges from data attributes.
 added-in: '1.9.0'
-related: [/ui/components/timeline, /ui/components/step]
+related: [/ui/components/timeline, /ui/components/stepper]
 source: core/scss/ui/_rail.scss
 css-vars: rail
 classnames:
@@ -30,7 +30,7 @@ classnames:
       desc: A dashed line, set by JavaScript for data-bs-rail-line="dashed"
     - class: rail-node-content
       desc: A larger node with an icon, an avatar or a number in it, set by JavaScript on a node from the markup that isn't empty
-  state:
+  behavior:
     - class: rail-node-current
       desc: A node with a ring around it, set by JavaScript for data-bs-rail-state="current"
     - class: rail-node-upcoming
@@ -55,7 +55,7 @@ A rail is a narrow graph next to a list. Every row has one node, and lines join 
 
 You write the rows in HTML, with any content. Tabler reads which rows belong together, puts them on lanes and draws the lines.
 
-For a plain list of events with no branches, use a [timeline](/ui/components/timeline). For the steps of a form, use [steps](/ui/components/step).
+For a plain list of events with no branches, use a [timeline](/ui/components/timeline). For the steps of a form, use a [stepper](/ui/components/stepper).
 
 ## Installation
 
@@ -291,7 +291,7 @@ Add `.rail-item` to the items of a list group. The rail takes the padding and th
 
 ## Table
 
-In a table, add `.rail-item` to the rows. The rail gets a column of its own at the start of the table. Add an empty `<th class="rail-cell">` to the header row, so the header has the same number of cells.
+In a table, add `.rail-item` to the rows. The rail gets a column of its own at the start of the table. Add a `<th class="rail-cell">` with a visually hidden name to the header row, so the header has the same number of cells.
 
 <Example background="primary" centered>
 <div class="card">

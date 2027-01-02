@@ -199,7 +199,7 @@ A key that is also the class of something else in the row sorts by that element.
 
 ### Sort values
 
-By default the value of a cell is its text. When the text is not the thing to sort by, put the value in `data-bs-datatable-value` on the cell. Use it for a date, a price, a number with a unit or a progress bar.
+By default the value of a cell is its text. When the text is not the thing to sort by, put the value in `data-bs-datatable-value` on the cell. When an element inside the cell has the sort key as a class, put the attribute on that element instead. Use it for a date, a price, a number with a unit or a progress bar.
 
 <Example
   background="primary"
@@ -587,7 +587,7 @@ Before version 1.9, the Tabler demo used [List.js](https://listjs.com) to sort a
 | List.js                                                    | Datatable                                                                                                    |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `valueNames: ['sort-name', 'sort-city']`                   | Not needed. The key comes from `data-sort` on the button.                                                    |
-| `{ attr: 'data-date', name: 'sort-date' }` in `valueNames` | `data-bs-datatable-value` on the cell.                                                                       |
+| `{ attr: 'data-date', name: 'sort-date' }` in `valueNames` | `data-bs-datatable-value` on the element with the `sort-date` class.                                         |
 | `sortClass: 'table-sort'`                                  | `.table-sort` buttons work with no option. For another element, use `data-bs-datatable-sort`.                |
 | `listClass: 'table-tbody'`                                 | `.table-tbody` or the first `tbody` works with no option. For another element, use `data-bs-datatable-body`. |
 | A field with the `.search` class                           | `data-bs-datatable-search` on the field, or `data-bs-search` on the wrapper.                                 |
@@ -595,7 +595,7 @@ Before version 1.9, the Tabler demo used [List.js](https://listjs.com) to sort a
 | `pagination: { … }` and a `.pagination` list               | `data-bs-datatable-pagination` on the list. `innerWindow` becomes `data-bs-page-window`.                     |
 | `list.search('text')`                                      | `datatable.search('text')`                                                                                   |
 | `list.sort('sort-name', { order: 'desc' })`                | `datatable.sort('sort-name', 'desc')`                                                                        |
-| `list.show(11, 10)`                                        | `datatable.page(2)` and `datatable.perPage(10)`                                                              |
+| `list.show(11, 10)`                                        | `datatable.perPage(10)`, then `datatable.page(2)`. `perPage()` goes back to the first page.                  |
 | `list.reIndex()`                                           | `datatable.refresh()`                                                                                        |
 | `list.on('updated', callback)`                             | The `update.bs.datatable` event.                                                                             |
 

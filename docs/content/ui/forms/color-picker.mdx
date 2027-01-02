@@ -8,7 +8,7 @@ related: [/ui/forms/elements, /ui/forms/color-check, /ui/plugins/date-picker]
 source: core/scss/ui/forms/_colorpicker.scss
 css-vars: colorpicker
 sass-vars: colorpicker
-added-in: '1.7.0'
+added-in: '1.9.0'
 classnames:
   component:
     - class: colorpicker
@@ -89,7 +89,7 @@ Set `data-bs-format` to choose what the input stores. Use `hex` when you save th
 
 ### Alpha channel
 
-Alpha is off by default and the value is always opaque. Set `data-bs-alpha="true"` to add the opacity slider. A hex value then gets eight digits, and the other notations a `/ alpha` part.
+Alpha is off by default and the value is always opaque. Set `data-bs-alpha="true"` to add the opacity slider. A color that is not fully opaque then gets eight digits in hex, and a `/ alpha` part in the other notations.
 
 <Example>
 <div class="colorpicker">
@@ -99,7 +99,7 @@ Alpha is off by default and the value is always opaque. Set `data-bs-alpha="true
 
 ### Swatches
 
-The panel shows the Tabler palette by default, read from the `--tblr-*` custom properties, so it follows your theme. Pass your own list in `data-bs-swatches`, as a comma-separated list or a JSON array. Write each color as hex, `rgb()`, `hsl()`, `oklch()` or a named color.
+The panel shows the Tabler palette by default, read from the `--tblr-*` custom properties, so it follows your theme. Pass your own list in `data-bs-swatches`, as a comma-separated list or a JSON array. Write each color as hex, `rgb()`, `hsl()`, `oklch()` or a named color. In a comma-separated list, write `rgb()` and `hsl()` with spaces, such as `rgb(6 111 209)`.
 
 <Example>
 <div class="colorpicker">
@@ -109,7 +109,7 @@ The panel shows the Tabler palette by default, read from the `--tblr-*` custom p
 
 ### Swatches only
 
-Set `data-bs-swatches-only="true"` to hide the gradient, the sliders and the value field in the panel. Users can then pick only from your list. Use it when a design system allows a fixed set of colors.
+Set `data-bs-swatches-only="true"` to hide the gradient, the sliders and the value field in the panel, so it shows only your list. A text input still accepts any typed color. To allow only the colors on the list, use a [button trigger](#button-trigger), and check the value on the server.
 
 <Example>
 <div class="colorpicker">
@@ -139,7 +139,7 @@ Any element other than an input opens the panel on click. Put a hidden input ins
 </button>
 </Example>
 
-Add an element with `data-bs-colorpicker-display` to show the value as text. It keeps its own text while nothing is picked.
+Add an element with `data-bs-colorpicker-display` to show the value as text. It keeps its own text until the first color is picked.
 
 <Example>
 <button type="button" class="btn" data-bs-toggle="colorpicker" data-bs-value="#2fb344">
@@ -233,7 +233,7 @@ The element has to be inside the wrapper or the button to see the value. For any
 
 Use the picker like any other form field: a label, the input, and a hint below it.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="card">
   <div class="card-body">
     <div class="mb-0">
@@ -356,7 +356,7 @@ document.getElementById('my-color').addEventListener('change.bs.colorpicker', (e
 - Keep the text value visible. Users who cannot tell colors apart can still read and type the value.
 - Do not use the color as the only meaning. If a color marks a status, repeat the status in text.
 - The field or button gets `aria-haspopup="dialog"` and `aria-expanded`, kept in sync with the panel.
-- The panel is a `role="dialog"`. <kbd>Tab</kbd> from the field moves into it, the arrow keys move the handle in the gradient (<kbd>Shift</kbd> for bigger steps), the sliders are native range inputs, and <kbd>Escape</kbd> closes the panel and returns focus to the field.
+- The panel is a `role="dialog"`. <kbd>Tab</kbd> from the field or the button moves into it, the arrow keys move the handle in the gradient (<kbd>Shift</kbd> for bigger steps), the sliders are native range inputs, and <kbd>Escape</kbd> closes the panel and returns focus to the field or the button.
 - The panel closes on a click outside and when focus moves to something outside it, so keyboard users are never trapped.
 
 ### Keyboard
@@ -374,11 +374,11 @@ document.getElementById('my-color').addEventListener('change.bs.colorpicker', (e
 
 ## Migration from Coloris
 
-Until version 1.8 the color picker was the [Coloris](https://github.com/melloware/coloris-npm) library, restyled in `tabler-vendors.css`. It still ships in `dist/libs` and keeps working, but it will be removed in 2.0. To move a field to the plugin:
+Up to version 1.8 the color picker was the [Coloris](https://github.com/melloware/coloris-npm) library, restyled in `tabler-vendors.css`. It still ships in `dist/libs` and keeps working, but it will be removed in 2.0. To move a field to the plugin:
 
 - Drop the Coloris script and stylesheet, and the `Coloris()` call.
 - Wrap the input in `.colorpicker` and add `data-bs-toggle="colorpicker"`.
-- Move the options to `data-bs-*` attributes. `el` and `setInstance()` are gone, because every field has its own instance. `themeMode`, `rtl` and `margin` are handled by the theme and the text direction. `selectInput` has no equivalent. `format: 'mixed'` becomes `format="auto"`.
+- Move the options to `data-bs-*` attributes. `el` and `setInstance()` are gone, because every field has its own instance. `themeMode`, `rtl` and `margin` are handled by the theme and the text direction. `selectInput` has no equivalent. `format: 'mixed'` becomes `data-bs-format="auto"`.
 - Replace the `coloris:pick` listener with `change.bs.colorpicker` on the field, or with the native `input` event.
 
 <script is:inline set:html={`window.addEventListener('load', function () { const field = document.getElementById('colorpicker-live'); const preview = document.getElementById('colorpicker-live-preview'); if (!field || !preview) return; field.addEventListener('change.bs.colorpicker', function (event) { if (event.value) { preview.style.setProperty('--tblr-primary', event.value); } else { preview.style.removeProperty('--tblr-primary'); } }); });`} />

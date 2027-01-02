@@ -68,7 +68,7 @@ import Icon from '@ui/Icon.astro';
 
 Use the `list-group` class on the container and `list-group-item` on each row. Items share one border and stack on top of each other.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <div class="list-group-item">First item</div>
   <div class="list-group-item">Second item</div>
@@ -78,7 +78,7 @@ Use the `list-group` class on the container and `list-group-item` on each row. I
 
 The container can be any element. Use `ul` with `li` items for a real list, or `nav` with `a` items for navigation.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <ul class="list-group">
   <li class="list-group-item">First item</li>
   <li class="list-group-item">Second item</li>
@@ -97,7 +97,7 @@ An item can hold more than one line of text. Put a `list-group-item-content` ele
 
 Only the content slot is required. The title and the description are cut with an ellipsis when they don't fit.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <div class="list-group-item">
     <div class="list-group-item-media">
@@ -130,7 +130,7 @@ Only the content slot is required. The title and the description are cut with an
 
 The item itself can be a link or a `label`. Use a `label` with a checkbox, a radio or a switch inside, so a click on the whole row changes the input.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <label class="list-group-item">
     <span class="list-group-item-media"><Icon name="mail" color="secondary" /></span>
@@ -159,7 +159,7 @@ The item itself can be a link or a `label`. Use a `label` with a checkbox, a rad
 
 The slots are centered and the description stays on one line. For longer text add the `align-items-start` utility to the item and `text-wrap` to the description.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <div class="list-group-item align-items-start">
     <div class="list-group-item-media">
@@ -178,7 +178,7 @@ The slots are centered and the description stays on one line. For longer text ad
 
 Add `list-group-sm` for compact items or `list-group-lg` for items with more room. The classes change the vertical padding of the items and the gap between the slots.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group list-group-sm mb-3">
   <div class="list-group-item">Small item</div>
   <div class="list-group-item">Small item</div>
@@ -201,7 +201,7 @@ The variants below change how the list or its items look and behave. Most of the
 
 Add `list-group-flush` to remove the outer border and the rounded corners. Use it when the list sits inside another element, for example a card.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="card">
   <div class="list-group list-group-flush">
     <div class="list-group-item">First item</div>
@@ -215,7 +215,7 @@ Add `list-group-flush` to remove the outer border and the rounded corners. Use i
 
 Add `list-group-item-action` to items that the user can click. It adds a hover and focus state. Use it on `a` or `button` elements only.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <a href="#" class="list-group-item list-group-item-action">Profile</a>
   <a href="#" class="list-group-item list-group-item-action">Billing</a>
@@ -227,7 +227,7 @@ Add `list-group-item-action` to items that the user can click. It adds a hover a
 
 Mark the current item with `active`. Tabler shows it with a thicker border on the start side. Use `disabled` for an item the user can't pick.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <a href="#" class="list-group-item list-group-item-action active" aria-current="true"> Active item </a>
   <a href="#" class="list-group-item list-group-item-action">Normal item</a>
@@ -239,7 +239,7 @@ Mark the current item with `active`. Tabler shows it with a thicker border on th
 
 Add `list-group-selectable` to the container and `list-group-selectable-check` to the checkbox or radio in each item. A checked input gives its item the same look as `active`, with no JavaScript. Use a `label` as the item, so a click on the whole row changes the input.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group list-group-selectable">
   <label class="list-group-item">
     <span class="list-group-item-media"><input type="checkbox" class="form-check-input list-group-selectable-check m-0" checked /></span>
@@ -262,7 +262,7 @@ Add `list-group-selectable` to the container and `list-group-selectable-check` t
 
 Put the child items in a `list-group-nested` element right after their parent item. The nested items are indented and have no borders between them. Make the element a `collapse` and the parent item its toggle to open and close the group. Add `list-group-item-toggle` to the chevron, and it turns over while the group is open.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <button type="button" class="list-group-item list-group-item-action" data-bs-toggle="collapse" data-bs-target="#list-nested-projects" aria-expanded="true" aria-controls="list-nested-projects">
     <span class="list-group-item-media"><Icon name="folder" color="secondary" /></span>
@@ -290,7 +290,7 @@ The indent is the `--tblr-list-group-nested-indent` variable. Its default matche
 
 Use `list-group-header` to split a long list into groups. The header is a small uppercase label with its own background.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group list-group-flush">
   <div class="list-group-header">Today</div>
   <div class="list-group-item">Report generated</div>
@@ -304,7 +304,7 @@ Use `list-group-header` to split a long list into groups. The header is a small 
 
 Add `list-group-hoverable` to the container to highlight the row under the pointer. Inside an item, put extra controls in a `list-group-item-actions` element. They stay hidden and appear on hover. Add the `show` class to keep an action always visible.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group list-group-hoverable">
   <div class="list-group-item">
     <div class="list-group-item-content">
@@ -325,7 +325,7 @@ Add `list-group-hoverable` to the container to highlight the row under the point
 
 Add `list-group-transparent` to drop the background and the borders. Icons inside the items turn gray. Use it for a side menu.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group list-group-transparent">
   <a href="#" class="list-group-item list-group-item-action d-flex align-items-center"> <Icon name="user" class="me-2" /> Account </a>
   <a href="#" class="list-group-item list-group-item-action d-flex align-items-center active"> <Icon name="settings" class="me-2" /> Settings </a>
@@ -337,7 +337,7 @@ Add `list-group-transparent` to drop the background and the borders. Icons insid
 
 Use an `ol` element with `list-group-numbered` to number the items. The numbers come from CSS, so you don't write them in the markup.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <ol class="list-group list-group-numbered">
   <li class="list-group-item">Create an account</li>
   <li class="list-group-item">Confirm your email</li>
@@ -349,7 +349,7 @@ Use an `ol` element with `list-group-numbered` to number the items. The numbers 
 
 Add `list-group-horizontal` to place the items in a row. Use a breakpoint, for example `list-group-horizontal-md`, to switch from a column to a row on wider screens.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group list-group-horizontal">
   <div class="list-group-item">First</div>
   <div class="list-group-item">Second</div>
@@ -361,7 +361,7 @@ Add `list-group-horizontal` to place the items in a row. Use a breakpoint, for e
 
 Use `list-group-item-*` with a theme color to give one item a background. See the [full list of available colors](/ui/base/colors) for more details.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="list-group">
   <div class="list-group-item list-group-item-primary">Primary item</div>
   <div class="list-group-item list-group-item-success">Success item</div>
@@ -378,7 +378,7 @@ The examples below place a list group inside a [card](/ui/components/card).
 
 Add `card-list-group` to the list inside a card. The items then use the card padding, and the borders on the sides are removed. A border is added between the card body and the list.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="card">
   <div class="card-header"><h3 class="card-title">Team</h3></div>
   <div class="list-group card-list-group">
@@ -412,7 +412,7 @@ Add `card-list-group` to the list inside a card. The items then use the card pad
 
 This pattern joins several variants: a flush list inside a card, hoverable rows, and an action that shows on hover.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <div class="card">
   <div class="card-header"><h3 class="card-title">Notifications</h3></div>
   <div class="list-group list-group-flush list-group-hoverable">
@@ -444,7 +444,7 @@ This pattern joins several variants: a flush list inside a card, hoverable rows,
 
 Use `list-inline` on a `ul` and `list-inline-item` on each `li`.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <ul class="list-inline mb-0">
   <li class="list-inline-item">Documentation</li>
   <li class="list-inline-item">License</li>
@@ -454,7 +454,7 @@ Use `list-inline` on a `ul` and `list-inline-item` on each `li`.
 
 Add `list-inline-dots` to separate items with a centered dot instead of relying on spacing alone. Tabler uses this pattern in its own footer.
 
-<Example bg="surface-secondary" column>
+<Example column>
 <ul class="list-inline list-inline-dots mb-0">
   <li class="list-inline-item">Documentation</li>
   <li class="list-inline-item">License</li>

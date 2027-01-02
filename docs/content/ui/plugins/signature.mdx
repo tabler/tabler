@@ -123,14 +123,14 @@ Put an `<input type="hidden">` in the wrapper and give it a `name`. The plugin w
 <Example background="primary" column>
 <form>
   <div class="mb-3">
-    <label class="form-label required">Signature</label>
+    <div class="form-label required" id="signature-label">Signature</div>
     <div class="signature position-relative" data-bs-toggle="signature">
       <div class="position-absolute top-0 end-0 p-2">
         <button type="button" class="btn btn-icon" title="Clear signature" aria-label="Clear signature" data-bs-signature-action="clear">
           <Icon name="trash" />
         </button>
       </div>
-      <canvas class="signature-canvas"></canvas>
+      <canvas class="signature-canvas" role="img" aria-labelledby="signature-label"></canvas>
       <input type="hidden" name="signature" />
     </div>
   </div>
@@ -351,10 +351,15 @@ Until version 1.8 the signature pad was the [Signature Pad](https://github.com/s
 | `endStroke` event | `end.bs.signature`, on the wrapper |
 | `beforeUpdateStroke`, `afterUpdateStroke` events | Not supported. |
 
-To load data saved with Signature Pad's `toData()`, rename `penColor` to `color` in every stroke:
+To load data saved with Signature Pad's `toData()`, rename `penColor` to `color` in every stroke. Set `pressure` to `0`, so the line width comes from the speed of the hand, as it did in Signature Pad:
 
 ```js
-pad.fromData(saved.map(({ penColor, points }) => ({ color: penColor, points })));
+pad.fromData(
+  saved.map(({ penColor, points }) => ({
+    color: penColor,
+    points: points.map((point) => ({ ...point, pressure: 0 })),
+  })),
+);
 ```
 
 <script is:inline set:html={`window.addEventListener('load', function () { if (!window.tabler || !window.tabler.Signature) return; var sample = ${JSON.stringify(sample)}; ['signature-restore', 'signature-disabled'].forEach(function (id) { var element = document.getElementById(id); var canvas = element && element.querySelector('canvas'); if (!canvas) return; var scale = Math.min(1, canvas.clientWidth / sample.width, canvas.clientHeight / sample.height); var left = (canvas.clientWidth - sample.width * scale) / 2; var top = (canvas.clientHeight - sample.height * scale) / 2; window.tabler.Signature.getOrCreateInstance(element).fromData(sample.strokes.map(function (stroke) { return { color: stroke.color, points: stroke.points.map(function (point) { return { x: left + point.x * scale, y: top + point.y * scale, time: point.time, pressure: point.pressure }; }) }; })); }); });`} />

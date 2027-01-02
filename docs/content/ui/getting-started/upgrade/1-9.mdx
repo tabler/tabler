@@ -1,5 +1,6 @@
 ---
 title: Upgrade to 1.9
+icon: arrow-big-up
 summary: Move a project from Tabler 1.8 to 1.9. Shadows have a new scale with one color and one strength, the shadow color is solid now, corners are rounder, small text is 12px, and the color name muted and eight bundled libraries are deprecated.
 description: Upgrade guide from Tabler 1.8 to 1.9 with the new shadow scale, the solid shadow color, the deprecated names, the visual changes to check, and what to change in your CSS and Sass.
 added-in: '1.9.0'
@@ -28,6 +29,8 @@ Style shadows of modals, popovers, toasts or dropdowns yourself|Check them, see 
 Use `--tblr-border-radius` and its other sizes in your own CSS|Check it, the values are larger, see [Visual changes](#visual-changes)
 Embed pages in an `<iframe>`|Check them in dark mode, see [Visual changes](#visual-changes)
 Style the caret of `.dropdown-toggle` yourself|Check it, see [Dropdown caret](#dropdown-caret)
+Use a link or another element with `.disabled` to open a modal or a collapse|Check it, see [JavaScript](#javascript)
+Read private members of a component, such as `modal._config`, in TypeScript|Check your types, see [JavaScript](#javascript)
 Keep a size budget for JavaScript|Check it, see [Bundle size](#bundle-size)
 
 ## Update the package
@@ -121,7 +124,7 @@ Old name|Use instead
 `--tblr-muted`|`--tblr-secondary`
 `$muted`|`$secondary`
 
-If you changed `$secondary` in your Sass, the new classes take your color and the old ones stay gray. `.bg-secondary` and `.border-secondary` also follow `--tblr-secondary`. `.breadcrumb-muted` is a style of the breadcrumb, not a color name, and it isn't deprecated.
+If you set `--tblr-secondary` in your CSS, `.bg-secondary`, `.bg-secondary-lt` and `.border-secondary` take your color, and the `muted` classes stay gray. `.breadcrumb-muted` is a style of the breadcrumb, not a color name, and it isn't deprecated.
 
 ## Steps
 
@@ -176,12 +179,18 @@ File|1.8.8|1.9.0
 `tabler.min.js`, gzipped|62.9 kB|95.7 kB
 `tabler.min.css`, gzipped|93.8 kB|107.4 kB
 
+## JavaScript
+
+- **Disabled triggers.** A `data-bs-toggle` trigger with `disabled` or `.disabled` does nothing. Before, a disabled link could still open a modal or a collapse. Remove `.disabled` if the trigger should work.
+- **TypeScript types.** The published types list only public members. If your code reads a private one, such as `modal._config`, TypeScript reports an error. The member is still there at runtime.
+- **Both prefixes on one element.** When an element has the same attribute as `data-bs-*` and `data-tblr-*`, the `data-tblr-*` one wins in every component. Before, the carousel, the tooltip, the map actions and the theme toggle used `data-bs-*`.
+
 ## Visual changes
 
 Nothing here breaks a page, but it looks different:
 
 - **Every shadow.** The steps `xs` to `xl` have new values with one to four soft layers, so cards, dropdowns and hover states look a little different.
-- **Dark mode.** Shadows are 2.5 times stronger on a dark surface, also inside a single `data-bs-theme="dark"` block. This includes the inset shadow of an active button and the shadow of a map marker.
+- **Dark mode.** Shadows are still 2.5 times stronger on a dark surface. Now this includes the inset shadow of an active button and the shadow of a map marker. Modals, offcanvas, the browser mockup and the shadow utilities, except `.shadow-xs`, also have a 1px light ring in dark mode. The ring of a dropdown is light there instead of black.
 - **Hover color in `.navbar-dark`.** Links in a navbar with the `.navbar-dark` class and no `data-bs-theme="dark"` get the light hover color of the dark navbar. Before, they turned dark on hover.
 - **Link buttons.** `.btn-link` keeps its link color and has no border when you focus it with the keyboard or press it. Before, it got the colors and the border of a plain button.
 - **Filled buttons.** The gradient darkens towards the bottom instead of lightening the top, so the label keeps a contrast of 4.5:1. Set `$btn-gradient` or `--tblr-btn-gradient` to change it.
@@ -199,23 +208,20 @@ Variable|1.8|1.9
 `--tblr-border-radius`|`6px`|`8px`
 `--tblr-border-radius-lg`|`8px`|`12px`
 
-- **Card headers and footers.** The vertical padding is 1rem instead of 1.25rem, so they are 8px lower. To go back, set `$card-cap-padding-y: 1.25rem` in your Sass.
+- **Card headers and footers.** The vertical padding is 1rem instead of 1.25rem, so they are 8px shorter. To go back, set `$card-cap-padding-y: 1.25rem` in your Sass.
 - **Embedded pages.** An `<iframe>` has `color-scheme: light dark`, so the page in it follows the setting of the operating system. Before, it took the color mode of your page. If the embedded page has no background of its own, its dark text can be hard to read on a dark page. Add `.bg-white` to the `<iframe>` in that case, or `.color-scheme-light` or `.color-scheme-dark` to choose the scheme yourself.
 - **Buttons and form controls.** The corner radius is 6px, 10px, 14px and 18px for `sm`, the default size, `lg` and `xl`, instead of 4px, 6px, 8px and 8px. It still follows `--tblr-border-radius`. To set your own, use `$input-btn-border-radius` and its `-sm`, `-lg` and `-xl` variants.
 - **Width of buttons and text in fields.** Buttons and form controls of one size have the same horizontal padding: 10px, 14px, 18px and 22px for `sm`, the default size, `lg` and `xl`. Before, it was 16px, 24px and 28px from the default size up, and in `sm` 12px for a button and 8px for a field. The heights are the same. To go back, set `$input-btn-padding-x` and its `-sm`, `-lg` and `-xl` variants, and `$btn-padding-x-sm`.
 - **Dropdown items.** The items sit 4px inside the menu and have 8px corners, to follow the corner of the menu. Before, they had square corners and reached the edges of the menu. To go back, set `$dropdown-padding-x` and `$dropdown-item-border-radius` to `0` in your Sass.
 - **Dropdown spacing.** Items have a 2px gap between them, and the divider has a margin of 4px instead of 8px. An item that starts with an icon, a checkbox, an avatar or a flag has less padding on that side. To go back, set `$dropdown-item-spacing: 0px` and `$dropdown-divider-margin-y: 0.5rem` in your Sass.
 - **Dropdown caret.** It turns over while the menu is open.
-- **Icon button with a caret.** `.btn-icon.dropdown-toggle` is as wide as its icon and caret need, about 65px instead of 40px, so the caret no longer overflows the button.
-- **Motion.** A pressed button shrinks to 98%, a dropdown grows in from 97% over 0.15s, and a toast slides in by 1rem. With `prefers-reduced-motion` they don't move. To turn it off for everyone, set `--tblr-btn-active-scale: 1` on `.btn`, `--tblr-dropdown-enter-duration: 0s` on `.dropdown-menu` and `--tblr-toast-enter-offset: 0px` on `.toast`.
+- **Motion.** A pressed button shrinks to 98%, a dropdown grows in from 97% over 0.15s, and a toast slides in by 1rem. A dismissed alert fades out over 0.15s. With `prefers-reduced-motion` they don't move. To turn it off for everyone, set `--tblr-btn-active-scale: 1` on `.btn`, `--tblr-dropdown-enter-duration: 0s` on `.dropdown-menu` and `--tblr-toast-enter-offset: 0px` on `.toast`.
 - **Segmented control.** `.nav-segmented` has the background of a form control, and the active item is gray. Before, it was the other way round: a gray bar with a white item. The padding is 4px instead of 2px and the labels have a medium weight. The heights are the same.
-- **Small avatars and shapes.** The icon in `.avatar-sm` and `.shape-sm` is 20px instead of 24px.
+- **Only from 1.8.7 or older.** Version 1.8.8 already changed three things. The line height of a `<pre>` is 1.625 instead of 1.43, the icon in `.avatar-sm` and `.shape-sm` is 20px instead of 24px, and `.btn-icon.dropdown-toggle` is wide enough for its icon and caret.
 - **Help icon.** `.form-help` is 24px instead of 18px.
 - **Tags.** The corner of a `.tag` is 4px instead of 6px.
-- **Code blocks.** The line height of a `<pre>` is 1.625 instead of 1.43, so a block with many lines is taller. To go back, set `$pre-line-height: 1.4285714` in your Sass.
 - **Border colors in dark mode.** `--tblr-border-light-color`, `--tblr-border-dark-color` and `--tblr-border-active-color` are lighter in dark mode, so the border of a button under the pointer is easier to see. Their `-translucent` variants have their own values for dark mode now.
-- **Range in Windows High Contrast mode.** The track, the fill and the ticks of `.form-range` and `.range-slider` are visible. A disabled track has a dashed outline.
-- **Disabled rating.** The value of a disabled `.rating` is visible.
+- **Range in Windows High Contrast mode.** The track and the fill of `.form-range` are visible. A disabled track has a dashed outline.
 - **Components on another step of the scale:**
 
 Component|1.8|1.9
@@ -248,15 +254,23 @@ Variable|Use instead
 Variable|1.8|1.9
 ---|---|---
 `$box-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
-`$box-shadow-xs` to `$box-shadow-xl`, `$box-shadow-overlay`|One or two layers|The new scale, see [Shadows](#shadows)
+`$box-shadow-xs` to `$box-shadow-xl`|One or two layers|The new scale, see [Shadows](#shadows)
+`$box-shadow-2xl`, `$box-shadow-inset`|One layer each|The new scale, see [Shadows](#shadows)
+`$box-shadow-overlay`|Four layers and a 1px ring|`var(--box-shadow-lg), var(--shadow-border)`
+`$box-shadow-border`|A dark ring in both modes|A dark ring in light mode, a light ring in dark mode
+`$btn-active-box-shadow`, `$map-marker-shadow`|Always black|Follow `--tblr-shadow-color` and the shadow strength
+`$mockup-browser-box-shadow`|`var(--shadow-lg)`|`var(--shadow-lg), $box-shadow-ring-dark`
 `$box-shadow-card-hover`|`$box-shadow-lg`|`var(--box-shadow-md)`
-`$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl)`
+`$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl), $box-shadow-ring-dark`
 `$popover-box-shadow`|`var(--shadow-lg)`|`var(--box-shadow)`
 `$focus-ring-opacity`|`0.5`|`0.85`
 `$border-light-color-dark`|`--tblr-dark`, 6% lighter|`color-mix(in oklab, var(--gray-700), var(--gray-800))`
 `$border-dark-color-dark`|`--tblr-dark`, 4% lighter|`var(--gray-600)`
 `$border-active-color-dark`|`--tblr-dark`, 12% lighter|`var(--gray-500)`
 `$btn-gradient`|White, 12% to 0%|Black, 0% to 10%
+`$btn-transition-property`|No `scale`|Ends with `scale`
+`$form-switch-knob-transition`|`inset-inline-start …`|`translate …`
+`$overlay-gradient`|Linear, with two stops|`scrim-gradient(180deg, $black, 0.6)`
 `$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * math.div(6, 7)`
 `$small-font-size`|`0.875em`|`0.85714285em`
 `$border-radius-xs`|`2px`|`4px`
@@ -269,6 +283,7 @@ Variable|1.8|1.9
 `$kbd-border-radius`, `$img-label-border-radius`|`var(--border-radius-sm)`|`var(--border-radius-xs)`
 `$card-cap-padding-y`|`$card-spacer-y`, which is `1.25rem`|`1rem`
 `$btn-border-radius`, `$input-border-radius`, `$pagination-border-radius`|`var(--border-radius)`|`$input-btn-border-radius`, which is `calc(var(--border-radius) * 1.25)`
+The `-sm`, `-lg` and `-xl` variants of the three variables above|`var(--border-radius-sm)`, `var(--border-radius-lg)`|`$input-btn-border-radius` of the same size
 `$input-btn-padding-x-sm`|`0.5rem`|`0.625rem`
 `$input-btn-padding-x`|`1rem`|`0.875rem`
 `$input-btn-padding-x-lg`|`1.5rem`|`1.125rem`
@@ -285,6 +300,8 @@ Variable|1.8|1.9
 `$text-shimmer-fade-duration`|`320ms`|`0.3s`
 `$text-shimmer-fade-easing`|`cubic-bezier(0.22, 1, 0.36, 1)`|`cubic-bezier(0.23, 1, 0.32, 1)`
 
+The knob of a switch moves with `translate` now. If you set `$form-switch-knob-transition` to animate `inset-inline-start`, use `translate` instead, or the knob jumps.
+
 The `$nav-segmented-height` and `$nav-segmented-radius` variables, with their `-sm` and `-lg` variants, are `calc()` values now, not plain lengths. If your Sass does math with them, such as `$nav-segmented-height * 2`, write it inside `calc()`.
 
 ## What is new in 1.9
@@ -295,6 +312,8 @@ The `$nav-segmented-height` and `$nav-segmented-radius` variables, with their `-
 - [`.shadow-{color}`](/ui/utilities/shadows#color) to tint a shadow and [`.shadow-opacity-*`](/ui/utilities/shadows#opacity) to make one shadow lighter or stronger.
 - [`.icon-flip-rtl`](/ui/components/icon#directional-icons) to mirror an arrow or a chevron in RTL.
 - [`tabler-fonts.css`](/ui/getting-started/customize#font), a stylesheet that turns on Inter and JetBrains Mono from `dist/fonts`. Without it, the page keeps the system fonts.
+- [Masonry](/ui/components/masonry), [Bento](/ui/layout/bento) and [Image diff](/ui/components/image-diff), three components that need no JavaScript.
+- [`tabler.setTheme()`](/ui/getting-started/color-modes#switching-the-color-mode-from-javascript) and `data-bs-theme-value` to switch the color mode.
 - [Stepper](/ui/components/stepper), a list of steps that can switch from a column to a row at a breakpoint.
 - [Rail](/ui/components/rail), a graph of lines and nodes next to the rows of a list or a table, with its own script, `tabler-rail.js`.
 - [Component tokens](/ui/getting-started/customize#component-tokens): Sass maps such as `$card-tokens` to change, add or remove the CSS variables of a component.

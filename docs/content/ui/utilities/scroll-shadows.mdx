@@ -3,7 +3,7 @@ title: Scroll shadows
 icon: shadow
 summary: Scroll shadows fade the edge of a scroll container while there is more content to scroll in that direction, so users can see that a list or a table goes on.
 description: 'Fade the edges of scrollable lists, cards, dropdowns and wide tables with scroll-shadow classes: pure CSS, opt-in, and only where there is more to scroll.'
-added-in: '1.8.0'
+added-in: '1.9.0'
 related: [/ui/components/card, /ui/components/table, /ui/components/dropdown]
 source: core/scss/utils/_scroll.scss
 css-vars: scroll-shadow
@@ -49,7 +49,7 @@ Scroll the list to see the top and bottom edges change.
   <div class="card-header">
     <h3 class="card-title">Notifications</h3>
   </div>
-  <div class="card-body card-body-scrollable scroll-shadow" tabindex="0">
+  <div class="card-body card-body-scrollable scroll-shadow" tabindex="0" role="region" aria-label="Notifications">
     <div class="divide-y">
       <div>Notification 1</div>
       <div>Notification 2</div>
@@ -72,7 +72,7 @@ Use `scroll-shadow-x` on `table-responsive`, or on one of its breakpoint variant
 
 <Example centered>
 <div class="card" style="width: 24rem">
-  <div class="table-responsive scroll-shadow-x" tabindex="0">
+  <div class="table-responsive scroll-shadow-x" tabindex="0" role="region" aria-label="Invoices">
     <table class="table table-vcenter table-nowrap card-table">
       <thead>
         <tr>
@@ -141,7 +141,7 @@ Put the items in a `dropdown-menu-scrollable` inside the menu, and add `scroll-s
 `scroll-shadow` fades whichever axis overflows. Here the box scrolls in both directions.
 
 <Example centered>
-<div class="scroll-shadow border rounded" style="width: 20rem; height: 12rem; overflow: auto" tabindex="0">
+<div class="scroll-shadow border rounded" style="width: 20rem; height: 12rem; overflow: auto" tabindex="0" role="region" aria-label="Scrolling text">
   <div class="p-3" style="width: 36rem">
     <p>This box is wider and taller than its frame. Scroll it in any direction and the edges with more content fade out.</p>
     <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet.</p>
@@ -156,7 +156,7 @@ Put the items in a `dropdown-menu-scrollable` inside the menu, and add `scroll-s
 The top fade covers the first `--tblr-scroll-shadow-size` of the container, so it would also fade a sticky table header. Set `--tblr-scroll-shadow-offset-top` to the height of the header, and the fade starts below it.
 
 ```html
-<div class="table-responsive scroll-shadow-y" style="max-height: 20rem; --tblr-scroll-shadow-offset-top: 2.5rem">
+<div class="table-responsive scroll-shadow-y" style="max-height: 20rem; --tblr-scroll-shadow-offset-top: 2.5rem" tabindex="0" role="region" aria-label="Invoices">
   <table class="table table-sticky">
     <thead>
       ...
@@ -171,7 +171,7 @@ The top fade covers the first `--tblr-scroll-shadow-size` of the container, so i
 The start fade would also cover a [sticky first column](/ui/components/table). Set `--tblr-scroll-shadow-offset-start` to the width of the column, and the fade starts next to it.
 
 ```html
-<div class="table-responsive scroll-shadow-x" style="--tblr-scroll-shadow-offset-start: 10rem">
+<div class="table-responsive scroll-shadow-x" style="--tblr-scroll-shadow-offset-start: 10rem" tabindex="0" role="region" aria-label="Invoices">
   <table class="table table-sticky-start">
     ...
   </table>
@@ -197,5 +197,5 @@ Scroll shadows are a progressive enhancement. They use scroll-driven animations 
 ## Accessibility
 
 - The fade is decorative. It does not replace a visible scrollbar or other cues that the content goes on.
-- Give a scroll container that holds no focusable content `tabindex="0"`, so keyboard users can scroll it. The examples above do this.
+- Give a scroll container that holds no focusable content `tabindex="0"`, `role="region"` and an `aria-label`, so keyboard users can scroll it and screen readers name it.
 - While the container has keyboard focus, the fade is turned off so that the focus ring stays fully visible.
