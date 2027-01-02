@@ -1,0 +1,50 @@
+---
+// Page header of a person's detail page: breadcrumb of the parent sections,
+// avatar, name, facts as a dotted list, and the actions of the person's own
+// profile. The actions take a row of their own below `md`. Follows the "Detail
+// page" recipe of the tabler-design skill
+// (docs/lib/agent-skills/tabler-design/references/layout.md).
+import Avatar from '@ui/Avatar.astro'
+import Breadcrumb from '@ui/Breadcrumb.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import InlineList from '@ui/InlineList.astro'
+import InlineListItem from '@ui/InlineListItem.astro'
+import PageTitle from '@ui/PageTitle.astro'
+import type { Person } from '@shared/lib/people'
+
+interface Props {
+  person: Person
+  /** short facts under the name (role, location, team) */
+  facts?: string[]
+  /** parent sections, starting at the navigation section; the person is added as the current page */
+  parents?: { label: string; href: string }[]
+}
+
+const { person, facts = [], parents = [] } = Astro.props
+---
+
+<div class="page-header d-print-none">
+  <div class="container-xl">
+    {parents.length > 0 && <div class="mb-1">
+      <Breadcrumb items={[...parents.map((parent) => ({ title: parent.label, href: parent.href })), { title: person.full_name ?? '' }]} muted />
+    </div>}
+    <div class="row g-2 align-items-center">
+      <div class="col-auto">
+        <Avatar person={person} size="lg" />
+      </div>
+      <div class="col">
+        <PageTitle>{person.full_name}</PageTitle>
+        {facts.length > 0 && <InlineList dots secondary class="mt-1 mb-0">
+          {facts.map((fact) => <InlineListItem>{fact}</InlineListItem>)}
+        </InlineList>}
+      </div>
+      <div class="col-12 col-md-auto ms-auto">
+        <ButtonList>
+          <Button text="Share profile" />
+          <Button href="./settings.html" color="primary" text="Edit profile" />
+        </ButtonList>
+      </div>
+    </div>
+  </div>
+</div>
