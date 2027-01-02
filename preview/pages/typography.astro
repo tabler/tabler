@@ -5,9 +5,11 @@ import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import HrText from '@ui/HrText.astro'
+import Table from '@ui/Table.astro'
 import Prose from '@ui/Prose.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import { photoAt } from '@shared/lib/photos'
@@ -31,6 +33,40 @@ const lineHeights = [
   { value: 'lg', label: 'Large' },
 ]
 const longText = 'Tabler comes with hundreds of responsive components and thousands of icons, so a dashboard, an admin panel or a whole application can be put together from ready parts without writing the styles from scratch.'
+
+// Font size / line height in px. A range follows the width of the window.
+const typeScale = [
+  ['heading-8xl', '80 / 88'],
+  ['heading-7xl', '72 / 80'],
+  ['heading-6xl', '64 / 72'],
+  ['heading-5xl', '56 / 64'],
+  ['heading-4xl', '48 / 56'],
+  ['heading-3xl', '40 / 48'],
+  ['heading-2xl', '32 / 40'],
+  ['heading-xl', '24 / 32'],
+  ['heading-lg', '20 / 28'],
+  ['heading-md', '16 / 24'],
+  ['heading-sm', '14 / 20'],
+  ['heading-xs', '12 / 16'],
+  ['text-6xl', '60–80'],
+  ['text-5xl', '48–64'],
+  ['text-4xl', '36–48'],
+  ['text-3xl', '32–40'],
+  ['text-2xl', '28–32'],
+  ['text-xl', '24–28'],
+  ['text-lg', '18–20'],
+  ['text-md', '16 / 24'],
+  ['text-sm', '14 / 21'],
+  ['text-xs', '12 / 15'],
+  ['text-2xs', '10 / 16'],
+  ['label-lg', '16 / 24'],
+  ['label-md', '14 / 20'],
+  ['label-sm', '12 / 20'],
+  ['label-xs', '12 / 16'],
+  ['label-2xs', '10 / 16'],
+  ['subheader', '12 / 16'],
+  ['subheader-sm', '10 / 16'],
+]
 ---
 
 <DefaultLayout title="Typography" description="Typography covers headings, paragraphs, inline text elements and the classes that change how text wraps, spaces and underlines.">
@@ -408,6 +444,30 @@ const longText = 'Tabler comes with hundreds of responsive components and thousa
             </address>
           </Prose>
         </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>Type scale</CardTitle>
+        </CardHeader>
+        <Table label="Type scale" card>
+          <thead>
+            <tr>
+              <th>Class</th>
+              <th>Size</th>
+              <th>Sample</th>
+            </tr>
+          </thead>
+          <tbody>
+            {typeScale.map(([name, size]) => <tr>
+              <td class="text-nowrap"><code>.{name}</code></td>
+              <td class="fg-secondary text-nowrap">{size}</td>
+              <td class="w-100"><div class={name}>The quick brown fox jumps over the lazy dog</div></td>
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
   </div>

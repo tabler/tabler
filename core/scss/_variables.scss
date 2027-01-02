@@ -14,8 +14,9 @@ $negative-spacers: null !default;
 $line-height-base: divide(1.25rem, $font-size-base) !default;
 $line-height-sm: divide(1rem, $font-size-base) !default;
 $line-height-lg: divide(1.5rem, $font-size-base) !default;
-$line-height-xl: divide(1.75rem, $font-size-base) !default;
 
+// The line heights of the heading tags and of the body. `--line-height-sm`, `-lg`
+// and `-xl` come from `$text-sizes`; the `.lh-*` utilities read the variables above.
 $line-heights: (
   h1: $h1-line-height,
   h2: $h2-line-height,
@@ -25,9 +26,6 @@ $line-heights: (
   h6: $h6-line-height,
 
   base: $line-height-base,
-  sm: $line-height-sm,
-  lg: $line-height-lg,
-  xl: $line-height-xl,
 ) !default;
 
 // Gradient
@@ -73,7 +71,7 @@ $avatar-sizes: (
   ),
   'xs': (
     size: 1.25rem,
-    font-size: $h6-font-size,
+    font-size: $font-size-2xs,
     icon-size: 0.75rem,
     status-size: 0.375rem,
     brand-size: 0.75rem,

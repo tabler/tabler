@@ -689,7 +689,7 @@ Decided:
 25. The names once listed as "not adopted" are added next to the 1.x ones (decided 2026-12-30):
     `.bg-1`…`.bg-4`, `.bg-subtle-*`, `.bg-muted-*`, `.fs-xs`…`.fs-6xl`, `.text-xs`…`.text-6xl`,
     `.max-w-*`, `.max-h-*`, `.underline-*`, `.link-10`…`.link-100`. None of them clashes with a 1.x
-    name. `.fs-1`…`.fs-6` and `.mw-*` are unchanged. The text colours are the exception (changed
+    name. `.fs-1`…`.fs-5` and `.mw-*` are unchanged; `.fs-6` follows `h6` to 12px. The text colours are the exception (changed
     2026-12-31, #4189): `.fg-*` replaces every `.text-*` class that sets a colour, with no alias, so
     `.text-*` is only for typography, as upstream. The other `.text-*` classes stay.
 26. The largest breakpoint is authored as `2xl`, as upstream (decided 2026-12-30). `xxl:` goes on

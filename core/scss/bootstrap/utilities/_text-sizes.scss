@@ -1,0 +1,12 @@
+@use '../../tokens' as *;
+
+// The text sizes of Bootstrap 6: size and line height only. Loaded before the
+// utilities API, so `.lh-*` on the same element wins, as it does upstream.
+@layer utilities {
+  @each $name, $style in $text-sizes {
+    .text-#{$name} {
+      font-size: var(--font-size-#{$name});
+      line-height: var(--line-height-#{$name});
+    }
+  }
+}

@@ -733,6 +733,8 @@ The maps `$utilities-text`, `$utilities-text-colors` and `$utilities-text-emphas
 
 The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color` and the rest of the `$sidebar-*` family. Their defaults come from the matching `$navbar-*` variables, so a project that only sets the navbar ones keeps its sidebar colors.
 
+`$line-height-xl` is removed, because only `--tblr-line-height-xl` used it. Delete it from your Sass config.
+
 ## Visual changes
 
 The renamed classes change no styles. A page looks the same with the old names and with the new ones. There are two exceptions, which keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).
@@ -740,3 +742,15 @@ The renamed classes change no styles. A page looks the same with the old names a
 [Tags](#tag-is-now-chip) look like chips: a taller pill with a light fill and no shadow.
 
 [Charts](#apexcharts-is-now-tabler-charts) have a new look. Bars have rounded corners, areas have a gradient, gridlines are solid, and the built-in legend is above the chart.
+
+Some text sizes change with the new [type scale](/ui/base/typography):
+
+Changed|To keep the 1.x look
+---|---
+`h6`, `.h6` and `.fs-6` are 12px, not 10px|Use `.text-2xs` for 10px text
+`.display-1` to `.display-6` have a fixed line height, not `1.2` times the font size|Set `--tblr-line-height-display-1` to `1.2`, and the same for the other levels
+`--tblr-line-height-sm` is `1.5`, not `1.1429`|Write the old number in your CSS
+`--tblr-line-height-lg` is `1.5`, not `1.7143`|Write the old number in your CSS
+`--tblr-line-height-xl` is `1.4286`, not `2`|Write the old number in your CSS
+
+`.lh-sm` and `.lh-lg` did not change.

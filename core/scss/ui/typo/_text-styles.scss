@@ -1,0 +1,31 @@
+@use '../../tokens' as *;
+
+// Headings and labels are in the `helpers` layer, so they also win on an element
+// that has a component class, and a color utility still wins over them.
+@layer helpers {
+  @each $name, $style in $label-sizes {
+    .label-#{$name} {
+      font-size: var(--font-size-label-#{$name});
+      font-weight: $label-font-weight;
+      line-height: var(--line-height-label-#{$name});
+    }
+  }
+
+  @each $name, $style in $heading-sizes {
+    .heading-#{$name} {
+      font-size: var(--font-size-heading-#{$name});
+      font-weight: $headings-font-weight;
+      line-height: var(--line-height-heading-#{$name});
+      color: var(--heading-color);
+    }
+  }
+
+  .subheader-sm {
+    font-size: $subheader-sm-font-size;
+    font-weight: $subheader-sm-font-weight;
+    line-height: $subheader-sm-line-height;
+    color: var(--secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}

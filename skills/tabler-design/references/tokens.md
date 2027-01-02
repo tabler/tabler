@@ -165,5 +165,5 @@ Size and line height. Body text is the `h4` size at regular weight.
 | `h4` / `.h4` line height | 20px (1.25rem) |  |
 | `h5` / `.h5` size | 12px (0.75rem) |  |
 | `h5` / `.h5` line height | 16px (1rem) |  |
-| `h6` / `.h6` size | 10px (0.625rem) |  |
+| `h6` / `.h6` size | 12px (0.75rem) |  |
 | `h6` / `.h6` line height | 16px (1rem) |  |

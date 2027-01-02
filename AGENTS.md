@@ -63,7 +63,7 @@ The names of these skills start with `tabler-`, and the directory name equals th
 
 - Use Bootstrap 5 classes plus Tabler's custom classes.
 - Follow Tabler's CSS custom properties pattern: `--component-property`.
-- Cards: `card` for containers, `card-body` for content, `card-header` / `card-title` for headers.
+- Cards: `card` for containers, `card-body` for content, `card-header` / `card-title` for headers. A card title keeps the `card-title` size (`heading-md`); do not resize it with `heading-sm` or `heading-lg`.
 - Buttons: `btn` for all buttons; `btn-primary` for primary actions; plain `btn` for secondary actions; `btn btn-text theme-danger` for a destructive action that should not stand out. Never use the secondary colour on a button, anywhere: no `btn-secondary` or `btn-outline-secondary` (in `Button.astro` that means no `color="secondary"`). `btn-sm` for small buttons; `w-100` for full width.
 - `btn-action` is always combined with `btn` (typically `btn btn-action btn-sm` for icon actions in headers and toolbars) — never use `btn-action` on its own.
 - Forms: `form-control` for inputs, `form-label` for labels, `form-check` for checkboxes/radios, `form-select` for dropdowns.

@@ -105,7 +105,7 @@ typography:
     lineHeight: 1rem
   h6:
     fontFamily: system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif
-    fontSize: 0.625rem
+    fontSize: 0.75rem
     fontWeight: 600
     lineHeight: 1rem
 rounded:
@@ -224,7 +224,7 @@ Palette names are for categories, where the color only tells one group from anot
 
 ## Typography
 
-Body text is 14px on a 20px line. Headings `h1` to `h6` run from 24px to 10px, semibold, with line heights on the 4px grid. The tag gives the outline level.
+Body text is 14px on a 20px line. Headings `h1` to `h6` run from 24px to 12px, semibold, with line heights on the 4px grid. The tag gives the outline level.
 
 ## Layout
 
