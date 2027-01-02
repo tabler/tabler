@@ -1,0 +1,16 @@
+---
+// Credit card flip for the video recorder (`pnpm run record credit-card-flip`): one card that
+// steps/credit-card-flip.json clicks twice, to show the back and the front again. As a still
+// it shows the front.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import CreditCard from '@ui/CreditCard.astro'
+import CreditCardBack from '@ui/CreditCardBack.astro'
+import CreditCardFlip from '@ui/CreditCardFlip.astro'
+---
+
+<ScreenshotLayout title="Credit card flip" columns={1} zoom={1.4} cssPlugins={['payments']}>
+  <CreditCardFlip>
+    <CreditCard background="#5b2a86" network="visa" label="Card number" lastDigits="4242" expiry="12/29" pattern="glow" showChip showContactless />
+    <CreditCardBack background="#5b2a86" text="Lost your card? Block it in the app." />
+  </CreditCardFlip>
+</ScreenshotLayout>
