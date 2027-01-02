@@ -127,3 +127,32 @@ $range-slider-tokens: defaults(
     background: var(--range-slider-tick-color);
   }
 }
+
+// Forced colors remove backgrounds and gradients, but keep borders and outlines.
+@media (forced-colors: active) {
+  // The fill of the track is a gradient, so draw it again with two borders.
+  .range-slider::before {
+    grid-area: 1 / 1;
+    align-self: center;
+    width: calc((var(--range-slider-to, 0) - var(--range-slider-from, 0)) * (100% - var(--range-slider-thumb-width) / 2));
+    margin-inline-start: calc(var(--range-slider-from, 0) * (100% - var(--range-slider-thumb-width) / 2));
+    content: '';
+    border-block: calc(#{$form-range-track-height} / 2) solid;
+  }
+
+  // The first input draws the track. A second outline would cross its thumb.
+  .range-slider > .form-range ~ .form-range {
+    &::-webkit-slider-runnable-track {
+      outline: 0;
+    }
+
+    &::-moz-range-track {
+      outline: 0;
+    }
+  }
+
+  .range-slider-tick::before {
+    width: 0;
+    border-inline-start: var(--range-slider-tick-width) solid;
+  }
+}

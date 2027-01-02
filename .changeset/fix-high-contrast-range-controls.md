@@ -3,4 +3,4 @@
 "@tabler/docs": patch
 ---
 
-Fixed `.form-range` tracks and `range-slider` fills in Windows High Contrast mode.
+Fixed the invisible track, fill and ticks of `.form-range` and `.range-slider` in Windows High Contrast mode.
