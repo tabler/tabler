@@ -10,6 +10,7 @@ import EventHandler from './bootstrap/dom/event-handler'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { prefersReducedMotion } from './util/prefers-reduced-motion'
+import Manipulator from './bootstrap/dom/manipulator'
 
 export type VectorMapRegion = {
   name: string
@@ -153,7 +154,7 @@ const ICON_ZOOM_OUT = 'M5 12h14'
 const LINE_CURVE = 0.2
 const RADIANS = Math.PI / 180
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${NAME}"], [data-tblr-toggle="${NAME}"]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 
 // Declared on `.vector-map-region` in scss/ui/_vector-map.scss, where it gets
 // the `--tblr-` prefix at build time.
@@ -310,6 +311,7 @@ class VectorMap extends BaseComponent {
   _userConfig: ComponentConfigInput = {}
   _map: VectorMapData | null = null
   _tooltip: HTMLElement | null = null
+  _actionButtons: HTMLButtonElement[] = []
   _view: View = { x: 0, y: 0, scale: 1 }
   _frame = 0
   // Pointers that are down on the map, with where each was last seen
@@ -602,6 +604,7 @@ class VectorMap extends BaseComponent {
   _renderControls(): void {
     const { zoom, zoomInLabel, zoomOutLabel } = this._config
     this._getControls()?.remove()
+    this._actionButtons = []
     this._element.classList.toggle(CLASS_NAME_ZOOMABLE, zoom)
 
     if (!zoom) {
@@ -630,6 +633,7 @@ class VectorMap extends BaseComponent {
       svg.append(path)
       button.append(svg)
       controls.append(button)
+      this._actionButtons.push(button)
     }
 
     this._element.append(controls)
@@ -654,7 +658,7 @@ class VectorMap extends BaseComponent {
     this._view = { x, y, scale }
     svg.setAttribute('viewBox', `${round(x)} ${round(y)} ${round(viewWidth)} ${round(viewHeight)}`)
 
-    for (const button of this._element.querySelectorAll<HTMLButtonElement>(SELECTOR_ACTION)) {
+    for (const button of this._actionButtons) {
       button.disabled = button.getAttribute(ATTRIBUTE_ACTION) === ACTION_ZOOM_IN ? scale >= max : scale <= 1
     }
   }
@@ -1036,3 +1040,4 @@ if (document.readyState === 'complete') {
 // js-docs-end vector-map-init
 
 export default VectorMap
+export type { ComponentConfig as VectorMapConfig, ComponentConfigInput as VectorMapConfigInput }

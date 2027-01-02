@@ -1,5 +1,6 @@
 ---
 title: Divider
+icon: separator-horizontal
 summary: A divider is a horizontal line between blocks of content, with an optional text label on the left, in the center or on the right.
 description: Separate content with horizontal dividers. Add optional text labels aligned left, center, or right.
 related: [/ui/utilities/borders, /ui/utilities/margins]
@@ -10,7 +11,7 @@ classnames:
       desc: Applied to the hr element
   part:
     - class: hr-text
-      desc: Divider with a label; the text sits in a child element
+      desc: Divider with a label. The text sits in a child element
   modifier:
     - class: hr-text-spaceless
       desc: Removes the vertical margin
@@ -20,7 +21,7 @@ classnames:
     - class: hr-text-end
       desc: Moves the label to the trailing edge
   color:
-    - class: text-{color}
+    - class: fg-{color}
       desc: Any base color for a labelled divider
 ---
 import Example from '@components/Example.astro';
@@ -51,21 +52,21 @@ Add `.hr-text-start` or `.hr-text-end` to move the label to the start or the end
 
 ## Divider color
 
-A `text-*` class from the [color palette](/ui/base/colors) colors the divider.
+A `fg-*` class from the [color palette](/ui/base/colors) colors the divider.
 
 <Example>
 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Alias, dolore dolores doloribus est ex.</p>
-<div class="hr-text text-green">Green divider</div>
+<div class="hr-text fg-green">Green divider</div>
 <p>Dicta error hic illo iure necessitatibus nihil officiis omnis perferendis, praesentium repellendus rerum, saepe sed, sit!</p>
-<div class="hr-text text-red">Red divider</div>
+<div class="hr-text fg-red">Red divider</div>
 <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Alias, dolore dolores doloribus est ex.</p>
-<div class="hr-text text-primary">Primary divider</div>
+<div class="hr-text fg-primary">Primary divider</div>
 <p>Dicta error hic illo iure necessitatibus nihil officiis omnis perferendis, praesentium repellendus rerum, saepe sed, sit!</p>
 </Example>
 
 ## Accessibility
 
-- A divider that separates sections is decoration, so `hr` with no extra markup is enough - browsers already expose it as a separator.
-- When the divider carries a label, keep the label as text. Do not fake it with a `::before`, since generated content is not reliably read.
+- A divider that separates sections is decoration, so `hr` with no extra markup is enough. Browsers already expose it as a separator.
+- When the divider carries a label, keep the label as text. Don't fake it with a `::before`, since generated content isn't reliably read.
 - A vertical divider between inline items is decoration too. Use `aria-hidden="true"` if you build it from a `span` rather than an `hr`.
-- Do not use a divider to group form fields. Use a `fieldset` with a `legend`, which is what actually creates the group.
+- Don't use a divider to group form fields. Use a `fieldset` with a `legend`, which is what actually creates the group.

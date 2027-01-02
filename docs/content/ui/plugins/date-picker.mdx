@@ -1,10 +1,11 @@
 ---
 title: Date picker
+icon: calendar
 order: 10
 summary: A date picker lets users pick a date from a calendar instead of typing it, for booking forms, deadlines and other date fields.
 docs-libs: [vanilla-calendar-pro]
 description: Let users pick a date, a range or several dates with the Datepicker plugin, as a text input, a button or an inline calendar.
-related: [/ui/forms/elements, /ui/plugins/color-picker, /ui/plugins/fullcalendar]
+related: [/ui/forms/elements, /ui/forms/color-picker, /ui/plugins/fullcalendar]
 sass-vars: datepicker
 ---
 
@@ -12,12 +13,12 @@ import Example from '@components/Example.astro';
 import CodeDocs from '@components/CodeDocs.astro';
 import TabsPackage from '@components/TabsPackage.astro';
 import Icon from '@ui/Icon.astro';
-import { Code } from 'astro:components';
+import Code from '@components/Code.astro';
 import { site } from '@shared/lib/site.ts';
 
 ## Overview
 
-The date picker is Tabler's `Datepicker` plugin wrapped around [Vanilla Calendar Pro](https://vanilla-calendar.pro/). It is the same plugin, with the same options, methods and events, as the Datepicker in Bootstrap 6, so markup written for one works with the other. Tabler styles the calendar the plugin renders, so it follows your theme, your border radius and your dark mode.
+The date picker is Tabler's `Datepicker` plugin wrapped around [Vanilla Calendar Pro](https://vanilla-calendar.pro/). It's the same plugin, with the same options, methods and events, as the Datepicker in Bootstrap 6, so markup written for one works with the other. Tabler styles the calendar the plugin renders, so it follows your theme, your border radius and your dark mode.
 
 Add `data-bs-toggle="datepicker"` to a text input. The calendar opens when the field gets focus, and the picked date is written back into the field, so it works in a form like any other text field.
 
@@ -50,7 +51,7 @@ Or include it from a CDN, before `tabler.js`:
 
 <Code lang="html" code={`<script src="${site.cdnUrl}/dist/libs/vanilla-calendar-pro/index.js"></script>`} />
 
-You do not need the library's own stylesheet. Tabler styles the calendar in `tabler.css`.
+You don't need the library's own stylesheet. Tabler styles the calendar in `tabler.css`.
 
 Vanilla Calendar Pro 3.4 splits several months, the time picker, week numbers, popups and animation into extensions. Tabler registers every extension the loaded library exports, so options such as `data-bs-display-months-count="2"` work without importing them yourself.
 
@@ -60,7 +61,7 @@ Each example in this section uses `data-bs-toggle="datepicker"` with different o
 
 ### Basic input
 
-Use `type="text"`, not `type="date"`, so the browser's own picker does not open too. Add `autocomplete="off"` so the browser does not cover the calendar with old values.
+Use `type="text"`, not `type="date"`, so the browser's own picker doesn't open too. Add `autocomplete="off"` so the browser doesn't cover the calendar with old values.
 
 <Example>
 <label class="form-label" for="datepicker-basic">Date</label>
@@ -90,7 +91,7 @@ A `value` in `YYYY-MM-DD` format is shown on load and the calendar opens on that
 
 ### Min and max dates
 
-Limit the pickable dates with `data-bs-date-min` and `data-bs-date-max`. Dates outside the range are shown but cannot be picked.
+Limit the pickable dates with `data-bs-date-min` and `data-bs-date-max`. Dates outside the range are shown but can't be picked. When one is typed into the field, the field goes back to the previous date.
 
 <Example>
 <label class="form-label" for="datepicker-min-max">Event date (2026 only)</label>
@@ -144,7 +145,7 @@ Add `data-bs-week-numbers="true"` to show the week number in front of each row. 
 
 ### Placement
 
-The popup lines up with the left edge of the field. Set `data-bs-placement` to `center`, `right` or `auto` to change that.
+The popup lines up with the left edge of the field. Set `data-bs-placement` to `center`, `right` or `auto` to change that. To choose the side as well, pass a pair as JSON: `data-bs-placement='["top", "right"]'` opens the popup above the field.
 
 <Example>
 <label class="form-label" for="datepicker-right">Right aligned</label>
@@ -153,15 +154,17 @@ The popup lines up with the left edge of the field. Set `data-bs-placement` to `
 
 ### Date format
 
-The field shows the date in the format of `data-bs-locale`. Set `data-bs-date-format` to a pattern to write it the same way in every language. The pattern uses `YYYY` for the year, `MM` and `M` for the month, and `DD` and `D` for the day. The short tokens drop the leading zero. Everything else is copied as it is. Use `iso` as a shortcut for `YYYY-MM-DD`.
+The field shows the date in the format of `data-bs-locale`. Set `data-bs-date-format` to a pattern to write it the same way in every language.
+
+The pattern uses `YYYY` for the year, `MM` and `M` for the month, and `DD` and `D` for the day. The short tokens drop the leading zero. Everything else is copied as it is. Use `iso` as a shortcut for `YYYY-MM-DD`.
 
 <Example>
 <div class="row g-3">
-  <div class="col-sm-6">
+  <div class="sm:col-6">
     <label class="form-label" for="datepicker-format-iso">ISO date, Polish calendar</label>
     <input type="text" class="form-control" id="datepicker-format-iso" data-bs-toggle="datepicker" autocomplete="off" data-bs-locale="pl-PL" data-bs-date-format="iso" value="2026-09-30" />
   </div>
-  <div class="col-sm-6">
+  <div class="sm:col-6">
     <label class="form-label" for="datepicker-format-pattern">Custom pattern</label>
     <input type="text" class="form-control" id="datepicker-format-pattern" data-bs-toggle="datepicker" autocomplete="off" data-bs-date-format="DD/MM/YYYY" placeholder="DD/MM/YYYY" />
   </div>
@@ -188,6 +191,26 @@ Any element can open the calendar, not only an input. A button shows the picked 
 </Example>
 
 To show the date somewhere else, pass the `displayElement` option when you create the picker in JavaScript.
+
+### Input with a button
+
+Point `data-bs-toggle-element` at a button to open and close the calendar of an input with it. Add `data-bs-show-on-focus="false"` when only the button should open the calendar, so that people can type in the field without a popup.
+
+<Example background="primary">
+<label class="form-label" for="datepicker-toggle">Date</label>
+<div class="input-group">
+  <input type="text" class="form-control" id="datepicker-toggle" data-bs-toggle="datepicker" autocomplete="off" data-bs-date-format="iso" data-bs-toggle-element="#datepicker-toggle-button" data-bs-show-on-focus="false" placeholder="YYYY-MM-DD" />
+  <button type="button" class="btn btn-icon" id="datepicker-toggle-button" aria-label="Open the calendar">
+    <Icon name="calendar" />
+  </button>
+</div>
+</Example>
+
+### Typed dates
+
+A typed text that is not a date in the format of the field makes the field invalid. The browser then stops the form, and the text of `data-bs-invalid-date-message` shows below the field. Set it to an empty string to turn the check off. There is no check when `dateFormat` is a function or an `Intl.DateTimeFormat` object, because Tabler cannot read such a text back.
+
+A date that cannot be picked, such as one before `data-bs-date-min`, is replaced with the last picked date. A field with `data-bs-bound-input` does the same with any text it cannot read, so the form never sends another date than the field shows.
 
 ### Inline calendar
 
@@ -235,16 +258,18 @@ The date picker integration is part of `tabler.js`. You can start it with data a
 
 ### Via data attributes
 
-Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus, other elements open on click, and inline calendars and fields with a value, `data-bs-selected-dates` or `data-bs-bound-input` render on page load. Every option in [Options](#options) can be set as a `data-bs-*` attribute, for example `data-bs-selection-mode="multiple"`.
+Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus, other elements open on click, and inline calendars and fields with a value, `data-bs-selected-dates`, `data-bs-bound-input` or `data-bs-toggle-element` render on page load. Every option in [Options](#options) can be set as a `data-bs-*` attribute, for example `data-bs-selection-mode="multiple"`.
 
 <CodeDocs name="datepicker-init" file="core/js/src/datepicker.ts" />
 
 ### Via JavaScript
 
-Create the picker yourself when you need options that do not fit in an attribute, such as a date format or a callback:
+Create the picker yourself when you need options that don't fit in an attribute, such as `Intl.DateTimeFormat` options or a callback:
 
 ```js
-const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
+import { Datepicker } from '@tabler/core';
+
+const datepicker = new Datepicker(document.getElementById('my-date'), {
   selectionMode: 'multiple-ranged',
   firstWeekday: 0,
   dateFormat: { month: 'short', day: 'numeric', year: 'numeric' },
@@ -266,16 +291,22 @@ const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
 | `locale` | string | `'default'` | Locale for month names and the date shown in the field, for example `'en-US'` or `'de-DE'`. A `dateFormat` pattern takes over the field. |
 | `positionElement` | string, element | `null` | Element the popup lines up with. Defaults to the `.input-icon` or `.input-group` wrapper, or the field itself. |
 | `selectedDates` | array | `[]` | Preselected dates as `YYYY-MM-DD`. |
+| `showOnFocus` | boolean | `true` | Open the popup when an input gets the focus or a click. |
+| `toggleElement` | string, element | `null` | Button that opens and closes the popup of an input. |
+| `invalidDateMessage` | string | `'Enter a valid date available in the calendar.'` | Error for a typed text that is not a date. An empty string turns the check off. |
+| `rangeEndMessage` | string | `'Choose an end date.'` | Text for screen readers after the first date of a range is picked. |
 | `selectionMode` | string | `'single'` | `'single'`, `'multiple'` or `'multiple-ranged'`. |
-| `placement` | string | `'left'` | Where the popup lines up with the field: `'left'`, `'center'`, `'right'` or `'auto'`. |
+| `placement` | string, array | `'left'` | Where the popup lines up with the field: `'left'`, `'center'`, `'right'` or `'auto'`. An array sets the side too: `['bottom' or 'top', 'left', 'center' or 'right']`. |
 | `weekNumbers` | boolean | `false` | Show the week number in front of each row. |
 | `datepickerTheme` | string | `null` | Force the popup's theme to `'light'`, `'dark'` or `'auto'`. By default it follows the nearest `[data-bs-theme]`. |
-| `vcpOptions` | object | `{}` | Any [Vanilla Calendar Pro option](https://vanilla-calendar.pro/docs/reference/settings), passed straight through. The options are not checked or sanitized, so only pass values you trust. |
+| `vcpOptions` | object | `{}` | Any [Vanilla Calendar Pro option](https://vanilla-calendar.pro/docs/reference/settings), passed straight through. The options aren't checked or sanitized, so only pass values you trust. |
 
-Use `vcpOptions` for everything the plugin can do that Tabler does not expose, for example disabling weekends or adding a time picker:
+Use `vcpOptions` for everything the plugin can do that Tabler doesn't expose, for example disabling weekends or adding a time picker:
 
 ```js
-const datepicker = new tabler.Datepicker(element, {
+import { Datepicker } from '@tabler/core';
+
+const datepicker = new Datepicker(element, {
   vcpOptions: {
     disableDatesPast: true,
     disableWeekdays: [0, 6],
@@ -288,13 +319,13 @@ const datepicker = new tabler.Datepicker(element, {
 
 | Method | Description |
 | --- | --- |
-| `show()` | Opens the popup. Does nothing for an inline calendar. |
+| `show(relatedTarget)` | Opens the popup. Does nothing for an inline calendar. The optional argument is the element that opens it. |
 | `hide()` | Closes the popup. |
-| `toggle()` | Opens or closes the popup. |
+| `toggle(relatedTarget)` | Opens or closes the popup. |
 | `getSelectedDates()` | Returns the picked dates as an array of `YYYY-MM-DD` strings. |
 | `setSelectedDates(dates)` | Sets the picked dates. Takes an array of `YYYY-MM-DD` strings. |
 | `dispose()` | Removes the calendar and the instance. |
-| `calendar` | The Vanilla Calendar Pro instance, for anything the methods above do not cover. |
+| `calendar` | The Vanilla Calendar Pro instance, for anything the methods above don't cover. |
 | `Datepicker.getInstance(element)` | Returns the instance for an element, or `null`. |
 | `Datepicker.getOrCreateInstance(element)` | Returns the instance, or creates one. |
 
@@ -316,15 +347,17 @@ document.getElementById('my-date').addEventListener('change.bs.datepicker', (eve
 
 ## Accessibility
 
-- Always add a `<label>` linked to the input with `for` and `id`. A calendar icon alone does not say what the field is for.
+- Always add a `<label>` linked to the input with `for` and `id`. A calendar icon alone doesn't say what the field is for.
 - Vanilla Calendar Pro marks the calendar up as a grid with `role="grid"`, `role="row"` and `role="gridcell"`, labels every date and handles the arrow keys. Give an inline calendar an accessible name with `aria-label` when nothing around it names it.
 - The popup closes on <kbd>Escape</kbd>, on a click outside, and when focus moves to something outside the calendar, so keyboard users are never trapped in it.
 - Users can still type a date into the field. The picker is a shortcut, not the only way to set the value.
+- With `toggleElement`, focus moves to a day when the button opens the calendar and returns to the button when the calendar closes. Tabler sets `aria-haspopup`, `aria-expanded` and `aria-controls` on the button. Give a button with only an icon an `aria-label`.
+- After the first date of a range, a screen reader hears `rangeEndMessage`. Translate it together with `invalidDateMessage`.
 - The calendar respects `prefers-reduced-motion` and drops its animations for users who ask for that.
 
 ## Migration from Litepicker
 
-Tabler 1.5 and older used [Litepicker](https://github.com/wakirin/Litepicker), which has been archived since 2023. It is deprecated: `dist/libs/litepicker` and its styles in `tabler-vendors.css` stay until 2.0, so existing pages keep working. To move over, load Vanilla Calendar Pro instead and switch the markup with the mapping in this table:
+Tabler 1.5 and older used [Litepicker](https://github.com/wakirin/Litepicker), which has been archived since 2023. Tabler 2.0 removed it: `dist/libs/litepicker` and its styles in `tabler-vendors.css` are no longer shipped. To move over, load Vanilla Calendar Pro instead and switch the markup with the mapping in this table:
 
 | Litepicker | Datepicker |
 | --- | --- |

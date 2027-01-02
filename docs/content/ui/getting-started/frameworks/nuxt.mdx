@@ -2,7 +2,7 @@
 title: Nuxt
 order: 6
 summary: Set up Tabler in Nuxt and build a first working page.
-description: Install Tabler in Nuxt - register the CSS globally, load the JS in a client-only plugin, and render a minimal page with a Tabler card.
+description: Install Tabler in Nuxt. Register the CSS globally, load the JS in a client-only plugin, and render a minimal page with a Tabler card.
 related: [/ui/getting-started/frameworks/vue, /icons/libraries/vue]
 icon: brand-nuxt
 seoDescription: Install `@tabler/core`, import CSS and client-only JS in Nuxt, and render a minimal page layout with a Tabler card.
@@ -12,7 +12,7 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Nuxt renders on the server by default, so the Tabler setup has two parts. The CSS is registered globally in `nuxt.config.ts`. The JavaScript (`tabler.min.js`) is loaded through a client-only plugin, so it never runs during server-side rendering.
+Nuxt renders on the server by default, so the Tabler setup has two parts. The CSS is registered globally in `nuxt.config.ts`. The JavaScript is loaded through a client-only plugin, so it never runs during server-side rendering.
 
 You'll install `@tabler/core`, register the styles, add the client plugin, and render a first page with a Tabler card.
 
@@ -50,15 +50,15 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
+Tabler JavaScript is required for interactive components such as menus, dialogs, and tooltips.
 
-`tabler.min.js` accesses `document`, so load it only on the client. If you import it during SSR, Nuxt throws `document is not defined`.
+Tabler's JavaScript accesses `document`, so load it only on the client. If you import it during SSR, Nuxt throws `document is not defined`.
 
 Create a client-only plugin in `plugins/tabler.client.ts`:
 
 ```ts
 export default defineNuxtPlugin(async () => {
-  await import('@tabler/core/dist/js/tabler.min.js')
+  await import('@tabler/core')
 })
 ```
 
@@ -70,11 +70,11 @@ Create a minimal `pages/index.vue` page:
 <template>
   <div class="page">
     <div class="page-wrapper">
-      <div class="container-xl py-4">
+      <div class="xl:container py-4">
         <div class="card">
           <div class="card-body">
             <h3 class="card-title">Nuxt + Tabler</h3>
-            <p class="text-secondary mb-0">Your Tabler setup is working.</p>
+            <p class="fg-secondary mb-0">Your Tabler setup is working.</p>
           </div>
         </div>
       </div>

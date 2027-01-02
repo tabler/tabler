@@ -1,0 +1,36 @@
+---
+// Rail with avatars in the nodes: a pull request that two people review at
+// the same time. The design review is a branch with its own color, so the
+// picture shows the color of a row as a ring around the avatar.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Avatar from '@ui/Avatar.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import Rail from '@ui/Rail.astro'
+import RailItem from '@ui/RailItem.astro'
+import { personById } from '@shared/lib/people'
+
+const steps = [
+  { id: 'opened', person: personById(2), text: 'Opened the pull request' },
+  { id: 'code', person: personById(3), text: 'Reviewed the code' },
+  { id: 'design', person: personById(4), text: 'Reviewed the design', parents: ['opened'], color: 'purple' },
+  { id: 'fixes', person: personById(2), text: 'Pushed two fixes', parents: ['code'] },
+  { id: 'merged', person: personById(5), text: 'Merged the pull request', parents: ['fixes', 'design'] },
+]
+---
+
+<ScreenshotLayout title="Rail with avatars" columns={1} pageLibs={['rail']}>
+  <Card>
+    <CardBody>
+      <CardTitle>Add the rail component</CardTitle>
+      <Rail class="mb-0" lanes={2}>
+        {steps.map((step) => <RailItem nodeId={step.id} parents={step.parents} color={step.color}>
+          <Avatar slot="node" person={step.person} />
+          <div class="fw-medium">{step.person?.full_name}</div>
+          <div class="fg-secondary">{step.text}</div>
+        </RailItem>)}
+      </Rail>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

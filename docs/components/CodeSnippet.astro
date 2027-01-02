@@ -15,8 +15,8 @@ const { code, lang } = Astro.props
 const highlighted = await highlightCode(code, lang)
 ---
 
-<div class="position-relative">
-  <button type="button" class="btn btn-icon position-absolute m-2 top-0 end-0 z-3" data-bs-toggle="clipboard" data-bs-text={code} aria-label="Copy code">
+<div class="docs-code">
+  <button type="button" class="btn btn-action btn-sm docs-code-copy" data-bs-toggle="clipboard" data-bs-text={code} aria-label="Copy code">
     <Icon name="clipboard" class="clipboard-label" />
     <Icon name="check" class="clipboard-feedback" />
     <span class="clipboard-feedback visually-hidden">Copied</span>

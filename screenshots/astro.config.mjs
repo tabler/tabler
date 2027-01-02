@@ -17,6 +17,8 @@ export default defineConfig({
     // port mappings and other devices on the local network
     host: true,
   },
+  // the toolbar would cover the bottom of every picture, also in the index preview
+  devToolbar: { enabled: false },
   vite: {
     resolve: {
       alias: {

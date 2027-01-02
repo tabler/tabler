@@ -1,5 +1,6 @@
 ---
 title: List group
+icon: list-details
 summary: A list group shows a series of related items in one block. Use it for simple lists, navigation, settings, and lists of records inside a card.
 description: Build lists of related items with list groups, including flush, selectable, nested, numbered and horizontal variants.
 related: [/ui/components/card, /ui/components/table]
@@ -17,7 +18,7 @@ classnames:
     - class: list-group-item-media
       desc: Slot for an icon, an avatar or an input on the leading edge of an entry
     - class: list-group-item-content
-      desc: Main slot of an entry; its presence turns the entry into a row of slots
+      desc: Main slot of an entry. Its presence turns the entry into a row of slots
     - class: list-group-item-title
       desc: First line of the content, cut with an ellipsis
     - class: list-group-item-description
@@ -55,10 +56,10 @@ classnames:
       desc: Gives an entry with a checked input the active look
   direction:
     - class: list-group-horizontal
-      desc: Lays the entries out in a row; -{breakpoint} only above that width
+      desc: Lays the entries out in a row, or with a breakpoint prefix (md:list-group-horizontal) only from that width of the query container or the viewport
   color:
     - class: list-group-item-{color}
-      desc: Tints one entry, for example list-group-item-success
+      desc: Deprecated, use theme-{color}. Still needed for list-group-item-dark, which has no theme class
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
@@ -94,7 +95,7 @@ An item can hold more than one line of text. Put a `list-group-item-content` ele
 - `list-group-item-meta` - a time, a count or a badge after the content,
 - `list-group-item-actions` - buttons and other controls at the end.
 
-Only the content slot is required. The title and the description are cut with an ellipsis when they do not fit.
+Only the content slot is required. The title and the description are cut with an ellipsis when they don't fit.
 
 <Example bg="surface-secondary" column>
 <div class="list-group">
@@ -132,7 +133,7 @@ The item itself can be a link or a `label`. Use a `label` with a checkbox, a rad
 <Example bg="surface-secondary" column>
 <div class="list-group">
   <label class="list-group-item">
-    <span class="list-group-item-media"><Icon name="mail" color="muted" /></span>
+    <span class="list-group-item-media"><Icon name="mail" color="secondary" /></span>
     <span class="list-group-item-content">
       <span class="list-group-item-title">Email</span>
       <span class="list-group-item-description">A summary every morning</span>
@@ -142,7 +143,7 @@ The item itself can be a link or a `label`. Use a `label` with a checkbox, a rad
     </span>
   </label>
   <label class="list-group-item">
-    <span class="list-group-item-media"><Icon name="device-mobile" color="muted" /></span>
+    <span class="list-group-item-media"><Icon name="device-mobile" color="secondary" /></span>
     <span class="list-group-item-content">
       <span class="list-group-item-title">Push</span>
       <span class="list-group-item-description">Mentions and direct messages</span>
@@ -224,7 +225,7 @@ Add `list-group-item-action` to items that the user can click. It adds a hover a
 
 ### Active and disabled
 
-Mark the current item with `active`. Tabler shows it with a thicker border on the start side. Use `disabled` for an item the user cannot pick.
+Mark the current item with `active`. Tabler shows it with a thicker border on the start side. Use `disabled` for an item the user can't pick.
 
 <Example bg="surface-secondary" column>
 <div class="list-group">
@@ -264,7 +265,7 @@ Put the child items in a `list-group-nested` element right after their parent it
 <Example bg="surface-secondary" column>
 <div class="list-group">
   <button type="button" class="list-group-item list-group-item-action" data-bs-toggle="collapse" data-bs-target="#list-nested-projects" aria-expanded="true" aria-controls="list-nested-projects">
-    <span class="list-group-item-media"><Icon name="folder" color="muted" /></span>
+    <span class="list-group-item-media"><Icon name="folder" color="secondary" /></span>
     <span class="list-group-item-content">
       <span class="list-group-item-title">Projects</span>
     </span>
@@ -275,7 +276,7 @@ Put the child items in a `list-group-nested` element right after their parent it
     <a href="#" class="list-group-item list-group-item-action">Mobile app</a>
   </div>
   <a href="#" class="list-group-item list-group-item-action">
-    <span class="list-group-item-media"><Icon name="settings" color="muted" /></span>
+    <span class="list-group-item-media"><Icon name="settings" color="secondary" /></span>
     <span class="list-group-item-content">
       <span class="list-group-item-title">Settings</span>
     </span>
@@ -309,7 +310,7 @@ Add `list-group-hoverable` to the container to highlight the row under the point
     <div class="list-group-item-content">
       <div class="list-group-item-title">Change deprecated html tags</div>
     </div>
-    <a href="#" class="list-group-item-actions" aria-label="Add to favorites"><Icon name="star" color="muted" /></a>
+    <a href="#" class="list-group-item-actions" aria-label="Add to favorites"><Icon name="star" color="secondary" /></a>
   </div>
   <div class="list-group-item">
     <div class="list-group-item-content">
@@ -334,7 +335,7 @@ Add `list-group-transparent` to drop the background and the borders. Icons insid
 
 ### Numbered
 
-Use an `ol` element with `list-group-numbered` to number the items. The numbers come from CSS, so you do not write them in the markup.
+Use an `ol` element with `list-group-numbered` to number the items. The numbers come from CSS, so you don't write them in the markup.
 
 <Example bg="surface-secondary" column>
 <ol class="list-group list-group-numbered">
@@ -346,7 +347,7 @@ Use an `ol` element with `list-group-numbered` to number the items. The numbers 
 
 ### Horizontal
 
-Add `list-group-horizontal` to place the items in a row. Use a breakpoint, for example `list-group-horizontal-md`, to switch from a column to a row on wider screens.
+Add `list-group-horizontal` to place the items in a row.
 
 <Example bg="surface-secondary" column>
 <div class="list-group list-group-horizontal">
@@ -356,16 +357,37 @@ Add `list-group-horizontal` to place the items in a row. Use a breakpoint, for e
 </div>
 </Example>
 
+Use a breakpoint, for example `md:list-group-horizontal`, to switch from a column to a row from that width up. The breakpoints are `sm` (576px), `md` (768px), `lg` (992px), `xl` (1200px) and `xxl` (1400px).
+
+By default the width is the width of the viewport. Inside a [query container](/ui/utilities/container-queries), for example an element with `.contains-inline`, it is the width of that element. The two lists below use the same class. The first container is `20rem` wide, which is less than `576px`, so the list stays a column.
+
+<Example bg="surface-secondary">
+<div class="contains-inline" style="width: 20rem">
+  <div class="list-group sm:list-group-horizontal">
+    <div class="list-group-item">First</div>
+    <div class="list-group-item">Second</div>
+    <div class="list-group-item">Third</div>
+  </div>
+</div>
+<div class="contains-inline mt-3">
+  <div class="list-group sm:list-group-horizontal">
+    <div class="list-group-item">First</div>
+    <div class="list-group-item">Second</div>
+    <div class="list-group-item">Third</div>
+  </div>
+</div>
+</Example>
+
 ### Contextual colors
 
-Use `list-group-item-*` with a theme color to give one item a background. See the [full list of available colors](/ui/base/colors) for more details.
+Add a [theme class](/ui/base/theme-classes), `theme-{color}`, to an item to give it a background. The class must be on the item itself: a theme on the list does not color the items. See the [full list of available colors](/ui/base/colors) for more details.
 
 <Example bg="surface-secondary" column>
 <div class="list-group">
-  <div class="list-group-item list-group-item-primary">Primary item</div>
-  <div class="list-group-item list-group-item-success">Success item</div>
-  <div class="list-group-item list-group-item-warning">Warning item</div>
-  <div class="list-group-item list-group-item-danger">Danger item</div>
+  <div class="list-group-item theme-primary">Primary item</div>
+  <div class="list-group-item theme-success">Success item</div>
+  <div class="list-group-item theme-warning">Warning item</div>
+  <div class="list-group-item theme-danger">Danger item</div>
 </div>
 </Example>
 
@@ -388,7 +410,7 @@ Add `card-list-group` to the list inside a card. The items then use the card pad
         </div>
         <div class="col text-truncate">
           <div>Paweł Kuna</div>
-          <div class="text-secondary text-truncate">UI Designer</div>
+          <div class="fg-secondary text-truncate">UI Designer</div>
         </div>
       </div>
     </div>
@@ -399,7 +421,7 @@ Add `card-list-group` to the list inside a card. The items then use the card pad
         </div>
         <div class="col text-truncate">
           <div>Alice Marlin</div>
-          <div class="text-secondary text-truncate">Frontend developer</div>
+          <div class="fg-secondary text-truncate">Frontend developer</div>
         </div>
       </div>
     </div>
@@ -423,7 +445,7 @@ This pattern joins several variants: a flush list inside a card, hoverable rows,
         <a href="#" class="list-group-item-title">Build failed</a>
         <div class="list-group-item-description">The last deploy did not finish</div>
       </div>
-      <a href="#" class="list-group-item-actions" aria-label="Add to favorites"><Icon name="star" color="muted" /></a>
+      <a href="#" class="list-group-item-actions" aria-label="Add to favorites"><Icon name="star" color="secondary" /></a>
     </div>
     <div class="list-group-item">
       <div class="list-group-item-media"><span class="status-dot"></span></div>
@@ -439,7 +461,7 @@ This pattern joins several variants: a flush list inside a card, hoverable rows,
 
 ## Inline list
 
-`list-inline` is a separate, simpler pattern for a row of items - for example a footer or a page header with a few links. It is not a `list-group`: items have no border or background, only spacing between them.
+`list-inline` is a separate, simpler pattern for a row of items, for example a footer or a page header with a few links. It isn't a `list-group`. Items have no border or background, only spacing between them.
 
 Use `list-inline` on a `ul` and `list-inline-item` on each `li`.
 
@@ -463,7 +485,7 @@ Add `list-inline-dots` to separate items with a centered dot instead of relying 
 
 ## Separated list
 
-`list-separated` stacks its children with a gap between them instead of a border. Use it when each item is a block of its own - a card, a media object, a row of details - rather than a row in a bordered list.
+`list-separated` stacks its children with a gap between them instead of a border. Use it when each item is a block of its own, such as a card, a media object or a row of details, rather than a row in a bordered list.
 
 <Example>
 <ul class="list-separated">
@@ -471,14 +493,14 @@ Add `list-inline-dots` to separate items with a centered dot instead of relying 
     <span class="avatar me-3" style="background-image: url(/static/avatars/029m.jpg)"></span>
     <div>
       <div class="fw-medium">Egan Poetz</div>
-      <div class="text-secondary">Product Manager</div>
+      <div class="fg-secondary">Product Manager</div>
     </div>
   </li>
   <li class="d-flex align-items-center">
     <span class="avatar me-3" style="background-image: url(/static/avatars/035f.jpg)"></span>
     <div>
       <div class="fw-medium">Paweł Kuna</div>
-      <div class="text-secondary">UI Designer</div>
+      <div class="fg-secondary">UI Designer</div>
     </div>
   </li>
 </ul>
@@ -487,6 +509,6 @@ Add `list-inline-dots` to separate items with a centered dot instead of relying 
 ## Accessibility
 
 - Pick the right element. Use `ul` or `ol` with `li` for a list of items, `nav` with `a` for navigation, and `button` for actions on the page.
-- Mark the current item with `aria-current="true"` next to the `active` class. The color alone is not enough.
-- A `disabled` class does not block clicks on a link. Remove the `href`, add `aria-disabled="true"`, and set `tabindex="-1"`.
-- Actions in `list-group-item-actions` appear on hover only. They stay in the tab order, but they are invisible while focused, so do not put the only way to do something there. Add the `show` class when an action must always be visible.
+- Mark the current item with `aria-current="true"` next to the `active` class. The color alone isn't enough.
+- A `disabled` class doesn't block clicks on a link. Remove the `href`, add `aria-disabled="true"`, and set `tabindex="-1"`.
+- Actions in `list-group-item-actions` appear on hover only. They stay in the tab order, but they are invisible while focused, so don't put the only way to do something there. Add the `show` class when an action must always be visible.

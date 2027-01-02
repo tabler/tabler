@@ -4,21 +4,23 @@
 // Development uses the unminified assets; production additionally emits the SEO metadata.
 import { site } from '@shared/lib/site';
 import Analytics from '@shared/components/Analytics.astro';
-import { isExternal } from '@shared/lib/url';
-import libs from '@tabler/core/libs.json';
+import { resolvePageLibs } from '@shared/lib/page-libs';
 import docs from '@data/docs.json';
+import { docsMenu } from '@shared/lib/docs-menu';
 import Icon from '@ui/Icon.astro';
 import DocsNavbar from '@components/DocsNavbar.astro';
+import DocsSections from '@components/DocsSections.astro';
 import DocsMenu from '@components/DocsMenu.astro';
-import DocsSearch from '@components/DocsSearch.astro';
 import DocsClassnames from '@components/DocsClassnames.astro';
 import DocsCssVars from '@components/DocsCssVars.astro';
 import DocsToc from '@components/DocsToc.astro';
 import type { TocItem } from '@components/DocsToc.astro';
-import DocsCopyMarkdownLink from '@components/DocsCopyMarkdownLink.astro';
+import DocsEnhancements from '@components/DocsEnhancements.astro';
+import DocsCopyPrompt from '@components/DocsCopyPrompt.astro';
 import DocsPagination from '@components/DocsPagination.astro';
 import DocsCard from '@components/DocsCard.astro';
 import { getDocsPage } from '@lib/docs-pages';
+import { agentSearch } from '@lib/agent-search';
 import Prose from '@ui/Prose.astro';
 import PageScripts from '@shared/components/PageScripts.astro';
 
@@ -27,7 +29,7 @@ interface Props {
 	title: string;
 	/** front matter: optional SEO title override */
 	seoTitle?: string | undefined;
-	/** front matter: lead below the title (p.text-secondary.fs-3.lh-lg) */
+	/** front matter: lead below the title (p.fg-secondary.fs-3.lh-lg) */
 	summary?: string | undefined;
 	/** repo-relative path of the file implementing the component, linked next to the edit link */
 	sourcePath?: string | undefined;
@@ -35,7 +37,7 @@ interface Props {
 	classnames?: Record<string, { class: string; desc: string; default: boolean }[]> | undefined;
 	/** front matter `css-vars`: custom-property family (`badge` for `--tblr-badge-*`), rendered below the class reference */
 	cssVars?: string | string[] | undefined;
-	/** front matter `sass-vars`: the `<name>-variables` marker in `_variables.scss`, defaults to `cssVars` */
+	/** front matter `sass-vars`: the `<name>-variables` marker in `core/scss`, defaults to `cssVars` */
 	sassVars?: string | string[] | undefined;
 	/** front matter: SEO description */
 	description?: string | undefined;
@@ -86,11 +88,6 @@ const {
 	markdownUrl,
 } = Astro.props;
 
-// Always-on plugin styles. Heavy demo-only sheets (flags, payments, socials)
-// are opt-in per page via the `css-plugins` frontmatter key; marketing is not
-// used by any docs page.
-const basePlugins = ['themes', 'vendors'];
-const pagePlugins = [...basePlugins, ...cssPlugins.filter((plugin) => !basePlugins.includes(plugin))];
 const environment = process.env.NODE_ENV || 'production';
 const min = environment === 'development' ? '' : '.min';
 const assetVersion = (process.env.VERCEL_GIT_COMMIT_SHA ?? site.version).slice(0, 8);
@@ -113,6 +110,11 @@ const docsUrl =
 		return p || '/';
 	})();
 
+// The homepage is a landing page: no sidebar on wide screens, no table of
+// contents, and the page body brings its own heading.
+const isHome = docsUrl === '/';
+const hasToc = !isHome && toc.length > 0;
+
 const inSection = (prefix: string) => docsUrl === prefix || docsUrl.startsWith(`${prefix}/`);
 const pageSection = inSection('/ui')
 	? 'UI'
@@ -133,7 +135,7 @@ const siteName = pageSection ? `Tabler ${pageSection} Documentation` : 'Tabler D
 const canonicalUrl = new URL(docsUrl, Astro.site ?? site.docsUrl).href;
 const ogImageUrl = new URL('/static/og.png', Astro.site ?? site.docsUrl).href;
 // Absolute .md url: fetch() uses the relative markdownUrl (same-origin), but the
-// "Ask ChatGPT" link needs a url ChatGPT can actually resolve on its own.
+// "Copy prompt" text needs a url an assistant can actually resolve on its own.
 const canonicalMarkdownUrl = markdownUrl ? new URL(markdownUrl, Astro.site ?? site.docsUrl).href : undefined;
 
 // Relative asset base: for /ui/components/alert/ -> "../../.."
@@ -145,25 +147,18 @@ const relative = depth === 0 ? '.' : '../'.repeat(depth).slice(0, -1);
 const editFilePath =
 	editPath ?? (docsUrl === '/' ? 'docs/content/index.mdx' : `docs/content${docsUrl.replace(/\/$/, '')}.mdx`);
 
-// docs-libs for this page. In dev, file names stay unchanged
-// (e.g. dist/plyr.min.js keeps .min).
-type Lib = { npm?: string; js?: string[]; css?: string[]; module?: { file: string; global: string }; addon?: string; maps?: string[] };
-const libEntries = Object.entries(libs as Record<string, Lib>);
-const libUrl = (lib: Lib, file: string) =>
-	isExternal(file)
-		? file
-		: asset(`/dist/libs/${lib.npm}/${file}`);
-const docsLibCss = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.css ?? []).map((file) => libUrl(lib, file)));
-const docsLibAddons = libEntries.filter(([name]) => docsLibs.includes(name)).flatMap(([, lib]) => (lib.addon ? [lib.addon] : []));
-const docsLibModules = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libUrl(lib, lib.module.file)}'; window.${lib.module.global} = lib`] : []));
-const docsLibMaps = libEntries.filter(([name]) => docsLibs.includes(name)).flatMap(([, lib]) => lib.maps ?? []);
-const docsLibJs = libEntries
-	.filter(([name]) => docsLibs.includes(name))
-	.flatMap(([, lib]) => (lib.js ?? []).map((file) => libUrl(lib, file)));
+// docs-libs for this page. Library file names stay unchanged in dev
+// (e.g. dist/plyr.min.js keeps .min). `fonts`, `themes` and `vendors` load on every
+// page; the heavy demo-only sheets (flags, payments, socials) are opt-in per
+// page via the `css-plugins` frontmatter key.
+const pageLibs = resolvePageLibs({
+	layout: 'DocsLayout',
+	libs: docsLibs,
+	cssPlugins,
+	alwaysCssPlugins: ['fonts', 'themes', 'vendors'],
+	minified: min !== '',
+	url: (path) => asset(`/${path}`),
+});
 
 const opencollectiveUrl = 'https://opencollective.com/tabler';
 const xUrl = 'https://x.com/tabler_io';
@@ -182,15 +177,7 @@ const sectionNames: Record<string, string> = {
 	'/payments': 'Tabler Payments',
 	'/flags': 'Tabler Flags',
 };
-type MenuNode = { title?: string; url?: string; children?: MenuNode[] };
-const menuTitleByUrl = new Map<string, string>();
-const collectTitles = (nodes: MenuNode[]) => {
-	for (const node of nodes) {
-		if (node.url?.startsWith('/') && node.title) menuTitleByUrl.set(node.url, node.title);
-		if (node.children) collectTitles(node.children);
-	}
-};
-collectTitles(docs.menu as MenuNode[]);
+const menu = docsMenu();
 
 // WebSite schema on the homepage only — lets Google pick the right site name.
 // No SearchAction: docs search is a modal, there is no /search?q= results URL.
@@ -215,11 +202,19 @@ const breadcrumbs = (() => {
 	segments.forEach((segment, index) => {
 		path += `/${segment}`;
 		const isLast = index === segments.length - 1;
-		const name = isLast ? title : (sectionNames[path] ?? menuTitleByUrl.get(path) ?? segment);
+		const name = isLast ? title : (sectionNames[path] ?? menu.titleOf(path) ?? segment);
 		items.push({ name, path });
 	});
 	return items;
 })();
+
+// Search (Pagefind): where the page sits in the docs, shown under each result.
+const searchSection = breadcrumbs
+	? breadcrumbs
+			.slice(1, -1)
+			.map((item) => item.name)
+			.join(' › ')
+	: '';
 
 const breadcrumbJsonLd = breadcrumbs
 	? JSON.stringify({
@@ -242,7 +237,7 @@ const docsLinks = docs.links as DocsLink[];
 const relatedPages = await Promise.all(
 	related.map(
 		async (url) =>
-			(await getDocsPage(url)) ?? { url, title: menuTitleByUrl.get(url) ?? url, description: '', order: 0 },
+			(await getDocsPage(url)) ?? { url, title: menu.titleOf(url) ?? url, description: '', order: 0 },
 	),
 );
 ---
@@ -262,6 +257,9 @@ const relatedPages = await Promise.all(
 		<!-- Markdown for LLMs: the docs index and this page's own .md mirror. -->
 		<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
 		{markdownUrl && <link rel="alternate" type="text/markdown" href={markdownUrl} title={`${title} (markdown)`} />}
+
+		<!-- Search endpoint for agents -->
+		{Object.entries(agentSearch).map(([key, value]) => <meta name={`agent:${key}`} content={value} />)}
 		{
 			environment === 'production' && (
 				<Fragment>
@@ -304,17 +302,17 @@ const relatedPages = await Promise.all(
 		<!-- END GLOBAL MANDATORY STYLES -->
 
 		{
-			docsLibCss.length > 0 && (
+			pageLibs.libCss.length > 0 && (
 				<Fragment>
 					<Fragment set:html={'<!-- BEGIN PAGE LEVEL STYLES -->'} />
-					{docsLibCss.map((href) => <link href={href} rel="stylesheet" />)}
+					{pageLibs.libCss.map((href) => <link href={href} rel="stylesheet" />)}
 					<Fragment set:html={'<!-- END PAGE LEVEL STYLES -->'} />
 				</Fragment>
 			)
 		}
 
 		<!-- BEGIN PLUGINS STYLES -->
-		{pagePlugins.map((plugin) => <link href={asset(`/dist/css/tabler-${plugin}${min}.css`)} rel="stylesheet" />)}
+		{pageLibs.pluginCss.map((href) => <link href={href} rel="stylesheet" />)}
 		<!-- END PLUGINS STYLES -->
 
 		<!-- BEGIN DOCS STYLES -->
@@ -344,47 +342,39 @@ const relatedPages = await Promise.all(
 			});
 		</script>
 		<!-- END GLOBAL THEME SCRIPT -->
-		<!-- BEGIN NAVBAR  -->
+		<!-- BEGIN NAVBAR -->
 		<header role="banner" class="sticky-top">
 			<DocsNavbar />
+			<DocsSections url={docsUrl} />
 		</header>
-		<!-- END NAVBAR  -->
+		<!-- END NAVBAR -->
 		<!-- BEGIN PAGE BODY -->
 		<main id="content" class="flex-fill">
-			<div class="container-fluid">
+			<div class="container-xl">
 				<div class="row g-0">
 					<!-- BEGIN DOCS MENU -->
-					<div class="col-docs offcanvas-lg offcanvas-start" tabindex="-1" id="docs-menu-offcanvas" aria-labelledby="docs-menu-offcanvas-title">
-						<div class="offcanvas-header d-lg-none">
-							<h2 class="offcanvas-title" id="docs-menu-offcanvas-title">Menu</h2>
-							<button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#docs-menu-offcanvas" aria-label="Close"></button>
+					<dialog class:list={['col-docs lg:drawer drawer-start', isHome && 'lg:d-none']} id="docs-menu-drawer" aria-labelledby="docs-menu-drawer-title">
+						<div class="drawer-header lg:d-none">
+							<h2 class="drawer-title" id="docs-menu-drawer-title">Menu</h2>
+							<button type="button" class="btn-close" data-bs-dismiss="drawer" data-bs-target="#docs-menu-drawer" aria-label="Close"></button>
 						</div>
-						<div class="offcanvas-body">
-							<div class="py-lg-4 flex-fill">
-								<div class="space-y space-y-5">
-									<DocsSearch />
-									<div class="flex-fill">
-										<DocsMenu url={docsUrl} />
-									</div>
-									{/* Machine-readable index of the docs — see /ui/getting-started/llms */}
-									<nav class="nav nav-vertical" aria-label="Docs for AI tools">
-										<a class="nav-link" href="/llms.txt">
-											<span class="nav-link-title">llms.txt</span>
-										</a>
-									</nav>
-								</div>
+						<div class="drawer-body">
+							<div class="lg:py-4 flex-fill">
+								<DocsMenu url={docsUrl} />
 							</div>
 						</div>
-					</div>
+					</dialog>
 					<!-- END DOCS MENU -->
-					<div class="col col-docs-content d-flex flex-column">
+					<div class:list={['col col-docs-content d-flex flex-column', isHome && 'col-docs-content-home']}>
 						<div class="docs-article flex-fill">
 							<div>
 								{
-									(breadcrumbs || markdownUrl) && (
-										<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+									!isHome && (breadcrumbs || markdownUrl) && (
+										<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
 											{breadcrumbs && (
-												<nav aria-label="Breadcrumb">
+												<Fragment>
+													<Fragment set:html={'<!-- BEGIN BREADCRUMB -->'} />
+													<nav aria-label="Breadcrumb">
 													<ol class="breadcrumb breadcrumb-arrows breadcrumb-muted mb-0">
 														{breadcrumbs.map((item, index) =>
 															index < breadcrumbs.length - 1 ? (
@@ -398,34 +388,60 @@ const relatedPages = await Promise.all(
 															),
 														)}
 													</ol>
-												</nav>
+													</nav>
+													<Fragment set:html={'<!-- END BREADCRUMB -->'} />
+												</Fragment>
 											)}
-											{markdownUrl && <DocsCopyMarkdownLink url={markdownUrl} absoluteUrl={canonicalMarkdownUrl} class="ms-auto d-none d-sm-block" />}
+											{markdownUrl && canonicalMarkdownUrl && (
+												<DocsCopyPrompt title={title} section={pageSection} url={markdownUrl} absoluteUrl={canonicalMarkdownUrl} class="ms-auto d-none sm:d-block" />
+											)}
 										</div>
 									)
 								}
 
+								{/* data-pagefind-body: only this element is indexed for the docs search (docs/lib/pagefind-integration.ts) */}
 								<Prose
-									data-bs-spy={toc.length > 0 ? 'scroll' : undefined}
-									data-bs-target={toc.length > 0 ? '#toc' : undefined}
-									data-bs-root-margin={toc.length > 0 ? '50px 0px -0%' : undefined}
+									data-pagefind-body={docsUrl === '/404' ? undefined : ''}
+									data-pagefind-meta={searchSection ? `section:${searchSection}` : undefined}
+									data-bs-spy={hasToc ? 'scroll' : undefined}
+									data-bs-target={hasToc ? '#toc' : undefined}
+									data-bs-top-margin={hasToc ? '160px' : undefined}
 									tabindex="0"
 								>
-									<div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+									{!isHome && <Fragment>
+									<div class="d-flex flex-column sm:flex-row sm:align-items-center gap-2">
 										<h1 class="docs-page-title">
 											{title}
 										</h1>
 
 										{
 											addedIn && (
-												<div class="ms-sm-auto">
-													<span class="badge bg-primary-lt">Added in {addedIn}</span>
+												<div class="sm:ms-auto" data-pagefind-ignore>
+													<span class="badge theme-primary theme-subtle">Added in {addedIn}</span>
 												</div>
 											)
 										}
 									</div>
 
-									<p class="docs-page-lead text-secondary fs-3 lh-lg">{summary}</p>
+									<p class="docs-page-lead">{summary}</p>
+									</Fragment>}
+
+									{/* The rail on the right needs a wide screen; below that the same list folds away here. */}
+									{!isHome && toc.length > 1 && (
+										<details class="docs-toc-inline" data-pagefind-ignore>
+											<summary>
+												On this page
+												<Icon name="chevron-down" />
+											</summary>
+											<ul>
+												{toc.map((item) => (
+													<li class:list={[item.level === 3 && 'docs-toc-inline-sub']}>
+														<a href={`#${item.id}`}>{item.text}</a>
+													</li>
+												))}
+											</ul>
+										</details>
+									)}
 
 									{/* Page must supply headings with ids (MDX does this by default). */}
 									<slot />
@@ -436,25 +452,36 @@ const relatedPages = await Promise.all(
 
 									{relatedPages.length > 0 && (
 										<Fragment>
-											<h2 id="related">Related</h2>
-											<div class="row row-deck row-cards docs-related">
+											<h2 id="related" data-pagefind-ignore>Related</h2>
+											<div class="row row-deck g-3" data-pagefind-ignore>
 												{relatedPages.map((page) => (
-													<DocsCard href={page.url} title={page.title} description={page.description} />
+													<DocsCard
+														href={page.url}
+														title={page.title}
+														description={page.description}
+														icon={page.icon}
+														stacked
+													/>
 												))}
 											</div>
 										</Fragment>
 									)}
 
-									{!hidePagination && <DocsPagination url={docsUrl} only="children" />}
+									{!hidePagination && (
+										<div data-pagefind-ignore>
+											<DocsPagination url={docsUrl} only="children" />
+										</div>
+									)}
 								</Prose>
 							</div>
 						</div>
 
 						{!hidePagination && <DocsPagination url={docsUrl} only="pagination" />}
 
+						<!-- BEGIN FOOTER -->
 						<footer class="docs-footer">
-							<nav class="d-md-none mb-3" aria-label="Tabler sites">
-								<ul class="list-inline list-inline-dots mb-0 text-secondary">
+							<nav class="md:d-none mb-3" aria-label="Tabler sites">
+								<ul class="list-inline list-inline-dots mb-0 fg-secondary">
 									{docsLinks.map((link) => (
 										<li class="list-inline-item">
 											<a href={link.url} class="link-secondary" target="_blank" rel="noopener noreferrer">
@@ -466,7 +493,7 @@ const relatedPages = await Promise.all(
 							</nav>
 
 							<nav aria-label="Documentation sections">
-								<ul class="list-inline list-inline-dots mb-0 text-secondary">
+								<ul class="list-inline list-inline-dots mb-0 fg-secondary">
 									{[
 										{ title: 'Getting started', url: '/ui/getting-started' },
 										{ title: 'UI components', url: '/ui/components' },
@@ -475,6 +502,8 @@ const relatedPages = await Promise.all(
 										{ title: 'Emails', url: '/emails' },
 										{ title: 'FAQ', url: '/ui/getting-started/faq' },
 										{ title: 'License', url: '/ui/getting-started/license' },
+										// Machine-readable index of the docs — see /ui/getting-started/ai
+										{ title: 'llms.txt', url: '/llms.txt' },
 									].map((section) => (
 										<li class="list-inline-item">
 											<a href={section.url} class="link-secondary">
@@ -487,11 +516,11 @@ const relatedPages = await Promise.all(
 
 							<div class="mt-4">
 								<div class="row">
-									<div class="col-12 col-sm text-secondary">
+									<div class="col-12 sm:col fg-secondary">
 										© {year} Tabler. All rights reserved.
 									</div>
 
-									<div class="col-12 col-sm d-flex align-items-center justify-content-start justify-content-sm-end gap-4 mt-3 mt-sm-0">
+									<div class="col-12 sm:col d-flex align-items-center justify-content-start sm:justify-content-end gap-4 mt-3 sm:mt-0">
 										<nav class="nav nav-segmented nav-sm docs-theme-toggle" aria-label="Color scheme">
 											<a href="?theme=light" data-bs-theme-value="light" class="nav-link docs-theme-toggle-light" data-bs-toggle="tooltip" data-bs-placement="top" title="Light mode" aria-label="Enable light mode"><Icon name="sun" class="nav-link-icon" /></a>
 											<a href="?theme=auto" data-bs-theme-value="auto" class="nav-link docs-theme-toggle-auto" data-bs-toggle="tooltip" data-bs-placement="top" title="System mode" aria-label="Follow the system color scheme"><Icon name="sun-moon" class="nav-link-icon" /></a>
@@ -508,13 +537,14 @@ const relatedPages = await Promise.all(
 								</div>
 							</div>
 						</footer>
+						<!-- END FOOTER -->
 					</div>
 					<!-- BEGIN DOCS TOC -->
-					<div class="col-docs-toc d-none d-xxl-block">
+					{!isHome && <div class="col-docs-toc d-none xl:d-block">
 						<div class="py-5 sticky-top docs-toc-sticky">
 							<DocsToc toc={toc} editUrl={`${site.githubUrl}/edit/dev/${editFilePath}`} sourceUrl={sourcePath ? `${site.githubUrl}/blob/dev/${sourcePath}` : undefined} />
 						</div>
-					</div>
+					</div>}
 					<!-- END DOCS TOC -->
 				</div>
 			</div>
@@ -522,21 +552,26 @@ const relatedPages = await Promise.all(
 		<!-- END PAGE BODY -->
 
 		{
-			docsLibJs.length > 0 && (
+			pageLibs.libJs.length > 0 && (
 				<Fragment>
 					<Fragment set:html={'<!-- BEGIN PAGE LIBRARIES -->'} />
-					{docsLibJs.map((src) => <script is:inline src={src} />)}
+					{pageLibs.libJs.map((src) => <script is:inline src={src} />)}
 					<Fragment set:html={'<!-- END PAGE LIBRARIES -->'} />
 				</Fragment>
 			)
 		}
-		{docsLibModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
+		{pageLibs.libModules.map((lib) => <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />)}
 
+
+		<!-- Before tabler.js: both are modules, and tabler.js starts the copy buttons this one adds. -->
+		<DocsEnhancements />
 
 		<!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
-		<script is:inline src={asset(`/dist/js/tabler${min}.js`)} defer></script>
-		{docsLibAddons.map((addon) => <script is:inline src={asset(`/dist/js/${addon}${min}.js`)} defer />)}
-		{docsLibMaps.map((map) => <script is:inline src={asset(`/dist/js/maps/${map}${min}.js`)} defer />)}
+		<script is:inline type="module" src={asset(`/dist/js/tabler${min}.js`)}></script>
+		<!-- Add-on bundles are ES modules too. A map file only exports its map, so register it
+		in the global `VectorMap` reads; maps are drawn after DOMContentLoaded, once every module has run. -->
+		{pageLibs.addons.map((src) => <script is:inline type="module" src={src} />)}
+		{pageLibs.maps.map((src) => <script is:inline type="module" set:html={`import * as maps from '${src}';\nObject.assign((window.tablerVectorMaps ??= {}), maps);`} />)}
 		<!-- END GLOBAL MANDATORY SCRIPTS -->
 
 		<PageScripts />

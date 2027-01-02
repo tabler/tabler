@@ -1,5 +1,58 @@
 # @tabler/preview
 
+## 1.8.8
+
+### Patch Changes
+
+- 9904d3c: Fixed the `github.svg` brand logo showing as an empty box in `.mention-app` and other background images.
+- e0908d2: Fixed the marketing navbar layout and the active link, which was always "Home".
+- 3b4da66: Added missing `<!-- BEGIN … -->` markers to the layouts, sidebar and page header, and removed duplicated ones.
+
+## 1.8.7
+
+### Patch Changes
+
+- 5750810: Added truncated, outline, circle, size, alignment and card footer examples to the Pagination page.
+- a9b1d58: Updated `ProgressDescription` to use `.fw-medium` for its label and value.
+
+## 1.8.6
+
+### Patch Changes
+
+- 6ffa350: Fixed `Avatar` initials for long names, name suffixes and names that start with an emoji.
+- 6ffa350: Fixed the Invoice page table overflowing the card on narrow screens.
+- 02a3b72: Added the `tabler-no-banner` iframe name to hide the promo banner in embedded preview pages.
+- 6ffa350: Fixed long unbroken task names overlapping the due date in the `TasksDue` card.
+- 6ffa350: Fixed table cells not matching their headers on narrow screens on the Task List page.
+
+## 1.8.5
+
+No changes in this release.
+
+## 1.8.4
+
+### Patch Changes
+
+- 9d944bf: Fixed the missing flag and payment icons on the Combobox page.
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+- ccfdcde: Fixed the look of a disabled radio option in `.nav-segmented` and the `NavSegmented` component not disabling its input.
+
+## 1.8.3
+
+### Patch Changes
+
+- 26bb38a: Updated the CRM dashboard KPI row, card headers, badges and number formats, and added an `inverted` prop to `Trending`.
+- 9d79e47: Fixed the "Without copy button" text on the code block preview page to describe HTML, not an Astro prop.
+- cb46ef8: Fixed the icon count in `icons-info.json` to include filled icons, not only outline ones.
+- b729d57: Fixed track durations displaying 60 seconds when rounding to the next minute.
+- dec04c4: Updated Tabler Icons to v3.58.0.
+
+## 1.8.2
+
+### Patch Changes
+
+- f01e241: Fixed the double gap before labels in the dropdown demos, and the checkbox example in the dropdown docs that used radios.
+
 ## 1.8.1
 
 ### Patch Changes

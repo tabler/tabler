@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { capitalize, firstLetters, formatNumber, getDocsUrl, millisecondsToMinutes, parseCurrency, pathSlug, roundTo, slugify, sortBy, ucFirst } from './string-format'
+import { capitalize, firstLetters, formatCompact, formatNumber, getDocsUrl, millisecondsToMinutes, parseCurrency, pathSlug, roundTo, slugify, sortBy, ucFirst } from './string-format'
 import { requireIndex } from './array'
 
 describe('getDocsUrl', () => {
   it('appends the path to the docs.tabler.io origin', () => {
-    expect(getDocsUrl('/ui/components/button#ghost-buttons')).toBe('https://docs.tabler.io/ui/components/button#ghost-buttons')
+    expect(getDocsUrl('/ui/components/button#pill-buttons')).toBe('https://docs.tabler.io/ui/components/button#pill-buttons')
   })
 })
 
@@ -23,8 +23,26 @@ describe('ucFirst', () => {
 })
 
 describe('firstLetters', () => {
-  it('takes the first letter of every word', () => {
+  it('takes the first letter of the first and last word', () => {
     expect(firstLetters('Paweł Kuna')).toBe('PK')
+    expect(firstLetters('María José de la Cruz y Fernández')).toBe('MF')
+    expect(firstLetters('Jo')).toBe('J')
+    expect(firstLetters('王秀英')).toBe('王')
+  })
+
+  it('skips name suffixes', () => {
+    expect(firstLetters('Christopher Alexander Montgomery III')).toBe('CM')
+    expect(firstLetters('Sam Lee Jr.')).toBe('SL')
+  })
+
+  it('skips emoji and extra spaces', () => {
+    expect(firstLetters('👩🏽‍💻 Priya')).toBe('P')
+    expect(firstLetters('🦊')).toBe('')
+    expect(firstLetters('  Sam   Lee ')).toBe('SL')
+  })
+
+  it('keeps a letter with its combining marks', () => {
+    expect(firstLetters('O\u0301lafur Darri')).toBe('O\u0301D')
   })
 
   it('handles undefined/empty input', () => {
@@ -53,6 +71,15 @@ describe('millisecondsToMinutes', () => {
 
   it('pads seconds under 10', () => {
     expect(millisecondsToMinutes(65000)).toBe('1:05')
+  })
+
+  it.each([
+    [59499, '0:59'],
+    [59500, '1:00'],
+    [60000, '1:00'],
+    [3599500, '60:00'],
+  ])('carries rounded seconds for %i milliseconds', (duration, label) => {
+    expect(millisecondsToMinutes(duration)).toBe(label)
   })
 
   it('formats multi-minute durations', () => {
@@ -93,5 +120,19 @@ describe('slugify', () => {
 
   it('trims leading and trailing dashes', () => {
     expect(slugify('  Hello, world!  ')).toBe('hello-world')
+  })
+})
+
+describe('formatCompact', () => {
+  it('adds a k, M or B suffix with up to two decimals', () => {
+    expect(formatCompact(1880000)).toBe('1.88M')
+    expect(formatCompact(98280)).toBe('98.28k')
+    expect(formatCompact(1700000)).toBe('1.7M')
+    expect(formatCompact(2500000000)).toBe('2.5B')
+  })
+
+  it('leaves small numbers as they are', () => {
+    expect(formatCompact(974)).toBe('974')
+    expect(formatCompact(0)).toBe('0')
   })
 })

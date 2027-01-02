@@ -1,7 +1,9 @@
-@use '../../settings' as *;
+// stylelint-disable length-zero-no-unit -- a zero gutter needs a length unit inside calc()
+@use '../../config' as *;
+@use '../../colors' as *;
+@use '../../theme' as *;
 @use '../../variables' as *;
 @use '../functions' as *;
-@use '../../maps' as *;
 @use 'breakpoints' as *;
 @use 'sass:math';
 @use 'sass:map';
@@ -11,14 +13,33 @@
 //
 // Generate semantic grid columns with these mixins.
 
+// Rows space their columns with native `gap`: no negative margins on the row, no
+// gutter padding on the columns. Column widths and offsets subtract the gaps.
+
+// `calc()` drops the whole declaration when a gutter is a bare `0`, so a zero
+// gutter keeps its unit.
+@function gutter-length($value) {
+  @return if(sass($value == 0): 0px; else: $value);
+}
+
+// Width of a column that spans `$fraction` of the row, next to gaps of `$gap`.
+// Pass `$gap: 0px` for a column outside a row: it takes a plain percentage, like a
+// full-width column, which has no gap to subtract. This is the shorter form of
+// `(100% + $gap) * $fraction - $gap`.
+@function col-width($fraction, $gap: var(--gutter-x, 0px)) {
+  @if $fraction == 1 or gutter-length($gap) == 0px {
+    @return math.percentage($fraction);
+  }
+
+  @return calc(#{math.percentage($fraction)} - #{$gap} * #{1 - $fraction});
+}
+
 @mixin make-row($gutter: $grid-gutter-width) {
-  --gutter-x: #{$gutter};
+  --gutter-x: #{gutter-length($gutter)};
   --gutter-y: 0;
   display: flex;
   flex-wrap: wrap;
-  margin-top: calc(-1 * var(--gutter-y)); // stylelint-disable-line function-disallowed-list
-  margin-inline-end: calc(-0.5 * var(--gutter-x)); // stylelint-disable-line function-disallowed-list
-  margin-inline-start: calc(-0.5 * var(--gutter-x)); // stylelint-disable-line function-disallowed-list
+  gap: var(--gutter-y) var(--gutter-x);
 }
 
 @mixin make-col-ready() {
@@ -26,15 +47,12 @@
   flex-shrink: 0;
   width: 100%;
   max-width: 100%;
-  padding-inline-end: calc(var(--gutter-x) * 0.5); // stylelint-disable-line function-disallowed-list
-  padding-inline-start: calc(var(--gutter-x) * 0.5); // stylelint-disable-line function-disallowed-list
-  margin-top: var(--gutter-y);
 }
 
-@mixin make-col($size: false, $columns: $grid-columns) {
+@mixin make-col($size: false, $columns: $grid-columns, $gap: var(--gutter-x, 0px)) {
   @if $size {
     flex: 0 0 auto;
-    width: math.percentage(divide($size, $columns));
+    width: col-width(divide($size, $columns), $gap);
   } @else {
     flex: 1 1 0;
     max-width: 100%;
@@ -46,67 +64,87 @@
   width: auto;
 }
 
-@mixin make-col-offset($size, $columns: $grid-columns) {
+@mixin make-col-offset($size, $columns: $grid-columns, $gap: var(--gutter-x, 0px)) {
   $num: divide($size, $columns);
-  margin-inline-start: if(sass($num == 0): 0; else: math.percentage($num));
+
+  @if $num == 0 {
+    margin-inline-start: 0;
+  } @else if gutter-length($gap) == 0px {
+    margin-inline-start: math.percentage($num);
+  } @else {
+    margin-inline-start: calc(#{math.percentage($num)} + #{$gap} * #{$num});
+  }
 }
 
 @mixin row-cols($count) {
   > * {
     flex: 0 0 auto;
-    width: math.percentage(divide(1, $count));
+    width: col-width(divide(1, $count));
   }
 }
 
 @mixin make-grid-columns($columns: $grid-columns, $gutter: $grid-gutter-width, $breakpoints: $grid-breakpoints) {
   @each $breakpoint in map.keys($breakpoints) {
-    $infix: breakpoint-infix($breakpoint, $breakpoints);
+    $prefix: breakpoint-prefix($breakpoint, $breakpoints);
 
     @include media-breakpoint-up($breakpoint, $breakpoints) {
-      .col#{$infix} {
+      .#{$prefix}col {
         flex: 1 0 0;
       }
 
-      .row-cols#{$infix}-auto > * {
+      .#{$prefix}row-cols-auto > * {
         @include make-col-auto();
       }
 
       @if $grid-row-columns > 0 {
         @for $i from 1 through $grid-row-columns {
-          .row-cols#{$infix}-#{$i} {
+          .#{$prefix}row-cols-#{$i} {
             @include row-cols($i);
           }
         }
       }
 
-      .col#{$infix}-auto {
+      .#{$prefix}col-auto {
         @include make-col-auto();
       }
 
       @if $columns > 0 {
         @for $i from 1 through $columns {
-          .col#{$infix}-#{$i} {
-            @include make-col($i, $columns);
+          // Outside a row there are no gaps, so the class keeps its plain percentage.
+          .#{$prefix}col-#{$i} {
+            @include make-col($i, $columns, 0px);
+
+            @if $i < $columns {
+              :where(.row) > & {
+                width: col-width(divide($i, $columns), var(--gutter-x));
+              }
+            }
           }
         }
 
         @for $i from 0 through ($columns - 1) {
-          @if not($infix == '' and $i == 0) {
-            .offset#{$infix}-#{$i} {
-              @include make-col-offset($i, $columns);
+          @if not($prefix == '' and $i == 0) {
+            .#{$prefix}offset-#{$i} {
+              @include make-col-offset($i, $columns, 0px);
+
+              @if $i > 0 {
+                :where(.row) > & {
+                  @include make-col-offset($i, $columns, var(--gutter-x));
+                }
+              }
             }
           }
         }
       }
 
       @each $key, $value in $gutters {
-        .g#{$infix}-#{$key},
-        .gx#{$infix}-#{$key} {
-          --gutter-x: #{$value};
+        .#{$prefix}g-#{$key},
+        .#{$prefix}gx-#{$key} {
+          --gutter-x: #{gutter-length($value)};
         }
 
-        .g#{$infix}-#{$key},
-        .gy#{$infix}-#{$key} {
+        .#{$prefix}g-#{$key},
+        .#{$prefix}gy-#{$key} {
           --gutter-y: #{$value};
         }
       }
@@ -116,18 +154,18 @@
 
 @mixin make-cssgrid($columns: $grid-columns, $breakpoints: $grid-breakpoints) {
   @each $breakpoint in map.keys($breakpoints) {
-    $infix: breakpoint-infix($breakpoint, $breakpoints);
+    $prefix: breakpoint-prefix($breakpoint, $breakpoints);
 
     @include media-breakpoint-up($breakpoint, $breakpoints) {
       @if $columns > 0 {
         @for $i from 1 through $columns {
-          .g-col#{$infix}-#{$i} {
+          .#{$prefix}g-col-#{$i} {
             grid-column: auto / span $i;
           }
         }
 
         @for $i from 1 through ($columns - 1) {
-          .g-start#{$infix}-#{$i} {
+          .#{$prefix}g-start-#{$i} {
             grid-column-start: $i;
           }
         }

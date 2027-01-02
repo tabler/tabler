@@ -13,6 +13,6 @@ interface Props extends PolymorphicProps {
 const { as: Tag = 'h1', class: className, id }: Props = Astro.props
 ---
 
-<Tag class:list={['page-title', className]} {...id ? { id } : {}}>
+<Tag class:list={['page-title', className]} {...(id ? { id } : {})}>
   <slot />
 </Tag>

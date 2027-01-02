@@ -15,7 +15,7 @@ const countries: [string, string][] = [
   ['es', 'Spain'],
   ['jp', 'Japan'],
 ]
-const check = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
+const check = '<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
 ---
 
 <ScreenshotLayout title="Combobox field" columns={1.5} zoom={1.4} cssPlugins={['flags']}>
@@ -24,22 +24,18 @@ const check = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-chec
       <button class="form-select combobox-toggle show" type="button" id="shot-country" data-bs-toggle="combobox" data-bs-placeholder="Pick a country">
         <span class="combobox-value"></span>
       </button>
-      <div class="dropdown-menu show w-100">
+      <div class="menu show w-100">
         <div class="combobox-search">
           <input type="text" class="form-control form-control-sm combobox-search-input" placeholder="Search…" autocomplete="off" aria-label="Search countries" />
         </div>
-        {
-          countries.map(([code, name]) => (
-            <button class:list={['dropdown-item', 'position-relative', code === 'pl' && 'selected']} type="button" data-bs-value={code} aria-selected={code === 'pl' ? 'true' : undefined} style={code === 'es' ? 'background-color: var(--tblr-dropdown-link-hover-bg)' : undefined}>
-              <span class="dropdown-item-indicator">
-                <span class={`flag flag-xs flag-country-${code}`} />
-              </span>
-              <span class="dropdown-item-label">{name}</span>
-              <Fragment set:html={check} />
-              {code === 'es' && <span class="cursor" style="top: 60%; left: 40%" />}
-            </button>
-          ))
-        }
+        {countries.map(([code, name]) => <button class:list={['menu-item', 'position-relative', code === 'pl' && 'selected']} type="button" data-bs-value={code} aria-selected={code === 'pl' ? 'true' : undefined} style={code === 'es' ? 'background-color: var(--tblr-menu-item-hover-bg)' : undefined}>
+          <span class="menu-item-indicator">
+            <span class={`flag flag-xs flag-country-${code}`} />
+          </span>
+          <span class="menu-item-label">{name}</span>
+          <Fragment set:html={check} />
+          {code === 'es' && <span class="cursor" style="top: 60%; left: 40%" />}
+        </button>)}
       </div>
     </div>
   </FormGroup>

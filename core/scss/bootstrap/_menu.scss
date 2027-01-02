@@ -1,0 +1,324 @@
+@use '../tokens' as *;
+
+// scss-docs-start menu-variables
+
+$menu-border-width: var(--border-width) !default;
+$menu-inner-border-radius: calc(#{$menu-border-radius} - #{$menu-border-width}) !default; // stylelint-disable-line function-disallowed-list
+
+// The menu radius minus the menu padding, so the hover and active fill keeps an even gap in the corner.
+$menu-item-border-radius: calc(var(--menu-border-radius) - var(--menu-padding-x)) !default; // stylelint-disable-line function-disallowed-list
+
+$menu-header-color: light-dark(var(--gray-600), var(--gray-400)) !default;
+
+$menu-max-width: 25rem !default;
+
+$menu-columns-gap: 0.25rem !default;
+$menu-arrow-size: 0.75rem !default;
+$menu-arrow-offset: 0.25rem !default;
+$menu-arrow-inset: 0.75rem !default;
+$menu-card-min-width: 20rem !default;
+// scss-docs-end menu-variables
+
+// Menu dark
+$menu-dark-color: $gray-300 !default;
+$menu-dark-bg: $gray-800 !default;
+$menu-dark-border-color: $menu-border-color !default;
+$menu-dark-divider-bg: $menu-divider-bg !default;
+$menu-dark-box-shadow: $menu-box-shadow !default;
+$menu-dark-link-color: $menu-dark-color !default;
+$menu-dark-link-hover-color: $white !default;
+$menu-dark-link-hover-bg: color-transparent(var(--white), 0.15) !default;
+$menu-dark-link-active-color: $menu-item-active-color !default;
+$menu-dark-link-active-bg: $menu-item-active-bg !default;
+$menu-dark-link-disabled-color: $gray-500 !default;
+$menu-dark-header-color: $gray-500 !default;
+
+// The side a menu opens to is the `data-bs-placement` of its toggle.
+$menu-placement-top: ":is([data-bs-placement^='top'], [data-tblr-placement^='top'])";
+$menu-placement-start: ":is([data-bs-placement^='start'], [data-tblr-placement^='start'])";
+$menu-placement-end: ":is([data-bs-placement^='end'], [data-tblr-placement^='end'])";
+$menu-placement-align-end: ":is([data-bs-placement$='-end'], [data-tblr-placement$='-end'])";
+// A menu the stylesheet places, not the Menu plugin: `data-bs-display="static"`.
+$menu-static: ':is([data-bs-popper], [data-tblr-popper])';
+
+@layer components {
+  // A menu in a nav is placed against its nav item. Other menus are placed by the Menu plugin,
+  // which needs no positioned parent.
+  .nav-item:has(> .menu) {
+    position: relative;
+  }
+
+  // Registered as a length, so a plain `0` becomes `0px`. The menu, its divider and
+  // the corners of its items use the padding in `calc()`, where `0` is invalid.
+  @property --menu-padding-x {
+    syntax: '<length-percentage>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .menu-toggle {
+    white-space: nowrap;
+
+    // Generate the caret automatically
+    @include caret();
+
+    &#{$menu-placement-top} {
+      @include caret(up);
+    }
+
+    &#{$menu-placement-end} {
+      @include caret(end);
+      &::after {
+        vertical-align: 0;
+      }
+    }
+
+    &#{$menu-placement-start} {
+      @include caret(start);
+      &::before {
+        vertical-align: 0;
+      }
+    }
+  }
+}
+
+// The menu
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start menu-css-vars
+$menu-tokens: () !default;
+$menu-tokens: defaults(
+  (
+    --menu-zindex: $zindex-menu,
+    --menu-min-width: $menu-min-width,
+    --menu-padding-x: $menu-padding-x,
+    --menu-padding-y: $menu-padding-y,
+    --menu-spacer: $menu-spacer,
+    --menu-font-size: $menu-font-size,
+    --menu-color: $menu-color,
+    --menu-bg: $menu-bg,
+    --menu-border-color: $menu-border-color,
+    --menu-border-radius: $menu-border-radius,
+    --menu-border-width: $menu-border-width,
+    --menu-inner-border-radius: $menu-inner-border-radius,
+    --menu-divider-bg: $menu-divider-bg,
+    --menu-divider-margin-y: $menu-divider-margin-y,
+    --menu-box-shadow: $menu-box-shadow,
+    --menu-item-color: $menu-item-color,
+    --menu-item-hover-color: $menu-item-hover-color,
+    --menu-item-hover-bg: $menu-item-hover-bg,
+    --menu-item-active-color: $menu-item-active-color,
+    --menu-item-active-bg: $menu-item-active-bg,
+    --menu-item-disabled-color: $menu-item-disabled-color,
+    --menu-item-padding-x: $menu-item-padding-x,
+    --menu-item-padding-y: $menu-item-padding-y,
+    --menu-item-border-radius: $menu-item-border-radius,
+    --menu-header-color: $menu-header-color,
+    --menu-header-padding-x: $menu-header-padding-x,
+    --menu-header-padding-y: $menu-header-padding-y,
+    --menu-max-width: $menu-max-width,
+    --menu-scrollable-height: $menu-scrollable-height,
+    --menu-item-gap: $menu-item-gap,
+    --menu-item-spacing: $menu-item-spacing,
+    --menu-item-icon-size: $icon-size,
+    --menu-item-icon-color: var(--tertiary),
+    --menu-header-padding-bottom: $menu-header-padding-bottom,
+    --menu-columns-gap: $menu-columns-gap,
+    --menu-arrow-size: $menu-arrow-size,
+    --menu-arrow-offset: $menu-arrow-offset,
+    --menu-arrow-inset: $menu-arrow-inset,
+    --menu-card-min-width: $menu-card-min-width,
+    --menu-enter-duration: $menu-enter-duration,
+    --menu-enter-timing: $menu-enter-timing,
+    --menu-enter-scale: $menu-enter-scale,
+  ),
+  $menu-tokens
+);
+// scss-docs-end menu-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  .menu {
+    @include tokens($menu-tokens);
+
+    position: absolute;
+    z-index: var(--menu-zindex);
+    display: none; // none by default, but block on "open" of the menu
+    min-width: var(--menu-min-width);
+    padding: var(--menu-padding-y) var(--menu-padding-x);
+    margin: 0; // Override default margin of ul
+    font-size: var(--menu-font-size);
+    color: var(--menu-color);
+    text-align: start; // Ensures proper alignment if parent has it changed (e.g., dialog footer)
+    list-style: none;
+    background-color: var(--menu-bg);
+    background-clip: padding-box;
+    @include border-radius(var(--menu-border-radius));
+    @include box-shadow(var(--menu-box-shadow));
+
+    // A static menu stays where it is in the flow, below its toggle.
+    &[data-bs-popper],
+    &[data-tblr-popper] {
+      margin-top: var(--menu-spacer);
+    }
+
+    @if $menu-padding-y == 0 {
+      > .menu-item:first-child,
+      > li:first-child .menu-item {
+        @include border-top-radius(var(--menu-inner-border-radius));
+      }
+      > .menu-item:last-child,
+      > li:last-child .menu-item {
+        @include border-bottom-radius(var(--menu-inner-border-radius));
+      }
+    }
+  }
+
+  // A static menu follows the placement of its toggle. Every placement but the default one
+  // needs a positioned parent, such as `.position-relative`.
+  #{$menu-placement-align-end} ~ .menu#{$menu-static} {
+    top: 100%;
+    inset-inline-end: 0;
+    inset-inline-start: auto;
+  }
+
+  #{$menu-placement-top} ~ .menu#{$menu-static} {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: var(--menu-spacer);
+  }
+
+  #{$menu-placement-end} ~ .menu#{$menu-static} {
+    top: 0;
+    inset-inline-end: auto;
+    inset-inline-start: 100%;
+    margin-top: 0;
+    margin-inline-start: var(--menu-spacer);
+  }
+
+  #{$menu-placement-start} ~ .menu#{$menu-static} {
+    top: 0;
+    inset-inline-end: 100%;
+    inset-inline-start: auto;
+    margin-top: 0;
+    margin-inline-end: var(--menu-spacer);
+  }
+
+  // A menu inside a menu: the wrapper holds the item that opens it and the nested menu.
+  // The Menu plugin places the nested menu; the offsets below only apply before it has.
+  // scss-docs-start submenu
+  .submenu {
+    position: relative;
+
+    > .menu-item {
+      @include caret(end);
+
+      // The caret sits at the end of the item, away from the label
+      &::after {
+        margin-inline-start: auto;
+      }
+    }
+
+    > .menu {
+      top: 0;
+      inset-inline-start: 100%;
+    }
+
+    // The item stays highlighted while its submenu is open
+    &.show > .menu-item:not(.active) {
+      color: var(--menu-item-hover-color);
+      @include gradient-bg(var(--menu-item-hover-bg));
+    }
+  }
+  // scss-docs-end submenu
+
+  // Dividers (basically an `<hr>`) within the menu
+  .menu-divider {
+    height: 0;
+    // Negative inline margin: the line runs edge to edge, through the menu padding.
+    margin: var(--menu-divider-margin-y) calc(-1 * var(--menu-padding-x, 0rem));
+    overflow: hidden;
+    border-top: var(--border-width) var(--border-style) var(--menu-divider-bg);
+    opacity: 1; // Revisit in v6 to de-dupe styles that conflict with <hr> element
+  }
+
+  // Links, buttons, and more within the menu
+  //
+  // `<button>`-specific styles are denoted with `// For <button>s`
+  .menu-item {
+    display: block;
+    width: 100%; // For `<button>`s
+    padding: var(--menu-item-padding-y) var(--menu-item-padding-x);
+    clear: both;
+    font-weight: $font-weight-normal;
+    color: var(--menu-item-color);
+    text-align: inherit; // For `<button>`s
+    text-decoration: if(sass($link-decoration == none): null; else: none);
+    white-space: nowrap; // prevent links from randomly breaking onto new lines
+    background-color: transparent; // For `<button>`s
+    border: 0; // For `<button>`s
+    @include border-radius(var(--menu-item-border-radius, 0));
+
+    &:hover,
+    &:focus {
+      color: var(--menu-item-hover-color);
+      text-decoration: if(sass($link-hover-decoration == underline): none; else: null);
+      @include gradient-bg(var(--menu-item-hover-bg));
+    }
+
+    &.active,
+    &:active {
+      color: var(--menu-item-active-color);
+      text-decoration: none;
+      @include gradient-bg(var(--menu-item-active-bg));
+    }
+
+    &.disabled,
+    &:disabled {
+      color: var(--menu-item-disabled-color);
+      pointer-events: none;
+      background-color: transparent;
+      // Remove CSS gradients if they're enabled
+      background-image: if(sass($enable-gradients): none; else: null);
+    }
+  }
+
+  .menu.show {
+    display: block;
+  }
+
+  // Menu section headers
+  .menu-header {
+    display: block;
+    padding: var(--menu-header-padding-y) var(--menu-header-padding-x);
+    margin-bottom: 0; // for use with heading elements
+    font-size: $font-size-sm;
+    color: var(--menu-header-color);
+    white-space: nowrap; // as with > li > a
+  }
+
+  // Menu text
+  .menu-text {
+    display: block;
+    padding: var(--menu-item-padding-y) var(--menu-item-padding-x);
+    color: var(--menu-item-color);
+  }
+
+  // Dark menus
+  .menu-dark {
+    // scss-docs-start menu-dark-css-vars
+    --menu-color: #{$menu-dark-color};
+    --menu-bg: #{$menu-dark-bg};
+    --menu-border-color: #{$menu-dark-border-color};
+    --menu-box-shadow: #{$menu-dark-box-shadow};
+    --menu-item-color: #{$menu-dark-link-color};
+    --menu-item-hover-color: #{$menu-dark-link-hover-color};
+    --menu-divider-bg: #{$menu-dark-divider-bg};
+    --menu-item-hover-bg: #{$menu-dark-link-hover-bg};
+    --menu-item-active-color: #{$menu-dark-link-active-color};
+    --menu-item-active-bg: #{$menu-dark-link-active-bg};
+    --menu-item-disabled-color: #{$menu-dark-link-disabled-color};
+    --menu-header-color: #{$menu-dark-header-color};
+    // scss-docs-end menu-dark-css-vars
+  }
+}

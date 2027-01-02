@@ -1,5 +1,81 @@
 # @tabler/docs
 
+## 1.8.8
+
+### Patch Changes
+
+- a8dc352: Fixed the Submenu example on the Dropdown docs page, where a click on the nested toggle closed the whole menu.
+- a8dc352: Removed the horizontal padding from `.docs-pagination`, so the page links line up with the content.
+- a8dc352: Fixed the sidebar examples on the Page layouts docs page, which covered the site header while scrolling.
+- 9904d3c: Fixed the `github.svg` brand logo showing as an empty box in `.mention-app` and other background images.
+- a8dc352: Updated the Navbars, Page layouts and Dropdown docs examples: navbars sit flush with the frame and open menus fit inside.
+- 3b4da66: Added missing `<!-- BEGIN … -->` markers to the layouts, sidebar and page header, and removed duplicated ones.
+
+## 1.8.7
+
+### Patch Changes
+
+- d639149: Fixed validation styles of `.phone-input`, `.otp` and combobox in `.was-validated` and `data-bs-validate` forms.
+- d639149: Fixed `NumberInput` putting the old value back after the user clears the field.
+- d639149: Fixed `NumberInput` turning a typed `12.50` into `1250` in a field with a whole `step`.
+- cb163eb: Fixed `OtpInput` ignoring a pasted WebOTP SMS that contains the same code twice.
+
+## 1.8.6
+
+### Patch Changes
+
+- 7f07ecf: Updated the description in the Related cards on docs pages to `0.875rem`.
+- 38c294c: Added an empty state example for horizontally scrolling tables.
+- b3acbe4: Fixed `OtpInput` filling a wrong code when a pasted SMS holds other digits or letters.
+
+## 1.8.5
+
+### Patch Changes
+
+- ddc3eec: Added an MCP Server Card to the docs and listed the Tabler MCP server in `ai-catalog.json`.
+- 257a6f1: Fixed the datepicker accepting typed dates outside `data-bs-date-min` and `data-bs-date-max`.
+- da67505: Fixed the "Copy to LLM" button keeping its "Copied" label after two clicks and copying error pages.
+- 257a6f1: Fixed the number input rounding values with `step="any"`, fractional bounds and very small steps.
+
+## 1.8.4
+
+### Patch Changes
+
+- e021632: Added a `/.well-known/search` endpoint to the docs, so AI agents can search every page and get the results as markdown.
+- 6780044: Fixed the small click target of `.input-group-link`: it is now at least 24px and needs no utility classes on a `button`.
+
+## 1.8.3
+
+### Patch Changes
+
+- f41af1f: Added `.card-print-keep` to keep a single card on one page when printed.
+- 26bb38a: Updated the CRM dashboard KPI row, card headers, badges and number formats, and added an `inverted` prop to `Trending`.
+- 7c99c6e: Added an Accessibility page to Getting started, covering contrast, focus, screen readers, reduced motion and touch targets.
+- cddec51: Added `.bg-cover`, `.bg-white-overlay` and `.bg-dark-overlay` examples to the background blur docs.
+- 45ed4bc: Added a `.card-footer-borderless` example and class reference entry to the card docs.
+- bbb4c3f: Added a docs page for `@tabler/icons-hono`, the Tabler Icons package for Hono JSX.
+- 74e1040: Added an `icon` to the front matter of every docs page, shown on the index and Related cards.
+- 2efeb54: Updated the docs search from Algolia DocSearch to a Pagefind index built with the site.
+- 74e1040: Updated the docs previous/next links to plain one-line links and the Related cards to roomier cards with the page icon on top.
+- cd39078: Updated the docs prose with consistent contractions, shorter sentences and plain list items.
+- ef5147e: Added section tabs below the docs navbar and limited the sidebar menu to the active section.
+- 0f83f8b: Fixed docs search results leading to a 404 by redirecting `/ui/components/tinymce` and `/ui/layout/navs-tabls`.
+- ddd3127: Added an input group example with `.invalid-feedback` and a class reference with `.has-validation` to the validation docs.
+- 383ab81: Fixed a blank first page when printing a `.card` taller than one page, such as the invoice.
+- cb46ef8: Fixed the icon count in `icons-info.json` to include filled icons, not only outline ones.
+
+## 1.8.2
+
+### Patch Changes
+
+- b65ab50: Fixed docs examples and facts that did not match the code, and added `data-bs-config`, `.navbar-end` and the array `placement` of the datepicker.
+- 5f19fc9: Updated the Docs for LLMs page to Using Tabler with AI at `/ui/getting-started/ai`, with tables of `llms.txt` files and skills.
+- af02c19: Fixed stale CSS and JS on the docs site after a deploy by adding a `?v=` version to the asset links in `DocsLayout`.
+- 25a8daf: Updated the docs layout to load minified Tabler CSS and JS files (`.min.css`, `.min.js`) in production.
+- f01e241: Fixed the double gap before labels in the dropdown demos, and the checkbox example in the dropdown docs that used radios.
+- bc66bef: Fixed code blocks from the `Code` component staying dark in light mode on docs pages.
+- 8643aca: Fixed OTP input pasting over a filled code and added native `input` and `change` events on the field.
+
 ## 1.8.1
 
 ### Patch Changes

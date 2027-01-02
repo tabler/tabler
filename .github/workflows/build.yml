@@ -31,11 +31,6 @@ jobs:
       - name: Build
         run: pnpm exec turbo build
 
-      # Nothing the last release shipped may disappear in a minor release. On the
-      # versions pull request (`changeset-release/dev` or `changeset-release/next`)
-      # it runs with --strict, but workflows there wait for a manual approval, so
-      # the Release workflow runs --strict too.
-      - name: Check backward compatibility
-        env:
-          STRICT: ${{ startsWith(github.head_ref, 'changeset-release/') && '--strict' || '' }}
-        run: pnpm run check:compat $STRICT
+      # The entry points of the `exports` map resolve and point at files that exist
+      - name: Check the package entry points
+        run: pnpm --filter @tabler/core test:exports

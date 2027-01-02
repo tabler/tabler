@@ -2,7 +2,7 @@
 title: SvelteKit
 order: 10
 summary: Set up Tabler in SvelteKit and build a first working page.
-description: Install Tabler in SvelteKit - import the CSS, load the JS on the client, and render a minimal page layout with a Tabler card.
+description: Install Tabler in SvelteKit. Import the CSS, load the JS on the client, and render a minimal page layout with a Tabler card.
 related: [/ui/getting-started/installation, /icons/libraries/svelte]
 icon: brand-svelte
 seoDescription: Install `@tabler/core`, import CSS and optional JS in SvelteKit, and render a minimal page layout with a Tabler card.
@@ -12,7 +12,7 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Svelte components compile to plain HTML, and Tabler provides the styling on top. The only SvelteKit-specific step is loading `tabler.min.js` on the client, since pages render on the server first.
+Svelte components compile to plain HTML, and Tabler provides the styling on top. The only SvelteKit-specific step is loading Tabler's JavaScript on the client, since pages render on the server first.
 
 You'll install `@tabler/core`, import its CSS globally, load the JavaScript from `onMount`, and render a first page with a Tabler card.
 
@@ -48,20 +48,20 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
+Tabler JavaScript is required for interactive components such as menus, dialogs, and tooltips.
 
-In SvelteKit, load `tabler.min.js` only on the client. `onMount` runs only in the browser, so a dynamic import inside it never executes during SSR:
+In SvelteKit, load Tabler's JavaScript only on the client. `onMount` runs only in the browser, so a dynamic import inside it never executes during SSR:
 
 ```html
 <script>
   import { onMount } from "svelte";
   onMount(() => {
-    import("@tabler/core/dist/js/tabler.min.js");
+    import("@tabler/core");
   });
 </script>
 ```
 
-`tabler.min.js` accesses `document`, so importing it during SSR can cause `document is not defined`.
+Tabler's JavaScript accesses `document`, so importing it during SSR can cause `document is not defined`.
 
 ### Minimal working example
 
@@ -72,7 +72,7 @@ Create a simple `src/routes/+layout.svelte` that loads global styles and Tabler 
   import { onMount } from "svelte";
   import "../app.css";
   onMount(() => {
-    import("@tabler/core/dist/js/tabler.min.js");
+    import("@tabler/core");
   });
 </script>
 <slot />
@@ -83,11 +83,11 @@ Then add a minimal page in `src/routes/+page.svelte`:
 ```html
 <div class="page">
   <div class="page-wrapper">
-    <div class="container-xl py-4">
+    <div class="xl:container py-4">
       <div class="card">
         <div class="card-body">
           <h3 class="card-title">SvelteKit + Tabler</h3>
-          <p class="text-secondary mb-0">Your Tabler setup is working.</p>
+          <p class="fg-secondary mb-0">Your Tabler setup is working.</p>
         </div>
       </div>
     </div>

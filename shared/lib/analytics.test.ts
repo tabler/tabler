@@ -151,7 +151,7 @@ describe('analyticsScript', () => {
     const copy = element({}, { 'data-bs-text': 'npm install @tabler/core' })
     listeners.click?.({ type: 'click', target: element({ '[data-bs-toggle="clipboard"], [data-docs-copy-markdown-link]': copy }) })
 
-    listeners.click?.({ type: 'click', target: element({ '.DocSearch-Button': {} }) })
+    listeners.click?.({ type: 'click', target: element({ '[data-docs-search-open]': {} }) })
     listeners.auxclick?.({ type: 'auxclick', button: 2, target: element({ 'a[href]': link }) })
 
     expect(link.href).toBe('https://tabler.io/pricing?ref=tabler-docs-content')

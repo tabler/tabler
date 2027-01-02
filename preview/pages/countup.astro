@@ -1,0 +1,97 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import StatCard from '@components/cards/StatCard.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+
+interface Sample {
+  /** the final number, written as the text of the element */
+  value: string
+  /** options for the data-countup attribute */
+  options?: Record<string, unknown>
+}
+
+interface Variant {
+  title: string
+  /** subtitle as HTML, with the option name in <code> */
+  subtitle: string
+  samples: Sample[]
+}
+
+const variants: Variant[] = [
+  { title: 'Basic', subtitle: 'Add <code>data-countup</code> to an element and write the final number inside it.', samples: [{ value: '30000' }] },
+  { title: 'Duration', subtitle: '<code>duration</code> sets how long the animation takes, in seconds. The default is 2.', samples: [{ value: '30000' }, { value: '30000', options: { duration: 4 } }, { value: '30000', options: { duration: 6 } }] },
+  {
+    title: 'Starting value',
+    subtitle: '<code>startVal</code> sets where the number starts. A start above the final value counts down.',
+    samples: [
+      { value: '30000', options: { startVal: 12345 } },
+      { value: '30000', options: { startVal: 47655 } },
+    ],
+  },
+  { title: 'Decimal places', subtitle: '<code>decimalPlaces</code> sets how many decimals are shown. The default is 0.', samples: [{ value: '3.123' }, { value: '3.123', options: { decimalPlaces: 1 } }, { value: '3.123', options: { decimalPlaces: 3 } }] },
+  { title: 'Easing', subtitle: 'Set <code>useEasing</code> to <code>false</code> for an animation that does not slow down at the end.', samples: [{ value: '30000' }, { value: '30000', options: { useEasing: false } }] },
+  { title: 'Grouping', subtitle: 'Set <code>useGrouping</code> to <code>false</code> to remove the thousands separator.', samples: [{ value: '30000' }, { value: '30000', options: { useGrouping: false } }] },
+  {
+    title: 'Separators',
+    subtitle: '<code>separator</code> sets the thousands separator and <code>decimal</code> the decimal one.',
+    samples: [
+      { value: '3000000', options: { separator: ' ' } },
+      { value: '3.12', options: { decimalPlaces: 2, decimal: ',' } },
+    ],
+  },
+  {
+    title: 'Prefix and suffix',
+    subtitle: '<code>prefix</code> and <code>suffix</code> add text around the number, such as a currency or a unit.',
+    samples: [
+      { value: '30000', options: { prefix: '$' } },
+      { value: '300', options: { suffix: '%' } },
+    ],
+  },
+  {
+    title: 'Time',
+    subtitle: 'Set <code>format</code> to <code>time</code> for a value written as hours and minutes.',
+    samples: [
+      { value: '3:28', options: { format: 'time' } },
+      { value: '12:05', options: { format: 'time', suffix: ' hrs' } },
+    ],
+  },
+]
+---
+
+<DefaultLayout title="Countup" description="A countup animates a number from a starting value to its final value when it scrolls into view.">
+  <DocsLink slot="page-header-actions" path="/ui/plugins/countup" />
+
+  <div class="row row-cards">
+    {variants.map((variant) => <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>{variant.title}</CardTitle>
+          <CardSubtitle>
+            <Fragment set:html={variant.subtitle} />
+          </CardSubtitle>
+          <div class="d-flex flex-column gap-2">
+            {variant.samples.map((sample) => <div class="h1 m-0" data-countup={sample.options ? JSON.stringify(sample.options) : ''}>
+              {sample.value}
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
+
+    <div class="md:col-6 lg:col-4">
+      <StatCard title="Revenue" value="$2,847" icon="currency-dollar" countup />
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <StatCard title="Conversion rate" value="18.4%" icon="chart-line" countup />
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <StatCard title="Time on site" value="3:28 hrs" icon="clock" countup />
+    </div>
+  </div>
+</DefaultLayout>

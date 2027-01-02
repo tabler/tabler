@@ -70,6 +70,32 @@ describe('Strength', () => {
       expect(instance._input).toBe(fixtureEl.querySelector('#remote'))
     })
 
+    it('should bind a password field that a password toggle shows as text', () => {
+      fixtureEl.innerHTML = `
+        <div>
+          <input type="text" id="shown" autocomplete="section-a new-password">
+          <div class="strength" data-bs-strength><span class="strength-segment"></span></div>
+        </div>`
+
+      const instance = new Strength(meter())
+
+      expect(instance._input).toBe(fixtureEl.querySelector('#shown'))
+    })
+
+    it('should not bind a text field that is not a password field', () => {
+      fixtureEl.innerHTML = `
+        <div>
+          <input type="password" id="pw">
+          <input type="text" autocomplete="username">
+          <input type="text">
+          <div class="strength" data-bs-strength><span class="strength-segment"></span></div>
+        </div>`
+
+      const instance = new Strength(meter())
+
+      expect(instance._input).toBe(fixtureEl.querySelector('#pw'))
+    })
+
     it('should bind the password field before it, not a confirm field after it', () => {
       fixtureEl.innerHTML = `
         <div>
@@ -254,6 +280,82 @@ describe('Strength', () => {
 
       expect(instance._config.weights.lowercase).toBe(1)
       expect(instance._config.weights.special).toBe(3)
+    })
+  })
+
+  describe('form reset', () => {
+    it('should empty the meter', async () => {
+      fixtureEl.innerHTML = `<form>${METER}</form>`
+      const instance = new Strength(meter())
+      type('Sup3rSecret!Pass')
+      expect(instance.level).toBe('strong')
+
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      expect(instance.level).toBeNull()
+      expect(filled()).toBe(0)
+    })
+  })
+
+  describe('edge cases', () => {
+    it('should put the text from the markup back on dispose', () => {
+      text().textContent = 'At least 8 characters'
+      input().value = 'Sup3rSecret!!Pass'
+      new Strength(meter()).dispose()
+      expect(text().textContent).toBe('At least 8 characters')
+      expect(filled()).toBe(0)
+
+      new Strength(meter())
+      type('')
+      expect(text().textContent).toBe('At least 8 characters')
+    })
+
+    it('should leave the markup of an unused text alone on dispose', () => {
+      text().innerHTML = '<b>Rules</b>'
+      new Strength(meter()).dispose()
+
+      expect(text().innerHTML).toBe('<b>Rules</b>')
+    })
+
+    it('should give no level when the scorer returns NaN', () => {
+      input().value = 'x'
+
+      expect(new Strength(meter(), { scorer: () => Number.NaN }).level).toBeNull()
+    })
+  })
+
+  describe('Bootstrap 6 names', () => {
+    it('should return the level from getStrength', () => {
+      const instance = new Strength(meter())
+      expect(instance.getStrength()).toBeNull()
+
+      type('Sup3rSecret!!Pass')
+      expect(instance.getStrength()).toBe('strong')
+      expect(instance.getStrength()).toBe(instance.level)
+    })
+
+    it('should fire strengthChange next to change, without the password', () => {
+      const change = vi.fn()
+      const strengthChange = vi.fn()
+      meter().addEventListener('change.bs.strength', change)
+      meter().addEventListener('strengthChange.bs.strength', strengthChange)
+      new Strength(meter())
+
+      type('Sup3rSecret!!Pass')
+      type('')
+
+      expect(change).toHaveBeenCalledTimes(2)
+      expect(strengthChange).toHaveBeenCalledTimes(2)
+      expect(strengthChange.mock.calls[0][0]).toMatchObject({ strength: 'strong', password: '***' })
+      expect(strengthChange.mock.calls[1][0]).toMatchObject({ strength: null, score: 0, password: '' })
+    })
+
+    it('should not throw when a change listener disposes it', () => {
+      const instance = new Strength(meter())
+      meter().addEventListener('change.bs.strength', () => instance.dispose())
+
+      expect(() => type('Sup3rSecret!!Pass')).not.toThrow()
     })
   })
 })

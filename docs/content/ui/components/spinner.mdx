@@ -1,6 +1,7 @@
 ---
 title: Spinner
-summary: A spinner is used to show the loading state of a component or page. It shows that an action is still running.
+icon: loader
+summary: A spinner shows the loading state of a component or page. It shows that an action is still running.
 description: Show loading states with spinners. Choose between border and growing styles, change colors and sizes, or place them in buttons.
 related: [/ui/components/progress, /ui/components/placeholder]
 source: core/scss/ui/_loaders.scss
@@ -12,8 +13,8 @@ classnames:
     - class: spinner-grow
       desc: Pulsing dot, a quieter alternative
   color:
-    - class: text-{color}
-      desc: Any base color, for example text-primary
+    - class: fg-{color}
+      desc: Any base color, for example fg-primary
   size:
     - class: spinner-border-sm
       desc: Small ring
@@ -38,21 +39,21 @@ The default spinner shows that an action is in progress.
 
 ## Colors
 
-Set the color with a `text-*` class from the [color palette](/ui/base/colors).
+Set the color with a `fg-*` class from the [color palette](/ui/base/colors).
 
 <Example centered>
-<div class="spinner-border text-blue" role="status"></div>
-<div class="spinner-border text-azure" role="status"></div>
-<div class="spinner-border text-indigo" role="status"></div>
-<div class="spinner-border text-purple" role="status"></div>
-<div class="spinner-border text-pink" role="status"></div>
-<div class="spinner-border text-red" role="status"></div>
-<div class="spinner-border text-orange" role="status"></div>
-<div class="spinner-border text-yellow" role="status"></div>
-<div class="spinner-border text-lime" role="status"></div>
-<div class="spinner-border text-green" role="status"></div>
-<div class="spinner-border text-teal" role="status"></div>
-<div class="spinner-border text-cyan" role="status"></div>
+<div class="spinner-border fg-blue" role="status"></div>
+<div class="spinner-border fg-azure" role="status"></div>
+<div class="spinner-border fg-indigo" role="status"></div>
+<div class="spinner-border fg-purple" role="status"></div>
+<div class="spinner-border fg-pink" role="status"></div>
+<div class="spinner-border fg-red" role="status"></div>
+<div class="spinner-border fg-orange" role="status"></div>
+<div class="spinner-border fg-yellow" role="status"></div>
+<div class="spinner-border fg-lime" role="status"></div>
+<div class="spinner-border fg-green" role="status"></div>
+<div class="spinner-border fg-teal" role="status"></div>
+<div class="spinner-border fg-cyan" role="status"></div>
 </Example>
 
 ## Size
@@ -72,21 +73,21 @@ The growing spinner pulses instead of rotating.
 <div class="spinner-grow" role="status"></div>
 </Example>
 
-The growing spinner takes the same `text-*` color classes.
+The growing spinner takes the same `fg-*` color classes.
 
 <Example centered>
-<div class="spinner-grow text-blue" role="status"></div>
-<div class="spinner-grow text-azure" role="status"></div>
-<div class="spinner-grow text-indigo" role="status"></div>
-<div class="spinner-grow text-purple" role="status"></div>
-<div class="spinner-grow text-pink" role="status"></div>
-<div class="spinner-grow text-red" role="status"></div>
-<div class="spinner-grow text-orange" role="status"></div>
-<div class="spinner-grow text-yellow" role="status"></div>
-<div class="spinner-grow text-lime" role="status"></div>
-<div class="spinner-grow text-green" role="status"></div>
-<div class="spinner-grow text-teal" role="status"></div>
-<div class="spinner-grow text-cyan" role="status"></div>
+<div class="spinner-grow fg-blue" role="status"></div>
+<div class="spinner-grow fg-azure" role="status"></div>
+<div class="spinner-grow fg-indigo" role="status"></div>
+<div class="spinner-grow fg-purple" role="status"></div>
+<div class="spinner-grow fg-pink" role="status"></div>
+<div class="spinner-grow fg-red" role="status"></div>
+<div class="spinner-grow fg-orange" role="status"></div>
+<div class="spinner-grow fg-yellow" role="status"></div>
+<div class="spinner-grow fg-lime" role="status"></div>
+<div class="spinner-grow fg-green" role="status"></div>
+<div class="spinner-grow fg-teal" role="status"></div>
+<div class="spinner-grow fg-cyan" role="status"></div>
 </Example>
 
 ## Button with spinner
@@ -144,5 +145,5 @@ Put it in a `dimmer` to cover content that is loading. The loader shows and the 
 
 - A spinner on its own says nothing. Add `role="status"` and a `visually-hidden` label such as "Loading", so the wait is announced.
 - Put the spinner where the content will appear, and set `aria-busy="true"` on that container while it loads.
-- Do not use a spinner for something that takes under a second. It flashes, which is more distracting than no feedback at all.
-- For a wait with a known length use a [progress bar](/ui/components/progress) instead - it tells users how much is left.
+- Don't use a spinner for something that takes under a second. It flashes, which is more distracting than no feedback at all.
+- For a wait with a known length use a [progress bar](/ui/components/progress) instead. It tells users how much is left.

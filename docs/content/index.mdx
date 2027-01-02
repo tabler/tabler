@@ -1,26 +1,75 @@
 ---
-title: Welcome to Tabler Documentation
-summary: Guides and reference for the Tabler UI kit, its plugins, Tabler Icons, Illustrations and the email templates.
+title: Tabler documentation
+seoTitle: Guides and component reference
+icon: home
+summary: Guides, live examples and reference for the Tabler UI kit, its plugins, icons, illustrations and email templates.
 description: Guides, examples and reference for Tabler UI components, plugins, icons and the other Tabler tools.
 hide-pagination: true
+css-plugins: [flags, payments]
 ---
 
-import Card from '@components/DocsCard.astro'
-import { Image } from 'astro:assets'
-import coverLight from '../images/cover-docs.png'
-import coverDark from '../images/cover-docs-dark.png'
+import DocsHomeHero from '@components/DocsHomeHero.astro'
+import DocsProduct from '@components/DocsProduct.astro'
+import { site } from '@shared/lib/site'
 
-<Image src={coverLight} alt="Tabler" class="mb-4 hide-theme-dark border-0" width={710} densities={[1, 2]} loading="eager" />
-<Image src={coverDark} alt="Tabler" class="mb-4 hide-theme-light border-0" width={710} densities={[1, 2]} loading="eager" />
+<DocsHomeHero title={frontmatter.title} lead={frontmatter.summary} />
 
-The Tabler documentation covers Tabler and the tools around it: the UI kit, its plugins, Tabler Icons, Illustrations and the email templates. Pick a section below to get started.
+## Products
 
-<div class="mt-6 pt-6">
-  <div class="row row-deck row-cards">
-    <Card title="UI Components" href="/ui" icon="paint" description="Free and open source web application UI kit based on Bootstrap" />
-    <Card title="Plugins" href="/ui/plugins" icon="plug" description="Free and open source plugins for Tabler UI components" />
-    <Card title="Icons" href="/icons" icon="ghost" description="Over 5000 SVG icons drawn on a 24×24 grid" />
-    <Card title="Illustrations" href="/illustrations" icon="brand-figma" description="Customizable SVG illustrations for your web project" />
-    <Card title="Email Templates" href="/emails" icon="mail" description="Responsive email templates ready to use in your marketing campaigns" />
-  </div>
+<div class="docs-products">
+  <DocsProduct title="UI Kit" href="/ui" product="ui">Free and open source components, layouts and plugins based on Bootstrap</DocsProduct>
+  <DocsProduct title="Icons" href="/icons" product="icons">{ site.iconsCount } SVG icons drawn on a 24×24 grid, with a consistent stroke</DocsProduct>
+  <DocsProduct title="Illustrations" href="/illustrations" product="illustrations">Customizable SVG illustrations for your web project</DocsProduct>
+  <DocsProduct title="Emails" href="/emails" product="emails">Responsive email templates for your campaigns</DocsProduct>
+  <DocsProduct title="Payments" href="/payments" product="payments">SVG logos of payment methods, cards and wallets</DocsProduct>
+  <DocsProduct title="Flags" href="/flags" product="flags">SVG flags of countries, territories and organizations</DocsProduct>
+</div>
+
+## Start here
+
+<div class="docs-start">
+<div>
+
+### Set up
+
+- [Installation](/ui/getting-started/installation)
+- [Customize Tabler](/ui/getting-started/customize)
+- [Color modes](/ui/getting-started/color-modes)
+- [Using Tabler with AI](/ui/getting-started/ai)
+- [Upgrade guides](/ui/getting-started/upgrade)
+
+</div>
+<div>
+
+### Frameworks
+
+- [React](/ui/getting-started/frameworks/react)
+- [Next.js](/ui/getting-started/frameworks/nextjs)
+- [Vue](/ui/getting-started/frameworks/vue)
+- [Laravel](/ui/getting-started/frameworks/laravel)
+- [All frameworks](/ui/getting-started/frameworks)
+
+</div>
+<div>
+
+### Components
+
+- [Button](/ui/components/button)
+- [Card](/ui/components/card)
+- [Dialog](/ui/components/dialog)
+- [Table](/ui/components/table)
+- [All components](/ui/components)
+
+</div>
+<div>
+
+### Go further
+
+- [Page layouts](/ui/layout)
+- [Form elements](/ui/forms)
+- [Plugins](/ui/plugins)
+- [Utilities](/ui/utilities)
+- [FAQ](/ui/getting-started/faq)
+
+</div>
 </div>

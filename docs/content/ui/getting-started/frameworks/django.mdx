@@ -2,7 +2,7 @@
 title: Django
 order: 8
 summary: Set up Tabler in Django and build a first working page.
-description: Install Tabler in Django - serve the CSS and JS through static files and render a minimal template layout with a Tabler card.
+description: Install Tabler in Django. Serve the CSS and JS through static files and render a minimal template layout with a Tabler card.
 related: [/ui/getting-started/installation, /ui/getting-started/frameworks/rails]
 icon: brand-django
 seoDescription: Install `@tabler/core`, load CSS and optional JS in Django templates, and render a minimal page layout with a Tabler card.
@@ -62,14 +62,16 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
+Tabler JavaScript is required for interactive components such as menus, dialogs, and tooltips.
 
 If you use static files, include Tabler JS in your base template:
 
 ```jinja
 {% load static %}
-<script src="{% static 'js/tabler.min.js' %}"></script>
+<script type="module" src="{% static 'js/tabler.min.js' %}"></script>
 ```
+
+The file is an ES module, so the tag needs `type="module"`.
 
 If you serve local static assets in production, run `collectstatic` so the Tabler files are included in your final static output.
 
@@ -88,7 +90,7 @@ Create a minimal base template in `templates/base.html`:
   </head>
   <body>
     {% block content %}{% endblock %}
-    <script src="{% static 'js/tabler.min.js' %}"></script>
+    <script type="module" src="{% static 'js/tabler.min.js' %}"></script>
   </body>
 </html>
 ```
@@ -101,11 +103,11 @@ Then add a simple page in `templates/home.html`:
 {% block content %}
 <div class="page">
   <div class="page-wrapper">
-    <div class="container-xl py-4">
+    <div class="xl:container py-4">
       <div class="card">
         <div class="card-body">
           <h3 class="card-title">Django + Tabler</h3>
-          <p class="text-secondary mb-0">Your Tabler setup is working.</p>
+          <p class="fg-secondary mb-0">Your Tabler setup is working.</p>
         </div>
       </div>
     </div>

@@ -1,10 +1,11 @@
 ---
 title: Carousel
+icon: carousel-horizontal
 summary: A carousel shows several images or slides in the space of one, with arrows, indicators and captions.
 description: Display multiple images or slides in a compact carousel with indicators, captions, and automatic or manual navigation.
 related: [/ui/plugins/inline-player]
 source: core/scss/ui/_carousel.scss
-css-vars: carousel
+css-vars: [carousel, carousel-items]
 sass-vars: carousel
 classnames:
   component:
@@ -20,9 +21,21 @@ classnames:
     - class: carousel-indicators
       desc: Row of buttons that jump to a slide
     - class: carousel-control-prev
-      desc: Previous control; use a button so it can take focus
+      desc: Previous control. Use a button so it can take focus
     - class: carousel-control-next
       desc: Next control
+    - class: carousel-control-play-pause
+      desc: Button that pauses and resumes autoplay
+    - class: carousel-control-prev-icon
+      desc: Arrow inside the previous control
+    - class: carousel-control-next-icon
+      desc: Arrow inside the next control
+    - class: carousel-control-pause-icon
+      desc: Icon shown while the carousel plays
+    - class: carousel-control-play-icon
+      desc: Icon shown while the carousel is paused
+    - class: carousel-overlay-controls
+      desc: Row over the bottom of the slides for buttons and indicators. Needs carousel-overlay on the carousel
   style:
     - class: carousel-caption-background
       desc: Adds a scrim behind the caption
@@ -32,11 +45,20 @@ classnames:
       desc: Thumbnail indicators
     - class: carousel-indicators-vertical
       desc: Stacks the indicators down the side
+  modifier:
+    - class: carousel-overlay
+      desc: Turns on the carousel-overlay-controls row
+    - class: carousel-center
+      desc: Rests the active slide in the middle instead of at the start
+    - class: carousel-auto
+      desc: Lets every slide keep its own width
   behavior:
     - class: carousel-fade
       desc: Crossfades between slides instead of sliding
 ---
 import Example from '@components/Example.astro';
+import Icon from '@ui/Icon.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Default markup
 
@@ -53,19 +75,19 @@ The default carousel slides on its own and has an arrow on each side for going t
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/city-lights-reflected-in-the-water-at-night.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(31).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/color-palette-guide-sample-colors-catalog-.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(13).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(3).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/tropical-palm-leaves-floral-pattern-background.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(26).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/young-woman-working-in-a-cafe.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(8).src} />
     </div>
   </div>
   <button class="carousel-control-prev" type="button" data-bs-target="#carousel-sample" data-bs-slide="prev">
@@ -94,19 +116,19 @@ You can replace the standard indicators with dots. Add the `carousel-indicators-
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/stylish-workspace-with-macbook-pro.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(44).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/coffee-on-a-table-with-other-items.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(19).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/book-on-the-grass.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(28).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/a-woman-works-at-a-desk-with-a-laptop-and-a-cup-of-coffee.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(66).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/people-by-a-banquet-table-full-with-food.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(45).src} />
     </div>
   </div>
 </div>
@@ -114,32 +136,32 @@ You can replace the standard indicators with dots. Add the `carousel-indicators-
 
 ## Thumb indicators
 
-Thumbnails work the same way. Add the `carousel-indicators-thumb` class and set a `background-image` on each `[data-bs-target]` element. Thumbnails are square by default; change that with the `ratio` utilities.
+Thumbnails work the same way. Add the `carousel-indicators-thumb` class and set a `background-image` on each `[data-bs-target]` element. Thumbnails are square by default. Change that with the `ratio` utilities.
 
 <Example>
 <div id="carousel-indicators-thumb" class="carousel slide carousel-fade" data-bs-ride="carousel">
   <div class="carousel-indicators carousel-indicators-thumb">
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style="background-image: url(/static/photos/group-of-people-sightseeing-in-the-city.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style="background-image: url(/static/photos/young-woman-working-in-a-cafe.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style=" background-image: url(/static/photos/soft-photo-of-woman-on-the-bed-with-the-book-and-cup-of-coffee-in-hands.jpg); "></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style="background-image: url(/static/photos/stylish-workplace-with-computer-at-home.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style="background-image: url(/static/photos/stylish-workspace-with-macbook-pro.jpg)"></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style={`background-image: url(${photoAt(12).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style={`background-image: url(${photoAt(8).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style={` background-image: url(${photoAt(21).src}); `}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style={`background-image: url(${photoAt(15).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style={`background-image: url(${photoAt(44).src})`}></button>
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/group-of-people-sightseeing-in-the-city.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(12).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/young-woman-working-in-a-cafe.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(8).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/soft-photo-of-woman-on-the-bed-with-the-book-and-cup-of-coffee-in-hands.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(21).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/stylish-workplace-with-computer-at-home.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(15).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/stylish-workspace-with-macbook-pro.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(44).src} />
     </div>
   </div>
 </div>
@@ -160,19 +182,19 @@ Add the `carousel-indicators-vertical` class to stack the indicators on the righ
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/man-looking-out-to-sea.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(54).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/making-magic-with-fairy-lights.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(62).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/finances-us-dollars-and-bitcoins-currency-money-5.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(51).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/cup-of-coffee-on-table-in-cafe-2.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(56).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/young-woman-sitting-on-the-sofa-and-working-on-her-laptop-2.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(41).src} />
     </div>
   </div>
 </div>
@@ -183,27 +205,27 @@ Thumbnails on the right side:
 <Example>
 <div id="carousel-indicators-thumb-vertical" class="carousel slide carousel-fade" data-bs-ride="carousel">
   <div class="carousel-indicators carousel-indicators-vertical carousel-indicators-thumb">
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style=" background-image: url(/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg); "></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style="background-image: url(/static/photos/businesswoman-working-at-her-laptop.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style="background-image: url(/static/photos/color-palette-guide-sample-colors-catalog-.jpg)"></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style=" background-image: url(/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg); "></button>
-    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style=" background-image: url(/static/photos/beautiful-blonde-woman-on-a-wooden-pier-by-the-lake.jpg); "></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="ratio ratio-4x3 active" style={` background-image: url(${photoAt(3).src}); `}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="1" aria-label="Slide 2" class="ratio ratio-4x3" style={`background-image: url(${photoAt(49).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="2" aria-label="Slide 3" class="ratio ratio-4x3" style={`background-image: url(${photoAt(13).src})`}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="3" aria-label="Slide 4" class="ratio ratio-4x3" style={` background-image: url(${photoAt(6).src}); `}></button>
+    <button type="button" data-bs-target="#carousel-indicators-thumb-vertical" data-bs-slide-to="4" aria-label="Slide 5" class="ratio ratio-4x3" style={` background-image: url(${photoAt(35).src}); `}></button>
   </div>
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/finances-us-dollars-and-bitcoins-currency-money.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(3).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/businesswoman-working-at-her-laptop.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(49).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/color-palette-guide-sample-colors-catalog-.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(13).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(6).src} />
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/beautiful-blonde-woman-on-a-wooden-pier-by-the-lake.jpg" />
+      <img class="d-block w-100" alt="" src={photoAt(35).src} />
     </div>
   </div>
 </div>
@@ -219,41 +241,41 @@ The captions in this example have the `d-none` class, so they are hidden below t
 <div id="carousel-captions" class="carousel slide" data-bs-ride="carousel">
   <div class="carousel-inner">
     <div class="carousel-item active">
-      <img class="d-block w-100" alt="" src="/static/photos/workplace-with-laptop-on-table-at-home-4.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(69).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/people-watching-a-presentation-in-a-room.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(76).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/people-by-a-banquet-table-full-with-food.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(45).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/books-and-purple-flowers-on-a-wooden-stool-by-the-bed.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(75).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
     </div>
     <div class="carousel-item">
-      <img class="d-block w-100" alt="" src="/static/photos/cup-of-coffee-and-an-open-book.jpg" />
-      <div class="carousel-caption-background d-none d-md-block"></div>
-      <div class="carousel-caption d-none d-md-block">
+      <img class="d-block w-100" alt="" src={photoAt(59).src} />
+      <div class="carousel-caption-background d-none md:d-block"></div>
+      <div class="carousel-caption d-none md:d-block">
         <h3>Slide label</h3>
         <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
       </div>
@@ -270,10 +292,244 @@ The captions in this example have the `d-none` class, so they are hidden below t
 </div>
 </Example>
 
+## Overlay controls
+
+Add `carousel-overlay` to the carousel and wrap the controls in `.carousel-overlay-controls`. The row sits over the bottom of the slides and spreads its children from one side to the other. Put any buttons in it, the indicators and the play/pause button.
+
+<Example>
+<div id="carousel-overlay" class="carousel slide carousel-overlay" data-bs-ride="carousel">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img class="d-block w-100" alt="" src={photoAt(12).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src={photoAt(13).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src={photoAt(15).src} />
+    </div>
+  </div>
+  <div class="carousel-overlay-controls">
+    <div class="btn-list">
+      <button type="button" class="btn btn-icon" data-bs-target="#carousel-overlay" data-bs-slide="prev" aria-label="Previous"><Icon name="chevron-left" /></button>
+      <button type="button" class="btn btn-icon" data-bs-target="#carousel-overlay" data-bs-slide="next" aria-label="Next"><Icon name="chevron-right" /></button>
+    </div>
+    <div class="carousel-indicators carousel-indicators-dot">
+      <button type="button" data-bs-target="#carousel-overlay" data-bs-slide-to="0" aria-label="Slide 1" aria-current="true" class="active"></button>
+      <button type="button" data-bs-target="#carousel-overlay" data-bs-slide-to="1" aria-label="Slide 2"></button>
+      <button type="button" data-bs-target="#carousel-overlay" data-bs-slide-to="2" aria-label="Slide 3"></button>
+    </div>
+    <button class="carousel-control-play-pause" type="button" data-bs-target="#carousel-overlay" aria-label="Pause">
+      <span class="carousel-control-pause-icon" aria-hidden="true"></span>
+      <span class="carousel-control-play-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
+</Example>
+
+The `.carousel-control-prev` and `.carousel-control-next` arrows are not part of the row. They keep their place on the sides of the carousel.
+
+## Several slides in view
+
+The slides sit in a scroll container, so three custom properties on the `.carousel` change how many of them show. No JavaScript option is needed.
+
+- `--tblr-carousel-items` is the number of slides in view. The default is `1`.
+- `--tblr-carousel-items-gap` is the space between the slides. The default is `0px`.
+- `--tblr-carousel-items-peek` is how much of the slide before and after shows. The default is `0px`.
+
+Write the gap and the peek with a unit, also when the value is zero. They are used in `calc()`.
+
+### Multiple items
+
+Set `--tblr-carousel-items` to show a few slides at once. The controls move the carousel by one slide. Controls can be anywhere on the page: point them at the carousel with `data-bs-target`.
+
+<Example>
+<div class="btn-list mb-3">
+  <button type="button" class="btn btn-icon" data-bs-target="#carousel-items" data-bs-slide="prev" aria-label="Previous"><Icon name="chevron-left" /></button>
+  <button type="button" class="btn btn-icon" data-bs-target="#carousel-items" data-bs-slide="next" aria-label="Next"><Icon name="chevron-right" /></button>
+</div>
+<div id="carousel-items" class="carousel slide" data-bs-ends="stop" style="--tblr-carousel-items: 3; --tblr-carousel-items-gap: 1rem">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(17).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(18).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(19).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(20).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(21).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(22).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(15).src} />
+    </div>
+  </div>
+</div>
+</Example>
+
+The active slide is the first one in view, and its indicator is the active one. The last slides cannot reach the start of the view. With three slides in view and seven slides, the view ends when the fifth slide is active, and the indicators of the sixth and seventh slide lead to the same place.
+
+To change the number of slides with the screen size, set the property in a media query in your own stylesheet.
+
+### Peeking slides
+
+Set `--tblr-carousel-items-peek` to show a part of the neighboring slides. Add the `carousel-center` class to rest the active slide in the middle of the carousel instead of at its start.
+
+<Example>
+<div id="carousel-peek" class="carousel slide carousel-center" style="--tblr-carousel-items-peek: 3rem; --tblr-carousel-items-gap: 1rem">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(22).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(23).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(24).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100 rounded" alt="" src={photoAt(15).src} />
+    </div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#carousel-peek" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carousel-peek" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Next</span>
+  </button>
+</div>
+</Example>
+
+### Slides with their own width
+
+Add the `carousel-auto` class and give each `.carousel-item` a width. Every slide is still a place where the carousel stops.
+
+<Example>
+<div id="carousel-auto" class="carousel slide carousel-auto" style="--tblr-carousel-items-gap: 1rem">
+  <div class="carousel-inner">
+    <div class="carousel-item active" style="width: 12rem">
+      <img class="d-block w-100 rounded object-fit-cover" style="height: 10rem" alt="" src={photoAt(12).src} />
+    </div>
+    <div class="carousel-item" style="width: 20rem">
+      <img class="d-block w-100 rounded object-fit-cover" style="height: 10rem" alt="" src={photoAt(13).src} />
+    </div>
+    <div class="carousel-item" style="width: 14rem">
+      <img class="d-block w-100 rounded object-fit-cover" style="height: 10rem" alt="" src={photoAt(15).src} />
+    </div>
+    <div class="carousel-item" style="width: 22rem">
+      <img class="d-block w-100 rounded object-fit-cover" style="height: 10rem" alt="" src={photoAt(25).src} />
+    </div>
+    <div class="carousel-item" style="width: 16rem">
+      <img class="d-block w-100 rounded object-fit-cover" style="height: 10rem" alt="" src={photoAt(21).src} />
+    </div>
+  </div>
+</div>
+</Example>
+
+This carousel has no controls. Scroll or swipe it.
+
+## Autoplay and play/pause button
+
+Add `data-bs-autoplay="true"` to start the carousel on page load. It does the same as `data-bs-ride="carousel"`.
+
+Add a `.carousel-control-play-pause` button to let users pause and resume the slides. A carousel paused with this button stays paused until the user presses it again, also after hovering or using the arrows.
+
+<Example>
+<div id="carousel-play-pause" class="carousel slide" data-bs-autoplay="true">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img class="d-block w-100" alt="" src={photoAt(54).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src={photoAt(28).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src={photoAt(59).src} />
+    </div>
+  </div>
+  <button class="carousel-control-play-pause" type="button" data-bs-target="#carousel-play-pause" aria-label="Pause">
+    <span class="carousel-control-pause-icon" aria-hidden="true"></span>
+    <span class="carousel-control-play-icon" aria-hidden="true"></span>
+  </button>
+</div>
+</Example>
+
+The button's `aria-label` is `Pause` or `Play`. Change the texts with `data-bs-pause-label` and `data-bs-play-label` on the button. If the carousel does not start on its own, add the `paused` class and `aria-label="Play"` to the button.
+
+## First and last slide
+
+The `ends` option says what happens after the last slide and before the first one. Set it with `data-bs-ends`.
+
+| Value | What it does |
+| --- | --- |
+| `wrap` | Jumps from the last slide back to the first, and from the first to the last. This is the default behavior. |
+| `stop` | Stops at the first and the last slide. The control that has nowhere to go is disabled: a `<button>` gets `disabled`, a link gets `aria-disabled="true"` and the `disabled` class. Autoplay stops on the last slide and the play/pause button switches to Play. |
+| `loop` | Goes on in the same direction: after the last slide the first one comes in from the same side, so the carousel never runs backwards. |
+
+The `ends` option replaces `wrap: false` and `wrap: true`. When both are set, `ends` wins.
+
+<Example>
+<div id="carousel-loop" class="carousel slide" data-bs-ends="loop">
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img class="d-block w-100" alt="" src={photoAt(22).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src={photoAt(15).src} />
+    </div>
+    <div class="carousel-item">
+      <img class="d-block w-100" alt="" src={photoAt(26).src} />
+    </div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#carousel-loop" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carousel-loop" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Next</span>
+  </button>
+</div>
+</Example>
+
+A loop runs when one slide fills the carousel and the move comes from a control, the keyboard or autoplay. With several slides in view, a peek, `carousel-auto` or `carousel-fade`, and for users who prefer reduced motion, `loop` works like `wrap`. Swiping stops at the ends.
+
+For the time of the move the carousel holds a copy of the slide that comes in, with the `carousel-item-clone` class. The copy is hidden from assistive technology and is not counted as a slide.
+
+## JavaScript options
+
+Pass options to `new Carousel(element, options)`, or write them as `data-bs-*` attributes on the `.carousel`, for example `data-bs-interval="3000"`.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `autoplay` | `false` | `true` starts the slides on page load. The same as `ride: "carousel"`. |
+| `ends` | `null` | `"wrap"`, `"stop"` or `"loop"`. See [First and last slide](#first-and-last-slide). With `null`, the `wrap` option decides. |
+| `interval` | `5000` | Time between two slides in milliseconds. `false` turns autoplay off. A `data-bs-interval` on a `.carousel-item` sets the time for that slide. |
+| `keyboard` | `true` | The left and right arrow keys change the slide. |
+| `pause` | `"hover"` | Holds the slides while the pointer is over the carousel. `false` keeps them moving. |
+| `ride` | `false` | `"carousel"` starts the slides on page load. `true` starts them after the first use of a control. |
+| `touch` | `true` | `false` turns off dragging the slides on a touch screen. |
+| `wrap` | `true` | `false` stops at the first and the last slide. Use `ends` instead. |
+
+The number of slides in view, the gap and the peek are set in CSS, not with options. See [Several slides in view](#several-slides-in-view).
+
 ## Accessibility
 
-- Use `button` for the previous and next controls. An `a` without `href` cannot take focus, so the carousel becomes mouse-only.
+- Use `button` for the previous and next controls. An `a` without `href` can't take focus, so the carousel becomes mouse-only.
 - Give every indicator an `aria-label` such as `Slide 3`, and mark the current one with `aria-current="true"`. Without a label a screen reader announces only "button".
-- A carousel that plays on its own moves content out from under the reader. Set `data-bs-ride="false"` or give users a pause control. Bootstrap already pauses on hover and on focus.
+- A carousel that plays on its own moves content out from under the reader. Set `data-bs-ride="false"` or add a `.carousel-control-play-pause` button. Pausing on hover alone does not meet WCAG 2.2.2.
 - Keep the slide images meaningful in `alt` text, or leave `alt=""` when the caption already says the same thing.
-- Bootstrap does not move focus when a slide changes, so anything focusable inside a hidden slide is still reachable by keyboard. Keep interactive content out of carousel slides.
+- A slide that is out of view takes no focus and is not read by a screen reader: the carousel sets `inert` on it and removes it when the slide comes into view. A slide that still holds the focus keeps it. This starts when the carousel has an instance, so start a carousel with links or buttons in its slides on page load, with `data-bs-ride`, `data-bs-autoplay` or `new Carousel()`.
+- The carousel does not move focus when a slide changes.
+- Slides move with a short animation. For users who prefer reduced motion they change at once, and `loop` works like `wrap`.
+- Give the buttons in an overlay row a name with `aria-label`, because they hold only an icon.

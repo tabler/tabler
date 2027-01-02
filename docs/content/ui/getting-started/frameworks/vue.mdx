@@ -2,7 +2,7 @@
 title: Vue
 order: 4
 summary: Set up Tabler in Vue and build a first working page.
-description: Install Tabler in Vue - import the CSS and JS from the @tabler/core package and render a minimal single-file component with a Tabler card.
+description: Install Tabler in Vue. Import the CSS and JS from the @tabler/core package and render a minimal single-file component with a Tabler card.
 related: [/ui/getting-started/frameworks/nuxt, /icons/libraries/vue]
 icon: brand-vue
 seoDescription: Install `@tabler/core`, import CSS and JS in Vue, and render a minimal page layout with a Tabler card.
@@ -12,7 +12,7 @@ import TabsPackage from '@components/TabsPackage.astro'
 import CdnImportPackage from '@components/CdnImportPackage.astro'
 import Steps from '@components/Steps.astro'
 
-Vue single-file components render standard HTML templates, so Tabler classes work directly in your markup and `@tabler/core` supplies the styling. JavaScript is only needed for interactive components such as dropdowns, modals, and tooltips.
+Vue single-file components render standard HTML templates, so Tabler classes work directly in your markup and `@tabler/core` supplies the styling. JavaScript is only needed for interactive components such as menus, dialogs, and tooltips.
 
 This guide uses a standard Vite-based Vue setup. You'll install `@tabler/core`, import its CSS and JS in `src/main.js`, and render a first page with a Tabler card.
 
@@ -48,15 +48,15 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips. Import the package once in `src/main.js`:
+Tabler JavaScript is required for interactive components such as menus, dialogs, and tooltips. Import the package once in `src/main.js`:
 
 ```js
 import '@tabler/core'
 ```
 
-With a bundler, `@tabler/core` points to the ES module build (`dist/js/tabler.esm.js`). Import Tabler's JavaScript from this one entry point only. Don't also import `dist/js/tabler.min.js`, because that loads a second copy, and every toggle then reacts twice.
+With a bundler, `@tabler/core` points to `dist/js/tabler.js`, an ES module. Import Tabler's JavaScript from this one entry point only. Don't also import `dist/js/tabler.min.js`, because that loads a second copy, and every toggle then reacts twice.
 
-The script sets up tooltips, popovers, dropdowns and the Tabler plugins for the markup that exists when it runs. Vue renders its markup later, so call `init()` after a component mounts, and `dispose()` before it unmounts:
+The script sets up tooltips, popovers, menus and the Tabler plugins for the markup that exists when it runs. Vue renders its markup later, so call `init()` after a component mounts, and `dispose()` before it unmounts:
 
 ```vue
 <script setup>
@@ -97,11 +97,11 @@ Then create `src/App.vue` with a minimal Tabler layout and one card:
 <template>
   <div class="page">
     <div class="page-wrapper">
-      <div class="container-xl py-4">
+      <div class="xl:container py-4">
         <div class="card">
           <div class="card-body">
             <h3 class="card-title">Vue + Tabler</h3>
-            <p class="text-secondary mb-0">Your Tabler setup is working.</p>
+            <p class="fg-secondary mb-0">Your Tabler setup is working.</p>
           </div>
         </div>
       </div>

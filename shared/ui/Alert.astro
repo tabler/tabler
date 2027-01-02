@@ -1,8 +1,10 @@
 ---
+import { colorClass } from '@shared/lib/theme-class'
 import type { HTMLTag } from 'astro/types'
 import Icon from './Icon.astro'
+import CloseButton from './CloseButton.astro'
 
-/** alert-{color} — matches defaultIcons below */
+/** theme-{color} — matches defaultIcons below */
 type AlertColor = 'success' | 'warning' | 'danger' | 'info'
 
 interface Props {
@@ -32,42 +34,36 @@ const defaultIcons: Record<AlertColor, string> = {
 }
 const icon = defaultIcons[color]
 
-const classes = ['alert', variant && `alert-${variant}`, `alert-${color}`, showClose && 'alert-dismissible', className]
+const classes = ['alert', variant && `alert-${variant}`, colorClass('alert', color), showClose && 'alert-dismissible fade show', className]
 ---
 
 <div class:list={classes} role="alert" {...rest}>
   <div class="alert-icon">{icon && <Icon name={icon} class="alert-icon" />}</div>
-  {
-    description || list ? (
-      <div>
-        {/* set:html preserves entities like &hellip; in the title */}
-        {title && <Title class="alert-heading" set:html={title} />}
-        <div class="alert-description">
-          <Fragment set:html={description ?? ''} />
-          {list && list.length > 0 && (
-            <ul class="alert-list">
-              {list.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          )}
-        </div>
+  {description || list ? (
+    <div>
+      {/* set:html preserves entities like &hellip; in the title */}
+      {title && <Title class="alert-heading" set:html={title} />}
+      <div class="alert-description">
+        <Fragment set:html={description ?? ''} />
+        {list && list.length > 0 && <ul class="alert-list">
+          {list.map((item) => <li>{item}</li>)}
+        </ul>}
       </div>
-    ) : (
-      <Fragment>
-        <Fragment set:html={title} />
-        {/* prettier-ignore — anchor on one line (whitespace ends up in the code panel) */}
-        {action ? (
-          <a href="#" class="alert-action">
-            {action}
-          </a>
-        ) : link ? (
-          <a href="#" class="alert-link">
-            {link}
-          </a>
-        ) : null}
-      </Fragment>
-    )
-  }
-  {showClose && <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="close" />}
+    </div>
+  ) : (
+    <Fragment>
+      <Fragment set:html={title} />
+      {/* prettier-ignore — anchor on one line (whitespace ends up in the code panel) */}
+      {action ? (
+        <a href="#" class="alert-action">
+          {action}
+        </a>
+      ) : link ? (
+        <a href="#" class="alert-link">
+          {link}
+        </a>
+      ) : null}
+    </Fragment>
+  )}
+  {showClose && <CloseButton dismiss="alert" label="Close" />}
 </div>

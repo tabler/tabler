@@ -1,5 +1,6 @@
 ---
 title: Card
+icon: id
 summary: A card groups related content in one box, with an optional header, footer, image and actions, and it's the building block of most Tabler pages.
 description: Group content in cards. Combine headers, footers, images, and actions.
 related: [/ui/components/card-gradient, /ui/components/ribbon]
@@ -26,28 +27,37 @@ classnames:
       desc: Slot for controls on the trailing edge of the header
     - class: card-btn
       desc: Full width action along the bottom edge
+    - class: card-toggle
+      desc: Round chevron button on the bottom edge that shows and hides a collapsed part
     - class: card-img-top
-      desc: Image above the body; card-img-end rounds the trailing corners instead
+      desc: Image above the body, while card-img-end rounds the trailing corners instead
     - class: card-img-overlay
-      desc: Content laid over an image; add card-img-overlay-dark for a scrim
+      desc: Content laid over an image. Add card-img-overlay-dark for a scrim
     - class: card-cover
-      desc: Header with a background photo and an overlay; card-cover-blurred blurs it
+      desc: Header with a background photo and an overlay, and card-cover-blurred blurs it
     - class: card-stamp
       desc: Large decorative mark in the corner
+    - class: card-backdrop
+      desc: Decoration under the content that fades towards it, on the trailing edge
+    - class: card-backdrop-start
+      desc: Moves the backdrop to the leading edge
     - class: card-status-top
-      desc: Colored bar on an edge; also -bottom and -start
+      desc: Colored bar on an edge, also -bottom and -start
     - class: card-progress
       desc: Progress bar attached to the card edge
     - class: card-tabs
       desc: Wrapper for a card whose header is a row of tabs
     - class: card-header-tabs
-      desc: Tabs inside the header; card-header-pills for the pill style
+      desc: Tabs inside the header, or card-header-pills for the pill style
     - class: card-table
       desc: Table that sits flush inside the card
     - class: card-code
       desc: Replaces the body for a code block, removing the padding
     - class: card-list-group
       desc: List group that sits flush inside the card
+  layout:
+    - class: card-group
+      desc: Joins the cards inside it into one row with shared borders
   style:
     - class: card-borderless
       desc: Removes the border
@@ -55,20 +65,30 @@ classnames:
       desc: Removes the background and the border
     - class: card-dashed
       desc: Dashed border, for an empty or a placeholder card
+    - class: card-footer-borderless
+      desc: Removes the top border of the footer, keeps its background
   modifier:
     - class: card-stacked
       desc: Draws a second card behind this one
     - class: card-rotate-start
-      desc: Tilts the card; also -end, -left and -right
+      desc: Tilts the card, also -end, -left and -right
     - class: card-body-scrollable
       desc: Scrolls the body instead of growing the card
+    - class: card-fullscreen-icon-expand
+      desc: Icon in the fullscreen button, shown while the card is collapsed
+    - class: card-fullscreen-icon-collapse
+      desc: Icon in the fullscreen button, shown while the card is expanded
+    - class: card-print-keep
+      desc: Keeps the card on one page when printed
   behavior:
     - class: card-active
       desc: Marks the card as selected
     - class: card-inactive
       desc: Dims the card
+    - class: card-fullscreen
+      desc: Fixes the card over the whole viewport and scrolls its body
     - class: card-link
-      desc: Whole card is a link; -pop and -rotate add a hover effect
+      desc: Whole card is a link. The -pop and -rotate variants add a hover effect
   size:
     - class: card-sm
       desc: Tighter padding
@@ -79,6 +99,8 @@ classnames:
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
+import CodeDocs from '@components/CodeDocs.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## Default card
 
@@ -111,12 +133,12 @@ Add a `.card-title` inside `.card-body` to give the card a title. To separate th
 <div class="card">
   <div class="card-body">
     <h3 class="card-title">Card title</h3>
-    <p class="text-secondary">This is some text within a card body.</p>
+    <p class="fg-secondary">This is some text within a card body.</p>
   </div>
 </div>
 <div class="card">
   <div class="card-header"><h3 class="card-title">Card title</h3></div>
-  <div class="card-body"><p class="text-secondary">This is some text within a card body.</p></div>
+  <div class="card-body"><p class="fg-secondary">This is some text within a card body.</p></div>
 </div>
 </Example>
 
@@ -126,10 +148,10 @@ Combine a title with an image at the top. The image takes the full card width an
 
 <Example column>
 <div class="card">
-  <div class="img-responsive img-responsive-21x9 card-img-top" style="background-image: url(/static/photos/cup-of-coffee-and-an-open-book.jpg)"></div>
+  <div class="img-responsive img-responsive-21x9 card-img-top" style={`background-image: url(${photoAt(59).src})`}></div>
   <div class="card-body">
     <h3 class="card-title">Card with title and image</h3>
-    <p class="text-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem. </p>
+    <p class="fg-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem. </p>
   </div>
 </div>
 </Example>
@@ -140,18 +162,18 @@ A blog post card puts an image with the `.card-img-top` class at the top of the 
 
 <Example column>
 <div class="card d-flex flex-column">
-  <a href="#"><img class="card-img-top" src="/static/photos/book-on-the-grass.jpg" alt="" /></a>
+  <a href="#"><img class="card-img-top" src={photoAt(28).src} alt="" /></a>
   <div class="card-body d-flex flex-column">
     <h3 class="card-title"><a href="#">How do you know she is a witch?</a></h3>
-    <div class="text-secondary">Are you suggesting that coconuts migrate? No, no, no! Yes, yes. A bit. But she's got a wart. You ...</div>
+    <div class="fg-secondary">Are you suggesting that coconuts migrate? No, no, no! Yes, yes. A bit. But she's got a wart. You ...</div>
     <div class="d-flex align-items-center pt-4 mt-auto">
       <span class="avatar" style="background-image: url(/static/avatars/023m.jpg)"></span>
       <div class="ms-3">
-        <a href="#" class="text-body">Maryjo Lebarree</a>
-        <div class="text-secondary">3 days ago</div>
+        <a href="#" class="fg-body">Maryjo Lebarree</a>
+        <div class="fg-secondary">3 days ago</div>
       </div>
       <div class="ms-auto">
-        <a href="#" class="icon d-none d-md-inline-block ms-3 text-secondary" aria-label="Like">
+        <a href="#" class="icon d-none md:d-inline-block ms-3 fg-secondary" aria-label="Like">
           <Icon name="heart" />
         </a>
       </div>
@@ -166,16 +188,62 @@ Add the `.row-deck` class to `.row` to display several cards next to one another
 
 <Example>
 <div class="row row-deck">
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card"><div class="card-body">Short content</div></div>
   </div>
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card">
       <div class="card-body">Extra long content of card. Lorem ipsum dolor sit amet, consetetur sadipscing elitr</div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card"><div class="card-body">Short content</div></div>
+  </div>
+</div>
+</Example>
+
+## Card group
+
+Wrap cards in `.card-group` to join them into one row. The cards share their borders and get the same width and height. In a narrow space they stack.
+
+<Example>
+<div class="card-group">
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Starter</h3>
+      <p class="fg-secondary">For one project and a small team.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Team</h3>
+      <p class="fg-secondary">For several projects with shared access.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <h3 class="card-title">Business</h3>
+      <p class="fg-secondary">For a whole company, with single sign-on.</p>
+    </div>
+  </div>
+</div>
+</Example>
+
+By default the row starts when the viewport is at least `576px` wide. To follow the space the group gets, put it inside a [query container](/ui/utilities/container-queries), for example an element with `.contains-inline`. The row then starts when that element is at least `576px` wide, so the same group stacks in a narrow column and forms a row in a wide one. The first container below is `20rem` wide.
+
+<Example>
+<div class="contains-inline mb-3" style="width: 20rem">
+  <div class="card-group">
+    <div class="card"><div class="card-body">Starter</div></div>
+    <div class="card"><div class="card-body">Team</div></div>
+    <div class="card"><div class="card-body">Business</div></div>
+  </div>
+</div>
+<div class="contains-inline">
+  <div class="card-group">
+    <div class="card"><div class="card-body">Starter</div></div>
+    <div class="card"><div class="card-body">Team</div></div>
+    <div class="card"><div class="card-body">Business</div></div>
   </div>
 </div>
 </Example>
@@ -187,23 +255,23 @@ You can also put the image beside the text instead of above it. Use a `row row-0
 <Example>
 <div class="card d-flex flex-column">
   <div class="row row-0 flex-fill">
-    <div class="col-md-3">
+    <div class="md:col-3">
       <a href="#">
-        <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" class="w-100 h-100 object-cover" alt="Card side image" />
+        <img src={photoAt(38).src} class="w-100 h-100 object-cover" alt="Card side image" />
       </a>
     </div>
     <div class="col">
       <div class="card-body h-full d-flex flex-column">
         <h3 class="card-title"><a href="#">Shut up!</a></h3>
-        <div class="text-secondary">Burn her! How do you know she is a witch? You don't frighten us, English pig-dogs! Go and boil yo...</div>
+        <div class="fg-secondary">Burn her! How do you know she is a witch? You don't frighten us, English pig-dogs! Go and boil yo...</div>
         <div class="d-flex align-items-center pt-4 mt-auto">
           <span class="avatar" style="background-image: url(/static/avatars/029m.jpg)"></span>
           <div class="ms-3">
-            <a href="#" class="text-body">Egan Poetz</a>
-            <div class="text-secondary">3 days ago</div>
+            <a href="#" class="fg-body">Egan Poetz</a>
+            <div class="fg-secondary">3 days ago</div>
           </div>
           <div class="ms-auto">
-            <a href="#" class="icon d-none d-md-inline-block ms-3 text-red" aria-label="Unlike">
+            <a href="#" class="icon d-none md:d-inline-block ms-3 fg-red" aria-label="Unlike">
               <Icon name="heart" />
             </a>
           </div>
@@ -216,7 +284,7 @@ You can also put the image beside the text instead of above it. Use a `row row-0
 
 ## Card stamp
 
-Use a card stamp to put a large, faded icon in the top corner of a card. It is only a decoration, so it never covers the text and it does not react to clicks.
+Use a card stamp to put a large, faded icon in the top corner of a card. It's only a decoration, so it never covers the text and it doesn't react to clicks.
 
 Add a `.card-stamp` element as a direct child of the card, before the card body. Put the icon in a `.card-stamp-icon` element inside it.
 
@@ -227,32 +295,32 @@ Add a `.card-stamp` element as a direct child of the card, before the card body.
   </div>
   <div class="card-body">
     <h3 class="card-title">Card with a stamp</h3>
-    <p class="text-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur.</p>
+    <p class="fg-secondary">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur.</p>
   </div>
 </div>
 </Example>
 
 ## Card stamp size and color
 
-Add the `card-stamp-lg` class to make the stamp bigger. Change the circle color with a `bg-*` class, and the icon color with a `text-*` class.
+Add the `card-stamp-lg` class to make the stamp bigger. Change the circle color with a `bg-*` class, and the icon color with a `fg-*` class.
 
 <Example>
 <div class="row row-deck">
-  <div class="col-md-6">
+  <div class="md:col-6">
     <div class="card">
       <div class="card-stamp card-stamp-lg">
         <div class="card-stamp-icon bg-primary"><Icon name="ghost" /></div>
       </div>
       <div class="card-body">
         <h3 class="card-title">Large stamp</h3>
-        <p class="text-secondary">The large stamp is a good fit for banners and wide cards.</p>
+        <p class="fg-secondary">The large stamp is a good fit for banners and wide cards.</p>
       </div>
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card bg-primary text-primary-fg">
+  <div class="md:col-6">
+    <div class="card bg-primary fg-contrast-primary">
       <div class="card-stamp">
-        <div class="card-stamp-icon bg-white text-primary"><Icon name="star" /></div>
+        <div class="card-stamp-icon bg-white fg-primary"><Icon name="star" /></div>
       </div>
       <div class="card-body">
         <h3 class="card-title">Stamp on a color card</h3>
@@ -263,15 +331,56 @@ Add the `card-stamp-lg` class to make the stamp bigger. Change the circle color 
 </div>
 </Example>
 
+## Card backdrop
+
+Use a card backdrop to put a decoration under the content of a card, for example on a promo banner. It sits on the trailing edge, takes half of the card and fades towards the text. It doesn't react to clicks, and it's hidden on small screens, where the text needs the whole width.
+
+Add a `.card-backdrop` element as a direct child of the card and set `aria-hidden="true"` on it. Fill it with a [background pattern](/ui/utilities/background-patterns) class, an image or an SVG.
+
+<Example column>
+<div class="card">
+  <div class="card-backdrop bg-pattern-dots" aria-hidden="true"></div>
+  <div class="card-body">
+    <h3 class="card-title">Card with a backdrop</h3>
+    <p class="fg-secondary mb-0">The pattern fades out before it reaches the text.</p>
+  </div>
+</div>
+</Example>
+
+## Card backdrop position and color
+
+Add the `card-backdrop-start` class to move the backdrop to the leading edge. Set `--tblr-card-backdrop-color` to change the color of a pattern, or of an SVG that uses `currentColor`. Set `--tblr-card-backdrop-width` to change how much of the card the backdrop covers.
+
+<Example column>
+<div class="card">
+  <div class="card-backdrop card-backdrop-start bg-pattern-grid" style="--tblr-card-backdrop-color: var(--tblr-green); --tblr-card-backdrop-width: 33%" aria-hidden="true"></div>
+  <div class="card-body text-end">
+    <h3 class="card-title">Backdrop at the start</h3>
+    <p class="fg-secondary mb-0">A green grid on a third of the card.</p>
+  </div>
+</div>
+</Example>
+
+An image fills the backdrop and keeps its own colors. In dark mode the image is dimmed, so a light photo does not stand out from the card.
+
+```html
+<div class="card">
+  <div class="card-backdrop" aria-hidden="true">
+    <img src="..." alt="" />
+  </div>
+  <div class="card-body">...</div>
+</div>
+```
+
 ## Stacked card
 
-The `card-stacked` class draws a second card edge behind the card, so it looks like a small pile. Use it to hint that there is more than one item, for example a group of similar entries.
+The `card-stacked` class draws a second card edge behind the card, so it looks like a small pile. Use it to hint that there's more than one item, for example a group of similar entries.
 
 <Example column>
 <div class="card card-stacked">
   <div class="card-body">
     <h3 class="card-title">Stacked card</h3>
-    <p class="text-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem. </p>
+    <p class="fg-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Aperiam deleniti fugit incidunt, iste, itaque minima neque pariatur perferendis sed suscipit velit vitae voluptatem. </p>
   </div>
 </div>
 </Example>
@@ -294,25 +403,25 @@ Wrap several cards in `.card-tabs` and put a `.nav-tabs` list above them to swit
     <div id="tab-top-1" class="card tab-pane active show">
       <div class="card-body">
         <div class="card-title">Content of tab #1</div>
-        <p class="text-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
+        <p class="fg-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
       </div>
     </div>
     <div id="tab-top-2" class="card tab-pane">
       <div class="card-body">
         <div class="card-title">Content of tab #2</div>
-        <p class="text-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
+        <p class="fg-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
       </div>
     </div>
     <div id="tab-top-3" class="card tab-pane">
       <div class="card-body">
         <div class="card-title">Content of tab #3</div>
-        <p class="text-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
+        <p class="fg-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
       </div>
     </div>
     <div id="tab-top-4" class="card tab-pane">
       <div class="card-body">
         <div class="card-title">Content of tab #4</div>
-        <p class="text-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
+        <p class="fg-secondary"> Lorem ipsum dolor sit amet, consectetur adipisicing elit. Adipisci, alias aliquid distinctio dolorem expedita, fugiat hic magni molestiae molestias odit. </p>
       </div>
     </div>
   </div>
@@ -325,19 +434,19 @@ Add a status color to the top, bottom or side of a card. Use `card-status-top`, 
 
 <Example>
 <div class="row row-deck">
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card">
       <div class="card-status-top bg-primary"></div>
       <div class="card-body">Top status</div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card">
       <div class="card-status-bottom bg-green"></div>
       <div class="card-body">Bottom status</div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card">
       <div class="card-status-start bg-orange"></div>
       <div class="card-body">Side status</div>
@@ -354,7 +463,7 @@ Put a progress bar at the edge of a card with `card-progress`. It squares off ag
 <div class="card">
   <div class="card-body">
     <h3 class="card-title">Storage</h3>
-    <p class="text-secondary mb-0">484 GB of 512 GB used</p>
+    <p class="fg-secondary mb-0">484 GB of 512 GB used</p>
   </div>
   <div class="progress card-progress">
     <div class="progress-bar" style="width: 94%" role="progressbar" aria-valuenow="94" aria-valuemin="0" aria-valuemax="100" aria-label="94% used"></div>
@@ -387,30 +496,30 @@ Add `card-subtitle` above a title for a small label, such as a category or a dat
   <div class="card-body">
     <p class="card-subtitle">Reports</p>
     <h3 class="card-title">Monthly summary</h3>
-    <p class="text-secondary mb-0">Every report from the last 30 days.</p>
+    <p class="fg-secondary mb-0">Every report from the last 30 days.</p>
   </div>
 </div>
 </Example>
 
 ## Card surfaces
 
-Change how solid a card looks. `card-borderless` drops the border, `card-dashed` draws it dashed, and `card-transparent` removes the background as well - useful for an "add new" tile.
+Change how solid a card looks. `card-borderless` drops the border, `card-dashed` draws it dashed, and `card-transparent` removes the background as well, which is useful for an "add new" tile.
 
 <Example>
 <div class="row row-deck">
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card card-borderless">
       <div class="card-body">Borderless</div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card card-dashed">
       <div class="card-body">Dashed</div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="md:col-4">
     <div class="card card-transparent">
-      <div class="card-body text-secondary"><Icon name="plus" inline /> Add new</div>
+      <div class="card-body fg-secondary"><Icon name="plus" inline /> Add new</div>
     </div>
   </div>
 </div>
@@ -432,6 +541,17 @@ Change how solid a card looks. `card-borderless` drops the border, `card-dashed`
 </div>
 </Example>
 
+Add `card-footer-borderless` to remove only the line between the body and the footer. The footer keeps its background and padding.
+
+<Example>
+<div class="card">
+  <div class="card-body">Your trial ends in 3 days.</div>
+  <div class="card-footer card-footer-borderless">
+    <a href="#" class="btn btn-primary">Upgrade now</a>
+  </div>
+</div>
+</Example>
+
 ## Scrollable body
 
 Add `card-body-scrollable` with a height to keep a long list inside the card instead of stretching it.
@@ -442,7 +562,7 @@ Add `card-body-scrollable` with a height to keep a long list inside the card ins
     <h3 class="card-title">Changelog</h3>
   </div>
   <div class="card-body card-body-scrollable" style="height: 10rem">
-    <p>Fixed the dropdown position inside a card.</p>
+    <p>Fixed the menu position inside a card.</p>
     <p>Added a dark variant to the image overlay.</p>
     <p>Improved the contrast of muted text.</p>
     <p>Removed the unused card options markup.</p>
@@ -487,19 +607,19 @@ Make the whole card a link with `card-link`. Add `card-link-pop` to lift it on h
 
 <Example>
 <div class="row row-deck">
-  <div class="col-md-6">
+  <div class="md:col-6">
     <a href="#" class="card card-link card-link-pop">
       <div class="card-body">
         <h3 class="card-title">Lifts on hover</h3>
-        <p class="text-secondary mb-0">card-link-pop</p>
+        <p class="fg-secondary mb-0">card-link-pop</p>
       </div>
     </a>
   </div>
-  <div class="col-md-6">
+  <div class="md:col-6">
     <a href="#" class="card card-link card-link-rotate">
       <div class="card-body">
         <h3 class="card-title">Tilts on hover</h3>
-        <p class="text-secondary mb-0">card-link-rotate</p>
+        <p class="fg-secondary mb-0">card-link-rotate</p>
       </div>
     </a>
   </div>
@@ -508,16 +628,16 @@ Make the whole card a link with `card-link`. Add `card-link-pop` to lift it on h
 
 ## Card states
 
-`card-active` marks the selected card, and `card-inactive` fades one out until it is hovered.
+`card-active` marks the selected card, and `card-inactive` fades one out until it's hovered.
 
 <Example>
 <div class="row row-deck">
-  <div class="col-md-6">
+  <div class="md:col-6">
     <div class="card card-active">
       <div class="card-body">Active card</div>
     </div>
   </div>
-  <div class="col-md-6">
+  <div class="md:col-6">
     <div class="card card-inactive">
       <div class="card-body">Inactive card</div>
     </div>
@@ -531,10 +651,10 @@ Put content on top of an image with `card-img-overlay`. Add `card-img-overlay-da
 
 <Example>
 <div class="card">
-  <img src="/static/photos/a-woman-works-on-a-laptop-at-home.jpg" alt="" class="card-img" />
+  <img src={photoAt(38).src} alt="" class="card-img" />
   <div class="card-img-overlay card-img-overlay-dark">
-    <h3 class="card-title text-white">Working from home</h3>
-    <p class="text-white mb-0">Text stays readable over the photo.</p>
+    <h3 class="card-title fg-white">Working from home</h3>
+    <p class="fg-white mb-0">Text stays readable over the photo.</p>
   </div>
 </div>
 </Example>
@@ -545,18 +665,18 @@ Use `card-cover` for a header with a background photo. It darkens the image with
 
 <Example>
 <div class="row row-cards">
-  <div class="col-md-6">
+  <div class="md:col-6">
     <div class="card">
-      <div class="card-cover text-center text-white" style="background-image: url(/static/photos/book-on-the-grass.jpg)">
+      <div class="card-cover text-center fg-white" style={`background-image: url(${photoAt(28).src})`}>
         <div class="h1 m-0">Reading list</div>
         <div class="mt-1">12 books this year</div>
       </div>
       <div class="card-body">Standard overlay.</div>
     </div>
   </div>
-  <div class="col-md-6">
+  <div class="md:col-6">
     <div class="card">
-      <div class="card-cover card-cover-blurred text-center text-white" style="background-image: url(/static/photos/cup-of-coffee-and-an-open-book.jpg)">
+      <div class="card-cover card-cover-blurred text-center fg-white" style={`background-image: url(${photoAt(59).src})`}>
         <div class="h1 m-0">Reading list</div>
         <div class="mt-1">12 books this year</div>
       </div>
@@ -593,11 +713,11 @@ Tabs in a card header take `card-header-tabs`. For the pill style, use `card-hea
     <div class="col">
       <div class="card-body">
         <h3 class="card-title">Card with a side image</h3>
-        <div class="text-secondary">The image keeps the rounded corner on the trailing edge of the card.</div>
+        <div class="fg-secondary">The image keeps the rounded corner on the trailing edge of the card.</div>
       </div>
     </div>
     <div class="col-4">
-      <img src="/static/photos/book-on-the-grass.jpg" class="w-100 h-100 object-cover card-img-end" alt="" />
+      <img src={photoAt(28).src} class="w-100 h-100 object-cover card-img-end" alt="" />
     </div>
   </div>
 </div>
@@ -621,7 +741,7 @@ Use `card-btn` for a full-width action at the bottom of a card. It gets a top bo
 </div>
 </Example>
 
-`card-meta` above is the muted secondary line that goes with a title - a role, a date, an author.
+`card-meta` above is the muted secondary line that goes with a title, such as a role, a date or an author.
 
 ## Rotated card
 
@@ -666,11 +786,110 @@ Add one of the `card-rotate-*` classes to tilt a card slightly. Use it for a sta
 
 Use it instead of `card-body`, not next to it.
 
+## Card toggle
+
+Add a `card-toggle` button to let users show and hide a part of the card. It sits in the middle of the bottom edge and works with the collapse plugin (`data-bs-toggle="collapse"`): point `data-bs-target` at the element to show. The chevron turns when `aria-expanded` is `true`.
+
+<Example>
+<div class="card">
+  <div class="card-body">
+    <h3 class="card-title">Usage</h3>
+    <p class="fg-secondary">You used $99.03 of your $200 budget this month.</p>
+    <div class="collapse" id="card-toggle-example">
+      <p class="fg-secondary mb-0">CDN requests cost $53.04, build minutes $38.70 and everything else $7.29.</p>
+    </div>
+  </div>
+  <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-example" aria-expanded="false" aria-controls="card-toggle-example" aria-label="Toggle details">
+    <Icon name="chevron-down" />
+  </button>
+</div>
+</Example>
+
+Put the button directly inside `card`, after the content. To start with the card expanded, add `show` to the collapsed element and set `aria-expanded="true"` on the button.
+
+Add `data-bs-hash` to the collapsed element to open it from a link to its `id`, on page load and each time the hash changes. The page then scrolls to it. This works for every element with the `collapse` class, not only in a card:
+
+```html
+<a href="#shipping">Shipping details</a>
+…
+<div class="collapse" id="shipping" data-bs-hash>…</div>
+```
+
+## Fullscreen
+
+Add a button with `data-bs-toggle="card-fullscreen"` to the card header to let users expand the card to the whole screen. A second click, or `Escape`, puts it back. The button holds two icons, and CSS shows the right one from `aria-pressed`.
+
+<Example>
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Revenue</h3>
+    <div class="card-actions btn-actions">
+      <button type="button" class="btn btn-action" data-bs-toggle="card-fullscreen" aria-label="Expand" aria-pressed="false">
+        <Icon name="maximize" class="card-fullscreen-icon-expand" />
+        <Icon name="minimize" class="card-fullscreen-icon-collapse" />
+      </button>
+    </div>
+  </div>
+  <div class="card-body">Expand the card to see more of it.</div>
+</div>
+</Example>
+
+The expanded card gets the `card-fullscreen` class. It is fixed over the page, above the navbar and below drawer, dialogs, popovers and tooltips, so menus, tooltips and popovers keep working inside it. The header stays at the top and the body scrolls. The page behind it does not scroll, and only one card can be expanded at a time.
+
+After every change Tabler fires `resize` on `window`, so charts, maps and sparklines inside the card redraw at the new size.
+
+If an ancestor of the card has `contain`, `transform` or `filter` (the boxed layout's `.page`, for example), a fixed card would stay inside that ancestor. In that case Tabler moves the card to the end of `<body>` while it is expanded and puts it back when it collapses. The card keeps the `data-bs-theme` of its old ancestor while it is moved.
+
+### Data attributes
+
+| Attribute | Default | Description |
+| --- | --- | --- |
+| `data-bs-toggle="card-fullscreen"` | | Makes the element a fullscreen toggle. |
+| `data-bs-target` | closest `.card` | Selector of the card to expand, for a button outside the card. |
+| `data-bs-label-expand` | `Expand` | Accessible name while the card is collapsed. |
+| `data-bs-label-collapse` | `Collapse` | Accessible name while the card is expanded. |
+
+Tabler sets the label on `aria-label`, and on `title` when the button has one. A button with visible text and neither attribute keeps its text.
+
+### JavaScript
+
+On page load Tabler creates a `CardFullscreen` component for every element with `data-bs-toggle="card-fullscreen"`. This is the code that runs:
+
+<CodeDocs name="card-fullscreen-init" file="core/js/src/card-fullscreen.ts" />
+
+For a card added later, call [`init(element)`](/ui/getting-started/installation#markup-added-after-page-load), or create the component yourself:
+
+```js
+import { CardFullscreen } from '@tabler/core';
+
+const fullscreen = CardFullscreen.getOrCreateInstance(document.getElementById('revenue-fullscreen'));
+await fullscreen.show();
+```
+
+| Method | Description |
+| --- | --- |
+| `show()` | Expands the card and collapses any other expanded card. Returns a promise that resolves when the card is expanded. |
+| `hide()` | Puts the card back. Returns a promise. |
+| `toggle()` | Expands or collapses the card. Returns a promise. |
+| `dispose()` | Removes the listeners. If the card is expanded, puts it back first. |
+| `getInstance(element)` | Static. Returns the component for the button, or `null`. |
+| `getOrCreateInstance(element)` | Static. Returns the component for the button and creates it when needed. |
+
+The events fire on the card. `event.relatedTarget` is the toggle button.
+
+| Event | Description |
+| --- | --- |
+| `show.bs.card-fullscreen` | Fires before the card expands. Call `event.preventDefault()` to stop it. |
+| `shown.bs.card-fullscreen` | Fires after the card expands. |
+| `hide.bs.card-fullscreen` | Fires before the card collapses. Call `event.preventDefault()` to stop it. |
+| `hidden.bs.card-fullscreen` | Fires after the card collapses. |
+
 ## Accessibility
 
 A card is a container, so it has no role of its own. What matters is the content inside it.
 
 - Keep one heading per card and match its level to the page outline. `card-title` only sets the look, so use a real `h2`-`h4` element.
 - For a clickable card, wrap the card in a single `a` element (`card-link`) rather than putting a link only on the title. That way the whole card is one tab stop with one accessible name.
-- `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning - repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
+- `card-status-*` and `card-stamp` are decoration. Never let a color or an icon be the only carrier of meaning. Repeat it in text, for example with a [status](/ui/components/status) or a [badge](/ui/components/badge).
+- The fullscreen button is a toggle button. Tabler keeps `aria-pressed` and its name in sync on every button that controls the card. Focus stays on a button inside the card when it expands. A button outside the card (`data-bs-target`) moves focus into the card, and gets it back when the card collapses. While the card is expanded, `Tab` stays inside it, except for menus, popovers, dialogs and drawer opened from it. `Escape` closes the card, but an open menu, dialog or drawer gets the key first.
 - Give an image inside a card a real `alt` when it carries information, or an empty `alt=""` when it is decorative.

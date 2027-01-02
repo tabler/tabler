@@ -18,16 +18,12 @@ const markdown = markdownTable(
 )
 ---
 
-<div class="row row-cols-4 row-cols-md-6 g-3 g-md-4">
-  {
-    list.map((color) => {
-      return (
-        <div class="text-center">
-          <div class="p-6 rounded border" style={{ backgroundColor: `var(${color.prop})` }} />
-          <div class="small">{color.title}</div>
-        </div>
-      )
-    })
-  }
+<div class="row row-cols-4 md:row-cols-6 g-3 md:g-4">
+  {list.map((color) => {
+    return <div class="text-center">
+      <div class="p-6 rounded border" style={{ backgroundColor: `var(${color.prop})` }} />
+      <div class="small">{color.title}</div>
+    </div>
+  })}
 </div>
 <MarkdownSource name="Colors" markdown={markdown} />

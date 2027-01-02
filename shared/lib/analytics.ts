@@ -35,7 +35,7 @@ export function cleanUrl(url: string, hosts: string[]): string {
 
     const kept = new URLSearchParams()
     parsed.searchParams.forEach((value, name) => {
-      if (/^(theme|navbar-|offcanvas-|utm_)|^(layout|sidebar|navbar|ref)$/.test(name)) kept.append(name, value)
+      if (/^(theme|navbar-|drawer-|utm_)|^(layout|sidebar|navbar|ref)$/.test(name)) kept.append(name, value)
     })
     parsed.search = kept.toString()
 
@@ -130,7 +130,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
   function placementOf(link: Element): string {
     if (link.closest('.banner')) return 'top-banner'
     if (link.closest('.col-docs-toc')) return 'toc'
-    if (link.closest('aside, #docs-menu-offcanvas')) return 'sidebar'
+    if (link.closest('aside, #docs-menu-drawer')) return 'sidebar'
     if (link.closest('footer')) return 'footer'
     if (link.closest('header, .navbar')) return 'navbar'
     return 'content'
@@ -147,7 +147,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
   }
 
   function searchQuery(): string {
-    const input = document.querySelector<HTMLInputElement>('.DocSearch-Input')
+    const input = document.querySelector<HTMLInputElement>('[data-docs-search-query]')
     return input ? input.value.trim().toLowerCase().slice(0, 80) : ''
   }
 
@@ -158,7 +158,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
 
     const link = target.closest<HTMLAnchorElement>('a[href]')
     if (link) {
-      if (link.closest('.DocSearch-Hit')) {
+      if (link.closest('[data-docs-search-hit]')) {
         client().capture('docs_search', { action: 'result', target: link.pathname, query: searchQuery() })
         return
       }
@@ -177,7 +177,7 @@ export function analyticsClient(key: string, hosts: string[], clean: typeof clea
       client().capture('code_copy', { kind: markdown ? 'markdown' : kind(copy.getAttribute('data-bs-text') ?? '') })
       return
     }
-    if (target.closest('.DocSearch-Button')) client().capture('docs_search', { action: 'open' })
+    if (target.closest('[data-docs-search-open]')) client().capture('docs_search', { action: 'open' })
   }
 
   if (document.readyState !== 'loading') tagLinks()

@@ -4,4 +4,4 @@
 "@tabler/docs": minor
 ---
 
-Added `.heading-*`, `.text-*`, `.label-*` and `.subheader-sm` classes for the type scale from 10px to 40px.
+Added `.text-*` in the sizes of Bootstrap 6, and the `.heading-*`, `.label-*` and `.subheader-sm` classes.

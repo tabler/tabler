@@ -459,6 +459,20 @@ describe('CountUp', () => {
       expect(() => new CountUp(element())).not.toThrow()
     })
 
+    it('watches the viewport again after reset, once the first run stopped the observer', () => {
+      const instance = new CountUp(element(), { duration: 0 })
+      instance._observerCallback([{ isIntersecting: true } as unknown as IntersectionObserverEntry])
+      expect(element().textContent).toBe('30,000')
+      expect(instance._observer).toBeNull()
+
+      instance.reset()
+      expect(element().textContent).toBe('0')
+      expect(instance._observer).not.toBeNull()
+
+      instance._observerCallback([{ isIntersecting: true } as unknown as IntersectionObserverEntry])
+      expect(element().textContent).toBe('30,000')
+    })
+
     it('lets the animation start again after reset', () => {
       const instance = quick()
       instance.update(40)
@@ -467,6 +481,57 @@ describe('CountUp', () => {
       instance.reset()
 
       expect(instance._started).toBe(false)
+    })
+  })
+
+  describe('text without a number', () => {
+    it('should stay after start() and reset()', async () => {
+      fixtureEl.innerHTML = '<h1>N/A</h1>'
+      const instance = quick()
+
+      instance.start()
+      instance.reset()
+      await wait(50)
+
+      expect(element().textContent).toBe('N/A')
+    })
+
+    it('should count after update() gives a number', async () => {
+      fixtureEl.innerHTML = '<h1>N/A</h1>'
+      const instance = quick()
+      const done = completed(element())
+
+      instance.update(50)
+      await done
+      expect(element().textContent).toBe('50')
+
+      instance.reset()
+      expect(element().textContent).toBe('0')
+    })
+  })
+
+  describe('start listener', () => {
+    it('should not run after dispose()', () => {
+      const instance = quick()
+      instance.reset()
+      element().addEventListener('start.bs.countup', () => instance.dispose())
+
+      expect(() => instance.start()).not.toThrow()
+      expect(element().textContent).toBe('30,000')
+    })
+
+    it('should stay at the start after pauseResume()', async () => {
+      const instance = quick()
+      instance.reset()
+      element().addEventListener('start.bs.countup', () => instance.pauseResume(), { once: true })
+      instance.start()
+      await wait(200)
+      expect(element().textContent).toBe('0')
+
+      const done = completed(element())
+      instance.pauseResume()
+      await done
+      expect(element().textContent).toBe('30,000')
     })
   })
 })

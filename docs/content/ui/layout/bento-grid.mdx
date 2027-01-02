@@ -1,9 +1,10 @@
 ---
 title: Bento grid
+icon: layout-board
 summary: A bento grid lays out cards of different sizes, with tiles that span several columns and rows of the same height.
 description: Build a bento grid of cards with the grid-bento class. Size each tile with g-col and g-row classes and change the row height with a CSS variable.
 added-in: '1.8.0'
-related: [/ui/components/card, /ui/layout/page-layouts]
+related: [/ui/layout/bento, /ui/components/card, /ui/layout/page-layouts]
 source: core/scss/ui/_grid.scss
 css-vars: grid-bento
 classnames:
@@ -12,12 +13,12 @@ classnames:
       desc: Added to a .grid element, gives every row the same minimum height
   size:
     - class: g-col-{n}
-      desc: Makes the tile span n of the 12 columns, also with a breakpoint, for example g-col-md-6
+      desc: Makes the tile span n of the 12 columns, also with a breakpoint, for example md:g-col-6
     - class: g-row-{n}
-      desc: Makes the tile span n rows, from 1 to 4, also with a breakpoint, for example g-row-lg-2
+      desc: Makes the tile span n rows, from 1 to 4, also with a breakpoint, for example lg:g-row-2
   direction:
     - class: g-start-{n}
-      desc: Starts the tile in column n, also with a breakpoint, for example g-start-md-3
+      desc: Starts the tile in column n, also with a breakpoint, for example md:g-start-3
 ---
 import Example from '@components/Example.astro';
 
@@ -26,6 +27,8 @@ import Example from '@components/Example.astro';
 A bento grid shows cards of different sizes in one block. Some tiles are wide, some are tall, and the edges still line up. Use it for feature sections on landing pages and for dashboard overviews.
 
 The bento grid is built on the CSS grid from Bootstrap. The `.grid` element has 12 columns, and the `.g-col-*` classes set how many columns a tile takes. The `.grid-bento` class adds rows of the same height, and the `.g-row-*` classes set how many rows a tile takes.
+
+When a few named tile sizes are enough, use the [bento](/ui/layout/bento) component. It sets its own columns from its own width and needs no breakpoint classes.
 
 ## Usage
 
@@ -50,20 +53,20 @@ Add `.grid` and `.grid-bento` to the wrapper. Give each card a `.g-col-*` class 
 
 ### Responsive tiles
 
-Both classes take a breakpoint, like `.g-col-md-6` and `.g-row-lg-2`. Start with `.g-col-12` so every tile is full width on small screens, then set the bento layout from a breakpoint up.
+Both classes take a breakpoint, like `.md:g-col-6` and `.lg:g-row-2`. Start with `.g-col-12` so every tile is full width on small screens, then set the bento layout from a breakpoint up.
 
 <Example>
 <div class="grid grid-bento">
-  <div class="card g-col-12 g-col-lg-6 g-row-lg-2">
+  <div class="card g-col-12 lg:g-col-6 lg:g-row-2">
     <div class="card-body">Full width on small screens, a large tile from lg up</div>
   </div>
-  <div class="card g-col-12 g-col-md-6 g-col-lg-3">
+  <div class="card g-col-12 md:g-col-6 lg:g-col-3">
     <div class="card-body">Tile</div>
   </div>
-  <div class="card g-col-12 g-col-md-6 g-col-lg-3">
+  <div class="card g-col-12 md:g-col-6 lg:g-col-3">
     <div class="card-body">Tile</div>
   </div>
-  <div class="card g-col-12 g-col-lg-6">
+  <div class="card g-col-12 lg:g-col-6">
     <div class="card-body">Wide tile</div>
   </div>
 </div>
@@ -111,4 +114,4 @@ The grid comes with the same `--tblr-gap` and `--tblr-columns` variables as `.gr
 ## Accessibility
 
 - The tiles are read in the order of the markup, not the order on the screen. Put the most important tile first.
-- Do not use `.g-start-*` to move a tile to a place that changes its meaning. Keyboard and screen reader users still follow the markup.
+- Don't use `.g-start-*` to move a tile to a place that changes its meaning. Keyboard and screen reader users still follow the markup.

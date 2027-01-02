@@ -9,7 +9,9 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
+import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
   /** selector of the item checkboxes inside the element */
@@ -31,10 +33,10 @@ const EVENT_KEY = `.${DATA_KEY}`
 
 const EVENT_CHANGE = `change${EVENT_KEY}`
 
-const SELECTOR_DATA_TOGGLE = `[data-bs-toggle="${DATA_NAME}"], [data-tblr-toggle="${DATA_NAME}"]`
-const SELECTOR_CHECK = `[data-bs-${DATA_NAME}-check], [data-tblr-${DATA_NAME}-check]`
-const SELECTOR_COUNT = `[data-bs-${DATA_NAME}-count], [data-tblr-${DATA_NAME}-count]`
-const SELECTOR_TOTAL = `[data-bs-${DATA_NAME}-total], [data-tblr-${DATA_NAME}-total]`
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', DATA_NAME)
+const SELECTOR_CHECK = Manipulator.dataSelector(`${DATA_NAME}-check`)
+const SELECTOR_COUNT = Manipulator.dataSelector(`${DATA_NAME}-count`)
+const SELECTOR_TOTAL = Manipulator.dataSelector(`${DATA_NAME}-total`)
 
 const Default: ComponentConfig = {
   items: '.table-selectable-check, .list-group-selectable-check',
@@ -62,6 +64,7 @@ class SelectAll extends BaseComponent {
   _lastItem: HTMLInputElement | null = null
   _silent = false
   _observer: MutationObserver | null = null
+  _offFormReset: (() => void) | null = null
 
   _onChange = (event: Event): void => this._handleChange(event)
   _onClick = (event: Event): void => this._handleClick(event as MouseEvent)
@@ -77,6 +80,10 @@ class SelectAll extends BaseComponent {
     this._element.addEventListener('click', this._onClick)
     this._observer = new MutationObserver((records) => this._handleMutations(records))
     this._observer.observe(this._element, { childList: true, subtree: true })
+    this._offFormReset = onFormReset(
+      (form) => this._items().some((item) => item.form === form),
+      () => this.update(),
+    )
     this.update()
   }
 
@@ -130,6 +137,7 @@ class SelectAll extends BaseComponent {
   dispose(): void {
     this._element.removeEventListener('change', this._onChange)
     this._element.removeEventListener('click', this._onClick)
+    this._offFormReset?.()
     this._observer?.disconnect()
     this._observer = null
     super.dispose()
@@ -239,3 +247,4 @@ registerPlugin(SelectAll, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end select-all-init
 
 export default SelectAll
+export type { ComponentConfig as SelectAllConfig, ComponentConfigInput as SelectAllConfigInput }

@@ -1,0 +1,217 @@
+@use '../tokens' as *;
+
+// scss-docs-start menu-variables
+$menu-compact-padding: 0.375rem !default;
+$menu-compact-item-padding-y: 0.25rem !default;
+$menu-compact-item-padding-x: 0.625rem !default;
+// scss-docs-end menu-variables
+
+@layer components {
+  @keyframes menu-enter {
+    from {
+      opacity: 0;
+      scale: var(--menu-enter-scale);
+    }
+  }
+
+  @keyframes menu-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .menu {
+    user-select: none;
+    background-clip: border-box;
+
+    &.show[data-popper-placement]:not(.combobox-menu) {
+      animation: menu-fade var(--menu-enter-duration) var(--menu-enter-timing);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation-name: menu-enter;
+      }
+    }
+
+    @each $side, $origin in (top: bottom, bottom: top) {
+      &[data-popper-placement='#{$side}'] {
+        transform-origin: $origin;
+      }
+
+      &[data-popper-placement='#{$side}-start'] {
+        transform-origin: $origin left;
+      }
+
+      &[data-popper-placement='#{$side}-end'] {
+        transform-origin: $origin right;
+      }
+    }
+
+    @each $side, $origin in (left: right, right: left) {
+      &[data-popper-placement='#{$side}'] {
+        transform-origin: $origin;
+      }
+
+      &[data-popper-placement='#{$side}-start'] {
+        transform-origin: $origin top;
+      }
+
+      &[data-popper-placement='#{$side}-end'] {
+        transform-origin: $origin bottom;
+      }
+    }
+
+    &.card {
+      display: none;
+      min-width: var(--menu-max-width);
+      padding: 0;
+
+      &.show {
+        display: flex;
+      }
+    }
+
+    @include media-print() {
+      display: none;
+    }
+  }
+
+  .menu-item {
+    display: flex;
+    gap: var(--menu-item-gap, #{$menu-item-gap});
+    align-items: center;
+    // Less the menu padding, so the items do not widen a menu at its minimum width.
+    min-width: calc(var(--menu-min-width, #{$menu-min-width}) - 2 * var(--menu-padding-x, 0rem));
+    margin: 0;
+    line-height: $line-height-base;
+
+    &:focus-visible {
+      @include focus-ring();
+      // Inside the item: a menu that scrolls would cut the ring off
+      outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+  }
+
+  // An item with a submenu sits in a `.submenu` wrapper, which takes the same gap.
+  .menu :is(.menu-item, .submenu) + :is(.menu-item, .submenu),
+  .menu li + li > .menu-item {
+    margin-top: var(--menu-item-spacing);
+  }
+
+  // A leading icon, control, avatar or flag gets the same gap on the side as above and below,
+  // so the start padding reads the vertical padding on purpose.
+  .menu-item:has(> :is(.menu-item-icon, .form-check-input, .check, .radio, .switch, .avatar, .flag):first-child) {
+    padding-inline-start: var(--menu-item-leading-padding, var(--menu-item-padding-y, #{$menu-item-padding-y}));
+  }
+
+  .menu-item-icon {
+    --icon-size: var(--menu-item-icon-size);
+    width: var(--menu-item-icon-size);
+    height: var(--menu-item-icon-size);
+    // Sizes an icon font glyph, such as a Tabler Icons webfont `.ti`, to the box,
+    // so its line fills the box and it lines up with the label.
+    font-size: var(--menu-item-icon-size);
+    line-height: 1;
+    color: var(--menu-item-icon-color);
+    text-align: center;
+  }
+
+  .menu-item-indicator {
+    display: inline-flex;
+    align-items: center;
+    height: var(--menu-item-icon-size);
+    line-height: 1;
+    vertical-align: bottom;
+  }
+
+  .menu-header {
+    @include subheader();
+    padding-bottom: var(--menu-header-padding-bottom);
+    pointer-events: none;
+  }
+
+  .menu-scrollable {
+    height: auto;
+    max-height: var(--menu-scrollable-height);
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .menu-column {
+    min-width: var(--menu-min-width);
+
+    .menu-item {
+      min-width: 0;
+    }
+  }
+
+  .menu-columns {
+    display: flex;
+    gap: var(--menu-columns-gap);
+  }
+
+  // Short rows and dividers that start and end with the labels, as in a native context menu.
+  // A submenu declares the tokens again, so it is listed here to match its parent.
+  .menu-compact,
+  .menu-compact .menu {
+    --menu-padding-x: #{$menu-compact-padding};
+    --menu-padding-y: #{$menu-compact-padding};
+    --menu-divider-margin-y: #{$menu-compact-padding};
+    --menu-item-padding-y: #{$menu-compact-item-padding-y};
+    --menu-item-padding-x: #{$menu-compact-item-padding-x};
+    --menu-header-padding-x: #{$menu-compact-item-padding-x};
+    // Lines a leading icon or control up with the labels of the items that have none
+    --menu-item-leading-padding: var(--menu-item-padding-x);
+
+    .menu-divider {
+      margin-inline: var(--menu-item-padding-x);
+    }
+
+    :is(.form-check-input, .check, .radio) {
+      --check-size: #{$form-check-sm-input-width};
+      --radio-size: #{$form-check-sm-input-width};
+    }
+  }
+
+  .menu-arrow {
+    &::before {
+      position: absolute;
+      inset-inline-start: var(--menu-arrow-inset);
+      top: calc(-1 * var(--menu-arrow-offset));
+      z-index: -1;
+      display: block;
+      width: var(--menu-arrow-size);
+      height: var(--menu-arrow-size);
+      clip-path: inset(0 calc(var(--menu-arrow-size) / 3) calc(var(--menu-arrow-size) / 3) 0);
+      content: '';
+      background: inherit;
+      // The menu draws its edge with the 1px ring in --menu-box-shadow and has
+      // no border, so `inherit` would give the arrow the text color.
+      border: var(--border-width) var(--border-style) var(--menu-border-color);
+      // clip-path + border + rotate renders garbled edges on Firefox; only the
+      // top/left border survives the clip anyway, so drop the rest.
+
+      border-width: var(--border-width) 0 0 var(--border-width);
+
+      transform: rotate(45deg);
+      transform-origin: center;
+    }
+
+    :is([data-bs-placement$='-end'], [data-tblr-placement$='-end']) ~ & {
+      &::before {
+        inset-inline-start: auto;
+        inset-inline-end: var(--menu-arrow-inset);
+      }
+    }
+  }
+
+  .menu-card {
+    min-width: var(--menu-card-min-width);
+    padding: 0;
+
+    > .card {
+      margin: 0;
+      border: 0;
+      box-shadow: none;
+    }
+  }
+}

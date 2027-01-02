@@ -1,0 +1,39 @@
+---
+// Masonry for the stills and the video recorder (`pnpm run record masonry`): a photo wall in a
+// card, portrait and landscape photos packed into three equal lanes. The component has no
+// state to switch, so the still is the whole story; steps/masonry.json only walks the cursor
+// across a few tiles.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Masonry from '@ui/Masonry.astro'
+import MasonryItem from '@ui/MasonryItem.astro'
+import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
+
+const photos = [
+  { file: photoAt(14).file, alt: photoAt(14).title, height: 1920 },
+  { file: photoAt(28).file, alt: photoAt(28).title, height: 853 },
+  { file: photoAt(31).file, alt: photoAt(31).title, height: 853 },
+  { file: photoAt(70).file, alt: photoAt(70).title, height: 1920 },
+  { file: photoAt(29).file, alt: photoAt(29).title, height: 853 },
+  { file: photoAt(59).file, alt: photoAt(59).title, height: 853 },
+  { file: photoAt(6).file, alt: photoAt(6).title, height: 853 },
+]
+---
+
+<ScreenshotLayout title="Masonry" columns={2}>
+  <Card>
+    <CardBody>
+      <CardTitle>Photo wall</CardTitle>
+      <CardSubtitle>Photos of different heights in equal lanes.</CardSubtitle>
+      <Masonry min="9rem" gap="0.5rem">
+        {photos.map((photo) => <MasonryItem>
+          <img src={staticPath(`photos/${photo.file}`)} class="img-fluid rounded d-block w-100" alt={photo.alt} width="1280" height={photo.height} />
+        </MasonryItem>)}
+      </Masonry>
+    </CardBody>
+  </Card>
+</ScreenshotLayout>

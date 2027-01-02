@@ -1,5 +1,6 @@
 ---
 title: Preview
+icon: eye
 order: 1
 summary: All Tabler Illustrations in the light and the dark variant, with the file name under each one.
 description: Browse all Tabler Illustrations in light and dark themes.
@@ -9,7 +10,7 @@ related: [/illustrations/contents, /illustrations/customization]
 import illustrations from '@data/illustrations.json'
 export const allIllustrations = illustrations.sort()
 
-Every illustration comes in a light and a dark variant, drawn to sit on the matching page background. The name under each one is the file name, the same in every format the package ships - see the [folder structure](/illustrations/contents) for where each format lives.
+Every illustration comes in a light and a dark variant, drawn to sit on the matching page background. The name under each one is the file name, the same in every format the package ships. See the [folder structure](/illustrations/contents) for where each format lives.
 
 ## Using an illustration
 
@@ -23,7 +24,7 @@ Leave `alt` empty when the illustration only decorates a block that already has 
 
 ## Following the color mode
 
-To switch variants with the page, place both files and let Tabler hide the one that does not apply. That is what this page does:
+To switch variants with the page, place both files and let Tabler hide the one that doesn't apply. That's what this page does:
 
 ```html
 <img src="/illustrations/svg/light/empty-state.svg" alt="" class="hide-theme-dark" />
@@ -39,7 +40,7 @@ You can buy Tabler Illustrations at [tabler.io/illustrations](https://tabler.io/
 <div class="row g-2 gy-6">
   {allIllustrations.map((illustration, i) => {
     return (
-      <div class="col-6 col-md-4 col-lg-3 text-center">
+      <div class="col-6 md:col-4 lg:col-3 text-center">
         <img src={`/static/illustrations/light/${illustration}.png`} alt={illustration} class="hide-theme-dark" />
         <img src={`/static/illustrations/dark/${illustration}.png`} alt={illustration} class="hide-theme-light" />
         <code>{illustration}</code>

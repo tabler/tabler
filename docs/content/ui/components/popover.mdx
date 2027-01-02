@@ -1,8 +1,9 @@
 ---
 title: Popover
+icon: message
 summary: A popover is a small overlay with a title and a body, for information that doesn't fit in a tooltip.
-description: Show extra information in popovers when a tooltip is not enough. Set the placement and trigger to control how they appear.
-related: [/ui/components/tooltip, /ui/components/dropdown]
+description: Show extra information in popovers when a tooltip isn't enough. Set the placement and trigger to control how they appear.
+related: [/ui/components/tooltip, /ui/components/menu]
 source: core/scss/ui/_popovers.scss
 css-vars: popover
 classnames:
@@ -49,6 +50,8 @@ A popover can open on `click`, `hover`, `focus` or `manual`, set with `data-bs-t
 <button type="button" class="btn btn-primary" data-bs-trigger="hover" data-bs-toggle="popover" title="Popover title" data-bs-content="And here's some amazing content. It's very engaging. Right?"> Hover to toggle popover </button>
 </Example>
 
+Options can also be set together as JSON in `data-bs-config`, the same way as for a [tooltip](/ui/components/tooltip#options-in-one-attribute).
+
 ## JavaScript
 
 Tabler automatically initializes all elements with `data-bs-toggle="popover"` on page load. This is the code that runs:
@@ -58,23 +61,43 @@ Tabler automatically initializes all elements with `data-bs-toggle="popover"` on
 To use your own options, create the instance yourself. It replaces the one Tabler created, so only your options apply:
 
 ```js
+import { Popover } from '@tabler/core';
+
 const el = document.getElementById('my-popover');
-new tabler.Popover(el, { customClass: 'popover-wide', trigger: 'focus' });
+new Popover(el, { customClass: 'popover-wide', trigger: 'focus' });
 ```
 
-To read or control the existing instance without changing its options, use `tabler.Popover.getInstance(el)` or `tabler.Popover.getOrCreateInstance(el)`.
+To read or control the existing instance without changing its options, use `Popover.getInstance(el)` or `Popover.getOrCreateInstance(el)`.
+
+### Position options
+
+Pass your own [Floating UI](https://floating-ui.com/docs/computePosition) options in `floatingConfig`. It is an object, or a function that gets the default options and returns the ones to change:
+
+```js
+import { Popover } from '@tabler/core';
+
+new Popover(el, { floatingConfig: { strategy: 'fixed' } });
+```
+
+`positionConfig` is another name for this option. When both are set, `floatingConfig` is used.
 
 ### Promise return values
 
 `show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.popover` or `hidden.bs.popover` fires. Use it to run code after the popover has finished opening or closing:
 
 ```js
-const popover = tabler.Popover.getOrCreateInstance(el);
+import { Popover } from '@tabler/core';
+
+const popover = Popover.getOrCreateInstance(el);
 await popover.show();
 console.log('Popover is visible');
 ```
 
-The Promise never rejects. It also resolves, without doing anything, when the call has no effect. `show()` does nothing when the popover has no content, is disabled, or a listener called `preventDefault()` on `show.bs.popover`; on a popover that is already shown it rebuilds the tip. `hide()` does nothing when the popover is already hidden or `hide.bs.popover` was prevented. `toggle()` does nothing when the popover is disabled. Otherwise it waits for the `delay` option first. A call in the other direction during that wait - the pointer leaves or focus moves - replaces the pending one, and the earlier Promise resolves without the popover being shown or hidden. A repeated `toggle()` while the popover waits to open resolves at once and leaves the pending one running. While the popover waits to close, a repeated `toggle()` restarts the delay: the earlier Promise resolves at once and the new one waits until the popover is hidden. So `await popover.toggle()` does not guarantee that the popover is visible. To act only when the popover has changed state, listen for `shown.bs.popover` or `hidden.bs.popover` instead.
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect. `show()` does nothing when the popover has no content, is disabled, or a listener called `preventDefault()` on `show.bs.popover`. On a popover that is already shown it rebuilds the tip. `hide()` does nothing when the popover is already hidden or `hide.bs.popover` was prevented. `toggle()` does nothing when the popover is disabled.
+
+Otherwise it waits for the `delay` option first. A call in the other direction during that wait, when the pointer leaves or focus moves, replaces the pending one, and the earlier Promise resolves without the popover being shown or hidden. A repeated `toggle()` while the popover waits to open resolves at once and leaves the pending one running. While the popover waits to close, a repeated `toggle()` restarts the delay. The earlier Promise resolves at once and the new one waits until the popover is hidden.
+
+So `await popover.toggle()` doesn't guarantee that the popover is visible. To act only when the popover has changed state, listen for `shown.bs.popover` or `hidden.bs.popover` instead.
 
 ## Accessibility
 
@@ -82,4 +105,4 @@ The Promise never rejects. It also resolves, without doing anything, when the ca
 - Popovers open on click by default, which is what makes their content reachable. If you switch to `data-bs-trigger="hover"`, the popover no longer opens from the keyboard. Use `data-bs-trigger="hover focus"` when you need hover.
 - <kbd>Escape</kbd> closes an open popover. Set `data-bs-trigger="focus"` to also close it when focus leaves the trigger.
 - Tabler enables HTML in a popover only when you set `data-bs-html="true"`. Leave it off for content that comes from users.
-- Keep the title and body as text. A popover holding a form is a modal in disguise - use a real dialog for that.
+- Keep the title and body as text. A popover holding a form is a dialog in disguise. Use a real dialog for that.

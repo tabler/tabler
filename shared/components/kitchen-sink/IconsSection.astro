@@ -1,0 +1,28 @@
+---
+import iconsData from '@data/icons.json'
+import Icon from '@ui/Icon.astro'
+import { usedIcons } from '@shared/lib/kitchen-sink'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+// The whole set has thousands of icons, so the grid shows the ones the interface uses.
+const sources = Object.values(import.meta.glob<string>(['../**/*.astro', '../../ui/**/*.astro', '../../data/{menu,settings,products,notifications,timeline}.json'], { query: '?raw', import: 'default', eager: true }))
+const names = usedIcons(sources, new Set(Object.keys(iconsData)))
+---
+
+<Section id="icons" title="Icons" description={`The ${names.length} icons the interface uses, at the size it uses them. The Icons page has the whole set.`}>
+  <Cell title="Icon" class="col-12">
+    <div class="d-flex flex-wrap gap-3">
+      {names.map((name) => <span title={name}><Icon name={name} /></span>)}
+    </div>
+  </Cell>
+  <Cell title="Icon sizes" class="col-12">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <Icon name="bell" size="sm" />
+      <Icon name="bell" />
+      <Icon name="bell" size="md" />
+      <Icon name="bell" size="lg" />
+      <span><Icon name="calendar" inline /> Due on June 5</span>
+    </div>
+  </Cell>
+</Section>

@@ -1,18 +1,23 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
-.toolbar {
-  --toolbar-gutter: #{$toolbar-gutter};
+// Toolbar
+$toolbar-gutter: 0.5rem !default;
 
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: nowrap;
-  margin: 0 calc(-1 * var(--toolbar-gutter));
+@layer components {
+  .toolbar {
+    --toolbar-gutter: #{$toolbar-gutter};
 
-  > * {
-    margin: 0 var(--toolbar-gutter);
-  }
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    margin: 0 calc(-1 * var(--toolbar-gutter));
 
-  @include media-print() {
-    display: none;
+    > * {
+      margin: 0 var(--toolbar-gutter);
+    }
+
+    @include media-print() {
+      display: none;
+    }
   }
 }

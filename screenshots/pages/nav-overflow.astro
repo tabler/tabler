@@ -30,35 +30,27 @@ const orders = [
         <img class="shot-nav-overflow-logo" src="/static/logo-small.svg" width="32" height="32" alt="Tabler" />
         <div class="nav-overflow" data-bs-toggle="nav-overflow" id="shot-nav-overflow">
           <ul class="nav nav-pills">
-            {
-              links.map((link, index) => (
-                <li class="nav-item">
-                  <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
-                    {link}
-                  </a>
-                </li>
-              ))
-            }
+            {links.map((link, index) => <li class="nav-item">
+              <a class:list={['nav-link', index === 0 && 'active']} aria-current={index === 0 ? 'page' : undefined} href="#">
+                {link}
+              </a>
+            </li>)}
           </ul>
         </div>
       </div>
       <CardBody>
         <div class="row row-cards">
-          {
-            stats.map((stat) => (
-              <div class="col-4">
-                <Card>
-                  <CardBody>
-                    <div class="subheader">{stat.label}</div>
-                    <div class="d-flex align-items-baseline">
-                      <div class="h1 mb-0 me-2">{stat.value}</div>
-                      <span class="text-green">{stat.change}</span>
-                    </div>
-                  </CardBody>
-                </Card>
-              </div>
-            ))
-          }
+          {stats.map((stat) => <div class="col-4">
+            <Card>
+              <CardBody>
+                <div class="subheader">{stat.label}</div>
+                <div class="d-flex align-items-baseline">
+                  <div class="h1 mb-0 me-2">{stat.value}</div>
+                  <span class="fg-green">{stat.change}</span>
+                </div>
+              </CardBody>
+            </Card>
+          </div>)}
           <div class="col-12">
             <Card>
               <table class="table table-vcenter card-table">
@@ -71,16 +63,12 @@ const orders = [
                   </tr>
                 </thead>
                 <tbody>
-                  {
-                    orders.map((order) => (
-                      <tr>
-                        <td class="text-secondary">{order.id}</td>
-                        <td>{order.customer}</td>
-                        <td class="text-secondary">{order.status}</td>
-                        <td class="text-end">{order.total}</td>
-                      </tr>
-                    ))
-                  }
+                  {orders.map((order) => <tr>
+                    <td class="fg-secondary">{order.id}</td>
+                    <td>{order.customer}</td>
+                    <td class="fg-secondary">{order.status}</td>
+                    <td class="text-end">{order.total}</td>
+                  </tr>)}
                 </tbody>
               </table>
             </Card>
@@ -107,8 +95,8 @@ const orders = [
 
     .shot-nav-overflow-hover {
       position: relative;
-      color: var(--tblr-dropdown-link-hover-color);
-      background-color: var(--tblr-dropdown-link-hover-bg);
+      color: var(--tblr-menu-item-hover-color);
+      background-color: var(--tblr-menu-item-hover-bg);
     }
   </style>
 
@@ -120,15 +108,15 @@ const orders = [
   <script is:inline>
     window.addEventListener('load', () => {
       const wrapper = document.getElementById('shot-nav-overflow')
-      const { Dropdown } = window.tabler ?? {}
-      if (!wrapper || !Dropdown) return
+      const { Menu } = window.tabler ?? {}
+      if (!wrapper || !Menu) return
 
-      Dropdown.getOrCreateInstance(wrapper.querySelector('.nav-overflow-toggle')).show()
+      Menu.getOrCreateInstance(wrapper.querySelector('.nav-overflow-toggle')).show()
 
       // Opening a menu moves the focus to it; the picture shows the menu, not a focus ring
       document.activeElement?.blur()
 
-      const hovered = wrapper.querySelectorAll('.nav-overflow-menu > .dropdown-item')[1]
+      const hovered = wrapper.querySelectorAll('.nav-overflow-menu > .menu-item')[1]
       if (!hovered) return
 
       const cursor = document.createElement('span')

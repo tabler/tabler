@@ -1,0 +1,104 @@
+name: Release check
+
+# Shows on the `chore: update versions` pull request of `dev` whether it can be released, as the
+# commit status `release:check`. The release workflow runs the same check, but it stops a release
+# only after that pull request is merged.
+#
+#   workflow_run  the release workflow has just regenerated the version branch, so its new head
+#                 commit has no status yet
+#   push          a hotfix on `main` can make a pull request that was ready no longer ready
+#
+# The status is set through the API, because workflows on a pull request opened by the bot wait
+# for a manual approval.
+on:
+  workflow_run:
+    workflows:
+      - Release
+    types:
+      - completed
+    branches:
+      - dev
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  release-check:
+    name: Check the version pull request
+    if: github.repository == 'tabler/tabler'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # to find the version pull request
+      statuses: write # to set the status on its head commit
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # Without an open version pull request there is nothing to release, and the job ends here.
+      # The status is `pending` until the check is done, so an old green status does not stay while
+      # the check runs.
+      - name: Find the version pull request
+        id: version-pr
+        run: |
+          sha=$(gh pr list --repo "${GITHUB_REPOSITORY}" --base dev --head changeset-release/dev --state open \
+            --json headRefOid,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].headRefOid // ""')
+          echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
+          if [ -z "${sha}" ]; then
+            echo "No open version pull request on dev"
+            exit 0
+          fi
+          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${sha}" \
+            -f state=pending -f context=release:check -f target_url="${RUN_URL}" \
+            -f description="Comparing dev with main"
+
+      # The script comes from `dev` also on a push to `main`. The full history is needed to find
+      # the merge base.
+      - name: Checkout Repo
+        if: steps.version-pr.outputs.sha != ''
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Set up the workspace
+        if: steps.version-pr.outputs.sha != ''
+        uses: ./.github/actions/setup
+        with:
+          turbo-cache: 'false'
+
+      # The job stays green when the check fails: the result is the status on the pull request.
+      - name: Check that the release merges into main
+        if: steps.version-pr.outputs.sha != ''
+        env:
+          SHA: ${{ steps.version-pr.outputs.sha }}
+        run: |
+          git fetch --quiet origin "${SHA}"
+          if pnpm run release:check "${SHA}"; then
+            state=success
+            description="dev has every commit from main and merges into it"
+          else
+            state=failure
+            description="Do not merge yet: merge main into dev and push. Details list the commits and files"
+          fi
+          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state="${state}" -f context=release:check -f target_url="${RUN_URL}" \
+            -f description="${description}"
+
+      # A step above broke before there was a result, so the status would stay `pending`.
+      - name: Report that the check did not finish
+        if: failure() && steps.version-pr.outputs.sha != ''
+        env:
+          SHA: ${{ steps.version-pr.outputs.sha }}
+        run: |
+          gh api --silent "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state=error -f context=release:check -f target_url="${RUN_URL}" \
+            -f description="The check did not finish, see the log and run it again"

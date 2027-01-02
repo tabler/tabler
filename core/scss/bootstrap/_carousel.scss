@@ -1,206 +1,314 @@
 // Notes on the classes:
 //
-// 1. .carousel.pointer-event should ideally be pan-y (to allow for users to scroll vertically)
-//    even when their scroll action started on a carousel, but for compatibility (with Firefox)
-//    we're preventing all actions instead
-// 2. The .carousel-item-start and .carousel-item-end is used to indicate where
-//    the active slide is heading.
-// 3. .active.carousel-item is the current slide.
-// 4. .active.carousel-item-start and .active.carousel-item-end is the current
-//    slide in its in-transition state. Only one of these occurs at a time.
-// 5. .carousel-item-next.carousel-item-start and .carousel-item-prev.carousel-item-end
-//    is the upcoming slide in transition.
+// 1. .carousel-inner scrolls natively (CSS scroll-snap); the browser drives the slide
+//    transition, momentum and touch gestures instead of a JS transform/float engine.
+// 2. .active.carousel-item is the current slide, kept in sync by an IntersectionObserver
+//    in carousel.ts — it no longer controls layout, only indicator/API state.
+// 3. --carousel-items, --carousel-items-gap and --carousel-items-peek set how many
+//    slides are in view, the space between them and how much of the neighbours shows.
 
-@use '../config' as *;
+@use '../tokens' as *;
 
-.carousel {
-  position: relative;
-}
+// scss-docs-start carousel-variables
+$carousel-control-width: 15% !default;
+$carousel-control-opacity: 0.5 !default;
+$carousel-control-hover-opacity: 0.9 !default;
+$carousel-control-transition: opacity 0.15s ease !default;
+$carousel-control-icon-filter: null !default;
+$carousel-control-icon-width: 1.5rem !default;
+$carousel-control-prev-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='15 18 9 12 15 6'></polyline></svg>") !default;
+$carousel-control-next-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='9 18 15 12 9 6'></polyline></svg>") !default;
 
-.carousel.pointer-event {
-  touch-action: pan-y;
-}
+$carousel-indicator-opacity: 0.5 !default;
+$carousel-indicator-active-bg: $white !default;
 
-.carousel-inner {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  @include clearfix();
-}
+$carousel-indicator-transition: opacity 0.6s ease !default;
 
-.carousel-item {
-  position: relative;
-  display: none;
-  float: inline-start;
-  width: 100%;
-  margin-inline-end: -100%;
-  backface-visibility: hidden;
-  @include transition($carousel-transition);
-}
+$carousel-caption-width: 70% !default;
+$carousel-caption-color: $white !default;
+$carousel-caption-padding-y: 1.25rem !default;
+$carousel-caption-spacer: 1.25rem !default;
 
-.carousel-item.active,
-.carousel-item-next,
-.carousel-item-prev {
-  display: block;
-}
+$carousel-transition-duration: 0.6s !default;
 
-.carousel-item-next:not(.carousel-item-start),
-.active.carousel-item-end {
-  /* rtl:ignore */
-  transform: translateX(calc(var(--dir) * 100%));
-}
+$carousel-dark-indicator-active-bg: $black !default; // Deprecated in v5.3.4
+$carousel-dark-caption-color: $black !default; // Deprecated in v5.3.4
+$carousel-dark-control-icon-filter: invert(1) grayscale(100) !default; // Deprecated in v5.3.4
 
-.carousel-item-prev:not(.carousel-item-end),
-.active.carousel-item-start {
-  /* rtl:ignore */
-  transform: translateX(calc(var(--dir) * -100%));
-}
+// The length tokens keep their unit: they are used in `calc()`.
+$carousel-items: 1 !default;
+$carousel-items-gap: 0px !default;
+$carousel-items-peek: 0px !default;
+$carousel-overlay-controls-spacer: 1rem !default;
+$carousel-control-disabled-opacity: 0.25 !default;
+// scss-docs-end carousel-variables
 
 //
-// Alternate transitions
+// Accordion dark
 //
 
-.carousel-fade {
+//
+// Carousel dark
+//
+
+$carousel-indicator-active-bg-dark: $carousel-dark-indicator-active-bg !default;
+$carousel-caption-color-dark: $carousel-dark-caption-color !default;
+$carousel-control-icon-filter-dark: $carousel-dark-control-icon-filter !default;
+
+// scss-docs-start carousel-items-css-vars
+$carousel-tokens: () !default;
+$carousel-tokens: defaults(
+  (
+    --carousel-items: $carousel-items,
+    --carousel-items-gap: $carousel-items-gap,
+    --carousel-items-peek: $carousel-items-peek,
+  ),
+  $carousel-tokens
+);
+// scss-docs-end carousel-items-css-vars
+
+@layer components {
+  .carousel {
+    @include tokens($carousel-tokens);
+    position: relative;
+  }
+
+  .carousel-inner {
+    position: relative;
+    display: flex;
+    gap: var(--carousel-items-gap);
+    width: 100%;
+    padding-inline: var(--carousel-items-peek);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--carousel-items-peek);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+  }
+
   .carousel-item {
-    opacity: 0;
-    transition-property: opacity;
-    transform: none;
+    position: relative;
+    // `100%` is the content box of `.carousel-inner`, already without the peek.
+    flex: 0 0 calc((100% - (var(--carousel-items) - 1) * var(--carousel-items-gap)) / var(--carousel-items));
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    backface-visibility: hidden;
   }
 
-  .carousel-item.active,
-  .carousel-item-next.carousel-item-start,
-  .carousel-item-prev.carousel-item-end {
+  //
+  // Layout variants
+  //
+
+  // The active slide sits in the middle; pairs with `--carousel-items-peek`.
+  .carousel-center .carousel-item {
+    scroll-snap-align: center;
+  }
+
+  // Every slide has its own width; each one is still a snap point.
+  .carousel-auto .carousel-item {
+    flex-basis: auto;
+  }
+
+  //
+  // Alternate transitions
+  //
+
+  .carousel-fade {
+    .carousel-inner {
+      display: grid;
+      overflow: hidden;
+      scroll-snap-type: none;
+    }
+
+    .carousel-item {
+      grid-area: 1 / 1;
+      z-index: 0;
+      visibility: hidden;
+      opacity: 0;
+      @include transition(opacity $carousel-transition-duration ease-in-out, visibility 0s $carousel-transition-duration);
+    }
+
+    .carousel-item.active {
+      z-index: 1;
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+  }
+
+  //
+  // Left/right controls for nav
+  //
+
+  .carousel-control-prev,
+  .carousel-control-next {
+    position: absolute;
+    top: 0;
+    bottom: 0;
     z-index: 1;
-    opacity: 1;
-  }
-
-  .active.carousel-item-start,
-  .active.carousel-item-end {
-    z-index: 0;
-    opacity: 0;
-    @include transition(opacity 0s $carousel-transition-duration);
-  }
-}
-
-//
-// Left/right controls for nav
-//
-
-.carousel-control-prev,
-.carousel-control-next {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 1;
-  // Use flex for alignment (1-3)
-  display: flex; // 1. allow flex styles
-  align-items: center; // 2. vertically center contents
-  justify-content: center; // 3. horizontally center contents
-  width: $carousel-control-width;
-  padding: 0;
-  color: $carousel-control-color;
-  text-align: center;
-  background: none;
-  filter: var(--carousel-control-icon-filter);
-  border: 0;
-  opacity: $carousel-control-opacity;
-  @include transition($carousel-control-transition);
-
-  // Hover/focus state
-  &:hover,
-  &:focus {
-    color: $carousel-control-color;
-    text-decoration: none;
-    outline: 0;
-    opacity: $carousel-control-hover-opacity;
-  }
-}
-.carousel-control-prev {
-  inset-inline-start: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(90deg, color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
-}
-.carousel-control-next {
-  inset-inline-end: 0;
-  background-image: if(sass($enable-gradients): linear-gradient(270deg, color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
-}
-
-// Icons for within
-.carousel-control-prev-icon,
-.carousel-control-next-icon {
-  display: inline-block;
-  width: $carousel-control-icon-width;
-  height: $carousel-control-icon-width;
-  background-color: currentColor;
-  @include mask-icon($size: 100% 100%, $position: 50%);
-}
-
-.carousel-control-prev-icon {
-  mask-image: escape-svg($carousel-control-prev-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-next-icon-bg) + '*/'};
-}
-.carousel-control-next-icon {
-  mask-image: escape-svg($carousel-control-next-icon-bg) #{'/*rtl:' + escape-svg($carousel-control-prev-icon-bg) + '*/'};
-}
-
-// Optional indicator pips/controls
-//
-// Add a container (such as a list) with the following class and add an item (ideally a focusable control,
-// like a button) with data-bs-target for each slide your carousel holds.
-
-.carousel-indicators {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  padding: 0;
-  // Use the .carousel-control's width as margin so we don't overlay those
-  margin-inline-end: $carousel-control-width;
-  margin-bottom: 1rem;
-  margin-inline-start: $carousel-control-width;
-
-  [data-bs-target],
-  [data-tblr-target],
-  [data-target] {
-    box-sizing: content-box;
-    flex: 0 1 auto;
-    width: var(--carousel-indicator-width);
-    height: var(--carousel-indicator-height);
+    // Use flex for alignment (1-3)
+    display: flex; // 1. allow flex styles
+    align-items: center; // 2. vertically center contents
+    justify-content: center; // 3. horizontally center contents
+    width: $carousel-control-width;
     padding: 0;
-    margin-inline-end: var(--carousel-indicator-spacer);
-    margin-inline-start: var(--carousel-indicator-spacer);
-    text-indent: -999px;
-    cursor: pointer;
-    background-color: var(--carousel-indicator-active-bg);
-    background-clip: padding-box;
+    color: $carousel-control-color;
+    text-align: center;
+    background: none;
+    filter: var(--carousel-control-icon-filter);
     border: 0;
-    // Use transparent borders to increase the hit area by 10px on top and bottom.
-    border-top: var(--carousel-indicator-hit-area-height) solid transparent;
-    border-bottom: var(--carousel-indicator-hit-area-height) solid transparent;
-    opacity: $carousel-indicator-opacity;
-    @include transition($carousel-indicator-transition);
+    opacity: $carousel-control-opacity;
+    @include transition($carousel-control-transition);
+
+    // Hover/focus state
+    &:hover,
+    &:focus-visible {
+      color: $carousel-control-color;
+      text-decoration: none;
+      opacity: $carousel-control-hover-opacity;
+    }
+
+    // In the icon color, which is picked to stand out on the slide, and drawn
+    // inside the control so a clipping parent does not cut it off.
+    &:focus-visible {
+      @include focus-ring($color: currentColor);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    // With `ends: stop` the control at the end has nowhere to go.
+    &:disabled,
+    &.disabled {
+      pointer-events: none;
+      opacity: $carousel-control-disabled-opacity;
+    }
+  }
+  .carousel-control-prev {
+    inset-inline-start: 0;
+    background-image: if(sass($enable-gradients): linear-gradient(dir-flip(90deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
+  }
+  .carousel-control-next {
+    inset-inline-end: 0;
+    background-image: if(sass($enable-gradients): linear-gradient(dir-flip(270deg), color-transparent(var(--black), 0.25), color-transparent(var(--black), 0.001)); else: null);
   }
 
-  .active {
-    opacity: $carousel-indicator-active-opacity;
+  // Icons for within
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    display: inline-block;
+    width: $carousel-control-icon-width;
+    height: $carousel-control-icon-width;
+    background-color: currentColor;
+    @include mask-icon($size: 100% 100%, $position: 50%);
+
+    scale: var(--dir) 1;
+  }
+
+  .carousel-control-prev-icon {
+    mask-image: escape-svg($carousel-control-prev-icon-bg);
+  }
+  .carousel-control-next-icon {
+    mask-image: escape-svg($carousel-control-next-icon-bg);
+  }
+
+  // Optional indicator pips/controls
+  //
+  // Add a container (such as a list) with the following class and add an item (ideally a focusable control,
+  // like a button) with data-bs-target for each slide your carousel holds.
+
+  .carousel-indicators {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    // Use the .carousel-control's width as margin so we don't overlay those
+    margin-inline-end: $carousel-control-width;
+    margin-bottom: 1rem;
+    margin-inline-start: $carousel-control-width;
+
+    [data-bs-target],
+    [data-tblr-target],
+    [data-target] {
+      box-sizing: content-box;
+      flex: 0 1 auto;
+      width: var(--carousel-indicator-width);
+      height: var(--carousel-indicator-height);
+      padding: 0;
+      margin-inline-end: var(--carousel-indicator-spacer);
+      margin-inline-start: var(--carousel-indicator-spacer);
+      text-indent: -999px;
+      cursor: pointer;
+      background-color: var(--carousel-indicator-active-bg);
+      background-clip: padding-box;
+      border: 0;
+      // Use transparent borders to increase the hit area by 10px on top and bottom.
+      border-top: var(--carousel-indicator-hit-area-height) solid transparent;
+      border-bottom: var(--carousel-indicator-hit-area-height) solid transparent;
+      opacity: $carousel-indicator-opacity;
+      @include transition($carousel-indicator-transition);
+    }
+
+    .active {
+      opacity: $carousel-indicator-active-opacity;
+    }
+  }
+
+  // Overlay layout
+  //
+  // One row over the bottom of the slides for controls that would otherwise sit
+  // in the flow: buttons, a play/pause button, indicators.
+
+  .carousel-overlay .carousel-overlay-controls {
+    position: absolute;
+    inset-inline: $carousel-overlay-controls-spacer;
+    bottom: $carousel-overlay-controls-spacer;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    // Back in the row: on their own they are placed over the slides.
+    .carousel-indicators,
+    .carousel-control-play-pause {
+      position: static;
+      margin: 0;
+    }
+  }
+
+  // Optional captions
+  //
+  //
+
+  .carousel-caption {
+    // Headings take their own colour, so point it at the caption's.
+    --heading-color: var(--carousel-caption-color);
+    position: absolute;
+    inset-inline: (100% - $carousel-caption-width) * 0.5;
+    bottom: $carousel-caption-spacer;
+    padding-top: $carousel-caption-padding-y;
+    padding-bottom: $carousel-caption-padding-y;
+    color: var(--carousel-caption-color);
+    text-align: center;
   }
 }
 
-// Optional captions
+// Dark carousel
 //
-//
-
-.carousel-caption {
-  position: absolute;
-  inset-inline: (100% - $carousel-caption-width) * 0.5;
-  bottom: $carousel-caption-spacer;
-  padding-top: $carousel-caption-padding-y;
-  padding-bottom: $carousel-caption-padding-y;
-  color: var(--carousel-caption-color);
-  text-align: center;
-}
-
-// Dark mode carousel
+// Dark controls and captions for light slides. They sit on the image, not on the
+// page, so the color mode of the page does not turn them on: only the class does,
+// or a color mode set on the carousel itself.
 
 @mixin carousel-dark() {
   --carousel-indicator-active-bg: #{$carousel-indicator-active-bg-dark};
@@ -208,20 +316,20 @@
   --carousel-control-icon-filter: #{$carousel-control-icon-filter-dark};
 }
 
-.carousel-dark {
-  @include carousel-dark();
-}
-
-:root,
-[data-bs-theme='light'],
-[data-theme='light'] {
-  --carousel-indicator-active-bg: #{$carousel-indicator-active-bg};
-  --carousel-caption-color: #{$carousel-caption-color};
-  --carousel-control-icon-filter: #{$carousel-control-icon-filter};
-}
-
-@if $enable-dark-mode {
-  @include color-mode(dark, true) {
+@layer components {
+  // The `i` flag keeps the `[data-bs-theme='dark']` extends in `_extends.scss` out of
+  // this rule; they would pull in a light carousel inside a dark body.
+  .carousel-dark,
+  .carousel[data-bs-theme='dark' i],
+  .carousel[data-theme='dark'] {
     @include carousel-dark();
+  }
+
+  :root,
+  [data-bs-theme='light'],
+  [data-theme='light'] {
+    --carousel-indicator-active-bg: #{$carousel-indicator-active-bg};
+    --carousel-caption-color: #{$carousel-caption-color};
+    --carousel-control-icon-filter: #{$carousel-control-icon-filter};
   }
 }

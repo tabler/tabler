@@ -27,14 +27,10 @@ const series = [
     <CardHeader title="Read latency" />
     <CardBody>
       <LegendList divided class="mb-3">
-        {
-          series.map((item) => (
-            <Legend button size="lg" color={item.color} value={item.value} unit="ms" active={item.active} class="position-relative">
-              {item.name}
-              {item.active && <span class="cursor" />}
-            </Legend>
-          ))
-        }
+        {series.map((item) => <Legend button size="lg" color={item.color} value={item.value} unit="ms" active={item.active} class="position-relative">
+          {item.name}
+          {item.active && <span class="cursor" />}
+        </Legend>)}
       </LegendList>
       <Chart chartId="legend-latency" height={14} label="Read latency by percentile" />
     </CardBody>

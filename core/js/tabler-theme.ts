@@ -3,7 +3,7 @@
  * to ensure we switch to the chosen dark/light theme as fast as possible.
  * This will prevent any flashes of the light theme (default) before switching.
  */
-import { themeDefaults, type ThemeKey } from './src/theme-config'
+import { setInitialTheme, themeDefaults, type ThemeKey } from './src/theme-config'
 
 const params = new URLSearchParams(window.location.search)
 
@@ -11,7 +11,7 @@ const prefersDark = window.matchMedia('(prefers-color-scheme: dark)')
 
 // A setting value is a short token: it ends up as a `data-bs-*` attribute on
 // <html> and in localStorage, so anything else from the URL is ignored.
-const VALUE_PATTERN = /^[a-z0-9-]{1,32}$/
+const VALUE_PATTERN = /^[a-z0-9.-]{1,32}$/
 
 // Accessing localStorage throws when site data is blocked (Chrome "block all
 // cookies", Safari with storage disabled, partitioned third-party frames), so
@@ -33,6 +33,10 @@ const storage = {
   },
 }
 
+// The color mode chosen on load, before `auto` is resolved: it also covers a
+// server-rendered attribute and a URL choice that storage could not keep.
+let initialTheme: string = themeDefaults.theme
+
 for (const key in themeDefaults) {
   const param = params.get(key)
   let selectedValue: string
@@ -47,6 +51,10 @@ for (const key in themeDefaults) {
     selectedValue = storedTheme ?? serverValue ?? themeDefaults[key as ThemeKey]
   }
 
+  if (key === 'theme') {
+    initialTheme = selectedValue
+  }
+
   if (key === 'theme' && selectedValue === 'auto') {
     selectedValue = prefersDark.matches ? 'dark' : 'light'
   }
@@ -57,6 +65,8 @@ for (const key in themeDefaults) {
     document.documentElement.removeAttribute('data-bs-' + key)
   }
 }
+
+setInitialTheme(initialTheme)
 
 // Banners the visitor closed (tabler.js keeps the list) are hidden before they
 // render. A constructed stylesheet is used because it needs no CSP exception.
@@ -72,8 +82,9 @@ if (closedBanners.length) {
 }
 
 prefersDark.addEventListener('change', (event) => {
-  // No stored choice means the default, which is auto.
-  if ((storage.get('tabler-theme') ?? 'auto') === 'auto') {
+  // A stored choice wins; without one, the page follows the system only when it
+  // started in auto mode.
+  if ((storage.get('tabler-theme') ?? initialTheme) === 'auto') {
     if (event.matches) {
       document.documentElement.setAttribute('data-bs-theme', 'dark')
     } else {

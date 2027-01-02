@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro'
+import CloseButton from './CloseButton.astro'
+
 import type { FlagCountry } from '@shared/lib/tokens'
 import type { Person } from '@shared/lib/people'
 import Flag from './Flag.astro'
@@ -25,23 +27,21 @@ const { text, flag, icon, person, status, legend, checkbox, checked, badge, clas
 ---
 
 <span class:list={['tag', className]} {...rest}>
-  {
-    flag ? (
-      <Flag flag={flag} size="xxs" class="tag-flag" />
-    ) : icon ? (
-      <Icon name={icon} size="sm" class="tag-icon" />
-    ) : person ? (
-      <Avatar person={person} size="xxs" class="tag-avatar" />
-    ) : status ? (
-      <Badge color={status} class="badge-dot" text="" />
-    ) : legend ? (
-      <span class={`legend-dot bg-${legend}`} />
-    ) : checkbox ? (
-      <input type="checkbox" class="form-check-input tag-check" checked={checked} aria-label={text} />
-    ) : null
-  }
+  {flag ? (
+    <Flag flag={flag} size="xxs" class="tag-flag" />
+  ) : icon ? (
+    <Icon name={icon} size="sm" class="tag-icon" />
+  ) : person ? (
+    <Avatar person={person} size="xxs" class="tag-avatar" />
+  ) : status ? (
+    <Badge color={status} class="badge-dot" text="" />
+  ) : legend ? (
+    <span class={`legend-dot bg-${legend}`} />
+  ) : checkbox ? (
+    <input type="checkbox" class="form-check-input tag-check" checked={checked} aria-label={text} />
+  ) : null}
   {text}
   {badge != null && <Badge class="tag-badge" text={String(badge)} />}
 
-  <button type="button" class="btn-close" aria-label={text ? `Remove ${text}` : 'Remove'}></button>
+  <CloseButton label={text ? `Remove ${text}` : 'Remove'} />
 </span>

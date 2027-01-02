@@ -1,11 +1,22 @@
 ---
 title: Prose
+icon: article
 summary: Use the `.prose` wrapper to style long-form content without adding classes to every element.
 description: Style long-form content with the prose class. Headings, paragraphs, lists and tables get typography styles without extra classes.
 related: [/ui/base/typography]
+classnames:
+  component:
+    - class: prose
+      desc: Wrapper that styles the long-form content inside it
+  modifier:
+    - class: prose-bleed
+      desc: Lets images and other media step out of the text column from the `md` breakpoint up
+    - class: not-prose
+      desc: Keeps the prose styles away from the element and everything inside it
 ---
 import Example from '@components/Example.astro';
 import Prose from '@ui/Prose.astro';
+import { photoAt } from '@shared/lib/photos';
 
 ## How it works
 
@@ -41,7 +52,7 @@ Wrap a short note in `.callout` to make it stand out from the surrounding text, 
 
 ## Inline HTML elements
 
-HTML provides a long list of inline tags. These are commonly used inside `.prose`.
+HTML has a long list of inline tags. These are commonly used inside `.prose`.
 
 - **Bold text** uses `<strong>`.
 - *Italic text* uses `<em>`.
@@ -91,9 +102,9 @@ Use ordered lists for steps and unordered lists for related points.
 
 <Example>
 <Prose>
-  <img src="/static/photos/cup-of-coffee-and-an-open-book.jpg" alt="Open book and coffee" />
-  <img src="/static/photos/book-on-the-grass.jpg" alt="Book on the grass" />
-  <img src="/static/photos/stylish-workspace-with-macbook-pro.jpg" alt="Workspace with laptop" />
+  <img src={photoAt(59).src} alt={photoAt(59).title} />
+  <img src={photoAt(28).src} alt={photoAt(28).title} />
+  <img src={photoAt(44).src} alt={photoAt(44).title} />
 </Prose>
 </Example>
 
@@ -135,10 +146,70 @@ Use ordered lists for steps and unordered lists for related points.
 </Prose>
 </Example>
 
+## Bleed
+
+Media can step out of the text column, so an image is wider than the paragraphs around it. The `--tblr-prose-bleed` variable sets how far it goes on each side. It applies to `figure`, `img`, `video`, `iframe` and `picture` elements that are direct children of `.prose`, and to a paragraph that holds only an image.
+
+The default is `0`, because `.prose` often sits in a narrow box. Add the `.prose-bleed` class to turn it on: the bleed is then `2rem` from the `md` breakpoint up. It is always `0` in print.
+
+```html
+<div class="prose prose-bleed">
+  <p>…</p>
+  <img src="photo.jpg" alt="…" />
+</div>
+```
+
+Use it only when the column has at least `2rem` of free space on each side, for example inside a `.card-lg`. Otherwise the page gets a horizontal scrollbar. For another value, set the variable yourself:
+
+```css
+.article .prose {
+  --tblr-prose-bleed: 1rem;
+}
+```
+
+## Opt out with `.not-prose`
+
+Add the `.not-prose` class to a block inside `.prose` to keep the prose styles away from it. Use it for a component, a card or a code example that has its own look. The block and everything inside it look the same as they do outside `.prose`.
+
+<Example>
+<Prose>
+  <p>This paragraph is styled as prose. The card below is not.</p>
+  <div class="not-prose">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Review queue</h3>
+      </div>
+      <div class="list-group list-group-flush">
+        <div class="list-group-item">Getting started guide</div>
+        <div class="list-group-item">API reference</div>
+      </div>
+      <div class="card-footer">
+        <button type="button" class="btn btn-primary">Approve all</button>
+      </div>
+    </div>
+  </div>
+</Prose>
+</Example>
+
+You can also put the class on a single element. A table with `.not-prose` does not get the prose table look, and an image does not get the border:
+
+```html
+<div class="prose">
+  <table class="not-prose">…</table>
+  <img class="not-prose" src="photo.jpg" alt="…" />
+</div>
+```
+
+How it works:
+
+- No prose rule matches `.not-prose` or an element inside it. This costs no specificity, so your own rules for `.prose` content keep working as before.
+- `.prose` sets a larger `font-size` and `line-height`, and both are inherited. `.not-prose` sets them back to the body values. An element with its own size, such as a heading, keeps it.
+- A `.prose` inside `.not-prose` is not styled as prose again.
+
 ## Accessibility
 
-- `prose` styles content you do not control, so the headings inside it have to keep a sensible order - do not jump from `h2` to `h4`.
+- `prose` styles content you don't control, so the headings inside it have to keep a sensible order. Don't jump from `h2` to `h4`.
 - Images in prose need `alt` text. Use `alt=""` only when the caption already says the same thing.
 - Links should make sense on their own. "Read more" repeated ten times gives a screen reader user a list of identical entries.
 - Tables in prose need a `th` row. Prose styles them, but only the markup makes them readable.
-- Do not rely on the prose colors for meaning. Keep the emphasis in `strong` and `em`.
+- Don't rely on the prose colors for meaning. Keep the emphasis in `strong` and `em`.

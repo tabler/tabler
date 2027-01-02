@@ -1,5 +1,6 @@
 ---
 title: Fieldset
+icon: section
 seoTitle: Form fieldset
 order: 2
 summary: A fieldset groups related fields under a legend, which makes long forms easier to scan and gives the group a name for assistive tech.
@@ -12,7 +13,7 @@ import Example from '@components/Example.astro';
 
 Wrap related fields in a `fieldset` to group them.
 
-Give every fieldset a `legend`. The legend names the group, and it is the only thing that does - a heading placed above the fieldset looks the same but is not connected to the fields.
+Give every fieldset a `legend`. The legend names the group, and it's the only thing that does. A heading placed above the fieldset looks the same but isn't connected to the fields.
 
 <Example background="primary" column>
 <fieldset class="form-fieldset">
@@ -64,12 +65,12 @@ A fieldset is the only correct way to group a set of radios or checkboxes. Witho
 
 ## Disabling a group
 
-The `disabled` attribute on a `fieldset` disables every control inside it at once, so you do not have to set it on each field.
+The `disabled` attribute on a `fieldset` disables every control inside it at once, so you don't have to set it on each field.
 
 ## Accessibility
 
 - Every fieldset needs a `legend`, and it has to be the first child. A fieldset without one groups the fields visually but says nothing.
-- Keep the legend short. It is read before every field in the group, so a long sentence is repeated on each one.
-- Do not use a fieldset just to draw a box. A group that has no name is noise for a screen reader - use a plain `div` instead.
+- Keep the legend short. It's read before every field in the group, so a long sentence is repeated on each one.
+- Don't use a fieldset just to draw a box. A group that has no name is noise for a screen reader, so use a plain `div` instead.
 - Radios and checkboxes that belong to one question always go in a fieldset. Text fields only need one when they really form a set, such as an address.
 - `disabled` on the fieldset takes every control inside out of the tab order and out of the submitted data. Use `readonly` on individual fields when the values should still be sent.

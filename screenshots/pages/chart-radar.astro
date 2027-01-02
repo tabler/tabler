@@ -40,21 +40,15 @@ const plans = [
         </div>
         <div class="col-4">
           <div class="space-y-4">
-            {
-              plans.map((plan) => (
-                <div>
-                  <Legend color={plan.color} class="mb-1">
-                    {plan.name}
-                  </Legend>
-                  <div class="h1 mb-0 lh-1" style="font-variant-numeric: tabular-nums">
-                    {plan.average}
-                  </div>
-                  <Subheader as="div" class="mt-1">
-                    Average score
-                  </Subheader>
-                </div>
-              ))
-            }
+            {plans.map((plan) => <div>
+              <Legend color={plan.color} class="mb-1">
+                {plan.name}
+              </Legend>
+              <div class="h1 mb-0 lh-1" style="font-variant-numeric: tabular-nums">
+                {plan.average}
+              </div>
+              <Subheader as="div" class="mt-1"> Average score </Subheader>
+            </div>)}
           </div>
         </div>
       </div>

@@ -10,11 +10,11 @@
 // stored/localStorage state.
 import Logo from '@shared/components/navbar/Logo.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
-import libs from '@tabler/core/libs.json'
+import { resolvePageLibs } from '@shared/lib/page-libs'
 
 interface Props {
   title: string
-  /** dir="rtl" + the .rtl.css variant of tabler.css */
+  /** dir="rtl" on the document */
   rtl?: boolean
   /** the Tabler logo at the bottom of the frame */
   showLogo?: boolean
@@ -32,28 +32,21 @@ interface Props {
 
 const { title, rtl = false, showLogo = true, columns, zoom = 1, pageLibs = [], cssPlugins = [], class: className } = Astro.props
 
-// tabler-vendors.css carries the third-party styling (the ApexCharts tokens
-// among them, which is what themes a chart's labels, grid and legend for the
-// color mode). A page that pulls a lib in needs it, so it is added rather than
-// left to every page to remember — the preview loads it on every page.
-const stylePlugins = [...new Set([...(pageLibs.length > 0 ? ['vendors'] : []), ...cssPlugins])]
 const targetStyle = [columns && `max-width: ${columns * 310}px`, `zoom: ${zoom}`].filter(Boolean).join('; ')
-const rtlSuffix = rtl ? '.rtl' : ''
 // core/dist only has .min. files after a full `pnpm build`; `astro dev` (this
 // package's own dev-prepare-less dev script) runs against whatever core's own
 // dev watcher last emitted, which is unminified — so match the served core
 // build instead of hardcoding one variant.
 const min = import.meta.env.DEV ? '' : '.min'
 
-type Lib = { npm?: string; js?: string[]; css?: string[]; module?: { file: string; global: string }; addon?: string; maps?: string[] }
-const pageLibEntries = Object.entries(libs as Record<string, Lib>).filter(([name]) => pageLibs.includes(name))
-const libHref = (lib: Lib, file: string) => `/dist/libs/${lib.npm}/${file}`
-const libCssFiles = pageLibEntries.flatMap(([, lib]) => (lib.css ?? []).map((file) => libHref(lib, file)))
-const libMaps = pageLibEntries.flatMap(([, lib]) => lib.maps ?? [])
-const libJsFiles = pageLibEntries.flatMap(([, lib]) => (lib.js ?? []).map((file) => libHref(lib, file)))
-// ES-module-only libraries: imported in a module script and exposed as a global (see BaseLayout)
-const libAddons = pageLibEntries.flatMap(([, lib]) => (lib.addon ? [lib.addon] : []))
-const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * as lib from '${libHref(lib, lib.module.file)}'; window.${lib.module.global} = lib`] : []))
+const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
+  layout: 'ScreenshotLayout',
+  libs: pageLibs,
+  cssPlugins,
+  alwaysCssPlugins: ['fonts'],
+  minified: min !== '',
+  url: (path) => `/${path}`,
+})
 ---
 
 <!doctype html>
@@ -67,26 +60,17 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
     <link rel="icon" href="./favicon-dev.ico" type="image/x-icon" />
 
     {/* Library styles first, so the Tabler overrides in tabler-vendors.css win (same order as BaseLayout) */}
-    {libCssFiles.map((href) => <link href={href} rel="stylesheet" />)}
+    {libCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
-    <link href={`./dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
+    <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
 
-    {stylePlugins.map((plugin) => <link href={`./dist/css/tabler-${plugin}${rtlSuffix}${min}.css`} rel="stylesheet" />)}
-
-    <!-- Inter for the captures: Tabler ships system font stacks (no web font),
-    and the body's cv03/cv04/cv11 feature settings were tuned for Inter, so the
-    pictures show the face the design was drawn in — the same on every machine
-    that runs the capture. The serif and monospace theme variants keep their own
-    stacks; only the sans token is replaced. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    {pluginCss.map((href) => (
+      <link href={href} rel="stylesheet" />
+    ))}
 
     <style is:inline>
-      :root {
-        --tblr-font-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      }
-
       /* Deterministic screenshots: no mid-capture animation/transition frames, no blinking caret.
          A recording (?motion, see .build/record.ts) keeps the motion and only hides the caret. */
       html:not([data-motion]) *,
@@ -164,13 +148,9 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
           <slot />
         </div>
 
-        {
-          showLogo && (
-            <div class="screenshot-logo">
-              <Logo gray />
-            </div>
-          )
-        }
+        {showLogo && <div class="screenshot-logo">
+          <Logo gray />
+        </div>}
       </div>
 
       <!-- outside .screenshot on purpose: a screenshot tool crops to [data-screenshot-target], so this toggle never ends up in the capture -->
@@ -182,11 +162,25 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
       </nav>
     </div>
 
-    {libJsFiles.map((src) => <script is:inline src={src} defer />)}
-    {libModules.map((code) => <Fragment set:html={`<script type="module">${code}</script>`} />)}
-    <script is:inline src={`/dist/js/tabler${min}.js`} defer></script>
-    {libAddons.map((addon) => <script is:inline src={`/dist/js/${addon}${min}.js`} defer />)}
-    {libMaps.map((map) => <script is:inline src={`/dist/js/maps/${map}.js`} defer />)}
+    {libJs.map((src) => (
+      <script is:inline src={src} defer />
+    ))}
+    {libModules.map((lib) => (
+      <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
+    ))}
+    <!-- ESM-only build: load as a module and re-expose the namespace as a local
+    shim so the capture pages' window.tabler.Menu/Drawer calls keep working.
+    A static import (not import()) so window.tabler is set before DOMContentLoaded,
+    the way the old classic script guaranteed. -->
+    <script is:inline type="module" set:html={`import * as tabler from '/dist/js/tabler${min}.js';\nwindow.tabler = { ...tabler };`} />
+    <!-- Add-on bundles are ES modules too; their exports join the shim. A map file only exports its map, so register it
+    in the global `VectorMap` reads; maps are drawn after DOMContentLoaded, once every module has run. -->
+    {addons.map((src) => (
+      <script is:inline type="module" set:html={`import * as addon from '${src}';\nObject.assign(window.tabler, addon);`} />
+    ))}
+    {maps.map((src) => (
+      <script is:inline type="module" set:html={`import * as maps from '${src}';\nObject.assign((window.tablerVectorMaps ??= {}), maps);`} />
+    ))}
 
     <!-- components that render via CaptureScript (e.g. Chart) queue their init script
     into shared/lib/page-scripts instead of inlining it where used; this drains it. -->
@@ -194,7 +188,7 @@ const libModules = pageLibEntries.flatMap(([, lib]) => (lib.module ? [`import * 
 
     <script>
       // Signals to the screenshot tool that fonts and JS-driven component init
-      // (dropdowns, tooltips, charts via PageScripts, ...) are settled.
+      // (menus, tooltips, charts via PageScripts, ...) are settled.
       // DOMContentLoaded — not window "load" — on purpose: deferred scripts
       // (tabler(.min).js above, and everything PageScripts drained) already run
       // before DOMContentLoaded per spec, and unlike "load" it doesn't block on

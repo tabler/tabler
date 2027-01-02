@@ -1,12 +1,13 @@
 ---
 title: RTL support
+icon: text-direction-rtl
 summary: Turn on right-to-left layouts for Arabic, Hebrew, and other RTL languages, and learn which styles flip automatically.
-description: How to enable RTL in Tabler, which stylesheet to load, how the RTL CSS is generated and which utilities are direction-aware.
+description: How to enable RTL in Tabler, which stylesheet to load, how the styles follow the direction and which utilities are direction-aware.
 related: [/ui/getting-started/upgrade/1-5, /ui/components/popover]
 ---
 import Example from '@components/Example.astro';
 
-Tabler supports right-to-left (RTL) layouts for languages like Arabic, Hebrew, and Persian. This page explains how to turn RTL on, which stylesheets exist, and which classes flip direction automatically.
+Tabler supports right-to-left (RTL) layouts for languages like Arabic, Hebrew, and Persian. This page explains how to turn RTL on, how the styles follow the direction, and which classes flip automatically.
 
 ## Turn on RTL
 
@@ -18,61 +19,47 @@ Add `dir="rtl"` to the `<html>` element. Tabler's Sass sources use CSS logical p
 </html>
 ```
 
-You don't need a separate stylesheet for this to work. Setting `dir="rtl"` is enough for most of the framework. Spacing, borders, rounded corners, and positioning all mirror on their own.
+Setting `dir="rtl"` is all you need. Spacing, borders, rounded corners, and positioning all mirror on their own.
 
-## The `*.rtl.css` files
+## One stylesheet for both directions
 
-Tabler still builds and publishes an RTL variant of every stylesheet, generated with [rtlcss](https://rtlcss.com/). They exist for a few rules that don't use logical properties yet (see [Known gap: text alignment](#known-gap-text-alignment) below). They're also there for projects that upgraded before the switch to logical properties and don't want to touch their markup.
-
-Stylesheet|RTL variant
--|-
-`dist/css/tabler.css`|`dist/css/tabler.rtl.css`
-`dist/css/tabler-flags.css`|`dist/css/tabler-flags.rtl.css`
-`dist/css/tabler-marketing.css`|`dist/css/tabler-marketing.rtl.css`
-`dist/css/tabler-payments.css`|`dist/css/tabler-payments.rtl.css`
-`dist/css/tabler-props.css`|`dist/css/tabler-props.rtl.css`
-`dist/css/tabler-socials.css`|`dist/css/tabler-socials.rtl.css`
-`dist/css/tabler-themes.css`|`dist/css/tabler-themes.rtl.css`
-`dist/css/tabler-vendors.css`|`dist/css/tabler-vendors.rtl.css`
-
-Each of these also has a minified `.rtl.min.css` version. If you load an RTL stylesheet, keep `dir="rtl"` on `<html>` too. The CSS and the `dir` attribute are meant to be used together.
+Tabler has no separate RTL stylesheet. The `*.rtl.css` files from earlier versions are gone, so load the same file in both directions:
 
 ```diff
   <html dir="rtl">
-- <link rel="stylesheet" href="/dist/css/tabler.min.css" />
-+ <link rel="stylesheet" href="/dist/css/tabler.rtl.min.css" />
+- <link rel="stylesheet" href="/dist/css/tabler.rtl.min.css" />
++ <link rel="stylesheet" href="/dist/css/tabler.min.css" />
 ```
 
-## How the RTL CSS is generated
+The same is true for the optional stylesheets, such as `tabler-flags.css` or `tabler-vendors.css`.
 
-The `.rtl.css` files are not hand-written. Tabler's build compiles each stylesheet as usual, then runs it through rtlcss, which flips physical values like `left`/`right`, `margin-left`/`margin-right`, and text direction to their mirrored equivalent.
+## How the styles follow the direction
 
-The rtlcss step matters if you compile Tabler from source and write your own SCSS. Anything you add to a stylesheet that also runs through the RTL build gets mirrored the same way.
+Two things make one stylesheet work in both directions:
 
-When a rule must stay fixed in both directions (an icon, a chevron, a background image position), wrap it in an rtlcss control comment:
+- **Logical properties.** Spacing, borders, rounded corners and positions use properties such as `margin-inline-start`, `inset-inline-end` and `border-start-start-radius`. The browser maps them to the right side for the current direction.
+- **The `--tblr-dir` custom property.** A few values have no logical form, for example a `transform` or a `background-position`. Tabler sets `--tblr-dir` to `1` in LTR and to `-1` under `dir="rtl"`, and multiplies these values by it.
+
+Use the same two tools in your own CSS:
 
 ```scss
-// Skip the next declaration only
-.my-icon {
-  background-position: left center; /* rtl:ignore */
+.my-panel {
+  // Follows the direction on its own
+  padding-inline-start: 1rem;
+  border-inline-end: 1px solid var(--tblr-border-color);
 }
 
-// Skip a whole block
-/* rtl:begin:ignore */
-.my-widget {
-  left: 0;
-  text-align: left;
+.my-arrow {
+  // Moves to the right in LTR and to the left in RTL
+  transform: translateX(calc(var(--tblr-dir) * 4px));
 }
-/* rtl:end:ignore */
 ```
 
-rtlcss reads these comments at build time. The browser ignores them, so they only matter if your CSS goes through the same RTL build step.
-
-Tabler's own component styles already use this escape hatch, for example on badges, steps, and dropdown carets, where the shape must stay the same regardless of direction.
+When you need a rule for one direction only, use the `:dir(rtl)` pseudo-class.
 
 ## Direction-aware utilities
 
-Most of Tabler's spacing and position utilities use CSS logical properties, so they flip automatically with `dir="rtl"`. You don't need the RTL stylesheet for them:
+Most of Tabler's spacing and position utilities use CSS logical properties, so they flip automatically with `dir="rtl"`:
 
 Class|Physical equivalent (LTR)|CSS property
 -|-|-
@@ -88,11 +75,18 @@ Class|Physical equivalent (LTR)|CSS property
 
 Use these instead of a physical direction whenever you can. For example, prefer `.ms-3` over a custom `margin-left: 1rem`, so your own markup follows the document direction the same way Tabler's components do.
 
-### Known gap: text alignment
+`.text-start` and `.text-end` follow the direction too. They set `text-align: start` and `text-align: end`.
 
-`.text-start` and `.text-end` are the exception. They compile to plain `text-align: left` and `text-align: right`, so they don't flip under plain `tabler.css` with `dir="rtl"`. They only mirror when you load the corresponding `.rtl.css` stylesheet, since that's where rtlcss swaps `left` and `right`.
+## Arrows and chevrons
 
-If your page relies on `.text-start` / `.text-end` for RTL content, load the [`*.rtl.css` build](#the-rtlcss-files), or set `text-align` with a logical value (`start` / `end`) yourself.
+An SVG icon doesn't flip with the text direction. Add the [`icon-flip-rtl`](/ui/components/icon#directional-icons) class to icons that show a direction, such as the arrows in pagination or in a "Continue" button:
+
+```html
+<button type="button" class="btn btn-primary">
+  Continue
+  <svg class="icon icon-end icon-flip-rtl"><!-- arrow-right --></svg>
+</button>
+```
 
 ## Preview
 
@@ -103,7 +97,7 @@ See RTL applied to a full dashboard layout, including charts and tables, on the 
   <span class="avatar avatar-sm" style="background-image: url(/static/avatars/000m.jpg)"></span>
   <div>
     <div class="fw-medium">مثال على اتجاه RTL</div>
-    <div class="text-secondary">Example RTL direction</div>
+    <div class="fg-secondary">Example RTL direction</div>
   </div>
 </div>
 </Example>

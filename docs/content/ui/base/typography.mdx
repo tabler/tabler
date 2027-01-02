@@ -1,5 +1,6 @@
 ---
 title: Typography
+icon: typography
 summary: How Tabler styles headings, paragraphs, semantic text elements, horizontal rules and the text utilities.
 description: How Tabler styles headings, paragraphs and text elements to keep content readable.
 css-vars: kbd
@@ -8,15 +9,13 @@ classnames:
     - class: heading-{size}
       desc: Heading size, weight and color on any element; xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, 7xl or 8xl
     - class: text-{size}
-      desc: Font size and line height of body text; 2xs, xs, sm, md, lg or xl
+      desc: Font size and line height; 2xs, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl or 6xl
     - class: label-{size}
-      desc: Text size with the medium weight; 2xs, xs, sm, md or lg
+      desc: Label size with the medium weight; 2xs, xs, sm, md or lg
     - class: subheader
       desc: Small uppercase caption in the secondary color
     - class: lead
       desc: Opening paragraph in the secondary color
-    - class: hr-text
-      desc: Horizontal rule with a label
     - class: kbd
       desc: Key the user presses, same look as the kbd element
   part:
@@ -29,19 +28,12 @@ classnames:
       desc: Balances the line lengths of a short block
     - class: text-pretty
       desc: Avoids a single word on the last line
-    - class: tracking-{value}
-      desc: Letter spacing; tight, normal or wide
     - class: lh-{value}
       desc: Line height; 1, sm, base or lg
     - class: underline-thickness-{n}
       desc: Underline thickness from 1 to 5 pixels
     - class: antialiased
       desc: Subpixel antialiased text
-  direction:
-    - class: hr-text-start
-      desc: Moves the rule label to the start
-    - class: hr-text-end
-      desc: Moves the rule label to the end
   size:
     - class: subheader-sm
       desc: Smaller subheader for dense layouts
@@ -83,9 +75,30 @@ The `h1` to `h6` tags set the size by the level of the heading. When the structu
 
 ## Text sizes
 
-The `.text-*` classes set the font size and the line height of body text, from `text-2xs` (10px) to `text-xl` (20px). `text-md` is the default body text. The classes change only the size, so the weight and the color come from the parent or from other utilities. Note that `text-xs` and `text-sm` share the 12px font size and differ in the line height: `text-xs` is set tight for captions and badges, `text-sm` keeps the body line height for small paragraphs. The values come from the `--tblr-font-size-text-*` and `--tblr-line-height-text-*` variables, which the `.label-*` classes share.
+The `.text-*` classes set the font size and the line height, and nothing else. The weight and the color come from the parent or from other utilities. The names and sizes from `text-xs` to `text-6xl` are the ones of Bootstrap 6, and `text-2xs` is an extra size in Tabler.
+
+| Class | Font size |
+| --- | --- |
+| `.text-2xs` | 10px |
+| `.text-xs` | 12px |
+| `.text-sm` | 14px, the default size of body text in Tabler |
+| `.text-md` | 16px |
+| `.text-lg` | 18px to 20px |
+| `.text-xl` | 24px to 28px |
+| `.text-2xl` | 28px to 32px |
+| `.text-3xl` | 32px to 40px |
+| `.text-4xl` | 36px to 48px |
+| `.text-5xl` | 48px to 64px |
+| `.text-6xl` | 60px to 80px |
+
+From `text-lg` up, the size grows with the width of the window. Each size reads `--tblr-font-size-*` and `--tblr-line-height-*`, for example `--tblr-font-size-sm`.
 
 <Example>
+<div class="text-6xl">Text 6xl</div>
+<div class="text-5xl">Text 5xl</div>
+<div class="text-4xl">Text 4xl</div>
+<div class="text-3xl">Text 3xl</div>
+<div class="text-2xl">Text 2xl</div>
 <div class="text-xl">Text xl</div>
 <div class="text-lg">Text lg</div>
 <div class="text-md">Text md</div>
@@ -96,7 +109,7 @@ The `.text-*` classes set the font size and the line height of body text, from `
 
 ## Labels
 
-A label is a short piece of text in the medium weight, used for form labels, table headers, names in a list or any caption that has to stand out from the text next to it without being a heading. The `.label-*` classes set the same sizes as `.text-*`, from `label-2xs` to `label-lg`, with the medium font weight.
+A label is a short piece of text in the medium weight, used for form labels, table headers, names in a list or any caption that has to stand out from the text next to it without being a heading. The `.label-*` classes run from `label-2xs` (10px) to `label-lg` (16px), with the medium font weight. They have a scale of their own, so a label can be smaller than the `.text-*` class with the same name.
 
 <Example>
 <div class="label-lg">Label lg</div>
@@ -117,7 +130,7 @@ A subheader is a small uppercase caption in the secondary color, used over a gro
 
 ## Paragraphs
 
-Organize longer pieces of text into paragraphs using the `p` tag. It is the most common element for text content.
+Organize longer pieces of text into paragraphs using the `p` tag. It's the most common element for text content.
 
 ```html
 <p>At vero eos et accusam et justo duo dolores et ea rebum.</p>
@@ -131,7 +144,7 @@ If you use a second paragraph, it will be separated from the first one by a blan
 </Example>
 
 
-Add the `lead` class to the opening paragraph of a section. In Tabler it does not enlarge the text the way Bootstrap does - it prints the paragraph in the secondary color, so the intro reads as a subtitle under the heading.
+Add the `lead` class to the opening paragraph of a section. In Tabler it doesn't enlarge the text the way Bootstrap does. It prints the paragraph in the secondary color, so the intro reads as a subtitle under the heading.
 
 <Example vertical>
 <h2>Installation</h2>
@@ -141,7 +154,7 @@ Add the `lead` class to the opening paragraph of a section. In Tabler it does no
 
 ## Selected text
 
-`text-selected` paints a run of text with the same highlight the browser uses for a selection. Use it to point at a fragment in a tutorial or a changelog, where a real selection cannot be shown.
+`text-selected` paints a run of text with the same highlight the browser uses for a selection. Use it to point at a fragment in a tutorial or a changelog, where a real selection can't be shown.
 
 <Example>
 <p>To select text using your mouse, click and drag the cursor over the text <span class="text-selected">you want to highlight</span>.</p>
@@ -185,7 +198,7 @@ Use the `hr` tag to represent a thematic break between paragraphs within one sec
 
 ## Horizontal rules with label
 
-The `hr-text` element draws a rule with a label. The label is centered by default; `hr-text-start` and `hr-text-end` move it to either end.
+The `hr-text` element draws a rule with a label. The label is centered by default. `hr-text-start` and `hr-text-end` move it to either end.
 
 <Example>
 <p> Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. </p>
@@ -227,7 +240,7 @@ Change the case of text with the text transform classes.
 
 ## Text wrapping
 
-`text-balance` spreads the words of a short block evenly over its lines, which suits headings and captions. `text-pretty` keeps the last line of a paragraph from ending with a single word. Browsers that do not support the value wrap the text as usual.
+`text-balance` spreads the words of a short block evenly over its lines, which suits headings and captions. `text-pretty` keeps the last line of a paragraph from ending with a single word. Browsers that don't support the value wrap the text as usual.
 
 <Example>
 <h3 class="text-balance" style="max-width: 24rem">A heading that wraps onto two lines of almost the same length</h3>
@@ -251,6 +264,43 @@ Change the case of text with the text transform classes.
 The cut text stays in the page, so screen readers and in-page search still find all of it. Give the user a way to read the full text, for example a link to the details page.
 
 Change the list of classes with the `$text-truncate-lines` Sass variable.
+
+## Tabular numbers
+
+`text-tabular` gives every digit the same width, so numbers line up in a column and don't shift when the value changes. Use it for prices, statistics, timers and counters.
+
+In the example below, the first column uses the default digits and the second one uses `text-tabular`.
+
+<Example background="primary" centered>
+<table class="table">
+  <thead>
+    <tr>
+      <th class="text-end">Default</th>
+      <th class="text-end">Tabular</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="text-end">1,111.11</td>
+      <td class="text-end text-tabular">1,111.11</td>
+    </tr>
+    <tr>
+      <td class="text-end">9,080.64</td>
+      <td class="text-end text-tabular">9,080.64</td>
+    </tr>
+    <tr>
+      <td class="text-end">4,171.10</td>
+      <td class="text-end text-tabular">4,171.10</td>
+    </tr>
+  </tbody>
+</table>
+</Example>
+
+The setting is inherited, so you can add the class to a cell, a row or a whole table. To line up a column, also align it with `text-end` and show the same number of decimal places in every row.
+
+The font must include tabular digits. Inter and most system fonts do. In a font without them, the class changes nothing.
+
+[Trending](/ui/components/trending) and [Countup](/ui/plugins/countup) use tabular numbers by default.
 
 ## Letter spacing
 
@@ -288,9 +338,9 @@ Set the thickness of an underline with `.underline-thickness-1` to `.underline-t
 Style the underline of a link with the `.underline-*` classes. `.underline` and `.underline-{color}` set the color, `.underline-{0|10|25|50|75|100}` set the opacity and `.underline-offset-{1-3}` set the distance from the text. Add the `-hover` suffix to the opacity and offset classes to apply them on hover.
 
 <Example>
-<p><a href="#" class="underline-primary underline-50 underline-offset-2 underline-50-hover">Primary underline with 50% opacity</a></p>
+<p><a href="#" class="underline-primary underline-50 underline-offset-2 hover:underline-50">Primary underline with 50% opacity</a></p>
 <p><a href="#" class="underline-danger underline-offset-3 underline-thickness-2">Danger underline with offset 3</a></p>
-<p><a href="#" class="underline-offset-1 underline-offset-3-hover">Underline offset changes on hover</a></p>
+<p><a href="#" class="underline-offset-1 hover:underline-offset-3">Underline offset changes on hover</a></p>
 </Example>
 
 The `.link-underline`, `.link-underline-{color}`, `.link-underline-opacity-*` and `.link-offset-*` classes still work and do the same.
@@ -341,10 +391,10 @@ If you can't use the CSS classes you want, or you just want to use HTML tags, wr
 
 ## Accessibility
 
-- Headings carry the structure of the page. Use `h1` to `h6` in order, and the `.h1` to `.h6` classes when you need the look of a heading on something that is not one.
+- Headings carry the structure of the page. Use `h1` to `h6` in order, and the `.h1` to `.h6` classes when you need the look of a heading on something that isn't one.
 - One `h1` per page, naming that page.
-- Do not use a heading to make text big, and do not use `strong` in place of a heading. A screen reader user navigates by heading, so a fake one is a missing landmark.
-- Body text should not go below 0.875rem, and it has to stay readable at 200% zoom without horizontal scrolling.
+- Don't use a heading to make text big, and don't use `strong` in place of a heading. A screen reader user navigates by heading, so a fake one is a missing landmark.
+- Body text shouldn't go below 0.875rem, and it has to stay readable at 200% zoom without horizontal scrolling.
 - Keep line length around 60 to 80 characters. Longer lines are hard to track, especially with dyslexia or low vision.
 - `text-uppercase` changes the look, not the text, but some screen readers read an already-uppercase word letter by letter. Write the word normally and let CSS transform it.
-- Do not use `letter-spacing` or `line-height` utilities to squeeze text below the browser default. Users need that space.
+- Don't use `letter-spacing` or `line-height` utilities to squeeze text below the browser default. Users need that space.

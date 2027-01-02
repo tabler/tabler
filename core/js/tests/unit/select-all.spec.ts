@@ -245,4 +245,20 @@ describe('SelectAll', () => {
       expect(items().some((item) => item.checked)).toBe(false)
     })
   })
+
+  describe('form reset', () => {
+    it('should refresh the counter and the "select all" checkbox', async () => {
+      fixtureEl.innerHTML = `<form>${markup(['checked', '', ''])}</form>`
+      new SelectAll(element())
+      check().click()
+      expect(count()).toBe('3')
+
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+
+      expect(count()).toBe('1')
+      expect(check().checked).toBe(false)
+      expect(check().indeterminate).toBe(true)
+    })
+  })
 })

@@ -7,11 +7,12 @@ import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import ImageLabel from '@ui/ImageLabel.astro'
+import { photoAt } from '@shared/lib/photos'
 
 const products = [
-  { name: 'Morning coffee set', category: 'Kitchen', price: '$49', file: 'cup-of-coffee-and-an-open-book.jpg', label: 'AI', color: undefined },
-  { name: 'Designer sofa', category: 'Living room', price: '$849', file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', label: 'New', color: 'primary' },
-  { name: 'Bedside stool', category: 'Bedroom', price: '$59', file: 'books-and-purple-flowers-on-a-wooden-stool-by-the-bed.jpg', label: '-20%', color: 'red' },
+  { name: 'Morning coffee set', category: 'Kitchen', price: '$49', file: photoAt(59).file, label: 'AI', color: undefined },
+  { name: 'Designer sofa', category: 'Living room', price: '$849', file: photoAt(6).file, label: 'New', color: 'primary' },
+  { name: 'Record player', category: 'Living room', price: '$59', file: photoAt(75).file, label: '-20%', color: 'red' },
 ]
 ---
 
@@ -21,25 +22,21 @@ const products = [
       <CardTitle>Products</CardTitle>
     </CardHeader>
     <div class="list-group list-group-flush">
-      {
-        products.map((product) => (
-          <div class="list-group-item">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <div class="img-labeled">
-                  <img src={`/static/photos/${product.file}`} class="rounded object-fit-cover" width="128" height="96" alt="" />
-                  <ImageLabel color={product.color}>{product.label}</ImageLabel>
-                </div>
-              </div>
-              <div class="col">
-                <div class="fw-medium">{product.name}</div>
-                <div class="text-secondary">{product.category}</div>
-              </div>
-              <div class="col-auto fw-medium">{product.price}</div>
+      {products.map((product) => <div class="list-group-item">
+        <div class="row align-items-center">
+          <div class="col-auto">
+            <div class="img-labeled">
+              <img src={`/static/photos/${product.file}`} class="rounded object-fit-cover" width="128" height="96" alt="" />
+              <ImageLabel color={product.color}>{product.label}</ImageLabel>
             </div>
           </div>
-        ))
-      }
+          <div class="col">
+            <div class="fw-medium">{product.name}</div>
+            <div class="fg-secondary">{product.category}</div>
+          </div>
+          <div class="col-auto fw-medium">{product.price}</div>
+        </div>
+      </div>)}
     </div>
   </Card>
 </ScreenshotLayout>

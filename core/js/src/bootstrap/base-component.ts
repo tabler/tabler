@@ -13,6 +13,11 @@ import type { BaseComponentStatic, ComponentConfig, ElementSelector } from './ty
 
 const VERSION = '5.3.8'
 
+interface ComponentClass<T> {
+  new (element: ElementSelector, config?: ComponentConfig): T
+  getInstance(element: ElementSelector): T | null
+}
+
 class BaseComponent extends Config {
   _element!: HTMLElement
   _config!: ComponentConfig
@@ -72,12 +77,12 @@ class BaseComponent extends Config {
     return config
   }
 
-  static getInstance(element: ElementSelector): BaseComponent | null {
-    return Data.get(getElement(element)!, this.DATA_KEY)
+  static getInstance<T extends BaseComponent>(this: { prototype: T }, element: ElementSelector): T | null {
+    return Data.get<T>(getElement(element)!, (this as unknown as BaseComponentStatic).DATA_KEY)
   }
 
-  static getOrCreateInstance(element: ElementSelector, config: ComponentConfig = {}): BaseComponent {
-    return this.getInstance(element) || new this(element, typeof config === 'object' ? config : undefined)
+  static getOrCreateInstance<T extends BaseComponent>(this: { prototype: T }, element: ElementSelector, config: ComponentConfig = {}): T {
+    return (this as unknown as ComponentClass<T>).getInstance(element) || new (this as unknown as ComponentClass<T>)(element, typeof config === 'object' ? config : undefined)
   }
 
   static get VERSION(): string {

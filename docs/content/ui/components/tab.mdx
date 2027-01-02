@@ -1,6 +1,7 @@
 ---
 title: Tab
-summary: Tabs switch between related views in the same place on the page. They can hold icons, a dropdown or fill the full width.
+icon: layout-navbar
+summary: Tabs switch between related views in the same place on the page. They can hold icons, a menu or fill the full width.
 description: Split content into tabs so users can switch between related views in the same context. Add icons or style the tabs as pills.
 related: [/ui/layout/navs-tabs]
 source: core/scss/ui/_nav.scss
@@ -12,11 +13,11 @@ classnames:
       desc: Applied with nav, styles the triggers as tabs
   part:
     - class: nav-link
-      desc: One tab trigger; needs role="tab" and aria-controls
+      desc: One tab trigger. It needs role="tab" and aria-controls
     - class: tab-content
       desc: Wrapper around the panels
     - class: tab-pane
-      desc: One panel; needs role="tabpanel"
+      desc: One panel. It needs role="tabpanel"
   style:
     - class: nav-underline
       desc: Underline marker instead of a filled tab
@@ -147,9 +148,9 @@ Tabs with only an icon save space. Give each one an `aria-label`, because there'
 </div>
 </Example>
 
-## Tabs with dropdown
+## Tabs with menu
 
-A tab can open a [dropdown](/ui/components/dropdown) with more views, so a long row of tabs stays short.
+A tab can open a [menu](/ui/components/menu) with more views, so a long row of tabs stays short.
 
 <Example>
 <div class="card">
@@ -161,11 +162,11 @@ A tab can open a [dropdown](/ui/components/dropdown) with more views, so a long 
       <li class="nav-item">
         <a href="#tabs-profile-ex4" class="nav-link" data-bs-toggle="tab">Profile</a>
       </li>
-      <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false"> Dropdown </a>
-        <div class="dropdown-menu">
-          <a class="dropdown-item" href="#">Action</a>
-          <a class="dropdown-item" href="#">Another action</a>
+      <li class="nav-item">
+        <a class="nav-link menu-toggle" data-bs-toggle="menu" role="button" aria-haspopup="true" aria-expanded="false"> Menu </a>
+        <div class="menu">
+          <a class="menu-item" href="#">Action</a>
+          <a class="menu-item" href="#">Another action</a>
         </div>
       </li>
     </ul>
@@ -235,12 +236,28 @@ Tabler activates the tab that matches the URL hash on page load, so you can link
 
 The hash code runs on `DOMContentLoaded`, so `show.bs.tab` and `shown.bs.tab` for the hash tab fire before any script that itself waits for `DOMContentLoaded`. Add the listener earlier (a plain `<script>`, not one that is deferred or waits for the load event), or read `Tab.getInstance(triggerEl)` after `DOMContentLoaded` to find the tab that was activated.
 
+### Link to a panel
+
+Add `data-bs-hash` to a panel to open it from a link to its `id`. It works on page load and each time the hash changes, so a link on the same page opens the tab too. The page then scrolls to the panel.
+
+```html
+<a href="#billing">Go to billing</a>
+
+<button class="nav-link" data-bs-toggle="tab" data-bs-target="#billing" type="button" role="tab">Billing</button>
+…
+<div class="tab-pane" id="billing" role="tabpanel" data-bs-hash>…</div>
+```
+
+Use it when the triggers are buttons with `data-bs-target`, or when the page has links to its own panels. Without it, only a trigger with a matching `href` is activated, and only on page load.
+
 ### Promise return values
 
 `show()` returns a Promise that resolves after both the old and the new panel finish their fade. `shown.bs.tab` fires earlier, as soon as the tab itself is active, so wait for the Promise when the code needs the panel to be visible:
 
 ```js
-const tab = tabler.Tab.getOrCreateInstance(el);
+import { Tab } from '@tabler/core';
+
+const tab = Tab.getOrCreateInstance(el);
 await tab.show();
 panel.querySelector('input')?.focus();
 ```

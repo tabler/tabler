@@ -3,14 +3,18 @@
 // The references are read from the compiled CSS of every scss/*.scss entry, so
 // a flag or payment logo that no `$flag-countries` / `$payment-providers` /
 // `$social-apps` entry points at is not shipped — except the files below.
-import { compile } from 'sass'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+//
+// The CSS is the one the `css` / `css:dev` script has just written to dist/css,
+// so this has to run after it. Compiling the entries here again would repeat
+// the slowest step of the build.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, dirname } from 'node:path'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const coreDir = join(__dirname, '..')
 const scssDir = join(coreDir, 'scss')
+const cssDir = join(coreDir, 'dist', 'css')
 const srcDir = join(coreDir, 'img')
 const outDir = join(coreDir, 'dist', 'img')
 
@@ -20,7 +24,12 @@ const keptUntilV2 = ['flags/kn-sk.svg']
 
 const used = new Set<string>(keptUntilV2)
 for (const entry of readdirSync(scssDir).filter((file) => file.endsWith('.scss') && !file.startsWith('_'))) {
-  const { css } = compile(join(scssDir, entry), { loadPaths: [join(coreDir, 'node_modules')], quietDeps: true, silenceDeprecations: ['import'] })
+  const cssFile = join(cssDir, entry.replace(/\.scss$/, '.css'))
+  if (!existsSync(cssFile)) {
+    console.error(`copy-img: ${cssFile} is missing; build the css first (pnpm run css)`)
+    process.exit(1)
+  }
+  const css = readFileSync(cssFile, 'utf8')
   for (const [, path] of css.matchAll(/url\(\s*['"]?[^'")]*?\/img\/([^'")?#]+)/g)) used.add(path)
 }
 

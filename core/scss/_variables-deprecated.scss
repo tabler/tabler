@@ -5,7 +5,9 @@
 // matching new token where there is one.
 //
 // Removed in 2.0, together with this file.
-@use 'settings' as *;
+@use 'config' as *;
+@use 'colors' as *;
+@use 'theme' as *;
 @use 'variables' as *;
 @use 'mixins/functions' as *;
 @use 'mixins/bootstrap/transition' as *;
@@ -48,6 +50,9 @@ $form-hint-margin-top: 0.25rem !default;
 $form-hint-label-offset: -0.25rem !default;
 $form-hint-control-margin-top: 0.5rem !default;
 
+// deprecated(3.0): the knob of a switch keeps its colour on focus, see `$form-switch-color`
+$form-switch-focus-color: var(--white) !default;
+
 // deprecated(2.0): the switch knob, the check mark and the navbar toggler are
 // masks painted with a colour, see `$form-switch-color`, `$form-check-input-checked-color`
 // and `$navbar-light-icon-color`
@@ -57,6 +62,7 @@ $form-switch-bg-image-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.or
 $form-switch-focus-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#83b7e8'/></svg>") !default;
 $form-switch-checked-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'><circle r='3' fill='#{$white}'/></svg>") !default;
 $form-switch-checked-bg-position: right center !default;
+$form-check-input-checked-bg-repeat: repeat !default;
 $form-check-input-checked-bg-image-dark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><path fill='none' stroke='#1f2937' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8.5l2.5 2.5l5.5 -5.5'/></svg>") !default;
 $navbar-light-toggler-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke='rgba(0, 0, 0, 0.75)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg>") !default;
 $navbar-dark-toggler-icon-bg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'><path stroke='rgba(255, 255, 255, 0.7)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/></svg>") !default;
@@ -80,3 +86,14 @@ $flag-country-aliases: (
 $btn-close-filter: null !default;
 $btn-close-white-filter: invert(1) grayscale(100%) brightness(200%) !default;
 $btn-close-filter-dark: $btn-close-white-filter !default;
+
+// deprecated(2.0): toasts take their shadow from `$toast-box-shadow`
+$alert-shadow: color-transparent(var(--dark), 0.04) 0 2px 4px 0 !default;
+
+// deprecated(2.0): never had an effect, the navbar links take their hover color
+// from `$navbar-hover-color`
+$navbar-light-hover-color: var(--body-color) !default;
+
+// deprecated(3.0): RFS is gone, font sizes are fixed unless a variable holds a
+// `clamp()` value. `true` is ignored and warns.
+$enable-rfs: false !default;

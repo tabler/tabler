@@ -1,5 +1,6 @@
 ---
 title: Input mask
+icon: forms
 order: 11
 summary: An input mask formats what the user types to a pattern, such as a phone number or a date.
 description: Format user input automatically with input masks for dates, phone numbers, and other patterns.
@@ -27,7 +28,6 @@ To create an input mask, add the `data-mask` attribute to the input element:
 ```
 
 <Example column>
-<label class="form-label">Telephone mask</label>
 <label class="form-label" for="mask-phone">Phone number</label>
 <input type="text" id="mask-phone" name="input-mask" class="form-control" data-mask="(00) 0000-0000" data-mask-visible="true" placeholder="(00) 0000-0000" autocomplete="off" />
 </Example>
@@ -41,7 +41,7 @@ To create an input mask, add the `data-mask` attribute to the input element:
 | `*` | any character |
 | `\` | makes the next character a literal, so `\0` is a plain `0` |
 
-Every other character is a literal, and Tabler adds it for the user as they type. Use the mask on an input with `type="text"` or `type="tel"`: a `number` input cannot hold the formatted value. Paste works too: the value is cut to the pattern and the characters that do not fit are dropped.
+Every other character is a literal, and Tabler adds it for the user as they type. Use the mask on an input with `type="text"` or `type="tel"`, because a `number` input can't hold the formatted value. Paste works too. The value is cut to the pattern and the characters that don't fit are dropped.
 
 <Example column>
 <label class="form-label" for="mask-date">Date</label>
@@ -52,7 +52,9 @@ Every other character is a literal, and Tabler adds it for the user as they type
 
 ## Dates and times
 
-`data-mask-type="date"` builds a pattern from a format and keeps every part in its range. The parts are `YYYY`, `MM` (month), `DD`, `HH`, `mm` (minutes) and `ss`. A digit that cannot start a valid part gets a `0` in front, so typing `4` in the day gives `04`. When the user edits a part in the middle of a filled value, the other parts stay in place: a typed digit replaces the next one and a deleted digit becomes `0`. A part that is too high is pulled back to the highest value, and the day stays inside the month, with leap years.
+`data-mask-type="date"` builds a pattern from a format and keeps every part in its range. The parts are `YYYY`, `MM` (month), `DD`, `HH`, `mm` (minutes) and `ss`. A digit that can't start a valid part gets a `0` in front, so typing `4` in the day gives `04`.
+
+When the user edits a part in the middle of a filled value, the other parts stay in place. A typed digit replaces the next one and a deleted digit becomes `0`. A part that is too high is pulled back to the highest value, and the day stays inside the month, with leap years.
 
 <Example column>
 <label class="form-label" for="mask-date-type">Date</label>
@@ -82,7 +84,7 @@ In JavaScript, `ranges` is an array: `ranges: [[0, 255], [0, 255], [0, 255], [0,
 
 ## Numbers
 
-For amounts and other numbers, use `data-mask-type="number"` instead of a pattern. The user types freely and Tabler groups the thousands, keeps the fraction to `scale` digits and drops everything that is not a number.
+For amounts and other numbers, use `data-mask-type="number"` instead of a pattern. The user types freely and Tabler groups the thousands, keeps the fraction to `scale` digits and drops everything that isn't a number.
 
 <Example column>
 <label class="form-label" for="mask-number">Number</label>
@@ -125,7 +127,7 @@ For amounts and other numbers, use `data-mask-type="number"` instead of a patter
 | `mask` | `data-mask` | `''` | The pattern, or a function that gets the unmasked value and returns the pattern. |
 | `lazy` | `data-mask-visible="true"` | `true` | With `data-mask-visible` the whole pattern shows before the user types. |
 | `placeholderChar` | `data-mask-placeholder-char` | `_` | The character for an empty slot when the pattern is visible. |
-| `type` | `data-mask-type` | None | `date` or `number`, instead of a pattern. `pattern` keeps a pattern native when IMask is loaded. |
+| `type` | `data-mask-type` | None | `date` or `number`, instead of a pattern. |
 | `format` | `data-mask-format` | `DD/MM/YYYY` | The date format, for `type: 'date'`. |
 | `ranges` | `data-mask-ranges` | none | The range of every group of digits in the pattern. |
 | `tokens` | None | `{}` | Extra pattern characters, each with the RegExp one character has to match. |
@@ -139,13 +141,17 @@ Tabler creates an `InputMask` for every element with `data-mask`, the same way a
 Create the component yourself for a field added later. The config object wins over the attributes:
 
 ```js
-const phone = new tabler.InputMask(document.getElementById('phone'), { mask: '(00) 0000-0000' });
+import { InputMask } from '@tabler/core';
+
+const phone = new InputMask(document.getElementById('phone'), { mask: '(00) 0000-0000' });
 ```
 
 A custom token, here a hexadecimal digit:
 
 ```js
-new tabler.InputMask(document.getElementById('color'), {
+import { InputMask } from '@tabler/core';
+
+new InputMask(document.getElementById('color'), {
   mask: '#HHHHHH',
   tokens: { H: /[0-9a-f]/i },
 });
@@ -154,20 +160,18 @@ new tabler.InputMask(document.getElementById('color'), {
 A function as the mask changes the pattern while the user types, for example for a card number:
 
 ```js
-new tabler.InputMask(document.getElementById('card'), {
+import { InputMask } from '@tabler/core';
+
+new InputMask(document.getElementById('card'), {
   mask: (value) => (/^3[47]/.test(value) ? '0000 000000 00000' : '0000 0000 0000 0000'),
 });
 ```
 
-### With IMask
+### Moving from IMask
 
-Tabler does not need the [IMask](https://imask.js.org) library any more. If your page still loads it, a `data-mask` pattern goes to IMask as before, with every IMask option, and the `mask` getter returns the IMask instance. This keeps existing code working, and is deprecated: it goes away in the next major version.
+Tabler 2.0 formats every mask itself and no longer hands a field to the [IMask](https://imask.js.org) library, even when the page loads it. Remove the IMask script. `data-mask` patterns with `0`, `a` and `*` work as before.
 
-To use the native mask on a page that loads IMask, add `data-mask-type="pattern"`, or `type: 'pattern'` in the config object. The `date` and `number` types, `ranges` and `tokens` are always native.
-
-```html
-<input type="text" class="form-control" data-mask="00/00/0000" data-mask-type="pattern" />
-```
+A mask that only IMask understood, such as a `RegExp`, an object, `Number` or `Date`, is ignored with a console warning. Use `data-mask-type="number"` or `data-mask-type="date"` instead. The `mask` getter and the `updateValue()` and `destroy()` methods are gone: read `value` and `unmaskedValue` from the component, and call `update()` and `dispose()`.
 
 ### Methods and properties
 
@@ -200,5 +204,5 @@ input.addEventListener('complete.bs.input-mask', (event) => {
 
 - A mask changes what the field accepts as the user types, which is easy to lose track of without sight. Say the expected format in a hint tied to the field with `aria-describedby`.
 - Keep a real `label`. The placeholder shows the pattern, and it disappears as soon as typing starts.
-- Do not block paste. A masked field that rejects a pasted phone number is a dead end for anyone using a password manager or a switch device.
+- Don't block paste. A masked field that rejects a pasted phone number is a dead end for anyone using a password manager or a switch device.
 - Use the right `type` and `autocomplete`, so the browser can still fill the field and the phone keyboard matches.

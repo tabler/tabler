@@ -1,15 +1,18 @@
 ---
+import InlineListItem from '@ui/InlineListItem.astro'
+import InlineList from '@ui/InlineList.astro'
 import Subheader from '@ui/Subheader.astro'
 import BaseLayout from './BaseLayout.astro'
 import MarketingNavbar from '@shared/components/marketing/MarketingNavbar.astro'
 import Payment from '@ui/Payment.astro'
+import Button from '@ui/Button.astro'
 import Icon from '@ui/Icon.astro'
 import { site } from '@shared/lib/site'
 import { relativeBase } from '@shared/lib/url'
 
 interface Props {
   title?: string
-  /** Script/CSS library keys, e.g. ['typed.js'] */
+  /** Script/CSS library keys, e.g. ['apexcharts'] */
   pageLibs?: string[]
 }
 
@@ -21,9 +24,9 @@ const cssPlugins = ['payments', 'marketing']
 ---
 
 <BaseLayout title={title} pageLibs={pageLibs} cssPlugins={cssPlugins} bodyClass="body-marketing body-gradient" base={base}>
-  <!-- BEGIN NAVBAR  -->
+  <!-- BEGIN NAVBAR -->
   <MarketingNavbar />
-  <!-- END NAVBAR  -->
+  <!-- END NAVBAR -->
 
   <!-- BEGIN PAGE BODY -->
   <main id="content">
@@ -35,10 +38,10 @@ const cssPlugins = ['payments', 'marketing']
   <footer class="footer" aria-label="Links">
     <div class="container">
       <div class="py-3">
-        <div class="row g-lg-4">
-          <div class="col-lg-7">
-            <div class="row g-lg-4">
-              <div class="col-md">
+        <div class="row lg:g-4">
+          <div class="lg:col-7">
+            <div class="row lg:g-4">
+              <div class="md:col">
                 <Subheader class="mb-3">Our products</Subheader>
                 <ul class="list-unstyled list-separated gap-2">
                   <li><a class="link-secondary" href={base}>UI Kit</a></li>
@@ -51,7 +54,7 @@ const cssPlugins = ['payments', 'marketing']
                   <li><a class="link-secondary" href={base}>Pricing</a></li>
                 </ul>
               </div>
-              <div class="col-md">
+              <div class="md:col">
                 <Subheader class="mb-3">Support</Subheader>
                 <ul class="list-unstyled list-separated gap-2">
                   <li><a class="link-secondary" href={base}>Blog</a></li>
@@ -62,7 +65,7 @@ const cssPlugins = ['payments', 'marketing']
                   </li>
                 </ul>
               </div>
-              <div class="col-md">
+              <div class="md:col">
                 <Subheader class="mb-3">Tabler</Subheader>
                 <ul class="list-unstyled list-separated gap-2">
                   <li><a class="link-secondary" href={base}>About</a></li>
@@ -75,46 +78,46 @@ const cssPlugins = ['payments', 'marketing']
               </div>
             </div>
           </div>
-          <div class="col-lg-4 ms-auto">
-            <div class="text-secondary">Tabler comes with tons of well-designed components and features. Start your adventure with Tabler and make your dashboard great again. For free!</div>
+          <div class="lg:col-4 ms-auto">
+            <div class="fg-secondary">Tabler comes with tons of well-designed components and features. Start your adventure with Tabler and make your dashboard great again. For free!</div>
           </div>
         </div>
 
-        <div class="row g-lg-4 justify-content-between mt-0 mt-md-2">
-          <div class="col-sm-7 col-md-6 col-lg-4">
+        <div class="row lg:g-4 justify-content-between mt-0 md:mt-2 lg:mt-5">
+          <div class="sm:col-7 md:col-6 lg:col-4">
             <Subheader as="h2">Payment &amp; Security</Subheader>
-            <ul class="list-inline mb-0 mt-3">
-              <li class="list-inline-item">
+            <InlineList class="mb-0 mt-3">
+              <InlineListItem>
                 <a href="#"><Payment payment="paypal" ariaLabel="PayPal" /></a>
-              </li>
-              <li class="list-inline-item">
+              </InlineListItem>
+              <InlineListItem>
                 <a href="#"><Payment payment="visa" ariaLabel="Visa" /></a>
-              </li>
-              <li class="list-inline-item">
+              </InlineListItem>
+              <InlineListItem>
                 <a href="#"><Payment payment="mastercard" ariaLabel="Mastercard" /></a>
-              </li>
-              <li class="list-inline-item">
+              </InlineListItem>
+              <InlineListItem>
                 <a href="#"><Payment payment="americanexpress" ariaLabel="American Express" /></a>
-              </li>
-            </ul>
+              </InlineListItem>
+            </InlineList>
           </div>
 
-          <div class="col-sm-5 col-md-6 col-lg-3 text-sm-end">
+          <div class="sm:col-5 md:col-6 lg:col-3 sm:text-end">
             <Subheader as="h2">Follow us on</Subheader>
-            <ul class="list-inline mb-0 mt-3">
-              <li class="list-inline-item">
-                <a class="btn btn-icon btn-facebook" href="#" aria-label="Facebook"><Icon name="brand-facebook" /></a>
-              </li>
-              <li class="list-inline-item">
-                <a class="btn btn-icon btn-instagram" href="#" aria-label="Instagram"><Icon name="brand-instagram" /></a>
-              </li>
-              <li class="list-inline-item">
-                <a class="btn btn-icon btn-twitter" href="#" aria-label="Twitter"><Icon name="brand-twitter" /></a>
-              </li>
-              <li class="list-inline-item">
-                <a class="btn btn-icon btn-linkedin" href="#" aria-label="LinkedIn"><Icon name="brand-linkedin" /></a>
-              </li>
-            </ul>
+            <InlineList class="mb-0 mt-3">
+              <InlineListItem>
+                <Button href="#" icon="brand-facebook" iconOnly text="Facebook" />
+              </InlineListItem>
+              <InlineListItem>
+                <Button href="#" icon="brand-instagram" iconOnly text="Instagram" />
+              </InlineListItem>
+              <InlineListItem>
+                <Button href="#" icon="brand-twitter" iconOnly text="Twitter" />
+              </InlineListItem>
+              <InlineListItem>
+                <Button href="#" icon="brand-linkedin" iconOnly text="LinkedIn" />
+              </InlineListItem>
+            </InlineList>
           </div>
         </div>
       </div>
@@ -123,28 +126,24 @@ const cssPlugins = ['payments', 'marketing']
 
   <footer class="footer" aria-label="Legal">
     <div class="container">
-      <div class="py-3 border-top text-center text-lg-start">
-        <div class="row g-lg-4">
-          <div class="col-lg-auto text-lg-end order-lg-last">
+      <div class="py-3 border-top text-center lg:text-start">
+        <div class="row lg:g-4">
+          <div class="lg:col-auto lg:text-end lg:order-last">
             <div class="row justify-content-center">
+              <div class="col-auto">©<a href="https://codecalm.net" class="link-secondary" target="_blank" rel="noopener noreferrer">codecalm.net</a></div>
               <div class="col-auto">
-                ©<a href="https://codecalm.net" class="link-secondary" target="_blank" rel="noopener noreferrer">codecalm.net</a>
-              </div>
-              <div class="col-auto">
-                <ul class="list-inline list-inline-dots">
-                  <li class="list-inline-item">
+                <InlineList dots>
+                  <InlineListItem>
                     <a class="link-secondary" href="/terms-of-service.html">Terms of service</a>
-                  </li>
-                  <li class="list-inline-item">
+                  </InlineListItem>
+                  <InlineListItem>
                     <a class="link-secondary" href="#">Privacy policy</a>
-                  </li>
-                </ul>
+                  </InlineListItem>
+                </InlineList>
               </div>
             </div>
           </div>
-          <div class="col-lg">
-            Made with <Icon name="heart" color="red" inline /> in Poland.
-          </div>
+          <div class="lg:col">Made with <Icon name="heart" color="red" inline /> in Poland.</div>
         </div>
       </div>
     </div>

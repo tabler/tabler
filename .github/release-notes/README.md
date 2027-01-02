@@ -7,6 +7,10 @@ version, for example `1.5.0.md`, and it's optional. Write it before the
 `chore: update versions` pull request is merged, because the workflow reads it
 from the commit it publishes.
 
+A prerelease from `next`, such as `1.9.0-next.0`, uses the intro of its final
+version, `1.9.0.md`, in the version pull request. Add `1.9.0-next.0.md` only when
+that prerelease needs an intro of its own.
+
 The second part is the list of changes: the `## Core changes`, `## Demo changes`
 and `## Docs changes` sections. `pnpm run release-notes` builds them from the
 three `CHANGELOG.md` files. Don't write these by hand.
@@ -54,7 +58,8 @@ the release goes out. Pass a path to write it to a file instead.
 ## After the release
 
 docs.tabler.io is built from `main`. Once the release workflow has published
-the new version, run this on `dev`:
+the new version, its `release-main` job runs this on `dev`. Run it yourself only
+when that job failed:
 
 ```shell
 pnpm run release:main
@@ -62,8 +67,8 @@ pnpm run release:main
 
 It refreshes the `integrity` hashes of the CDN snippets in
 `shared/data/sri.json` (they can only be read once the version is on npm),
-commits them, pushes `dev`, then merges `dev` into `main` and pushes `main`. The
-merge runs in a temporary worktree, so your checkout stays on `dev`. Add
+commits them, pushes `dev`, then merges `dev` into `main` and pushes it. It does not
+merge into `next`: do that by hand. The merge runs in a temporary worktree, so your checkout stays on `dev`. Add
 `--dry-run` to stop after the local commit.
 
 Until the hashes are refreshed the docs show the CDN tags without `integrity`.

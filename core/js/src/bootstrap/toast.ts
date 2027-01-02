@@ -8,7 +8,7 @@
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler.js'
 import { enableDismissTrigger } from './util/component-functions'
-import { defineJQueryPlugin, reflow, resolved } from './util/index.js'
+import { defineJQueryPlugin, resolved } from './util/index.js'
 import type { ComponentConfig as BaseComponentConfig, ElementSelector, JQueryCollectionLike } from './types'
 
 type ComponentConfig = {
@@ -55,6 +55,7 @@ class Toast extends BaseComponent {
   _timeout: ReturnType<typeof setTimeout> | null
   _hasMouseInteraction: boolean
   _hasKeyboardInteraction: boolean
+  _transitionId: number
 
   constructor(element: ElementSelector, config?: ComponentConfigInput) {
     super(element, config)
@@ -62,6 +63,7 @@ class Toast extends BaseComponent {
     this._timeout = null
     this._hasMouseInteraction = false
     this._hasKeyboardInteraction = false
+    this._transitionId = 0
     this._setListeners()
   }
 
@@ -90,20 +92,18 @@ class Toast extends BaseComponent {
       this._element.classList.add(CLASS_NAME_FADE)
     }
 
-    const complete = () => {
-      this._element.classList.remove(CLASS_NAME_SHOWING)
+    // The CSS owns the animation: `.show` is the only state, and the way in
+    // starts from a `@starting-style` rule.
+    this._element.classList.remove(CLASS_NAME_HIDE, CLASS_NAME_SHOWING)
+    this._element.classList.add(CLASS_NAME_SHOW)
+
+    return this._transition(() => {
       EventHandler.trigger(this._element, EVENT_SHOWN)
 
       if (this._config) {
         this._maybeScheduleHide()
       }
-    }
-
-    this._element.classList.remove(CLASS_NAME_HIDE)
-    reflow(this._element)
-    this._element.classList.add(CLASS_NAME_SHOW, CLASS_NAME_SHOWING)
-
-    return this._queueCallback(complete, this._element, this._config.animation)
+    })
   }
 
   hide(): Promise<void> | void {
@@ -117,14 +117,31 @@ class Toast extends BaseComponent {
       return resolved()
     }
 
-    const complete = () => {
-      this._element.classList.add(CLASS_NAME_HIDE)
-      this._element.classList.remove(CLASS_NAME_SHOWING, CLASS_NAME_SHOW)
-      EventHandler.trigger(this._element, EVENT_HIDDEN)
-    }
-
+    // Removing `.show` starts the way out. `.showing` marks it for project CSS.
     this._element.classList.add(CLASS_NAME_SHOWING)
-    return this._queueCallback(complete, this._element, this._config.animation)
+    this._element.classList.remove(CLASS_NAME_SHOW)
+
+    return this._transition(() => {
+      this._element.classList.add(CLASS_NAME_HIDE)
+      this._element.classList.remove(CLASS_NAME_SHOWING)
+      EventHandler.trigger(this._element, EVENT_HIDDEN)
+    })
+  }
+
+  // A transition that was reversed half way must not report its end: only the
+  // latest `show()` or `hide()` fires its event.
+  _transition(complete: () => void): Promise<void> {
+    const id = ++this._transitionId
+
+    return this._queueCallback(
+      () => {
+        if (id === this._transitionId) {
+          complete()
+        }
+      },
+      this._element,
+      this._config.animation,
+    )
   }
 
   dispose(): void {
@@ -219,3 +236,4 @@ enableDismissTrigger(Toast)
 defineJQueryPlugin(Toast)
 
 export default Toast
+export type { ComponentConfig as ToastConfig, ComponentConfigInput as ToastConfigInput }

@@ -45,9 +45,10 @@ for (const iconName in iconsTags) {
   }
 }
 
-// `count` is the number of unique icons, not of the outline and filled files.
-writeFileSync(join(repoRoot, 'shared/data/icons-info.json'), JSON.stringify({ version, count: Object.keys(svgList).length }))
+// `count` is the number of icon files: every outline and every filled icon counts once.
+const count = Object.values(svgList).reduce((acc, icon) => acc + (icon.svg.outline ? 1 : 0) + (icon.svg.filled ? 1 : 0), 0)
+writeFileSync(join(repoRoot, 'shared/data/icons-info.json'), JSON.stringify({ version, count }))
 
 writeFileSync(join(repoRoot, 'shared/data/icons.json'), JSON.stringify(svgList))
 
-console.log(`import-icons: imported ${Object.keys(svgList).length} icons from @tabler/icons v${version}`)
+console.log(`import-icons: imported ${Object.keys(svgList).length} icons (${count} outline and filled) from @tabler/icons v${version}`)

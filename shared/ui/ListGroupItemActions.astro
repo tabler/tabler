@@ -1,0 +1,18 @@
+---
+// Controls of a list item that a hoverable ListGroup shows on hover or focus (.list-group-item-actions).
+// ListGroupItem puts its `actions` slot in one; use this one in an item laid out with its own grid.
+interface Props {
+  /** keeps the actions visible, for example a star that is already set (.show) */
+  show?: boolean | undefined
+  as?: 'div' | 'a' | undefined
+  class?: string | undefined
+  /** remaining attributes (href, aria-label, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { show, as: Element = 'div', class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<Element class:list={['list-group-item-actions', show && 'show', className]} {...rest}>
+  <slot />
+</Element>

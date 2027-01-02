@@ -1,0 +1,39 @@
+---
+import Badge from './Badge.astro'
+import PricingPrice from './PricingPrice.astro'
+
+// One plan inside Pricing: title, price, what it includes and a button.
+interface Props {
+  title: string
+  price: string | number
+  currency?: string | undefined
+  /** the short lines after the price, such as "per user" and "per month" */
+  period?: string[] | undefined
+  /** what the plan includes, as a checked list; or pass your own list in the default slot */
+  features?: string[] | undefined
+  /** raised above the others */
+  featured?: boolean | undefined
+  /** a badge on the top edge, such as "Popular" */
+  label?: string | undefined
+  /** heading level of the title, to fit the page outline */
+  titleAs?: 'h2' | 'h3' | undefined
+  class?: string | undefined
+}
+
+const { title, price, currency, period, features, featured, label, titleAs: Title = 'h2', class: className } = Astro.props
+---
+
+<div class:list={['pricing-card', featured && 'featured', className]}>
+  {label && <div class="pricing-label">
+    <Badge text={label} color="primary" />
+  </div>}
+  <Title class="pricing-title">{title}</Title>
+  <PricingPrice price={price} currency={currency} period={period} />
+  {features && <ul class="pricing-features list-marker list-marker-green my-4">
+    {features.map((feature) => <li>{feature}</li>)}
+  </ul>}
+  <slot />
+  {Astro.slots.has('button') && <div class="pricing-btn">
+    <slot name="button" />
+  </div>}
+</div>

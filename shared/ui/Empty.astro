@@ -10,6 +10,8 @@ interface Props extends PolymorphicProps {
   icon?: string
   height?: number | string
   class?: string
+  /** empty-bordered: a border around the whole block */
+  bordered?: boolean
   /** illustration file name, e.g. "computer-fix.svg" */
   illustration?: IllustrationImage | undefined
   /** big text rendered instead of an icon/illustration */
@@ -21,33 +23,27 @@ interface Props extends PolymorphicProps {
   buttonIcon?: string
 }
 
-const { as: Title = 'p', icon, height = 256, class: className, illustration, iconText, title, description, buttonText, buttonIcon } = Astro.props
+const { as: Title = 'p', icon, height = 256, class: className, bordered, illustration, iconText, title, description, buttonText, buttonIcon } = Astro.props
 
-const classes = ['empty', className]
+const classes = ['empty', bordered && 'empty-bordered', className]
 ---
 
 <div class:list={classes}>
-  {
-    illustration ? (
-      <div class="empty-img">
-        <Illustration image={illustration} height={height} />
-      </div>
-    ) : iconText ? (
-      <div class="empty-header" set:html={iconText} />
-    ) : icon ? (
-      <div class="empty-icon">
-        <Icon name={icon} />
-      </div>
-    ) : null
-  }
+  {illustration ? (
+    <div class="empty-img">
+      <Illustration image={illustration} height={height} />
+    </div>
+  ) : iconText ? (
+    <div class="empty-header" set:html={iconText} />
+  ) : icon ? (
+    <div class="empty-icon">
+      <Icon name={icon} />
+    </div>
+  ) : null}
 
   {title && <Title class="empty-title" set:html={title} />}
-  {description && <p class="empty-subtitle text-secondary" set:html={description} />}
-  {
-    buttonText && (
-      <div class="empty-action">
-        <Button text={buttonText} color="primary" icon={buttonIcon} href="." />
-      </div>
-    )
-  }
+  {description && <p class="empty-subtitle fg-secondary" set:html={description} />}
+  {buttonText && <div class="empty-action">
+    <Button text={buttonText} color="primary" icon={buttonIcon} href="." />
+  </div>}
 </div>

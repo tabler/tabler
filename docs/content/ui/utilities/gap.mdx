@@ -1,0 +1,163 @@
+---
+title: Gap and stacks
+icon: spacing-horizontal
+summary: Gap utilities set the space between the children of a flex or grid container, and stacks put children in a row or a column with one class.
+description: Space out the children of a flex or grid container with gap utilities, and build simple rows and columns with hstack, vstack and the vr vertical rule.
+related: [/ui/utilities/flex, /ui/utilities/margins, /ui/utilities/grid-columns, /ui/utilities/container-queries]
+---
+import Example from '@components/Example.astro';
+
+A gap adds space only between the children of a container, never before the first one or after the last one. Use it instead of a margin on every child.
+
+## Gap
+
+`.gap-*` sets the space between rows and columns. Use it with `.d-flex`, `.d-grid`, or a stack. The sizes are `0` to `6`, the same as for [margins](/ui/utilities/margins#margin-size). Sizes 7 to 12 are in `tabler-marketing.css`.
+
+<Example background="primary" centered vertical>
+<div class="d-flex gap-1 mb-3">
+  <div class="p-2 theme-primary theme-subtle rounded">gap-1</div>
+  <div class="p-2 theme-primary theme-subtle rounded">gap-1</div>
+  <div class="p-2 theme-primary theme-subtle rounded">gap-1</div>
+</div>
+<div class="d-flex gap-3 mb-3">
+  <div class="p-2 theme-primary theme-subtle rounded">gap-3</div>
+  <div class="p-2 theme-primary theme-subtle rounded">gap-3</div>
+  <div class="p-2 theme-primary theme-subtle rounded">gap-3</div>
+</div>
+<div class="d-flex gap-5">
+  <div class="p-2 theme-primary theme-subtle rounded">gap-5</div>
+  <div class="p-2 theme-primary theme-subtle rounded">gap-5</div>
+  <div class="p-2 theme-primary theme-subtle rounded">gap-5</div>
+</div>
+</Example>
+
+## Row gap and column gap
+
+`.row-gap-*` sets only the space between rows, and `.column-gap-*` only the space between columns. Use them when the two should differ.
+
+<Example background="primary">
+<div class="d-grid grid-cols-3 row-gap-1 column-gap-5">
+  <div class="p-2 theme-primary theme-subtle rounded">One</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Two</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Three</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Four</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Five</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Six</div>
+</div>
+</Example>
+
+## Responsive gap
+
+All gap classes have responsive variants, for example `.md:gap-4`, `.lg:row-gap-2`, or `.sm:column-gap-3`.
+
+```html
+<div class="d-flex gap-2 md:gap-4">...</div>
+```
+
+## Gutters in a row
+
+A `.row` also uses `gap` to space its columns, but the column widths depend on the gutter. Use the gutter classes there, not `.gap-*`:
+
+Class|Sets
+---|---
+`.g-*`|The space between columns and between lines
+`.gx-*`|Only the space between columns
+`.gy-*`|Only the space between lines
+
+The sizes are `0` to `6`, and each class has responsive variants, for example `.md:g-4`. A row starts with a horizontal gutter of `1rem` (`0.5rem` below `lg`) and no vertical one.
+
+<Example background="primary">
+<div class="row g-2">
+  <div class="col-6"><div class="p-2 theme-primary theme-subtle rounded">One</div></div>
+  <div class="col-6"><div class="p-2 theme-primary theme-subtle rounded">Two</div></div>
+  <div class="col-6"><div class="p-2 theme-primary theme-subtle rounded">Three</div></div>
+  <div class="col-6"><div class="p-2 theme-primary theme-subtle rounded">Four</div></div>
+</div>
+</Example>
+
+The gutter is outside the columns, and a column has no padding of its own. When the content needs padding, add it to an element inside the column.
+
+## Horizontal stack
+
+`.hstack` puts the children in a row and aligns them to the top. It has no space of its own, so add a gap class.
+
+<Example background="primary">
+<div class="hstack gap-2">
+  <button type="button" class="btn btn-primary">Save</button>
+  <button type="button" class="btn">Cancel</button>
+  <button type="button" class="btn btn-text theme-danger ms-auto">Delete</button>
+</div>
+</Example>
+
+When the children have different heights, add `.align-items-center` to center them vertically.
+
+<Example background="primary">
+<div class="hstack gap-3 align-items-center">
+  <span class="avatar">PK</span>
+  <div>Paula Kern</div>
+  <button type="button" class="btn ms-auto">Follow</button>
+</div>
+</Example>
+
+## Vertical stack
+
+`.vstack` puts the children in a column. They take the full width of the stack.
+
+<Example background="primary">
+<div class="vstack gap-2">
+  <div class="p-2 theme-primary theme-subtle rounded">First item</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Second item</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Third item</div>
+</div>
+</Example>
+
+## Responsive stacks
+
+Add a breakpoint prefix to switch between a column and a row, like `.sm:hstack` or `.md:vstack`. The breakpoint is the width of the container around the stack, not the width of the window. Put `.stack-container` on a parent of the stack to make that container.
+
+Always start with `.vstack` or `.hstack` for the narrow layout, and add the responsive class next to it. A responsive class on its own is already a flex row with centered children below its breakpoint.
+
+<Example background="primary">
+<div class="stack-container">
+  <div class="vstack gap-2 sm:hstack">
+    <button type="button" class="btn btn-primary">Save changes</button>
+    <button type="button" class="btn">Cancel</button>
+  </div>
+</div>
+</Example>
+
+Without a container around it, the stack keeps the layout of `.vstack` or `.hstack` at every width. [`.contains-inline`](/ui/utilities/container-queries) works as a container too. To follow the width of the window instead, use the [flex direction](/ui/utilities/flex#responsive) classes.
+
+## Stack properties
+
+Set these CSS variables on the stack itself, in your own CSS or in a `style` attribute:
+
+Variable|Default|Sets
+---|---|---
+`--tblr-stack-direction`|`row` on `.hstack`, `column` on `.vstack`|`flex-direction`
+`--tblr-stack-align-items`|`flex-start` on `.hstack`, `stretch` on `.vstack`|`align-items`
+`--tblr-stack-flex`|`1 1 auto`|`flex` of the stack in a flex parent
+`--tblr-stack-align-self`|`stretch`|`align-self` of the stack in a flex parent
+
+A value of `--tblr-stack-direction` or `--tblr-stack-align-items` on a parent has no effect, because `.hstack` and `.vstack` set their own. `--tblr-stack-flex` and `--tblr-stack-align-self` are inherited, so a stack inside the stack gets them too.
+
+## Vertical rule
+
+`.vr` draws a thin vertical line in the current text color. In a flex container it is as tall as the row.
+
+<Example background="primary" centered>
+<div class="hstack gap-3">
+  <div>Drafts</div>
+  <div class="vr"></div>
+  <div>Published</div>
+  <div class="vr"></div>
+  <div>Archived</div>
+</div>
+</Example>
+
+For a horizontal line or a line with a label, use a [divider](/ui/components/divider).
+
+## Accessibility
+
+- Keep a gap between neighboring buttons and links, so users don't press the wrong one. Small targets need more space around them.
+- `.vr` is only a visual line, and screen readers skip an empty `div`. If the separation matters, show it in the markup too, for example with two lists.

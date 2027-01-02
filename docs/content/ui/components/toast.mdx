@@ -1,8 +1,9 @@
 ---
 title: Toast
+icon: notification
 summary: A toast is a small message shown for a few seconds after an action, for feedback that doesn't need a response.
 description: Display a lightweight alert notification with a toast.
-related: [/ui/components/alert, /ui/components/modal]
+related: [/ui/components/alert, /ui/components/dialog]
 source: core/scss/ui/_toasts.scss
 css-vars: toast
 classnames:
@@ -25,9 +26,35 @@ import CodeDocs from '@components/CodeDocs.astro';
 
 ## Default markup
 
-The default toast has a header with the sender and the time, a body with the message, and a close button.
+The default toast has a short message in `.toast-body` and a close button. It hides by itself after 5 seconds.
 
-<Example>
+<Example centered>
+<div class="toast show" role="status" aria-live="polite" aria-atomic="true">
+  <div class="d-flex">
+    <div class="toast-body">Settings saved</div>
+    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+  </div>
+</div>
+</Example>
+
+## Toast with an action
+
+Add one link after the message, for example to undo the last step.
+
+<Example centered>
+<div class="toast show" role="status" aria-live="polite" aria-atomic="true">
+  <div class="d-flex">
+    <div class="toast-body">Invoice archived <a href="#" class="ms-2">Undo</a></div>
+    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+  </div>
+</div>
+</Example>
+
+## Toast with a header
+
+For a message from a person, add a `.toast-header` with the sender and the time. Keep this toast open until the user closes it, with `data-bs-autohide="false"`.
+
+<Example centered>
 <div class="toast show" role="status" aria-live="polite" aria-atomic="true" data-bs-autohide="false" data-bs-toggle="toast">
   <div class="toast-header">
     <span class="avatar avatar-xs me-2" style="background-image: url(/static/avatars/018f.jpg)"></span>
@@ -35,23 +62,7 @@ The default toast has a header with the sender and the time, a body with the mes
     <small>11 mins ago</small>
     <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
   </div>
-  <div class="toast-body">Hello, world! This is a toast message.</div>
-</div>
-</Example>
-
-## Translucent
-
-Toasts are translucent, so the page shows through them. In browsers that support `backdrop-filter`, the content under a toast is blurred.
-
-<Example>
-<div class="toast show" role="status" aria-live="polite" aria-atomic="true" data-bs-autohide="false" data-bs-toggle="toast">
-  <div class="toast-header">
-    <span class="avatar avatar-xs me-2" style="background-image: url(/static/avatars/029m.jpg)"></span>
-    <strong class="me-auto">Mallory Hulme</strong>
-    <small>11 mins ago</small>
-    <button type="button" class="ms-2 btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-  </div>
-  <div class="toast-body">Hello, world! This is a toast message.</div>
+  <div class="toast-body">I have sent you the new invoice.</div>
 </div>
 </Example>
 
@@ -82,6 +93,15 @@ Stack multiple toasts together by putting them within one `.toast-container`.
 </div>
 </Example>
 
+## Animation
+
+A toast fades in and moves up by `--tblr-toast-enter-offset`, and leaves the same way. A toast in `.toast-container.top-0` moves down instead. The animation is in CSS: the toast is shown and hidden by `.show` alone.
+
+- Set `--tblr-toast-transition-duration` and `--tblr-toast-transition-timing` to change the speed and the easing.
+- With reduced motion the toast only fades.
+- Set `data-bs-animation="false"` to show and hide the toast at once.
+- Firefox does not animate `display` yet, so there the toast fades in and disappears without the fade-out.
+
 ## JavaScript
 
 Tabler binds every element with `data-bs-toggle="toast"` to show the toast from its `data-bs-target` on click. This is the code that runs:
@@ -93,18 +113,20 @@ Tabler binds every element with `data-bs-toggle="toast"` to show the toast from 
 `show()` and `hide()` return a Promise that resolves after the transition ends, right after `shown.bs.toast` or `hidden.bs.toast` fires. Use it to run code after the toast has finished opening or closing:
 
 ```js
-const toast = tabler.Toast.getOrCreateInstance(el);
+import { Toast } from '@tabler/core';
+
+const toast = Toast.getOrCreateInstance(el);
 await toast.show();
 console.log('Toast is visible');
 ```
 
-The Promise never rejects. It also resolves, without doing anything, when the call has no effect: `hide()` is called on a toast that is not shown, or a listener called `preventDefault()` on `show.bs.toast` or `hide.bs.toast`. To act only when the toast has changed state, listen for `shown.bs.toast` or `hidden.bs.toast` instead.
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect: `hide()` is called on a toast that isn't shown, or a listener called `preventDefault()` on `show.bs.toast` or `hide.bs.toast`. To act only when the toast has changed state, listen for `shown.bs.toast` or `hidden.bs.toast` instead.
 
 ## Accessibility
 
 - Use `role="status"` with `aria-live="polite"` for most toasts, such as a success message. The reader announces it when it is idle.
 - Use `role="alert"` with `aria-live="assertive"` only for urgent toasts, such as an error. Assertive interrupts the reader, so keep it for things that matter.
 - The live region has to be in the DOM before the message arrives. Render an empty toast container on page load and fill it, rather than inserting the whole toast at the moment of the event.
-- Toasts hide themselves after `data-bs-delay`. That is too fast to read for many people - set `data-bs-autohide="false"` for anything the user has to act on.
-- A toast does not take focus. Never put the only copy of an action inside one.
+- Toasts hide themselves after `data-bs-delay`. That's too fast to read for many people. Set `data-bs-autohide="false"` for anything the user has to act on.
+- A toast doesn't take focus. Never put the only copy of an action inside one.
 - Label the close button with `aria-label="Close"`.

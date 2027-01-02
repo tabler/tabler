@@ -1,5 +1,6 @@
 ---
 title: Pagination
+icon: arrows-left-right
 summary: Pagination splits a long list or table into pages and lets the user move between them, with sizes, icons and disabled states.
 description: Navigate through multi-page content with pagination controls.
 related: [/ui/components/table]
@@ -69,20 +70,21 @@ Text buttons give the previous and next links a label instead of an icon.
 The `.pagination-outline` class draws the items with a border and no fill.
 
 <Example centered vertical>
-<Pagination count={5} activeItem={3} class="pagination-outline" />
+<Pagination count={5} activeItem={3} outline />
 </Example>
 
 ## Circle version
 
 The `.pagination-circle` class makes each item round. It combines with `.pagination-outline`.
 
-<Example centered vertical separated>
-<Pagination count={5} activeItem={3} class="pagination-circle" /> <Pagination count={5} activeItem={3} class="pagination-circle pagination-outline" />
+<Example centered vertical>
+<Pagination count={5} activeItem={3} circle />
+<Pagination count={5} activeItem={3} circle outline />
 </Example>
 
 ## Pager with page names
 
-For prose - documentation, a blog, a wizard - name the pages instead of numbering them. Put `page-item-subtitle` above the title for the direction, and `page-item-title` for the name of the target page.
+For prose, such as documentation, a blog or a wizard, name the pages instead of numbering them. Put `page-item-subtitle` above the title for the direction, and `page-item-title` for the name of the target page.
 
 <Example>
 <nav aria-label="Pagination">
@@ -108,5 +110,5 @@ For prose - documentation, a blog, a wizard - name the pages instead of numberin
 - Wrap the list in `<nav aria-label="Pagination">`. A page can have more than one pager, so the label is what tells them apart.
 - Mark the current page with `aria-current="page"` on its link, not with the `active` class alone.
 - Previous and next arrows need text. Keep a `visually-hidden` label, or set `aria-label="Previous"` on the link.
-- A disabled step is still a link. Add `aria-disabled="true"` and `tabindex="-1"` so it is skipped, since the `disabled` class only changes how it looks.
-- The page numbers alone do not say what they page through. Say it in the `nav` label, for example `aria-label="Search results pages"`.
+- A disabled step is still a link. Add `aria-disabled="true"` and `tabindex="-1"` so it's skipped, since the `disabled` class only changes how it looks.
+- The page numbers alone don't say what they page through. Say it in the `nav` label, for example `aria-label="Search results pages"`.

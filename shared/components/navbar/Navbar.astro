@@ -5,10 +5,11 @@ import NavbarToggler from './NavbarToggler.astro';
 import NavbarSide from './NavbarSide.astro';
 import NavbarMenu from './NavbarMenu.astro';
 import NavbarSearch from './NavbarSearch.astro';
+import NavbarDrawer from './NavbarDrawer.astro';
 
 interface Props {
 	hideSearch?: boolean;
-	/** active menu entry, e.g. "dashboards.default" */
+	/** key of the menu entry to highlight instead of the page's own, e.g. "extra.settings" */
 	pageMenu?: string | undefined;
 	condensed?: boolean | undefined;
 	dark?: boolean | undefined;
@@ -25,15 +26,15 @@ interface Props {
 	hideUsername?: boolean;
 	/** bg-{background} class on the header (ignored when transparent) */
 	background?: string;
-	/** inline `background:` style on the header */
-	backgroundColor?: string;
 	/** extra classes on the header */
 	class?: string | undefined;
 	/** id of the collapsible menu; pass a unique one when a page renders several navbars */
 	menuId?: string;
+	/** drawer navbar: below the breakpoint the menu opens in a drawer panel instead of a collapse */
+	drawer?: boolean | undefined;
 }
 
-// When a page passes no pageMenu, nothing in the menu is active.
+// Without a pageMenu the entry that links to the page is the active one.
 const {
 	hideSearch = false,
 	pageMenu,
@@ -49,35 +50,39 @@ const {
 	hideIcons = false,
 	hideUsername = false,
 	background,
-	backgroundColor,
 	class: className,
 	menuId = 'navbar-menu',
+	drawer = false,
 } = Astro.props;
 
 const breakpoint = 'md';
 
+// A drawer navbar wraps the menu in a drawer panel; the default one renders the collapse as it is.
+const Panel = drawer ? NavbarDrawer : Fragment;
+const panelProps = drawer ? { id: menuId } : {};
+const menuClass = drawer ? 'drawer-body' : 'collapse navbar-collapse';
+
 const headerClass = [
-	`navbar navbar-expand-${breakpoint}`,
+	`navbar ${breakpoint}:navbar-expand`,
 	transparent ? 'navbar-transparent' : background && `bg-${background}`,
 	className,
-	'd-print-none',
+	'print:d-none',
 ]
 ---
 
 <!-- BEGIN NAVBAR -->
 <header
 	class:list={headerClass}
-	style={backgroundColor ? `background: ${backgroundColor}` : undefined}
 	data-bs-theme={dark ? 'dark' : undefined}
 >
-	<div class="container-xl">
-		<NavbarToggler target={menuId} />
+	<div class="xl:container">
+		<NavbarToggler target={menuId} toggle={drawer ? 'drawer' : undefined} />
 
 		{
 			!hideBrand && (
 				<Logo
 					header
-					class="pe-0 pe-md-3"
+					class="pe-0 md:pe-3"
 					smallLogo={smallLogo}
 					hideLogo={hideLogo}
 					showTitle={showTitle}
@@ -86,7 +91,7 @@ const headerClass = [
 		}
 
 		<NavbarSide
-			class="order-md-last"
+			class="md:order-last"
 			breakpoint={breakpoint}
 			condensed={condensed}
 			dark={dark}
@@ -101,26 +106,20 @@ const headerClass = [
 
 		{
 			condensed && (
-				<div class="collapse navbar-collapse" id={menuId}>
+				<Panel {...panelProps}><div class={menuClass} id={drawer ? undefined : menuId}>
 					{hideSearch ? (
-						<Fragment>
-							<Fragment set:html={'<!-- BEGIN NAVBAR MENU -->'} />
-							<nav aria-label="Primary" class="nav-overflow" data-bs-toggle="nav-overflow">
-								<NavbarMenu sample={sample} hideIcons={hideIcons} pageMenu={pageMenu} />
-							</nav>
-							<Fragment set:html={'<!-- END NAVBAR MENU -->'} />
-						</Fragment>
+						<nav aria-label="Primary" class="nav-overflow" data-bs-toggle="nav-overflow">
+							<NavbarMenu sample={sample} hideIcons={hideIcons} pageMenu={pageMenu} />
+						</nav>
 					) : (
-						<div class="d-flex flex-column flex-md-row flex-fill align-items-stretch align-items-md-center">
-							<!-- BEGIN NAVBAR MENU -->
+						<div class="d-flex flex-column md:flex-row flex-fill align-items-stretch md:align-items-center">
 							<nav aria-label="Primary" class="nav-overflow" data-bs-toggle="nav-overflow">
 								<NavbarMenu sample={sample} hideIcons={hideIcons} pageMenu={pageMenu} />
 							</nav>
-							<!-- END NAVBAR MENU -->
-							<NavbarSearch class="my-2 my-md-0 flex-grow-1 flex-md-grow-0 order-first order-md-last" />
+							<NavbarSearch class="my-2 md:my-0 flex-grow-1 md:flex-grow-0 order-first md:order-last" />
 						</div>
 					)}
-				</div>
+				</div></Panel>
 			)
 		}
 	</div>
@@ -128,26 +127,24 @@ const headerClass = [
 
 {
 	!condensed && (
-		<div class={`navbar-expand-${breakpoint}`}>
-			<div class="collapse navbar-collapse" id={menuId}>
+		<div class={`${breakpoint}:navbar-expand`}>
+			<Panel {...panelProps}><div class={menuClass} id={drawer ? undefined : menuId}>
 				<div class="navbar">
-					<div class="container-xl">
-						<div class="row flex-column flex-md-row flex-fill align-items-center">
+					<div class="xl:container">
+						<div class="row flex-column md:flex-row flex-fill align-items-center">
 							<div class="col">
-								<!-- BEGIN NAVBAR MENU -->
 								<nav aria-label="Primary" class="nav-overflow" data-bs-toggle="nav-overflow">
 									<NavbarMenu longTitles sample={sample} hideIcons={hideIcons} pageMenu={pageMenu} />
 								</nav>
-								<!-- END NAVBAR MENU -->
 							</div>
 
 							{!hideSearch && (
-								<div class="col-2 d-none d-xxl-block">
-									<NavbarSearch class="my-2 my-md-0 flex-grow-1 flex-md-grow-0 order-first order-md-last" />
+								<div class="col-2 d-none xxl:d-block">
+									<NavbarSearch class="my-2 md:my-0 flex-grow-1 md:flex-grow-0 order-first md:order-last" />
 								</div>
 							)}
 
-							<div class="col col-md-auto">
+							<div class="col md:col-auto">
 								<!-- BEGIN NAVBAR SIDE -->
 								<div class="navbar-side">
 									<ul class="navbar-nav">
@@ -155,9 +152,9 @@ const headerClass = [
 											<button
 												type="button"
 												class="nav-link"
-												data-bs-toggle="offcanvas"
-												data-bs-target="#offcanvas-settings"
-												aria-controls="offcanvas-settings"
+												data-bs-toggle="drawer"
+												data-bs-target="#drawer-settings"
+												aria-controls="drawer-settings"
 											>
 												<span class="nav-link-icon">
 													<Icon name="brush" />
@@ -172,7 +169,7 @@ const headerClass = [
 						</div>
 					</div>
 				</div>
-			</div>
+			</div></Panel>
 		</div>
 	)
 }

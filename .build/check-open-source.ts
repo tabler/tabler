@@ -21,7 +21,7 @@ import { sync } from 'glob'
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 // Attributed without a package: the source lives in this repo.
-const BUNDLED_SOURCE = new Set(['Bootstrap'])
+const BUNDLED_SOURCE = new Set(['Bootstrap', 'Inter', 'JetBrains Mono'])
 
 type Attribution = { name: string; npm?: string; lib?: string; url: string; description: string; license: string }
 type Lib = { npm?: string }
@@ -47,6 +47,12 @@ const ship = (id: string, source: string): void => {
 }
 
 for (const [key, lib] of Object.entries(libs)) {
+  // An entry with nothing but an add-on is one of Tabler's own bundles
+  // (`rail` is `tabler-rail.js`): it ships no third-party code or data.
+  if (Object.keys(lib).every((field) => field === 'addon')) {
+    continue
+  }
+
   ship(lib.npm ? `npm:${lib.npm}` : `lib:${key}`, `core/libs.json (${key})`)
 }
 

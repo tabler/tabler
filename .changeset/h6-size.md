@@ -1,5 +1,5 @@
 ---
-"@tabler/core": minor
+"@tabler/core": major
 ---
 
-Updated `h6` to 12px, the same size as `h5`, so no heading is smaller than the `heading-xs` step of the type scale.
+Updated `h6`, `.h6` and `.fs-6` to 12px, the same size as `h5`.

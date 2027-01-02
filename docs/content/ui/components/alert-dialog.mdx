@@ -1,0 +1,191 @@
+---
+title: Alert dialog
+icon: message-question
+summary: An alert dialog is a small dialog that interrupts the user to confirm an action or to show a short message. Use it instead of the browser's confirm() and alert().
+description: Replace window.confirm() and window.alert() with a styled dialog opened from JavaScript that returns a Promise.
+added-in: '1.9.0'
+related: [/ui/components/dialog, /ui/components/alert, /ui/components/toast]
+source: core/js/src/alert-dialog.ts
+css-vars: alert-dialog
+classnames:
+  component:
+    - class: alert-dialog
+      desc: Set by the script on the dialog it builds, next to the dialog class
+  part:
+    - class: alert-dialog-icon
+      desc: Round badge with the icon, in the color of the variant
+    - class: alert-dialog-title
+      desc: Heading of the dialog
+    - class: alert-dialog-actions
+      desc: Column of buttons under the text
+---
+
+import Example from '@components/Example.astro'
+
+## Overview
+
+`AlertDialog` builds a small dialog at run time and gives you the answer as a Promise. There is no markup to write. It is made for two jobs: asking the user to confirm something, and telling the user something they must acknowledge.
+
+Unlike a normal [dialog](/ui/components/dialog), an alert dialog does not close when the user clicks the backdrop. The user has to choose a button, or press <kbd>Esc</kbd> to cancel.
+
+<Example centered>
+  <button type="button" class="btn btn-primary" id="alert-dialog-delete">
+    Delete project
+  </button>
+</Example>
+
+## Usage
+
+`AlertDialog.confirm()` returns a Promise that resolves to `true` when the user confirms and to `false` when the user cancels or presses <kbd>Esc</kbd>.
+
+```js
+import { AlertDialog } from '@tabler/core';
+
+const ok = await AlertDialog.confirm({
+  title: 'Delete 84 items?',
+  message: 'You cannot undo this action.',
+  confirmText: 'Delete',
+  variant: 'danger',
+})
+
+if (ok) {
+  deleteItems()
+}
+```
+
+`AlertDialog.alert()` shows one button and resolves when the user closes the dialog.
+
+```js
+await AlertDialog.alert({ title: 'Saved', message: 'Your changes are live.', variant: 'success' })
+```
+
+Both methods also accept a string. It is used as the title.
+
+```js
+if (await AlertDialog.confirm('Discard the draft?')) {
+  discard()
+}
+```
+
+## Variants
+
+The `variant` option sets the color of the confirm button. It accepts `primary` (default), `secondary`, `success`, `info`, `warning` and `danger`. Use `danger` for actions that destroy data.
+
+<Example centered>
+  <button type="button" class="btn btn-danger" id="alert-dialog-danger">
+    Danger
+  </button>
+  <button type="button" class="btn btn-warning" id="alert-dialog-warning">
+    Warning
+  </button>
+  <button type="button" class="btn btn-success" id="alert-dialog-success">
+    Success
+  </button>
+</Example>
+
+```js
+AlertDialog.confirm({ title: 'Delete account?', message: 'All your data will be removed.', confirmText: 'Delete', variant: 'danger', focus: 'cancel' })
+AlertDialog.confirm({ title: 'Leave this page?', message: 'You have unsaved changes.', confirmText: 'Leave', variant: 'warning' })
+AlertDialog.alert({ title: 'Payment received', message: 'Thank you for your order.', variant: 'success' })
+```
+
+## Icons
+
+Set `icon` to add a round icon above the text. The icon takes the color of the variant. Use one of the built-in names: `trash`, `alert-triangle`, `circle-check`, `info-circle` or `help-circle`. Any other name shows no icon.
+
+<Example centered>
+  <button type="button" class="btn" id="alert-dialog-icon-default">
+    Default
+  </button>
+  <button type="button" class="btn btn-danger" id="alert-dialog-icon-danger">
+    Danger
+  </button>
+  <button type="button" class="btn btn-warning" id="alert-dialog-icon-warning">
+    Warning
+  </button>
+  <button type="button" class="btn btn-success" id="alert-dialog-icon-success">
+    Success
+  </button>
+</Example>
+
+```js
+AlertDialog.confirm({ icon: 'help-circle', title: 'Send feedback?', message: 'We read every message.', confirmText: 'Send' })
+AlertDialog.confirm({ icon: 'trash', title: 'Delete account?', message: 'All your data will be removed.', confirmText: 'Delete', variant: 'danger', focus: 'cancel' })
+AlertDialog.confirm({ icon: 'alert-triangle', title: 'Leave this page?', message: 'You have unsaved changes.', confirmText: 'Leave', variant: 'warning' })
+AlertDialog.alert({ icon: 'circle-check', title: 'Payment received', message: 'Thank you for your order.', variant: 'success' })
+```
+
+To use another icon, pass a DOM element, for example an `<svg>` you created or found in the page. The element is cloned into the dialog.
+
+```js
+AlertDialog.alert({ icon: document.querySelector('#my-icon'), title: 'Done' })
+```
+
+## Layout
+
+The dialog is narrow and centered. The icon is on top, the text is under it, and each button takes a full row: the confirm button first, the cancel button below. Keep the title short, because a long title wraps to many lines.
+
+The message is optional. A dialog with only a title is fine for a short question.
+
+<Example centered>
+  <button type="button" class="btn" id="alert-dialog-title-only">
+    Title only
+  </button>
+</Example>
+
+```js
+AlertDialog.confirm({ title: 'Discard the draft?', confirmText: 'Discard' })
+```
+
+## Custom content
+
+`message` also takes a DOM element, for example a form field the user has to fill in before the action goes ahead. The element is moved into the dialog as it is, so you keep the reference and can read its value after the promise resolves. The dialog is removed from the page when it closes, so build a fresh element for
+each call.
+
+```js
+const field = document.createElement('div')
+field.innerHTML = `
+  <label class="d-block mb-2" for="owner">Choose who takes over the projects of this user.</label>
+  <select class="form-select" id="owner">
+    <option value="1">Jane Doe</option>
+    <option value="2">John Smith</option>
+  </select>
+`
+const ok = await AlertDialog.confirm({ title: 'Delete user?', message: field, confirmText: 'Delete', variant: 'danger', focus: 'cancel' })
+if (ok) {
+  const owner = field.querySelector('select').value
+}
+```
+
+<Example centered>
+  <button type="button" class="btn btn-danger" id="alert-dialog-content">
+    Delete user
+  </button>
+</Example>
+
+## Options
+
+| Option        | Default                                                 | Description                                                                                                                                                        |
+| ------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `title`       | `Are you sure?` for `confirm()`, `Notice` for `alert()` | The heading of the dialog.                                                                                                                                         |
+| `message`     | none                                                    | A line of text under the title, or a DOM element. Text is set as plain text, so HTML in a string is not rendered. An element is moved into the dialog, not cloned. |
+| `confirmText` | `OK`                                                    | The label of the confirm button.                                                                                                                                   |
+| `cancelText`  | `Cancel`                                                | The label of the cancel button. `confirm()` only.                                                                                                                  |
+| `variant`     | `primary`                                               | The color of the confirm button.                                                                                                                                   |
+| `icon`        | none                                                    | A built-in icon name or a DOM element, shown in a round badge in the color of the variant. An element is cloned.                                                   |
+| `focus`       | `confirm`                                               | Which button gets focus when the dialog opens: `confirm` or `cancel`. `confirm()` only.                                                                            |
+
+For a destructive action, set `focus: 'cancel'` so a stray <kbd>Enter</kbd> does not confirm it.
+
+## Accessibility
+
+- The dialog has `role="alertdialog"` and is named and described by its title and message with `aria-labelledby` and `aria-describedby`.
+- Focus moves into the dialog when it opens and stays inside until it closes, then returns to the element that opened it.
+- Only one dialog is open at a time. If you call `confirm()` or `alert()` while another dialog is open, the new dialog waits and opens after the other one closes.
+- <kbd>Esc</kbd> cancels the dialog. Clicking the backdrop does nothing, so an answer is never given by accident.
+- Keep the title short and the button labels specific, for example `Delete` instead of `Yes`.
+
+<script
+  is:inline
+  set:html={`window.addEventListener('load', async function () { const script = document.querySelector('script[type="module"][src*="/dist/js/tabler"]'); if (!script) return; const { AlertDialog } = await import(script.src); const handlers = { 'alert-dialog-delete': function () { AlertDialog.confirm({ title: 'Delete this project?', message: 'This cannot be undone.', confirmText: 'Delete', variant: 'danger' }); }, 'alert-dialog-danger': function () { AlertDialog.confirm({ title: 'Delete account?', message: 'All your data will be removed.', confirmText: 'Delete', variant: 'danger', focus: 'cancel' }); }, 'alert-dialog-warning': function () { AlertDialog.confirm({ title: 'Leave this page?', message: 'You have unsaved changes.', confirmText: 'Leave', variant: 'warning' }); }, 'alert-dialog-success': function () { AlertDialog.alert({ title: 'Payment received', message: 'Thank you for your order.', variant: 'success' }); }, 'alert-dialog-icon-default': function () { AlertDialog.confirm({ icon: 'help-circle', title: 'Send feedback?', message: 'We read every message.', confirmText: 'Send' }); }, 'alert-dialog-icon-danger': function () { AlertDialog.confirm({ icon: 'trash', title: 'Delete account?', message: 'All your data will be removed.', confirmText: 'Delete', variant: 'danger', focus: 'cancel' }); }, 'alert-dialog-icon-warning': function () { AlertDialog.confirm({ icon: 'alert-triangle', title: 'Leave this page?', message: 'You have unsaved changes.', confirmText: 'Leave', variant: 'warning' }); }, 'alert-dialog-icon-success': function () { AlertDialog.alert({ icon: 'circle-check', title: 'Payment received', message: 'Thank you for your order.', variant: 'success' }); }, 'alert-dialog-title-only': function () { AlertDialog.confirm({ title: 'Discard the draft?', confirmText: 'Discard' }); }, 'alert-dialog-content': function () { const field = document.createElement('div'); field.innerHTML = '<label class="d-block mb-2" for="owner">Choose who takes over the projects of this user.</label><select class="form-select" id="owner"><option>Jane Doe</option><option>John Smith</option></select>'; AlertDialog.confirm({ title: 'Delete user?', message: field, confirmText: 'Delete', variant: 'danger', focus: 'cancel' }); } }; Object.keys(handlers).forEach(function (id) { const button = document.getElementById(id); if (button) button.addEventListener('click', handlers[id]); }); });`}
+/>

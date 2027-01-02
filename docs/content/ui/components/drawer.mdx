@@ -1,0 +1,196 @@
+---
+title: Drawer
+icon: layout-sidebar-right
+summary: A drawer is a hidden panel that slides in from the edge of the screen, for navigation, filters or settings.
+description: Sidebar panel that slides in from the edge of the viewport.
+related: [/ui/components/dialog]
+source: core/scss/ui/_drawer.scss
+css-vars: drawer
+classnames:
+  component:
+    - class: drawer
+      desc: Container, a `<dialog>` element, hidden until Bootstrap opens it
+  part:
+    - class: drawer-header
+      desc: Title bar with a bottom border
+    - class: drawer-title
+      desc: Heading inside the header
+    - class: drawer-body
+      desc: Content area
+    - class: drawer-footer
+      desc: Row of actions at the bottom
+  modifier:
+    - class: drawer-narrow
+      desc: Narrower panel, 20rem instead of the default width
+    - class: drawer-floating
+      desc: Keeps a 0.5rem gap between the panel and the viewport edges
+    - class: drawer-inset
+      desc: Same as `drawer-floating`, sized by `--tblr-drawer-inset`
+    - class: drawer-sheet
+      desc: Bottom sheet with rounded top corners, at most 760px wide from the `lg` breakpoint
+    - class: drawer-translucent
+      desc: The page behind shows through the panel, blurred
+    - class: drawer-instant
+      desc: Opens and closes with no transition
+  direction:
+    - class: drawer-start
+      desc: Slides in from the leading edge
+    - class: drawer-end
+      desc: Slides in from the trailing edge
+    - class: drawer-top
+      desc: Slides in from the top
+    - class: drawer-bottom
+      desc: Slides in from the bottom
+    - class: drawer-fullscreen
+      desc: Covers the whole viewport
+  size:
+    - class: "{breakpoint}:drawer"
+      desc: Behaves as a drawer below the breakpoint and as normal content above it
+---
+import Example from '@components/Example.astro';
+
+A drawer is a panel that slides in from the left, right, top or bottom edge of the viewport. A button or a link with `data-bs-toggle="drawer"` and `data-bs-target` opens it, and Bootstrap's JavaScript does the rest.
+
+## Basic usage
+
+The panel is a native `<dialog>` element. Add the `.drawer` class to it and one of `.drawer-start`, `.drawer-end`, `.drawer-top` or `.drawer-bottom` for the edge it slides in from. The panel is open while the `<dialog>` has the `open` attribute.
+
+<Example raw code={`<dialog class="drawer drawer-start" id="drawer" aria-label="Sidebar" data-bs-scroll="true"> <div class="drawer-body"> Content for the drawer goes here. You can place just about any Tabler component or custom elements here. </div> </dialog>`}>
+<dialog class="drawer drawer-start drawer-instant position-static" open id="drawer" aria-label="Sidebar" data-bs-scroll="true" > <div class="drawer-body"> Content for the drawer goes here. You can place just about any Tabler component or custom elements here. </div> </dialog>
+</Example>
+
+## Header, title and footer
+
+Split the panel into `drawer-header`, `drawer-body` and `drawer-footer`. The header takes a bottom border and holds the title and the close button. The footer keeps the same padding as the body, which suits the buttons that close the panel.
+
+Use `drawer-title` for the heading, and point the panel's `aria-labelledby` at its id so the panel is announced by name.
+
+<Example raw code={`<dialog class="drawer drawer-end" id="drawer-header" aria-labelledby="drawer-header-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-header-label">Filters</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">Pick the filters you want to apply.</div> <div class="drawer-footer"> <button type="button" class="btn btn-primary w-100">Apply</button> </div> </dialog>`}>
+<dialog class="drawer drawer-end drawer-instant position-static" open id="drawer-header" aria-labelledby="drawer-header-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-header-label">Filters</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">Pick the filters you want to apply.</div> <div class="drawer-footer"> <button type="button" class="btn btn-primary w-100">Apply</button> </div> </dialog>
+</Example>
+
+## Narrow panel
+
+Add `drawer-narrow` for a panel thinner than the default. It suits a short list of filters or settings, where the full width would leave the panel mostly empty.
+
+<Example raw code={`<dialog class="drawer drawer-end drawer-narrow" id="drawer-narrow" aria-labelledby="drawer-narrow-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-narrow-label">Filters</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">Pick the filters you want to apply.</div> <div class="drawer-footer"> <button type="button" class="btn btn-primary w-100">Apply</button> </div> </dialog>`}>
+<dialog class="drawer drawer-end drawer-narrow drawer-instant position-static" open id="drawer-narrow" aria-labelledby="drawer-narrow-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-narrow-label">Filters</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">Pick the filters you want to apply.</div> <div class="drawer-footer"> <button type="button" class="btn btn-primary w-100">Apply</button> </div> </dialog>
+</Example>
+
+## Floating panel
+
+Add `drawer-floating` to keep a gap between the panel and the edges of the screen. The panel gets a border on every side and rounded corners, so it looks like a card over the page. It works with every direction and with the responsive `{breakpoint}:drawer` classes.
+
+<Example raw code={`<dialog class="drawer drawer-end drawer-floating" id="drawer-floating" aria-labelledby="drawer-floating-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-floating-label">Settings</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">The panel does not touch the edges of the screen.</div> </dialog>`}>
+<dialog class="drawer drawer-end drawer-floating drawer-instant position-static" open id="drawer-floating" aria-labelledby="drawer-floating-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-floating-label">Settings</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">The panel does not touch the edges of the screen.</div> </dialog>
+</Example>
+
+The gap is `0.5rem` by default. It follows `--tblr-floating-gap`, the gap shared with the floating navbar. To change the panel alone, use the `--tblr-drawer-margin` variable, or `$drawer-margin` in SCSS.
+
+`drawer-inset` is the same variant under another name, with the gap set by `--tblr-drawer-inset`. It follows `--tblr-drawer-margin` unless you override it. On a phone, `drawer-bottom drawer-inset` works as a bottom sheet.
+
+To float every panel on the page without touching the markup, set [`data-bs-drawer-style="floating"`](/ui/layout/page-layouts#floating-drawer) on `<html>`.
+
+## Bottom sheet
+
+Add `drawer-sheet` to `drawer-bottom` for a sheet: a panel on the bottom edge with rounded top corners. On a phone it is as wide as the screen. From the `lg` breakpoint it is at most `760px` wide and sits in the middle of the edge.
+
+<Example raw code={`<dialog class="drawer drawer-bottom drawer-sheet h-auto" id="drawer-sheet" aria-labelledby="drawer-sheet-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-sheet-label">Share</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">Pick the people you want to share this page with.</div> </dialog>`}>
+<dialog class="drawer drawer-bottom drawer-sheet h-auto drawer-instant position-static" open id="drawer-sheet" aria-labelledby="drawer-sheet-label"> <div class="drawer-header"> <h2 class="drawer-title" id="drawer-sheet-label">Share</h2> <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Close"></button> </div> <div class="drawer-body">Pick the people you want to share this page with.</div> </dialog>
+</Example>
+
+The height is `--tblr-drawer-height`, as for every bottom panel. Add `h-auto` to make the sheet as tall as its content. It never grows past the viewport: when the content is longer, `drawer-body` scrolls. On a phone with a home indicator the sheet adds padding at the bottom, so the content stays above it.
+
+To change the width limit, set `--tblr-drawer-sheet-width` on the panel, or on `:root` for every sheet. In SCSS use `$drawer-sheet-width`. The corners follow `--tblr-drawer-border-radius`.
+
+A sheet stays on the edge when it is also floating, and when `data-bs-drawer-style="floating"` is set on `<html>`.
+
+## Fullscreen panel
+
+Use `drawer-fullscreen` in place of a direction to cover the whole viewport. It slides in from the bottom, and it doesn't close with a swipe.
+
+```html
+<dialog class="drawer drawer-fullscreen" id="drawer-fullscreen" aria-labelledby="drawer-fullscreen-label">...</dialog>
+```
+
+## Translucent panel
+
+Add `drawer-translucent` to let the page show through the panel. The page behind it is blurred, so the text in the panel stays readable.
+
+```html
+<dialog class="drawer drawer-start drawer-translucent" id="drawer-translucent" aria-labelledby="drawer-translucent-label">...</dialog>
+```
+
+## No animation
+
+Add `drawer-instant` to open and close the panel with no transition.
+
+```html
+<dialog class="drawer drawer-start drawer-instant" id="drawer-instant" aria-labelledby="drawer-instant-label">...</dialog>
+```
+
+## Without JavaScript
+
+A button with `command="show-modal"` and `commandfor` opens the panel in browsers that support [invoker commands](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API). `command="close"` closes it at once. The `data-bs-*` options, the events and the closing animation need Bootstrap's JavaScript.
+
+```html
+<button type="button" class="btn" commandfor="drawer-command" command="show-modal">Open</button>
+<dialog class="drawer drawer-start" id="drawer-command" aria-labelledby="drawer-command-label">...</dialog>
+```
+
+## Swipe to dismiss
+
+On touch devices, swiping the panel towards its edge closes it: down for `drawer-bottom`, up for `drawer-top`, and towards their own edge for `drawer-start` and `drawer-end` (mirrored in RTL). On top and bottom panels the swipe starts on the header, so scrolling the body never closes the panel. Swipe is ignored when `data-bs-backdrop="static"` is set.
+
+Turn swipe off with `data-bs-swipe="false"` or the `swipe: false` option.
+
+## Backdrop blur
+
+The backdrop is the `::backdrop` of the dialog. Set `--tblr-drawer-backdrop-blur` on the panel, or on `:root` for every panel, to blur the page behind it, for example `8px`. In SCSS use `$drawer-backdrop-blur`. `--tblr-drawer-backdrop-bg` and `--tblr-drawer-backdrop-opacity` set its color.
+
+## Backdrop and page scroll
+
+By default the panel is modal: the page behind it is dimmed, can't be used and doesn't scroll.
+
+| Attributes | Result |
+| --- | --- |
+| `data-bs-scroll="true"` | The page scrolls behind the backdrop. |
+| `data-bs-backdrop="static"` | A click outside the panel doesn't close it. |
+| `data-bs-backdrop="false"` | No backdrop. The page still can't be used until the panel closes. |
+| `data-bs-backdrop="false"` and `data-bs-scroll="true"` | A non-modal panel. The page stays in use next to it. |
+
+The attributes work on the panel and on the button that opens it.
+
+## In a navbar
+
+A drawer inside a `.navbar` holds the menu of a [drawer navbar](/ui/layout/navbars#drawer-navbar). Below the `{breakpoint}:navbar-expand` breakpoint it is a regular panel. From the breakpoint up it is part of the navbar and can't be opened.
+
+## Cookies banner
+
+A drawer at the bottom edge also works as a cookie banner. It stays visible until the user answers. Add the `open` attribute to show it when the page loads: it has no backdrop then, and the page stays in use.
+
+<Example raw code={`<dialog class="drawer drawer-bottom h-auto" id="drawerBottom" data-bs-scroll="true"> <div class="drawer-body"> <div class="container"> <div class="row align-items-center"> <div class="col"> <strong>Do you like cookies?</strong> 🍪 We use cookies to ensure you get the best experience on our website. <a href="#">Learn more</a> </div> <div class="col-auto"> <button type="button" class="btn" data-bs-dismiss="drawer"> Essential cookies only </button> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="drawer"> Allow all cookies </button> </div> </div> </div> </div> </dialog>`}>
+<dialog class="drawer drawer-bottom h-auto drawer-instant position-static" open id="drawerBottom" data-bs-scroll="true" > <div class="drawer-body"> <div class="container"> <div class="row align-items-center"> <div class="col"> <strong>Do you like cookies?</strong> 🍪 We use cookies to ensure you get the best experience on our website. <a href="#">Learn more</a> </div> <div class="col-auto"> <button type="button" class="btn" data-bs-dismiss="drawer"> Essential cookies only </button> </div> <div class="col-auto"> <button type="button" class="btn btn-primary" data-bs-dismiss="drawer"> Allow all cookies </button> </div> </div> </div> </div> </dialog>
+</Example>
+
+## JavaScript
+
+`show()`, `hide()` and `toggle()` return a Promise that resolves after the transition ends, right after `shown.bs.drawer` or `hidden.bs.drawer` fires. Use it to run code after the panel has finished opening or closing:
+
+```js
+import { Drawer } from '@tabler/core';
+
+const panel = Drawer.getOrCreateInstance(el);
+await panel.show();
+el.querySelector('input')?.focus();
+```
+
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect: the panel is already open or closed, or a listener called `preventDefault()` on `show.bs.drawer` or `hide.bs.drawer`. To act only when the panel has changed state, listen for `shown.bs.drawer` or `hidden.bs.drawer` instead.
+
+## Accessibility
+
+- Point `aria-labelledby` at the drawer title so the panel is announced by name.
+- The browser moves focus into the panel, to the first control or the one with `autofocus`, and keeps it there while a dialog panel is open. Bootstrap returns it to the trigger on close.
+- The toggle needs `aria-controls` with the panel id. To announce its state, start it with `aria-expanded="false"`: Tabler then updates the attribute when the panel opens and closes. A toggle without the attribute is left as it is.
+- <kbd>Escape</kbd> closes the panel unless you set `data-bs-keyboard="false"`. If you do turn it off, keep a visible close button.
+- Content behind a modal panel stays in the DOM, but the browser makes it inert. Don't add `role`, `aria-modal` or `tabindex` to the panel: the `<dialog>` element has them built in.

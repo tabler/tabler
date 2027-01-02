@@ -1,5 +1,6 @@
 ---
 title: Data grid
+icon: layout-grid
 summary: A data grid lays out label and value pairs in a grid that reflows to the available width. Use it for detail panels and summaries.
 description: Display label and value pairs in a datagrid, a responsive grid that fits as many columns as the width allows.
 related: [/ui/components/table, /ui/plugins/clipboard]
@@ -30,7 +31,7 @@ import Icon from '@ui/Icon.astro'
 
 Use the `.datagrid` class to lay out label and value pairs. Each pair is a `.datagrid-item` with a `.datagrid-title` for the label and a `.datagrid-content` for the value.
 
-The datagrid is a CSS grid that fits as many columns as the available width allows, so it reflows on its own - there is nothing to set per breakpoint.
+The datagrid is a CSS grid that fits as many columns as the available width allows, so it reflows on its own. There's nothing to set per breakpoint.
 
 <Example>
 <div class="datagrid">
@@ -111,7 +112,7 @@ A value is a plain container, so it takes anything: text, [avatars](/ui/componen
   </div>
   <div class="datagrid-item">
     <div class="datagrid-title">Icon</div>
-    <div class="datagrid-content"><Icon name="check" inline class="text-green" /> Checked</div>
+    <div class="datagrid-content"><Icon name="check" inline class="fg-green" /> Checked</div>
   </div>
   <div class="datagrid-item">
     <div class="datagrid-title">Form control</div>
@@ -223,7 +224,7 @@ Add a `.datagrid-cols-{n}` class to keep the same number of columns at any conta
   </div>
   <div class="datagrid-item">
     <div class="datagrid-title">Status</div>
-    <div class="datagrid-content"><span class="badge bg-green-lt">Paid</span></div>
+    <div class="datagrid-content"><span class="badge theme-green theme-subtle">Paid</span></div>
   </div>
   <div class="datagrid-item">
     <div class="datagrid-title">Placed</div>
@@ -236,7 +237,7 @@ Add a `.datagrid-cols-{n}` class to keep the same number of columns at any conta
 </div>
 </Example>
 
-Use a single column in a narrow sidebar or an offcanvas.
+Use a single column in a narrow sidebar or a drawer.
 
 <Example>
 <div class="datagrid datagrid-cols-1">
@@ -250,7 +251,7 @@ Use a single column in a narrow sidebar or an offcanvas.
   </div>
   <div class="datagrid-item">
     <div class="datagrid-title">Notes</div>
-    <div class="datagrid-content text-secondary">Not set</div>
+    <div class="datagrid-content fg-secondary">Not set</div>
   </div>
 </div>
 </Example>
@@ -316,7 +317,7 @@ A datagrid has no border or background of its own. Put it in a [card](/ui/compon
       </div>
       <div class="datagrid-item">
         <div class="datagrid-title">SSL certificate</div>
-        <div class="datagrid-content"><Icon name="lock" class="text-green" inline /> Valid until May 2, 2027</div>
+        <div class="datagrid-content"><Icon name="lock" class="fg-green" inline /> Valid until May 2, 2027</div>
       </div>
       <div class="datagrid-item">
         <div class="datagrid-title">Expiration date</div>
@@ -342,7 +343,7 @@ Show the state of a resource with a [status](/ui/components/status), a [badge](/
   </div>
   <div class="datagrid-item">
     <div class="datagrid-title">Environment</div>
-    <div class="datagrid-content"><span class="badge bg-blue-lt">Production</span></div>
+    <div class="datagrid-content"><span class="badge theme-blue theme-subtle">Production</span></div>
   </div>
   <div class="datagrid-item">
     <div class="datagrid-title">Disk usage</div>
@@ -368,7 +369,7 @@ Add a [clipboard](/ui/plugins/clipboard) button next to a value that users copy,
       <code id="datagrid-client-id">tblr_live_8f3a2c91d7e4</code>
       <button type="button" class="btn btn-sm btn-icon btn-action" data-bs-toggle="clipboard" data-bs-target="#datagrid-client-id" aria-label="Copy the client ID">
         <Icon name="clipboard" class="clipboard-label" />
-        <Icon name="check" class="clipboard-feedback text-green" />
+        <Icon name="check" class="clipboard-feedback fg-green" />
         <span class="clipboard-feedback visually-hidden">Copied</span>
       </button>
     </div>
@@ -379,7 +380,7 @@ Add a [clipboard](/ui/plugins/clipboard) button next to a value that users copy,
       <code id="datagrid-webhook-url">https://example.com/hooks/tabler</code>
       <button type="button" class="btn btn-sm btn-icon btn-action" data-bs-toggle="clipboard" data-bs-target="#datagrid-webhook-url" aria-label="Copy the webhook URL">
         <Icon name="clipboard" class="clipboard-label" />
-        <Icon name="check" class="clipboard-feedback text-green" />
+        <Icon name="check" class="clipboard-feedback fg-green" />
         <span class="clipboard-feedback visually-hidden">Copied</span>
       </button>
     </div>
@@ -392,8 +393,8 @@ Add a [clipboard](/ui/plugins/clipboard) button next to a value that users copy,
 The pairs are only visually connected, so tell assistive tech how they belong together.
 
 - A screen reader reads a `div` based datagrid as loose lines of text. When the pairs matter, use a description list instead: `dl.datagrid`, then `div.datagrid-item` wrapping a `dt.datagrid-title` and a `dd.datagrid-content`. The styles are class based, so nothing changes visually.
-- Keep the label short and meaningful on its own. "Expiration date" works out of context, "Date" does not.
-- When a value is empty, write it out - a dash or "Not set" - instead of leaving the cell blank.
+- Keep the label short and meaningful on its own. "Expiration date" works out of context, "Date" doesn't.
+- When a value is empty, write it out as a dash or "Not set" instead of leaving the cell blank.
 - A value that is a form control still needs its own label. Use the `.datagrid-title` as that label by pairing `for` and `id`, or add an `aria-label` to the control.
 
 <Example>

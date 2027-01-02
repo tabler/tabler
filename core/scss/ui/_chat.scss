@@ -1,45 +1,64 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
-.chat {
-  // scss-docs-start chat-css-vars
-  --chat-bubbles-gap: #{$chat-bubbles-gap};
-  --chat-bubble-padding: #{$chat-bubble-padding};
-  --chat-bubble-title-margin-bottom: #{$chat-bubble-title-margin-bottom};
-  // scss-docs-end chat-css-vars
-}
+// Chat
+$chat-bubbles-gap: 1rem !default;
+$chat-bubble-padding: 1rem !default;
+$chat-bubble-title-margin-bottom: 0.25rem !default;
 
-.chat-bubbles {
-  display: flex;
-  flex-direction: column;
-  gap: var(--chat-bubbles-gap);
-}
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 
-.chat-bubble {
-  position: relative;
-  padding: var(--chat-bubble-padding);
-  background: var(--fill-tertiary);
-  @include border-radius(var(--border-radius-lg));
-}
+// scss-docs-start chat-css-vars
+$chat-tokens: () !default;
+$chat-tokens: defaults(
+  (
+    --chat-bubbles-gap: $chat-bubbles-gap,
+    --chat-bubble-padding: $chat-bubble-padding,
+    --chat-bubble-title-margin-bottom: $chat-bubble-title-margin-bottom,
+  ),
+  $chat-tokens
+);
+// scss-docs-end chat-css-vars
 
-.chat-bubble-me {
-  background-color: var(--primary-lt);
-  box-shadow: none;
-}
+// stylelint-enable custom-property-no-missing-var-function
 
-.chat-bubble-title {
-  margin-bottom: var(--chat-bubble-title-margin-bottom);
-}
+@layer components {
+  .chat {
+    @include tokens($chat-tokens);
+  }
 
-.chat-bubble-author {
-  font-weight: var(--font-weight-semibold);
-}
+  .chat-bubbles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--chat-bubbles-gap);
+  }
 
-.chat-bubble-date {
-  color: var(--secondary);
-}
+  .chat-bubble {
+    position: relative;
+    padding: var(--chat-bubble-padding);
+    background: var(--fill-tertiary);
+    @include border-radius(var(--border-radius-lg));
+  }
 
-.chat-bubble-body {
-  > *:last-child {
-    margin-bottom: 0;
+  .chat-bubble-me {
+    background-color: var(--primary-lt);
+    box-shadow: none;
+  }
+
+  .chat-bubble-title {
+    margin-bottom: var(--chat-bubble-title-margin-bottom);
+  }
+
+  .chat-bubble-author {
+    font-weight: var(--font-weight-medium);
+  }
+
+  .chat-bubble-date {
+    color: var(--secondary-color);
+  }
+
+  .chat-bubble-body {
+    > *:last-child {
+      margin-bottom: 0;
+    }
   }
 }

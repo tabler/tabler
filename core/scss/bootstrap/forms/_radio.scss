@@ -1,0 +1,150 @@
+//
+// Radio
+//
+// `.radio` goes on the `<input type="radio">` itself, as in Bootstrap 6.
+// `.form-check-input` on a radio is the same component under its 1.x name.
+
+@use '../../tokens' as *;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start radio-css-vars
+$radio-tokens: () !default;
+$radio-tokens: defaults(
+  (
+    --radio-size: $form-check-input-width,
+    --radio-margin-block: calc((var(--form-check-min-height, #{$form-check-min-height}) - var(--radio-size)) / 2),
+    --radio-bg: $form-check-input-bg,
+    --radio-border-color: $input-border-color,
+    --radio-box-shadow: $form-check-input-box-shadow,
+    --radio-icon-color: $form-check-input-checked-color,
+    --radio-focus-border-color: $form-check-input-focus-border,
+    --radio-active-filter: $form-check-input-active-filter,
+    --radio-checked-bg: #{var-if-default($form-check-input-checked-bg-color, var(--primary), '--control-checked-bg')},
+    --radio-checked-border-color: #{var-if-default($form-check-input-checked-border-color, var(--border-color-translucent), '--control-checked-border-color')},
+    --radio-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
+    --radio-transition: $form-check-transition,
+  ),
+  $radio-tokens
+);
+// scss-docs-end radio-css-vars
+
+// The `--form-check-*` names of 1.x, still read as an override of the new token.
+$radio-token-aliases: (
+  --radio-size: --form-check-input-width,
+  --radio-bg: --form-check-bg,
+  --radio-box-shadow: --form-check-box-shadow,
+  --radio-icon-color: --form-check-icon-color,
+  --radio-focus-border-color: --form-check-focus-border-color,
+  --radio-active-filter: --form-check-active-filter,
+  --radio-checked-bg: --form-check-checked-bg,
+  --radio-checked-border-color: --form-check-checked-border-color,
+  --radio-disabled-opacity: --form-check-disabled-opacity,
+  --radio-transition: --form-check-transition,
+) !default;
+// stylelint-enable custom-property-no-missing-var-function
+
+// A `.form-check-input` that is a radio and not inside a `.form-switch`.
+// `:where()` keeps it as specific as `.radio`.
+$radio-selector: ".radio, .form-check-input:where([type='radio']:not(.form-switch *))" !default;
+
+@layer forms {
+  #{$radio-selector} {
+    @include tokens(alias-tokens($radio-tokens, $radio-token-aliases));
+
+    position: relative;
+    flex-shrink: 0;
+    width: var(--radio-size);
+    height: var(--radio-size);
+    margin-block: var(--radio-margin-block);
+    vertical-align: top;
+    appearance: none;
+    background-color: var(--radio-bg);
+    // `--form-check-border` is the 1.x token for the whole border
+    border: var(--form-check-border, #{if(sass($form-check-input-border == (var(--border-width) var(--border-style) $input-border-color)): var(--border-width) var(--border-style) var(--radio-border-color); else: $form-check-input-border)});
+    // stylelint-disable-next-line property-disallowed-list
+    border-radius: $form-check-radio-border-radius;
+    box-shadow: var(--radio-box-shadow);
+    print-color-adjust: exact; // Keep themed appearance for print
+    @include transition(var(--radio-transition));
+    // Start the focus ring's `outline-color` transition from transparent, not `currentcolor`.
+    outline-color: transparent;
+
+    // The dot is a plain shape, as in Bootstrap 6: no svg and no mask. It is
+    // 37.5% of the box, the size of the dot Tabler drew with a mask before.
+    // Hidden until the input is checked.
+    &::before {
+      position: absolute;
+      inset: 31.25%;
+      pointer-events: none;
+      content: '';
+      background-color: var(--radio-icon-color);
+      // stylelint-disable-next-line property-disallowed-list
+      border-radius: 50%;
+      opacity: 0;
+      transform: scale(0.5);
+      @include transition-tokens($form-check-mark-transition-property, var(--control-transition-duration), $form-check-mark-transition-timing);
+    }
+
+    &:active {
+      filter: var(--radio-active-filter);
+    }
+
+    &:focus-visible {
+      border-color: var(--radio-focus-border-color);
+      @include focus-ring(true);
+    }
+
+    &:checked {
+      background-color: var(--radio-checked-bg);
+      border-color: var(--radio-checked-border-color);
+
+      &::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    &:disabled {
+      pointer-events: none;
+      filter: none;
+      opacity: var(--radio-disabled-opacity);
+    }
+
+    // Forced colors repaint a background with the canvas color: use system colors.
+    @media (forced-colors: active) {
+      &:checked {
+        background-color: Highlight;
+        border-color: Highlight;
+
+        &::before {
+          background-color: HighlightText;
+        }
+      }
+    }
+  }
+
+  .radio:disabled ~ label {
+    cursor: default;
+    opacity: $form-check-label-disabled-opacity;
+  }
+
+  .radio-sm {
+    --radio-size: #{$form-check-sm-input-width};
+    --radio-margin-block: calc((#{$form-check-sm-line-height} - var(--radio-size)) / 2);
+
+    + label {
+      font-size: $form-check-sm-font-size;
+      line-height: $form-check-sm-line-height;
+    }
+  }
+
+  .radio-lg {
+    --radio-size: #{$form-check-lg-input-width};
+    --radio-margin-block: calc((#{$form-check-lg-line-height} - var(--radio-size)) / 2);
+
+    + label {
+      font-size: $form-check-lg-font-size;
+      line-height: $form-check-lg-line-height;
+    }
+  }
+}

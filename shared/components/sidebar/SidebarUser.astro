@@ -1,0 +1,36 @@
+---
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import { people, personById } from '@shared/lib/people'
+import Avatar from '@ui/Avatar.astro'
+import { requireIndex } from '@shared/lib/array'
+
+interface Props {
+  personId?: number
+}
+
+const { personId = 1 } = Astro.props
+
+const person = requireIndex(people, personId - 1)
+---
+
+<!-- BEGIN SIDEBAR USER -->
+{/* An item of the .sidebar-nav in the .sidebar-footer. */}
+<li class="nav-item">
+  <a href="#" class="nav-link" data-bs-toggle="menu" data-bs-placement="top-start" aria-label="Open user menu">
+    <Avatar person={personById(personId)} size="sm" />
+    <div class="nav-link-title">
+      {person.full_name}
+      <div class="small fg-secondary">{person.job_title}</div>
+    </div>
+  </a>
+  <Menu>
+    <MenuItem icon="user" text="Profile" href="./profile.html" />
+    <MenuItem icon="chart-pie" text="Analytics" href="#" />
+    <div class="menu-divider"></div>
+    <MenuItem text="Settings & privacy" href="./settings.html" />
+    <MenuItem text="Help" href="#" />
+    <MenuItem text="Sign out" href="./sign-in.html" />
+  </Menu>
+</li>
+<!-- END SIDEBAR USER -->

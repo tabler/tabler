@@ -1,5 +1,5 @@
 ---
-"@tabler/core": minor
+"@tabler/core": major
 ---
 
-Added `.heading-4xl` to `.heading-8xl` and made `.display-1` to `.display-6` read the `--tblr-font-size-heading-*` tokens.
+Updated `.display-1` to `.display-6` to read the `--tblr-font-size-heading-*` tokens, with a fixed line height.

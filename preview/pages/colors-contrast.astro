@@ -1,5 +1,7 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Subheader from '@ui/Subheader.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
@@ -7,6 +9,7 @@ import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 import site from '@data/site.json'
+import Table from '@ui/Table.astro'
 
 type ColorEntry = [string, { title: string }]
 type Sample = { surface: string; class: string }
@@ -22,9 +25,9 @@ const colorRow = ([name, color]: ColorEntry): Row => ({
   title: color.title,
   code: `--tblr-${name}`,
   samples: [
-    { surface: 'bg-surface', class: `bg-${name} text-${name}-fg` },
-    { surface: 'bg-surface', class: `text-${name}` },
-    { surface: 'bg-surface', class: `bg-${name}-lt` },
+    { surface: 'bg-surface', class: `bg-${name} fg-contrast-${name}` },
+    { surface: 'bg-surface', class: `fg-${name}` },
+    { surface: 'bg-surface', class: `theme-${name} theme-subtle` },
   ],
 })
 
@@ -38,7 +41,7 @@ const textRow = (title: string, code: string, className: string): Row => ({
 const groups: Group[] = [
   {
     title: 'Theme colors',
-    subtitle: 'The brand color and the status colors, as a solid background with its <code>-fg</code> text, as text on a surface, and as a <code>-lt</code> background.',
+    subtitle: 'The brand color and the status colors, as a solid background with its <code>-fg</code> text, as text on a surface, and as a <code>theme-subtle</code> background.',
     columns: colorColumns,
     rows: themeColors.map(colorRow),
   },
@@ -52,7 +55,7 @@ const groups: Group[] = [
     title: 'Text colors',
     subtitle: 'Body, secondary and muted text on the card surface, the secondary surface and the page background.',
     columns: ['On surface', 'On surface secondary', 'On body'],
-    rows: [textRow('Body', '.text-body', 'text-body'), textRow('Secondary', '.text-secondary', 'text-secondary'), textRow('Muted', '.text-muted', 'text-muted'), textRow('Link', '.link-primary', 'link-primary')],
+    rows: [textRow('Body', '.fg-body', 'fg-body'), textRow('Secondary', '.fg-secondary', 'fg-secondary'), textRow('Muted', '.fg-muted', 'fg-muted'), textRow('Link', '.link-primary', 'link-primary')],
   },
 ]
 
@@ -60,83 +63,63 @@ const modes = ['light', 'dark']
 const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mode')
 ---
 
-<DefaultLayout title="Color contrast" pageMenu="base.colors-contrast" description="WCAG contrast ratio of every color pairing, measured in the browser for light and dark mode.">
+<DefaultLayout title="Color contrast" description="WCAG contrast ratio of every color pairing, measured in the browser for light and dark mode.">
   <div class="row row-cards" id="color-contrast">
-    {
-      modes.map((mode) => (
-        <div class="col-sm-6">
-          <Card>
-            <CardBody>
-              <div class="subheader">{modeTitle(mode)}</div>
-              <div class="h1 mb-0" data-contrast-summary={mode}>
-                –
-              </div>
-              <div class="text-secondary">pairings pass AA (4.5:1)</div>
-            </CardBody>
-          </Card>
-        </div>
-      ))
-    }
-    {
-      groups.map((group) => (
-        <div class="col-12">
-          <Card>
-            <CardHeader>
-              <div>
-                <CardTitle>{group.title}</CardTitle>
-                <CardSubtitle>
-                  <Fragment set:html={group.subtitle} />
-                </CardSubtitle>
-              </div>
-            </CardHeader>
-            <div class="table-responsive">
-              <table class="table table-vcenter card-table">
-                <thead>
-                  <tr>
-                    <th rowspan="2">Color</th>
-                    {modes.map((mode) => (
-                      <th colspan={group.columns.length}>{modeTitle(mode)}</th>
-                    ))}
-                  </tr>
-                  <tr>{modes.map(() => group.columns.map((column) => <th>{column}</th>))}</tr>
-                </thead>
-                <tbody>
-                  {group.rows.map((row) => (
-                    <tr>
-                      <td>
-                        <div>{row.title}</div>
-                        <div class="small text-nowrap">
-                          <code>{row.code}</code>
-                        </div>
-                      </td>
-                      {modes.map((mode) =>
-                        row.samples.map((sample) => (
-                          <td data-contrast-mode={mode}>
-                            <div class="d-flex align-items-center gap-2">
-                              <div class={`border rounded p-1 ${sample.surface}`} data-bs-theme={mode}>
-                                <div class={`rounded px-2 py-1 fw-medium ${sample.class}`} data-contrast-sample>
-                                  Aa
-                                </div>
-                              </div>
-                              <div>
-                                <div class="fw-medium" data-contrast-ratio>
-                                  –
-                                </div>
-                                <span class="badge" data-contrast-level />
-                              </div>
-                            </div>
-                          </td>
-                        )),
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      ))
-    }
+    {modes.map((mode) => <div class="sm:col-6">
+      <Card>
+        <CardBody>
+          <Subheader>{modeTitle(mode)}</Subheader>
+          <div class="h1 mb-0" data-contrast-summary={mode}>–</div>
+          <div class="fg-secondary">pairings pass AA (4.5:1)</div>
+        </CardBody>
+      </Card>
+    </div>)}
+    {groups.map((group) => <div class="col-12">
+      <Card>
+        <CardHeader>
+          <div>
+            <CardTitle>{group.title}</CardTitle>
+            <CardSubtitle>
+              <Fragment set:html={group.subtitle} />
+            </CardSubtitle>
+          </div>
+        </CardHeader>
+        <Table label={group.title} card>
+          <thead>
+            <tr>
+              <th rowspan="2">Color</th>
+              {modes.map((mode) => <th colspan={group.columns.length}>{modeTitle(mode)}</th>)}
+            </tr>
+            <tr>
+              {modes.map(() => group.columns.map((column) => <th>{column}</th>))}
+            </tr>
+          </thead>
+          <tbody>
+            {group.rows.map((row) => <tr>
+              <td>
+                <div>{row.title}</div>
+                <div class="small text-nowrap">
+                  <code>{row.code}</code>
+                </div>
+              </td>
+              {modes.map((mode) =>
+                row.samples.map((sample) => <td data-contrast-mode={mode}>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class={`border rounded p-1 ${sample.surface}`} data-bs-theme={mode}>
+                      <div class={`rounded px-2 py-1 fw-medium ${sample.class}`} data-contrast-sample>Aa</div>
+                    </div>
+                    <div>
+                      <div class="fw-medium" data-contrast-ratio>–</div>
+                      <Badge color="secondary" light data-contrast-level />
+                    </div>
+                  </div>
+                </td>),
+              )}
+            </tr>)}
+          </tbody>
+        </Table>
+      </Card>
+    </div>)}
   </div>
 
   <CaptureScript>
@@ -180,10 +163,10 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
         const hex = (rgb) => '#' + rgb.map((value) => value.toString(16).padStart(2, '0')).join('')
 
         const levels = [
-          [7, 'AAA', 'bg-green-lt'],
-          [4.5, 'AA', 'bg-green-lt'],
-          [3, 'AA large', 'bg-yellow-lt'],
-          [0, 'Fail', 'bg-red-lt'],
+          [7, 'AAA', 'theme-green'],
+          [4.5, 'AA', 'theme-green'],
+          [3, 'AA large', 'theme-yellow'],
+          [0, 'Fail', 'theme-red'],
         ]
 
         const measure = () => {
@@ -203,7 +186,7 @@ const modeTitle = (mode: string) => (mode === 'light' ? 'Light mode' : 'Dark mod
             cell.querySelector('[data-contrast-ratio]').textContent = ratio.toFixed(2)
             const badge = cell.querySelector('[data-contrast-level]')
             badge.textContent = label
-            badge.classList.remove(...levels.map(([, , name]) => name))
+            badge.classList.remove('theme-secondary', ...levels.map(([, , name]) => name))
             badge.classList.add(className)
             sample.title = hex(text) + ' on ' + hex(background)
 

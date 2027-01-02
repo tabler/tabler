@@ -1,5 +1,6 @@
 ---
 title: Grid auto flow
+icon: layout-distribute-horizontal
 description: Utility classes for the grid-auto-flow property of a CSS grid.
 related: [/ui/utilities/grid-columns, /ui/utilities/grid-alignment, /ui/layout/bento-grid]
 summary: Choose how a CSS grid places items that have no explicit position, fill columns instead of rows, or pack items into gaps.
@@ -13,12 +14,12 @@ Use `.grid-auto-flow-*` on an element with `.d-grid` to control how items are pl
 
 `.grid-auto-flow-row` fills the grid row by row. This is the default behavior of a grid.
 
-<Example>
+<Example background="primary">
 <div class="d-grid grid-cols-3 grid-auto-flow-row gap-2">
-  <div class="p-2 bg-primary-lt rounded">One</div>
-  <div class="p-2 bg-primary-lt rounded">Two</div>
-  <div class="p-2 bg-primary-lt rounded">Three</div>
-  <div class="p-2 bg-primary-lt rounded">Four</div>
+  <div class="p-2 theme-primary theme-subtle rounded">One</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Two</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Three</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Four</div>
 </div>
 </Example>
 
@@ -26,12 +27,12 @@ Use `.grid-auto-flow-*` on an element with `.d-grid` to control how items are pl
 
 `.grid-auto-flow-column` adds new items as columns instead of rows.
 
-<Example>
+<Example background="primary">
 <div class="d-grid grid-auto-flow-column gap-2">
-  <div class="p-2 bg-primary-lt rounded">One</div>
-  <div class="p-2 bg-primary-lt rounded">Two</div>
-  <div class="p-2 bg-primary-lt rounded">Three</div>
-  <div class="p-2 bg-primary-lt rounded">Four</div>
+  <div class="p-2 theme-primary theme-subtle rounded">One</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Two</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Three</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Four</div>
 </div>
 </Example>
 
@@ -39,23 +40,23 @@ Use `.grid-auto-flow-*` on an element with `.d-grid` to control how items are pl
 
 `.grid-auto-flow-dense` packs items into gaps left by items that span more than one cell.
 
-<Example>
+<Example background="primary">
 <div class="d-grid grid-cols-3 grid-auto-flow-dense gap-2">
-  <div class="p-2 bg-primary-lt rounded">One</div>
-  <div class="grid-cols-fill p-2 bg-primary-lt rounded">Spans all columns</div>
-  <div class="p-2 bg-primary-lt rounded">Two</div>
-  <div class="p-2 bg-primary-lt rounded">Three</div>
+  <div class="p-2 theme-primary theme-subtle rounded">One</div>
+  <div class="grid-cols-fill p-2 theme-primary theme-subtle rounded">Spans all columns</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Two</div>
+  <div class="p-2 theme-primary theme-subtle rounded">Three</div>
 </div>
 </Example>
 
 ## Responsive
 
-All classes have responsive variants, for example `.grid-auto-flow-md-column`.
+All classes have responsive variants, for example `.md:grid-auto-flow-column`.
 
 ```html
-<div class="d-grid grid-cols-2 grid-auto-flow-column grid-auto-flow-lg-row gap-2">...</div>
+<div class="d-grid grid-cols-2 grid-auto-flow-column lg:grid-auto-flow-row gap-2">...</div>
 ```
 
 ## Accessibility
 
-- Dense packing can show items in a different order than the markup. Screen readers and keyboard focus still follow the markup order, so use it only when the order does not matter.
+- Dense packing can show items in a different order than the markup. Screen readers and keyboard focus still follow the markup order, so use it only when the order doesn't matter.

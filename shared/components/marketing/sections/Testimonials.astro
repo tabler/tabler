@@ -1,4 +1,6 @@
 ---
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
 import testimonials from '@data/testimonials.json'
 import { people } from '@shared/lib/people'
 import Avatar from '@ui/Avatar.astro'
@@ -40,43 +42,33 @@ const cards = groups.map((group) =>
 
 <section class:list={sectionClass}>
   <div class="container">
-    {
-      !hideHeader && (
-        <div class="section-header">
-          <h2 class="section-title">Trusted by hundreds</h2>
-          <p class="section-description">Our Users send us bunch of smilies with our services, and we love them 😍</p>
-        </div>
-      )
-    }
+    {!hideHeader && <div class="section-header">
+      <h2 class="section-title">Trusted by hundreds</h2>
+      <p class="section-description">Our Users send us bunch of smilies with our services, and we love them 😍</p>
+    </div>}
 
-    <div class="row g-lg-6">
-      {
-        cards.map((group) => (
-          <div class="col-md-6 col-lg-4">
-            <div class="row g-lg-6">
-              {group.map(({ testimonial, person }) => (
-                <div class="col-12">
-                  <a href="#" class="card bg-surface-secondary">
-                    <div class="card-body">
-                      <div class="row mb-3">
-                        <div class="col-auto">
-                          <Avatar person={person} size="md" base={base} />
-                        </div>
-                        <div class="col">
-                          <NameTag class="h3 m-0">{person.full_name}</NameTag>
-                          <div class="text-secondary">{person.job_title}</div>
-                        </div>
-                      </div>
-
-                      <p>{testimonial}</p>
-                    </div>
-                  </a>
+    <div class="row lg:g-6">
+      {cards.map((group) => <div class="md:col-6 lg:col-4">
+        <div class="row lg:g-6">
+          {group.map(({ testimonial, person }) => <div class="col-12">
+            <Card as="a" href="#" class="bg-surface-secondary">
+              <CardBody>
+                <div class="row mb-3">
+                  <div class="col-auto">
+                    <Avatar person={person} size="md" base={base} />
+                  </div>
+                  <div class="col">
+                    <NameTag class="h3 m-0">{person.full_name}</NameTag>
+                    <div class="fg-secondary">{person.job_title}</div>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        ))
-      }
+
+                <p>{testimonial}</p>
+              </CardBody>
+            </Card>
+          </div>)}
+        </div>
+      </div>)}
     </div>
   </div>
 </section>

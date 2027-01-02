@@ -1,0 +1,402 @@
+---
+title: Sidebar
+icon: layout-sidebar
+summary: A sidebar is the vertical navigation at the side of the page, with the logo, the menu and a footer. On small screens it opens as a drawer.
+description: Build a sidebar with its header, menu and footer, fold it into an icon rail, move it to the end side and open it as a drawer on small screens.
+related: [/ui/layout/page-layouts, /ui/layout/navbars, /ui/components/drawer]
+source: core/scss/layout/_sidebar.scss
+css-vars: [sidebar, sidebar-dark]
+sass-vars: sidebar
+added-in: '2.0.0'
+classnames:
+  component:
+    - class: sidebar
+      desc: Vertical navigation at the side of the page, a drawer below the lg breakpoint
+  part:
+    - class: sidebar-header
+      desc: Top zone with the brand and an optional action such as the pin button
+    - class: sidebar-brand
+      desc: Brand link in the header
+    - class: sidebar-brand-image
+      desc: Logo image, sized to the header
+    - class: sidebar-brand-autodark
+      desc: Inverts the logo in the dark color mode and in a dark sidebar
+    - class: sidebar-brand-gray
+      desc: Muted gray logo
+    - class: sidebar-body
+      desc: Middle zone that takes the free space and scrolls on its own
+    - class: sidebar-nav
+      desc: Stacked list of nav items, used in the body and in the footer
+    - class: sidebar-footer
+      desc: Bottom zone that stays visible below the scrolling body
+  style:
+    - class: sidebar-transparent
+      desc: Removes the background and the border line
+    - class: sidebar-floating
+      desc: Keeps a gap from the edges, with an outline and rounded corners
+  behavior:
+    - class: sidebar-folded
+      desc: Icon-only rail with flyout submenus
+    - class: sidebar-folded-hover
+      desc: Folded rail that unfolds over the page on hover or keyboard focus
+  direction:
+    - class: sidebar-end
+      desc: Puts the sidebar on the end side of the page
+  size:
+    - class: '{breakpoint}:sidebar-expand'
+      desc: Moves the breakpoint the sidebar expands at; sm, md, xl or xxl
+    - class: sidebar-expand
+      desc: Always expanded, never a drawer
+---
+
+import Example from '@components/Example.astro'
+import Icon from '@ui/Icon.astro'
+
+A sidebar is the vertical navigation at the side of the page. It holds the logo, the menu and a footer with trailing links or a user block. Use it when the app has more sections than a top [navbar](/ui/layout/navbars) can show in one row.
+
+On small screens the sidebar is hidden and opens as a drawer. The same markup works in both states.
+
+## Sample sidebar
+
+The sidebar is a `<dialog class="sidebar">` with three zones: `sidebar-header`, `sidebar-body` and `sidebar-footer`. Put it first in `.page`, before `.page-wrapper`. The page content makes room for it.
+
+<Example flush class="z-0" height="30rem">
+<div class="page">
+  <dialog class="sidebar sm:sidebar-expand" id="sidebar-sample" aria-label="Sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="sidebar-brand sidebar-brand-autodark" aria-label="Tabler">
+        <img src="/static/logo-small.svg" width="32" height="32" alt="" class="sidebar-brand-image" />
+      </a>
+    </div>
+    <nav class="sidebar-body" aria-label="Main">
+      <ul class="sidebar-nav">
+        <li class="nav-section-title">Overview</li>
+        <li class="nav-item active">
+          <a class="nav-link" href="#" aria-current="page">
+            <span class="nav-link-icon"><Icon name="home" /></span>
+            <span class="nav-link-title">Home</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-icon"><Icon name="chart-bar" /></span>
+            <span class="nav-link-title">Reports</span>
+          </a>
+        </li>
+        <li class="nav-section-title">Workspace</li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-icon"><Icon name="users" /></span>
+            <span class="nav-link-title">Team</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-icon"><Icon name="settings" /></span>
+            <span class="nav-link-title">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div class="sidebar-footer">
+      <ul class="sidebar-nav">
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-icon"><Icon name="help" /></span>
+            <span class="nav-link-title">Help</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </dialog>
+  <div class="navbar sm:d-none">
+    <div class="xl:container justify-content-start">
+      <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar-sample" aria-controls="sidebar-sample" aria-label="Open sidebar navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </div>
+  <div class="page-wrapper">
+    <main class="d-flex flex-column flex-fill">
+      <div class="page-body">
+        <div class="xl:container">
+          <div class="row row-deck row-cards">
+            <div class="col-6">
+              <div class="card">
+                <div class="card-body" style="height: 10rem"></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <div class="card-body" style="height: 10rem"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</Example>
+
+The example uses `sm:sidebar-expand` only to fit the preview frame. Leave it out on a real page.
+
+## Zones
+
+Zone|Holds
+---|---
+`sidebar-header`|The brand on the start side and an optional action, such as the [pin button](#pin-button-and-saved-state), on the end side
+`sidebar-body`|The menu. It takes the free space and is its own scroll area. Use a `nav` element with an `aria-label`
+`sidebar-footer`|Trailing links and the user block. It stays visible when the menu is long
+
+The header and the footer are optional. The menu is a `sidebar-nav` list with the same `nav-item`, `nav-link`, `nav-link-icon` and `nav-link-title` parts as a navbar menu, and submenus use the [menu](/ui/components/menu) component.
+
+### Section labels
+
+Group related menu items with a label. Add a `nav-section-title` list item before the first item of a group:
+
+```html
+<ul class="sidebar-nav">
+  <li class="nav-section-title">Overview</li>
+  <li class="nav-item">...</li>
+  <li class="nav-item">...</li>
+  <li class="nav-section-title">Components</li>
+  <li class="nav-item">...</li>
+</ul>
+```
+
+The label is aligned with the item text and muted, so it doesn't compete with the links. In the folded sidebar, the label text is replaced with a short separator line centered in the gap between the groups. The label keeps its height, so the menu doesn't shift when the sidebar folds.
+
+### Footer and user block
+
+Put links that belong at the end, such as Customize or Help, in a `sidebar-nav` inside `sidebar-footer`. A common last item is a user block with a drop-up menu:
+
+```html
+<dialog class="sidebar" id="sidebar" aria-label="Sidebar">
+  <div class="sidebar-header">...</div>
+  <nav class="sidebar-body" aria-label="Main">
+    <ul class="sidebar-nav">...</ul>
+  </nav>
+  <div class="sidebar-footer">
+    <ul class="sidebar-nav">
+      <li class="nav-item">
+        <a href="#" class="nav-link" data-bs-toggle="menu" data-bs-placement="top-start" aria-label="Open user menu">
+          <span class="avatar avatar-sm" style="background-image: url(...)"></span>
+          <span class="nav-link-title">
+            Paweł Kuna
+            <div class="small fg-secondary">UI Designer</div>
+          </span>
+        </a>
+        <div class="menu">
+          <a class="menu-item" href="#">Profile</a>
+          <a class="menu-item" href="#">Sign out</a>
+        </div>
+      </li>
+    </ul>
+  </div>
+</dialog>
+```
+
+The body scrolls independently, so the footer stays visible with long menus. In the folded sidebar, the name and role collapse like link titles.
+
+## Small screens
+
+Below its breakpoint the sidebar is a drawer. It is hidden until a button with `data-bs-toggle="drawer"` opens it, and it closes with the Escape key or a click outside. Put the button in a plain navbar right after the sidebar, and hide that navbar from the breakpoint up:
+
+```html
+<dialog class="sidebar" id="sidebar" aria-label="Sidebar">...</dialog>
+<div class="navbar lg:d-none">
+  <div class="xl:container justify-content-start">
+    <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open sidebar navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+  </div>
+</div>
+```
+
+The drawer is opened by the [drawer](/ui/components/drawer) plugin, so a sidebar needs no script of its own. When the window grows past the breakpoint while the drawer is open, the drawer closes and the sidebar is shown in place.
+
+## Breakpoints
+
+A plain `sidebar` expands at the `lg` breakpoint. Add `sm:sidebar-expand`, `md:sidebar-expand`, `xl:sidebar-expand` or `xxl:sidebar-expand` to move the breakpoint, or `sidebar-expand` for a sidebar that is never a drawer.
+
+Each breakpoint adds its own copy of the sidebar and folded sidebar styles to the CSS. If you build Tabler from Sass, list only the breakpoints you use in `$sidebar-breakpoints`. `xs` stands for the `sidebar-expand` class, and `$sidebar-breakpoint` sets the breakpoint of a plain `sidebar`:
+
+```scss
+@use '@tabler/core/scss/tabler' with (
+  $sidebar-breakpoints: (lg)
+);
+```
+
+A sidebar with a breakpoint that is not in the list gets no sidebar layout. The `{breakpoint}:navbar-expand` classes are not affected.
+
+## Sidebar on the end side
+
+Add `sidebar-end` to the sidebar to put it on the end side of the page, which is the right in a left-to-right layout. The page content makes room on that side, and the flyout menus of a folded sidebar open towards the page. Keep the sidebar before `.page-wrapper` in the markup.
+
+```html
+<dialog class="sidebar sidebar-end" id="sidebar" aria-label="Sidebar">...</dialog>
+<div class="page-wrapper">...</div>
+```
+
+## Folded sidebar
+
+Add `sidebar-folded` to a sidebar to fold it into a narrow, icon-only rail. Link titles are hidden, icons are centered and submenus open as floating flyout menus next to the rail. The page content moves over automatically, so you get more space for your app.
+
+The folded mode works only above the sidebar's breakpoint. Below it, the sidebar is a drawer, the same as an unfolded one.
+
+Use `data-bs-auto-close="outside"` on submenu toggles in a folded sidebar, so an open flyout closes when the user clicks somewhere else.
+
+<Example flush class="z-0" height="26rem">
+<div class="page">
+  <dialog class="sidebar sm:sidebar-expand sidebar-folded" id="sidebar-folded" aria-label="Sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="sidebar-brand sidebar-brand-autodark">
+        <img src="/static/logo-small.svg" width="32" height="32" alt="Tabler" class="sidebar-brand-image" />
+      </a>
+    </div>
+    <nav class="sidebar-body" aria-label="Main">
+      <ul class="sidebar-nav">
+        <li class="nav-item active">
+          <a class="nav-link" href="#" aria-current="page">
+            <span class="nav-link-icon"><Icon name="home" /></span>
+            <span class="nav-link-title">Home</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link menu-toggle" href="#" data-bs-toggle="menu" data-bs-auto-close="outside" role="button" aria-haspopup="true" aria-expanded="false">
+            <span class="nav-link-icon"><Icon name="chart-bar" /></span>
+            <span class="nav-link-title">Reports</span>
+          </a>
+          <div class="menu">
+            <a class="menu-item" href="#">Overview</a>
+            <a class="menu-item" href="#">Sales</a>
+            <a class="menu-item" href="#">Traffic</a>
+          </div>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#">
+            <span class="nav-link-icon"><Icon name="settings" /></span>
+            <span class="nav-link-title">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </dialog>
+  <div class="navbar sm:d-none">
+    <div class="xl:container justify-content-start">
+      <button class="navbar-toggler" type="button" data-bs-toggle="drawer" data-bs-target="#sidebar-folded" aria-controls="sidebar-folded" aria-label="Open sidebar navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </div>
+  <div class="page-wrapper">
+    <main class="d-flex flex-column flex-fill">
+      <div class="page-body">
+        <div class="xl:container">
+          <div class="row row-deck row-cards">
+            <div class="col-6">
+              <div class="card">
+                <div class="card-body" style="height: 10rem"></div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card">
+                <div class="card-body" style="height: 10rem"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</Example>
+
+Use a small, square logo in a folded sidebar. The brand area is only `4rem` wide, so a wide logo will be cropped.
+
+A folded rail doesn't scroll. If your menu has more items than the screen can fit, use the hover variant below or keep the sidebar expanded.
+
+### Unfold on hover
+
+Use `sidebar-folded-hover` instead of `sidebar-folded` to get a folded rail that unfolds when the user hovers over it or moves keyboard focus into it. The expanded sidebar overlays the page content, so nothing moves around. This variant also restores scrolling of long menus while the sidebar is unfolded.
+
+```html
+<dialog class="sidebar sidebar-folded-hover" id="sidebar" aria-label="Sidebar">...</dialog>
+```
+
+### Pin button and saved state
+
+To let users fold and unfold the sidebar at runtime, add a button with `data-bs-toggle="sidebar-folded"` anywhere on the page. A good place is the `sidebar-header`. The logo stays on the start side and the pin button sits on the end side. The button is visible only while the sidebar is expanded. Unpinning folds the sidebar to the hover variant, so hovering the rail expands it again and shows the pin button:
+
+```html
+<div class="sidebar-header">
+  <a href="." class="sidebar-brand" aria-label="Tabler">
+    <svg class="sidebar-brand-image"><!-- logo mark --></svg>
+  </a>
+  <button
+    type="button"
+    class="btn btn-action btn-sm"
+    data-bs-toggle="sidebar-folded"
+    aria-pressed="false"
+    aria-label="Pin sidebar"
+  >
+    <svg><!-- pin icon --></svg>
+  </button>
+</div>
+```
+
+Use a small, square logo mark in the brand area, so the logo doesn't jump when the sidebar folds and unfolds.
+
+The button toggles the `data-bs-sidebar="folded-hover"` attribute on the `<html>` element, which folds every sidebar on the page. Set `data-bs-sidebar="folded"` yourself for a static rail that doesn't expand on hover.
+
+The choice is saved to `localStorage` under the `tabler-sidebar` key. The `tabler-theme.js` script applies the saved state before the page renders, so there's no flash of the wrong layout on reload. You can also set the state with the `?sidebar=folded` URL parameter.
+
+After each toggle, Tabler dispatches a `tabler:sidebar-folded` event on `document`. Use it to resize charts or maps after the page content changes width:
+
+```js
+document.addEventListener('tabler:sidebar-folded', (event) => {
+  console.log(event.detail.folded) // true or false
+  myChart.resize()
+})
+```
+
+You can also add tooltips with the link title to icon-only links, so users see the name of each item on hover.
+
+## Dark sidebar
+
+Add `data-bs-theme="dark"` to the sidebar for a dark sidebar on a light page:
+
+```html
+<dialog class="sidebar" id="sidebar" aria-label="Sidebar" data-bs-theme="dark">...</dialog>
+```
+
+To set the theme for the whole page without touching the markup, use [`data-bs-navbar-theme`](/ui/layout/page-layouts#navigation-theme) on `<html>`. It colors the sidebar and the top navbar alike.
+
+## Transparent and floating
+
+`sidebar-transparent` removes the background and the border line, so the sidebar blends with the page behind it.
+
+`sidebar-floating` keeps a gap between the sidebar and the edges around it, and gives it an outline and rounded corners. The sidebar keeps its width, also when it is folded, and the page content next to it moves over by the same gap. A drawer never floats.
+
+```html
+<dialog class="sidebar sidebar-transparent" id="sidebar" aria-label="Sidebar">...</dialog>
+<dialog class="sidebar sidebar-floating" id="sidebar" aria-label="Sidebar">...</dialog>
+```
+
+## Sidebar with a top navbar
+
+A page can render a sidebar and a top navbar together. Keep the sidebar first in `.page`, and set [`data-bs-navbar-position`](/ui/layout/page-layouts#navigation-position) on `<html>` to show one of them or both.
+
+## Accessibility
+
+- Give the sidebar an `aria-label`, for example "Sidebar". Use a `nav` element for `sidebar-body` and label it too, so it can be told apart from a top navbar.
+- The sidebar is a `dialog` element. Below its breakpoint it opens as a modal: focus moves into it, the Escape key closes it and focus goes back to the button that opened it.
+- The button that opens the drawer needs `aria-controls` with the sidebar's `id` and a name such as "Open sidebar navigation".
+- Mark the current page with `aria-current="page"` on its link.
+- A folded sidebar shows only icons. Keep the `nav-link-title` in the markup, because it is the link's name for screen readers.
+- The pin button needs an `aria-label` and `aria-pressed`. Tabler keeps `aria-pressed` in sync.
+
+## Migration notes
+
+In Tabler 1.x the sidebar was a navbar with the `navbar-vertical` class. That class is gone in 2.0. See [Upgrade to 2.0](/ui/getting-started/upgrade/2-0#sidebar) for the old and the new markup.

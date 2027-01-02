@@ -1,15 +1,9 @@
 @forward 'mixins/mixins';
 @forward 'mixins/functions';
 @forward 'mixins/deprecated';
+@forward 'mixins/theme';
 
 // Bootstrap mixins managed by Tabler
-// rfs is forwarded with `$enable-rfs: false` (Tabler disables responsive font
-// sizes by default) — the `!default` flag keeps it user-overridable.
-// `divide` is hidden because `mixins/functions` already forwards an identical
-// implementation.
-@forward 'mixins/bootstrap/rfs' hide divide with (
-  $enable-rfs: false !default
-);
 @forward 'mixins/bootstrap/deprecate';
 @forward 'mixins/bootstrap/breakpoints';
 @forward 'mixins/bootstrap/color-mode';
@@ -21,7 +15,6 @@
 @forward 'mixins/bootstrap/text-truncate';
 @forward 'mixins/bootstrap/utilities';
 @forward 'mixins/bootstrap/alert';
-@forward 'mixins/bootstrap/backdrop';
 @forward 'mixins/bootstrap/buttons';
 @forward 'mixins/bootstrap/caret';
 @forward 'mixins/bootstrap/pagination';

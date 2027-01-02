@@ -1,9 +1,10 @@
 ---
 title: Nav overflow
-summary: Nav overflow keeps a nav on one line. Items that do not fit move into a More dropdown, and come back when there is room again.
-description: Keep a nav on one line by moving the items that do not fit into a More dropdown.
+icon: dots
+summary: Nav overflow keeps a nav on one line. Items that don't fit move into a More menu, and come back when there's room again.
+description: Keep a nav on one line by moving the items that don't fit into a More menu.
 added-in: '1.7.0'
-related: [/ui/layout/navs-tabs, /ui/components/dropdown]
+related: [/ui/layout/navs-tabs, /ui/components/menu]
 source: core/scss/ui/_nav-overflow.scss
 css-vars: nav-overflow
 classnames:
@@ -19,7 +20,7 @@ classnames:
     - class: nav-overflow-toggle
       desc: The More button. Write your own to change its markup or label
     - class: nav-overflow-menu
-      desc: The dropdown menu that receives the moved items
+      desc: The menu that receives the moved items
     - class: nav-overflow-icon
       desc: Wrapper around the toggle icon
     - class: nav-overflow-text
@@ -30,7 +31,7 @@ import CodeDocs from '@components/CodeDocs.astro';
 
 ## Overview
 
-A nav with many links wraps to a second line, or runs out of its container, when the screen gets narrow. Nav overflow keeps the nav on one line. Items that do not fit move into a More dropdown at the end of the nav, and come back when there is room again. This is also known as the Priority+ pattern.
+A nav with many links wraps to a second line, or runs out of its container, when the screen gets narrow. Nav overflow keeps the nav on one line. Items that don't fit move into a More menu at the end of the nav, and come back when there's room again. This is also known as the Priority+ pattern.
 
 Wrap the `.nav` in a `.nav-overflow` element and add `data-bs-toggle="nav-overflow"` to the wrapper. Resize the window to see the items move.
 
@@ -53,7 +54,7 @@ How it works:
 
 - The component watches the size of the wrapper, not of the window. It works in a card, a sidebar or any container that changes width.
 - It measures the wrapper, not the nav. Moving items changes the width of the nav, so measuring the nav would feed the result back in.
-- Moved items are copied into the menu as `.dropdown-item`, and the originals are hidden. The `.active` and `.disabled` states are copied too.
+- Moved items are copied into the menu as `.menu-item`, and the originals are hidden. The `.active` and `.disabled` states are copied too.
 - A link with `data-bs-toggle`, like a tab, works from the menu. The copy sends the click to the original link, and the `.active` state follows.
 - Until the script runs, the nav is clipped to one line but stays visible, so it still works without JavaScript.
 - It works with every nav style: plain, `.nav-pills`, `.nav-tabs` and `.nav-underline`.
@@ -95,9 +96,9 @@ Add `.nav-overflow-keep` to an item that must never move to the menu, such as th
 </div>
 </Example>
 
-## With dropdowns
+## With menus
 
-A nav item that has its own dropdown becomes a nested dropdown in the More menu. It opens towards the start (`.dropstart`) when the menu is aligned to the end, which is the default, and towards the end (`.dropend`) otherwise. The component moves the original `.dropdown-menu` instead of copying it, so its ids and content stay the same, and moves it back when the item fits again.
+A nav item that has its own menu becomes a [submenu](/ui/components/menu#submenu) of the More menu. It opens to the side that has room. The component moves the original `.menu` instead of copying it, so its ids and content stay the same, and moves it back when the item fits again.
 
 <Example overflow="visible">
 <div class="nav-overflow" data-bs-toggle="nav-overflow">
@@ -105,20 +106,20 @@ A nav item that has its own dropdown becomes a nested dropdown in the More menu.
     <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">Home</a></li>
     <li class="nav-item"><a class="nav-link" href="#">Dashboard</a></li>
     <li class="nav-item"><a class="nav-link" href="#">Services</a></li>
-    <li class="nav-item dropdown">
-      <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">Products</a>
-      <div class="dropdown-menu">
-        <a class="dropdown-item" href="#">Laptops</a>
-        <a class="dropdown-item" href="#">Phones</a>
-        <a class="dropdown-item" href="#">Tablets</a>
+    <li class="nav-item">
+      <a class="nav-link menu-toggle" href="#" data-bs-toggle="menu" role="button" aria-expanded="false">Products</a>
+      <div class="menu">
+        <a class="menu-item" href="#">Laptops</a>
+        <a class="menu-item" href="#">Phones</a>
+        <a class="menu-item" href="#">Tablets</a>
       </div>
     </li>
-    <li class="nav-item dropdown">
-      <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" role="button" aria-expanded="false">Company</a>
-      <div class="dropdown-menu">
-        <a class="dropdown-item" href="#">About</a>
-        <a class="dropdown-item" href="#">Careers</a>
-        <a class="dropdown-item" href="#">Press</a>
+    <li class="nav-item">
+      <a class="nav-link menu-toggle" href="#" data-bs-toggle="menu" role="button" aria-expanded="false">Company</a>
+      <div class="menu">
+        <a class="menu-item" href="#">About</a>
+        <a class="menu-item" href="#">Careers</a>
+        <a class="menu-item" href="#">Press</a>
       </div>
     </li>
     <li class="nav-item"><a class="nav-link" href="#">Reports</a></li>
@@ -129,7 +130,7 @@ A nav item that has its own dropdown becomes a nested dropdown in the More menu.
 
 ## Customizing the toggle
 
-The toggle is the More button that opens the dropdown. Change its text and icon with data attributes, or write the whole button yourself.
+The toggle is the More button that opens the menu. Change its text and icon with data attributes, or write the whole button yourself.
 
 ### Text and icon
 
@@ -170,9 +171,9 @@ To change the markup or the label of the button, write the toggle yourself. The 
   <ul class="nav nav-pills">
     <li class="nav-item"><a class="nav-link" href="#">Link 1</a></li>
     …
-    <li class="nav-item dropdown nav-overflow-item">
-      <button class="nav-link nav-overflow-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Show more links">…</button>
-      <div class="dropdown-menu dropdown-menu-end nav-overflow-menu"></div>
+    <li class="nav-item nav-overflow-item">
+      <button class="nav-link nav-overflow-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false" aria-label="Show more links">…</button>
+      <div class="menu nav-overflow-menu"></div>
     </li>
   </ul>
 </div>
@@ -197,7 +198,7 @@ Pass options as data attributes on the wrapper, or in the config object.
 | `menuPlacement` | `'bottom-end'` | Where the menu opens: `bottom-end`, `bottom-start`, `top-end` or `top-start`. |
 | `menuStrategy` | `'absolute'` | Positioning strategy of the menu. Use `fixed` when a parent with `overflow` clips it. |
 | `moreText` | `'More'` | Text of the toggle, inserted as plain text. `false` or an empty string gives an icon-only toggle. |
-| `moreIcon` | three dots | SVG or HTML of the toggle icon. It is sanitized before insertion. |
+| `moreIcon` | three dots | SVG or HTML of the toggle icon. It's sanitized before insertion. |
 | `threshold` | `0` | Minimum number of items that stay visible. |
 
 ## JavaScript
@@ -209,7 +210,9 @@ On page load Tabler creates a `NavOverflow` for every element with `data-bs-togg
 Create it yourself for a nav added later, and pass the wrapper, not the nav:
 
 ```js
-const navOverflow = new tabler.NavOverflow(document.querySelector('.nav-overflow'), {
+import { NavOverflow } from '@tabler/core';
+
+const navOverflow = new NavOverflow(document.querySelector('.nav-overflow'), {
   moreText: 'See all',
   threshold: 2,
 });
@@ -237,11 +240,11 @@ document.querySelector('.nav-overflow').addEventListener('overflow.bs.navoverflo
 
 ## Limitations
 
-- An event listener added to a plain nav link is not copied to the menu. Add the listener to the nav or to the wrapper and check `event.target`, so it works for both.
+- An event listener added to a plain nav link isn't copied to the menu. Add the listener to the nav or to the wrapper and check `event.target`, so it works for both.
 - A plain link in the menu keeps its `href`, but not its `id`.
 
 ## Accessibility
 
-- The More toggle is a `<button>` with `aria-expanded`, and the menu works with the keyboard like any other dropdown.
+- The More toggle is a `<button>` with `aria-expanded`, and the menu works with the keyboard like any other menu.
 - An icon-only toggle is named `More` with `aria-label`. For a page in another language, set `moreText` or write your own toggle with a translated `aria-label`.
-- A moved dropdown gets `role="button"` and `tabindex="0"` in the menu, so it can be reached with the keyboard.
+- A moved menu gets `role="button"` and `tabindex="0"` in the menu, so it can be reached with the keyboard.
