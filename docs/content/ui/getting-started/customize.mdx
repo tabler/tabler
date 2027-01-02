@@ -84,7 +84,7 @@ If you want, you can also override `--tblr-primary-fg`, the text and icon color 
 </style>
 ```
 
-If you need a transparent version of a Tabler color in your own CSS, use `color-mix()` instead of `rgba(var(--tblr-primary-rgb), …)`:
+If you need a transparent version of a Tabler color in your own CSS, use `color-mix()`:
 
 ```css
 .my-highlight {
@@ -92,9 +92,7 @@ If you need a transparent version of a Tabler color in your own CSS, use `color-
 }
 ```
 
-The `--tblr-*-rgb` variables (for example `--tblr-primary-rgb: 6, 111, 209`) are deprecated. They're still emitted, but they're static. They don't follow an override of `--tblr-primary`, and they go away in 2.0.
-
-Replace `rgba(var(--tblr-primary-rgb), 0.5)` in your own CSS with `color-mix(in oklab, var(--tblr-primary) 50%, transparent)`.
+The `--tblr-*-rgb` variables of Tabler 1.x are removed. See [how to replace them](/ui/getting-started/upgrade/2-0#rgb-color-variables-are-removed).
 
 ## Other system colors
 
@@ -267,7 +265,7 @@ These maps are available:
 
 Group|Maps
 ---|---
-Components|`$accordion-tokens`, `$alert-tokens`, `$alert-dialog-tokens`, `$avatar-tokens`, `$badge-tokens`, `$banner-tokens`, `$bento-tokens`, `$breadcrumb-tokens`, `$btn-tokens`, `$btn-close-tokens`, `$btn-group-tokens`, `$calendar-tokens`, `$callout-tokens`, `$card-tokens`, `$carousel-tokens`, `$carousel-indicators-tokens`, `$chat-tokens`, `$code-block-tokens`, `$datagrid-tokens`, `$menu-tokens`, `$empty-tokens`, `$file-icon-tokens`, `$hover-gallery-tokens`, `$image-diff-tokens`, `$img-label-tokens`, `$kbd-tokens`, `$legend-tokens`, `$list-group-tokens`, `$list-icon-tokens`, `$list-marker-tokens`, `$markdown-tokens`, `$masonry-tokens`, `$mockup-browser-tokens`, `$dialog-tokens`, `$nav-tokens`, `$nav-segmented-tokens`, `$navbar-tokens`, `$navbar-nav-tokens`, `$drawer-tokens`, `$pagination-tokens`, `$placeholder-tokens`, `$popover-tokens`, `$pricing-tokens`, `$progress-tokens`, `$progress-header-tokens`, `$rail-tokens`, `$rating-tokens`, `$ribbon-tokens`, `$shape-tokens`, `$sidebar-tokens`, `$signal-tokens`, `$signature-tokens`, `$sparkline-tokens`, `$spinner-border-tokens`, `$spinner-grow-tokens`, `$stars-tokens`, `$status-tokens`, `$stepper-tokens`, `$steps-tokens`, `$switch-icon-tokens`, `$table-tokens`, `$tag-tokens`, `$text-shimmer-tokens`, `$timeline-tokens`, `$toast-tokens`, `$tooltip-tokens`, `$tracking-tokens`, `$trending-tokens`, `$vector-map-tokens`
+Components|`$accordion-tokens`, `$alert-tokens`, `$alert-dialog-tokens`, `$avatar-tokens`, `$badge-tokens`, `$banner-tokens`, `$bento-tokens`, `$breadcrumb-tokens`, `$btn-tokens`, `$btn-close-tokens`, `$btn-group-tokens`, `$calendar-tokens`, `$callout-tokens`, `$card-tokens`, `$carousel-tokens`, `$carousel-indicators-tokens`, `$chat-tokens`, `$chip-tokens`, `$code-block-tokens`, `$datagrid-tokens`, `$menu-tokens`, `$empty-tokens`, `$file-icon-tokens`, `$hover-gallery-tokens`, `$image-diff-tokens`, `$img-label-tokens`, `$kbd-tokens`, `$legend-tokens`, `$list-group-tokens`, `$list-icon-tokens`, `$list-marker-tokens`, `$markdown-tokens`, `$masonry-tokens`, `$mockup-browser-tokens`, `$dialog-tokens`, `$nav-tokens`, `$nav-segmented-tokens`, `$navbar-tokens`, `$navbar-nav-tokens`, `$drawer-tokens`, `$pagination-tokens`, `$placeholder-tokens`, `$popover-tokens`, `$pricing-tokens`, `$progress-tokens`, `$progress-header-tokens`, `$rail-tokens`, `$rating-tokens`, `$ribbon-tokens`, `$shape-tokens`, `$sidebar-tokens`, `$signal-tokens`, `$signature-tokens`, `$sparkline-tokens`, `$spinner-border-tokens`, `$spinner-grow-tokens`, `$stars-tokens`, `$status-tokens`, `$stepper-tokens`, `$steps-tokens`, `$switch-icon-tokens`, `$table-tokens`, `$text-shimmer-tokens`, `$timeline-tokens`, `$toast-tokens`, `$tooltip-tokens`, `$tracking-tokens`, `$trending-tokens`, `$vector-map-tokens`
 Forms|`$colorpicker-tokens`, `$colorpicker-panel-tokens`, `$control-tokens`, `$check-tokens`, `$dropzone-tokens`, `$form-adorn-tokens`, `$form-check-tokens`, `$form-field-tokens`, `$form-floating-tokens`, `$form-imagecheck-tokens`, `$form-select-tokens`, `$form-switch-tokens`, `$input-group-tokens`, `$input-icon-tokens`, `$number-input-tokens`, `$otp-tokens`, `$radio-tokens`, `$range-tokens`, `$range-slider-tokens`, `$strength-tokens`, `$switch-tokens`
 Other stylesheets|`$flag-tokens` in `tabler-flags`, `$map-marker-tokens` in `tabler-vendors`, `$payment-tokens` in `tabler-payments`
 

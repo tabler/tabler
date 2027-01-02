@@ -8,7 +8,7 @@ $combobox-search-gap: 0.375rem !default;
 $combobox-search-gap-x: 0.5rem !default;
 // scss-docs-end menu-variables
 
-// In `components`, not `forms`: it restyles `.menu` and `.tag`.
+// In `components`, not `forms`: it restyles `.menu` and `.chip`.
 @layer components {
   .combobox-toggle {
     // scss-docs-start combobox-css-vars
@@ -32,7 +32,7 @@ $combobox-search-gap-x: 0.5rem !default;
 
   .combobox-has-tags,
   .combobox-has-tags + .combobox-actions {
-    --combobox-content-height: #{$tag-height};
+    --combobox-content-height: #{$chip-height};
   }
 
   .combobox-has-indicator {
@@ -151,11 +151,6 @@ $combobox-search-gap-x: 0.5rem !default;
     }
   }
 
-  .tag.combobox-tag,
-  .tag.combobox-tag-more {
-    background: var(--bg-surface-secondary);
-  }
-
   .combobox-tag-more {
     color: var(--secondary);
   }
@@ -192,7 +187,7 @@ $combobox-search-gap-x: 0.5rem !default;
   }
 
   .combobox-clearable {
-    padding-inline-end: calc(var(--control-select-indicator-padding, 0.5rem) + #{$tag-close-size} + 0.5rem);
+    padding-inline-end: calc(var(--control-select-indicator-padding, 0.5rem) + #{$chip-dismiss-size} + 0.5rem);
   }
 
   .combobox-actions {
@@ -222,7 +217,7 @@ $combobox-search-gap-x: 0.5rem !default;
   }
 
   .combobox-clear {
-    --btn-close-size: #{$tag-close-size};
+    --btn-close-size: #{$chip-dismiss-size};
     flex-shrink: 0;
     padding: 0;
   }

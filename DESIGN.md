@@ -279,7 +279,6 @@ Each has a `<name>.meta.ts` file next to it that says when not to use it, its li
 These files in the folder are not part of the system and have no metadata:
 
 - `StatusDot`: the `.status` component is going away.
-- `Tag`, `TagList`: `Chip` replaces them.
 - `Spinner`: nothing uses it.
 - `DocsLink`: a link from a demo page to its docs page, not an interface element.
 

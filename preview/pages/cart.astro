@@ -10,13 +10,13 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Button from '@ui/Button.astro'
+import Chip from '@ui/Chip.astro'
+import ChipList from '@ui/ChipList.astro'
 import Icon from '@ui/Icon.astro'
 import ListGroup from '@ui/ListGroup.astro'
 import ListGroupItem from '@ui/ListGroupItem.astro'
 import Payment from '@ui/Payment.astro'
 import NumberInput from '@ui/NumberInput.astro'
-import Tag from '@ui/Tag.astro'
-import TagList from '@ui/TagList.astro'
 import Input from '@ui/form/Input.astro'
 import InputGroup from '@ui/InputGroup.astro'
 import SelectGroup from '@ui/form/SelectGroup.astro'
@@ -92,9 +92,9 @@ const deliveries = [
           </FormGroup>
           <div class="d-flex align-items-center gap-2" id="cart-promo-applied">
             <span class="fg-secondary">Applied:</span>
-            <TagList>
-              <Tag icon="rosette-discount" text="SPRING20" badge={`−${money(discount)}`} />
-            </TagList>
+            <ChipList>
+              <Chip icon="rosette-discount" text="SPRING20" badge={`−${money(discount)}`} dismissible />
+            </ChipList>
           </div>
         </CardBody>
         <CardBody>

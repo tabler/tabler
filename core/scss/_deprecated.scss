@@ -6,7 +6,7 @@
 // Loaded last from `tabler.scss`, after `_extends.scss`: the aliases are built
 // with `@extend`, which only reaches modules upstream of this one.
 //
-// Removed in 2.0, together with this file and `_deprecated-props.scss`.
+// Removed in 2.0, together with this file.
 //
 // The tokens stay unlayered like every other token. Each rule sits in the
 // layer of the rule it patches (`forms`, `components`, `helpers`), so a
@@ -14,36 +14,37 @@
 // `@extend` cannot cross into a layer, so the extending rule stays outside
 // and only its own declarations are layered.
 @use 'sass:map';
-@use 'sass:meta';
 @use 'tokens' as *;
 @use 'core';
-@use 'deprecated-props' as *;
 
 // deprecated(3.0): `$enable-rfs` used to turn responsive font sizes on
 @if $enable-rfs and $enable-deprecation-messages != false {
   @warn '$enable-rfs has been removed in 2.0 together with RFS and no longer rescales font sizes. Set a clamp() value on the font-size variables you want fluid.';
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
+// deprecated(3.0): the token map of `.tag`, use `$chip-tokens`
+$tag-tokens: () !default;
+$tag-tokens: defaults(
+  (
+    --tag-height: $tag-height,
+    --tag-padding-x: $tag-padding-x,
+    --tag-gap: $tag-gap,
+    --tag-close-margin-end: $tag-close-margin-end,
+    --tag-close-margin-start: $tag-close-margin-start,
+    --tag-close-size: $tag-close-size,
+    --tag-close-font-size: $tag-close-font-size,
+    --tag-addon-margin-start: $tag-addon-margin-start,
+    --tag-icon-margin-end: $tag-icon-margin-end,
+    --tag-icon-size: $tag-icon-size,
+    --tag-check-size: $tag-check-size,
+  ),
+  $tag-tokens
+);
+// stylelint-enable custom-property-no-missing-var-function
+
 @if $enable-deprecated {
-  @include deprecated-color-props();
-
   :root {
-    --white-rgb: #{deprecated-rgb-triplet($white)};
-    --black-rgb: #{deprecated-rgb-triplet($black)};
-    --body-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --body-bg-rgb: #{deprecated-rgb-triplet($body-bg)};
-    --emphasis-color-rgb: #{deprecated-rgb-triplet($body-emphasis-color)};
-    --secondary-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --secondary-bg-rgb: #{deprecated-rgb-triplet($body-secondary-bg)};
-    --tertiary-color-rgb: #{deprecated-rgb-triplet($body-color)};
-    --tertiary-bg-rgb: #{deprecated-rgb-triplet($body-tertiary-bg)};
-    @if meta.type-of($link-color) == 'color' {
-      --link-color-rgb: #{deprecated-rgb-triplet($link-color)};
-    }
-    @if meta.type-of($link-hover-color) == 'color' {
-      --link-hover-color-rgb: #{deprecated-rgb-triplet($link-hover-color)};
-    }
-
     // deprecated(2.0): `$input-btn-focus-width` and `$input-btn-focus-color`
     // were the way to restyle the focus ring from Sass
     @if $input-btn-focus-width != 0.25rem {
@@ -51,24 +52,6 @@
     }
     @if $input-btn-focus-color != color-transparent(var(--primary), $input-btn-focus-color-opacity) {
       --focus-ring-color: #{$input-btn-focus-color};
-    }
-  }
-
-  @if $enable-dark-mode {
-    @include color-mode(dark, true) {
-      --body-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --body-bg-rgb: #{deprecated-rgb-triplet($body-bg-dark)};
-      --emphasis-color-rgb: #{deprecated-rgb-triplet($body-emphasis-color-dark)};
-      --secondary-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --secondary-bg-rgb: #{deprecated-rgb-triplet($body-secondary-bg-dark)};
-      --tertiary-color-rgb: #{deprecated-rgb-triplet($body-color-dark)};
-      --tertiary-bg-rgb: #{deprecated-rgb-triplet($body-tertiary-bg-dark)};
-      @if meta.type-of($link-color-dark) == 'color' {
-        --link-color-rgb: #{deprecated-rgb-triplet($link-color-dark)};
-      }
-      @if meta.type-of($link-hover-color-dark) == 'color' {
-        --link-hover-color-rgb: #{deprecated-rgb-triplet($link-hover-color-dark)};
-      }
     }
   }
 
@@ -154,19 +137,6 @@
   }
 
   @layer components {
-    // deprecated(2.0): `--tblr-status-color-rgb`, use `--tblr-status-color`
-    .status {
-      --status-color-rgb: #{deprecated-rgb-triplet($text-secondary)};
-    }
-
-    @each $name, $color in $theme-colors {
-      @if meta.type-of($color) == 'color' {
-        .status-#{$name} {
-          --status-color-rgb: var(--#{$name}-rgb);
-        }
-      }
-    }
-
     // deprecated(2.0): the focus ring is an outline. A project that set one of
     // the old box-shadow tokens still gets its shadow, next to the outline.
     // A button has a shadow of its own, so the fallback is that one and an
@@ -237,6 +207,67 @@
 
     .form-switch .form-check-input {
       background-image: var(--form-switch-bg, none);
+    }
+  }
+
+  // deprecated(3.0): `.tag` and its parts are aliases of `.chip`, `.chip-flag`,
+  // `.chip-check`, `.chip-badge` and `.chip-list`.
+  .tag {
+    @extend .chip;
+
+    @layer components {
+      @include tokens($tag-tokens);
+      --chip-height: var(--tag-height);
+      --chip-padding-x: var(--tag-padding-x);
+      --chip-gap: var(--tag-gap);
+
+      .btn-close {
+        width: var(--tag-close-size);
+        height: var(--tag-close-size);
+        padding: 0;
+        margin-inline-start: var(--tag-close-margin-start);
+        margin-inline-end: var(--tag-close-margin-end);
+        font-size: var(--tag-close-font-size);
+      }
+    }
+  }
+
+  .tag-list,
+  .tags-list {
+    @extend .chip-list;
+  }
+
+  @layer components {
+    .tag-badge {
+      --tag-badge-padding-y: #{$tag-badge-padding-y};
+      --tag-badge-padding-x: #{$tag-badge-padding-x};
+      --tag-badge-margin-end: #{$tag-badge-margin-end};
+
+      --badge-font-size: #{$font-size-2xs};
+      --badge-padding-x: var(--tag-badge-padding-x);
+      --badge-padding-y: var(--tag-badge-padding-y);
+      margin-inline-end: var(--tag-badge-margin-end);
+    }
+
+    .tag-avatar,
+    .tag-flag,
+    .tag-payment,
+    .tag-icon,
+    .tag-check {
+      margin-inline-start: var(--tag-addon-margin-start);
+    }
+
+    .tag-icon {
+      width: var(--tag-icon-size);
+      height: var(--tag-icon-size);
+      margin-inline-end: var(--tag-icon-margin-end);
+      color: var(--secondary);
+    }
+
+    .tag-check {
+      width: var(--tag-check-size);
+      height: var(--tag-check-size);
+      background-size: var(--tag-check-size);
     }
   }
 }
