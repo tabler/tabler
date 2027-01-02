@@ -86,10 +86,27 @@ export const SHIKI_THEMES = { light: tablerLight, dark: 'one-dark-pro' } as cons
 /** Theme names, for `codeToHtml()` on a highlighter that has both themes loaded. */
 export const SHIKI_THEME_NAMES = { light: 'tabler-light', dark: 'one-dark-pro' } as const
 
+/** Marks the added and removed lines of a `diff` block, so docs.scss can give them a background. */
+const transformerDiffLines: ShikiTransformer = {
+  name: 'tabler:diff-lines',
+  code(node) {
+    if (this.options.lang === 'diff') this.addClassToHast(node, 'docs-diff')
+  },
+  line(node, line) {
+    if (this.options.lang !== 'diff') return
+    const text = this.source.split(/\r?\n/)[line - 1] ?? ''
+    // `+++ b/file` and `--- a/file` name the files; they are not changed lines.
+    if (/^(\+\+\+|---) /.test(text)) return
+    if (text.startsWith('+')) this.addClassToHast(node, 'docs-diff-add')
+    else if (text.startsWith('-')) this.addClassToHast(node, 'docs-diff-remove')
+  },
+}
+
 // Bracket pairs are colored by nesting depth; the last color marks an unmatched
 // bracket. The dark theme uses the colors the transformer ships for it.
 export const SHIKI_TRANSFORMERS: ShikiTransformer[] = [
   transformerColorizedBrackets({
     themes: { 'tabler-light': ['#7c4e06', '#9b2d58', '#0c6c5c', '#d63939'] },
   }),
+  transformerDiffLines,
 ]

@@ -975,6 +975,31 @@ body {
   }
 }
 
+// Changed lines of a diff. `code` grows with its longest line, so the background
+// spans the whole scroll width; the negative margin carries it over the padding of `pre`.
+.docs-diff {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+
+.docs-diff-add,
+.docs-diff-remove {
+  display: inline-block;
+  width: calc(100% + 2rem);
+  padding-inline: 1rem;
+  margin-inline: -1rem;
+  vertical-align: top;
+}
+
+.docs-diff-add {
+  background: color-mix(in oklab, var(--tblr-green) 6%, transparent);
+}
+
+.docs-diff-remove {
+  background: color-mix(in oklab, var(--tblr-red) 6%, transparent);
+}
+
 // The button floats over the code, so it is solid enough to cover the text under it.
 .docs-code-copy {
   position: absolute;
