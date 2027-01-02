@@ -761,7 +761,8 @@ Decided:
     the tint in 1.x. It also keeps its text color in `--fg`, mixed a little further than `--theme-fg`
     for contrast on the tint.
 36. Overlays share one look (decided 2027-01-02). The header and the footer of a drawer take the
-    padding, background and alignment of a dialog, as upstream, where both use the same mixins. The
+    padding, background and alignment of a dialog, as upstream, where both use the same mixins. Unlike
+    upstream, `--drawer-padding-y` sets only the body; the header and the footer have their own tokens. The
     popover body takes the horizontal padding of its header, and its edge matches a menu. Titles of
     dialogs and drawers have a 24px line, and 12px text in overlays and form hints a 16px line. The
     values behind existing classes change, so it ships with an upgrade-guide entry.
