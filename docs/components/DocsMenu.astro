@@ -65,7 +65,7 @@ for (const item of section?.children ?? []) {
     const menu = document.getElementById('menu')
     if (!pane || !menu) return
     // Below `lg` the menu is an offcanvas, and its body scrolls instead.
-    const scroller = () => (window.matchMedia('(min-width: 992px)').matches ? pane : pane.querySelector('.offcanvas-body'))
+    const scroller = () => (window.matchMedia('(min-width: 992px)').matches ? pane : (pane.querySelector('.offcanvas-body') ?? pane))
     const offsetOf = (link) => link.getBoundingClientRect().top - scroller().getBoundingClientRect().top
     const key = 'docs-menu-scroll'
     const section = location.pathname.split('/')[1]
