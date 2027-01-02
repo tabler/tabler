@@ -402,74 +402,19 @@ describe('InputMask', () => {
 
     it('should stay inert without a mask', () => {
       fixtureEl.innerHTML = '<input type="text" data-mask>'
-      const instance = new InputMask(input())
+      new InputMask(input())
 
       type(input(), 'abc')
       expect(input().value).toBe('abc')
-      expect(instance.mask).toBeNull()
     })
 
-    it('should warn and stay inert for an IMask object mask without IMask', () => {
+    it('should warn and stay inert for a mask that is not a string or a function', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
       fixtureEl.innerHTML = '<input type="text">'
       new InputMask(input(), { mask: Number as unknown as string })
 
       expect(warn).toHaveBeenCalled()
       warn.mockRestore()
-    })
-  })
-
-  describe('legacy IMask fallback', () => {
-    afterEach(() => {
-      delete window.IMask
-    })
-
-    it('should hand an object mask to IMask when it is loaded', () => {
-      const plugin = vi.fn(function (this: Record<string, unknown>) {
-        this.updateValue = vi.fn()
-        this.destroy = vi.fn()
-      })
-      window.IMask = plugin as unknown as Window['IMask']
-      fixtureEl.innerHTML = '<input type="text">'
-
-      const instance = new InputMask(input(), { mask: Number as unknown as string })
-
-      expect(plugin).toHaveBeenCalledTimes(1)
-      expect(instance.mask).toBe(plugin.mock.instances[0])
-    })
-
-    const loadIMask = (): ReturnType<typeof vi.fn> => {
-      const plugin = vi.fn(function (this: Record<string, unknown>) {
-        this.updateValue = vi.fn()
-        this.destroy = vi.fn()
-      })
-      window.IMask = plugin as unknown as Window['IMask']
-
-      return plugin
-    }
-
-    it('should hand a pattern and its options to IMask when it is loaded', () => {
-      const plugin = loadIMask()
-      const instance = new InputMask(input(), { mask: '00[0]', overwrite: true })
-
-      expect(plugin).toHaveBeenCalledTimes(1)
-      expect(plugin.mock.calls[0][1]).toMatchObject({ mask: '00[0]', overwrite: true })
-      expect(instance.mask).toBe(plugin.mock.instances[0])
-    })
-
-    it('should stay native with a type, ranges or tokens when IMask is loaded', () => {
-      const plugin = loadIMask()
-
-      fixtureEl.innerHTML = ['<input type="text" data-mask="00/00" data-mask-type="pattern">', '<input type="text" data-mask-type="date">', '<input type="text" data-mask-type="number">', '<input type="text" data-mask="000.000" data-mask-ranges="0-255 0-255">', '<input type="text">'].join('')
-
-      const inputs = [...fixtureEl.querySelectorAll('input')]
-      const instances = inputs.map((el, i) => new InputMask(el, i === 4 ? { mask: 'HH', tokens: { H: /[0-9a-f]/i } } : {}))
-
-      expect(plugin).not.toHaveBeenCalled()
-      instances.forEach((instance) => expect(instance.mask).toBe(instance))
-
-      type(inputs[0], '1234')
-      expect(inputs[0].value).toBe('12/34')
     })
   })
 
@@ -874,7 +819,6 @@ describe('InputMask', () => {
       it('should be empty and incomplete without a mask', () => {
         const [, instance] = make('<input type="text">')
 
-        expect(instance.mask).toBeNull()
         expect(instance.unmaskedValue).toBe('')
         expect(instance.isComplete).toBe(false)
       })
@@ -1122,7 +1066,6 @@ describe('InputMask', () => {
 
         expect(el.value).toBe('98 765.4')
         expect(instance.unmaskedValue).toBe('98765.4')
-        expect(instance.mask).toBe(instance)
       })
 
       it('should set a decimal inputmode unless the input has one', () => {
@@ -1247,14 +1190,6 @@ describe('InputMask', () => {
       expect(el.value).toBe('abc')
       expect(InputMask.getInstance(el)).toBeNull()
     })
-
-    it('should answer the IMask member names', () => {
-      const instance = new InputMask(input())
-
-      expect(instance.mask).toBe(instance)
-      expect(typeof instance.updateValue).toBe('function')
-      expect(typeof instance.destroy).toBe('function')
-    })
   })
 
   describe('getOrCreateInstance', () => {
@@ -1263,6 +1198,65 @@ describe('InputMask', () => {
       const second = InputMask.getOrCreateInstance(input())
 
       expect(second).toBe(first)
+    })
+  })
+
+  describe('form reset', () => {
+    const reset = async (): Promise<void> => {
+      fixtureEl.querySelector('form')!.reset()
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+
+    it('should clear the unmasked value', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-mask="(00) 0000"></form>'
+      const instance = new InputMask(input())
+      type(input(), '123456')
+      expect(instance.isComplete).toBe(true)
+
+      await reset()
+
+      expect(input().value).toBe('')
+      expect(instance.unmaskedValue).toBe('')
+      expect(instance.isComplete).toBe(false)
+    })
+
+    it('should mask the initial value again', async () => {
+      fixtureEl.innerHTML = '<form><input type="text" data-mask="00/00/0000" value="31122026"></form>'
+      const instance = new InputMask(input())
+      type(input(), '01012020')
+
+      await reset()
+
+      expect(input().value).toBe('31/12/2026')
+      expect(instance.unmaskedValue).toBe('31122026')
+    })
+  })
+
+  describe('edge cases', () => {
+    it('should accept every character of a token with the g flag', () => {
+      const el = input()
+      new InputMask(el, { mask: 'hhhh', tokens: { h: /[0-9a-f]/g } })
+      type(el, 'abcd')
+
+      expect(el.value).toBe('abcd')
+    })
+
+    it('should announce a number corrected on blur', () => {
+      fixtureEl.innerHTML = '<input type="text">'
+      const el = input()
+      const instance = new InputMask(el, { type: 'number', min: 10 })
+      type(el, '5')
+      const seen: string[] = []
+      for (const name of ['input', 'change', 'accept.bs.input-mask']) {
+        el.addEventListener(name, () => seen.push(`${name}:${el.value}`))
+      }
+
+      el.dispatchEvent(new Event('blur'))
+      expect(seen).toEqual(['input:10', 'change:10', 'accept.bs.input-mask:10'])
+      expect(instance.unmaskedValue).toBe('10')
+
+      el.dispatchEvent(new Event('blur'))
+      expect(seen).toHaveLength(3)
     })
   })
 })

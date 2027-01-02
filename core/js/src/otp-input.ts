@@ -9,6 +9,7 @@ import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
+import { onFormReset } from './util/form-reset'
 import type { ElementSelector } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
@@ -18,6 +19,8 @@ type ComponentConfig = {
   groups: number[] | null
   length: number | null
   mask: boolean
+  // Changes the pasted text before the characters that do not fit are dropped
+  pasteTransformer: ((text: string) => string) | null
   separator: string
   type: string
 }
@@ -43,7 +46,8 @@ const CLASS_NAME_SLOT_FILLED = 'otp-slot-filled'
 const CLASS_NAME_SLOT_ACTIVE = 'otp-slot-active'
 const CLASS_NAME_SEPARATOR = 'otp-separator'
 
-const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'otp')
+// `data-bs-otp` is the Bootstrap 6 spelling
+const SELECTOR_DATA_TOGGLE = `:is(${Manipulator.dataSelector('toggle', 'otp')}, ${Manipulator.dataSelector('otp')})`
 const SELECTOR_INPUT = 'input'
 
 // Keeps the active-slot highlight in sync with the caret as it moves without typing
@@ -68,6 +72,7 @@ const Default: ComponentConfig = {
   groups: null,
   length: null,
   mask: false,
+  pasteTransformer: null,
   separator: '·',
   type: 'numeric',
 }
@@ -76,6 +81,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   groups: '(array|null)',
   length: '(number|null)',
   mask: 'boolean',
+  pasteTransformer: '(function|null)',
   separator: 'string',
   type: 'string',
 }
@@ -107,6 +113,7 @@ class OtpInput extends BaseComponent {
   // `input` again.
   _dispatching = false
   _valueAtFocus: string | null = null
+  _offFormReset: (() => void) | null = null
 
   _onInput = (event: Event): void => {
     if (this._dispatching || (event as InputEvent).isComposing) {
@@ -177,6 +184,10 @@ class OtpInput extends BaseComponent {
     this._addEventListeners()
     this._render()
     this._wasComplete = this._input.value.length === this._length
+    this._offFormReset = onFormReset(
+      (form) => form === this._input.form,
+      () => this._handleFormReset(),
+    )
   }
 
   // Getters
@@ -194,16 +205,24 @@ class OtpInput extends BaseComponent {
 
   // Public
   getValue(): string {
-    return this._input.value
+    return this._input?.value ?? ''
   }
 
   setValue(value: string | number): void {
+    if (!this._input) {
+      return
+    }
+
     this._input.value = this._sanitize(String(value))
     this._render()
     this._checkComplete()
   }
 
   clear(): void {
+    if (!this._input) {
+      return
+    }
+
     this._input.value = ''
     this._wasComplete = false
     this._render()
@@ -211,6 +230,10 @@ class OtpInput extends BaseComponent {
   }
 
   focus(): void {
+    if (!this._input) {
+      return
+    }
+
     this._pointerActive = false
     this._input.focus()
     this._selectSlot(this._firstEmptyIndex())
@@ -223,6 +246,7 @@ class OtpInput extends BaseComponent {
       return
     }
 
+    this._offFormReset?.()
     this._input.removeEventListener('input', this._onInput)
     this._input.removeEventListener('beforeinput', this._onBeforeInput)
     this._input.removeEventListener('paste', this._onPaste)
@@ -290,6 +314,11 @@ class OtpInput extends BaseComponent {
   }
 
   _renderSlots(): void {
+    // Left in HTML that was saved while the plugin was running
+    for (const slots of SelectorEngine.children(this._element, `.${CLASS_NAME_SLOTS}`)) {
+      slots.remove()
+    }
+
     const container = document.createElement('div')
     container.className = CLASS_NAME_SLOTS
     container.setAttribute('aria-hidden', 'true')
@@ -344,6 +373,19 @@ class OtpInput extends BaseComponent {
     }
   }
 
+  // The browser put the initial value back without an event
+  _handleFormReset(): void {
+    this._input.value = this._sanitize(this._input.value)
+    this._composedValue = null
+    this._wasComplete = this._input.value.length === this._length
+
+    if (this._valueAtFocus !== null) {
+      this._valueAtFocus = this._input.value
+    }
+
+    this._render()
+  }
+
   _handleFocus(): void {
     this._valueAtFocus = this._input.value
 
@@ -379,16 +421,30 @@ class OtpInput extends BaseComponent {
   // The browser cuts a pasted text to `maxlength` before it can be sanitised,
   // so separators would use up the room of real characters.
   _handlePaste(event: ClipboardEvent): void {
-    const text = event.clipboardData?.getData('text')
-    if (!text || this._input.readOnly) {
+    const pasted = event.clipboardData?.getData('text')
+    if (!pasted || this._input.readOnly) {
       return
     }
 
+    const text = this._config.pasteTransformer?.(pasted) ?? pasted
+
     event.preventDefault()
 
-    const clean = [...text.replace(this._type.filter, '')]
+    let clean = [...text.replace(this._type.filter, '')]
     if (clean.length === 0) {
       return
+    }
+
+    // A longer text, such as a whole SMS, holds more than the code. Take the
+    // code only when it is the one run of the right length; never guess. A
+    // WebOTP message repeats the code, so equal runs count as one.
+    if (clean.length > this._length) {
+      const runs = new Set(text.split(this._type.filter).filter((run) => run.length === this._length))
+      if (runs.size !== 1) {
+        return
+      }
+
+      clean = [...[...runs][0]]
     }
 
     const before = this._input.value

@@ -2,8 +2,25 @@
 import Icon from './Icon.astro'
 import type { BreadcrumbVariant } from '@shared/lib/tokens'
 
+export interface BreadcrumbItem {
+  title: string
+  /** a link, for a page or a step the reader can go back to */
+  href?: string | undefined
+  /** breadcrumb-item disabled — a step that is not reached yet */
+  disabled?: boolean | undefined
+}
+
 interface Props {
-  pages: string[]
+  /** page names; the last one is the current page and the others are demo links */
+  pages?: string[] | undefined
+  /** the items with their own links; use instead of `pages` */
+  items?: BreadcrumbItem[] | undefined
+  /** 1-based index of the current item with `items`; the last one by default */
+  active?: number | undefined
+  /** what the current item is: a page in a path, or a step in a process */
+  current?: 'page' | 'step' | undefined
+  /** breadcrumb-muted — gray links */
+  muted?: boolean | undefined
   class?: string
   /** breadcrumb-{separator} class (`$breadcrumb-variants` SCSS map) */
   separator?: BreadcrumbVariant | undefined
@@ -13,34 +30,37 @@ interface Props {
   [key: string]: unknown
 }
 
-const { pages, class: className, separator, homeIcon, ...rest } = Astro.props
+const { pages = [], items: itemsProp, active, current = 'page', muted, class: className, separator, homeIcon, ...rest } = Astro.props
+const { 'aria-label': ariaLabel = 'Breadcrumb', ...attributes } = rest as { 'aria-label'?: string | undefined; [key: string]: unknown }
 
-const items = pages
+const classes = ['breadcrumb', className, separator && `breadcrumb-${separator}`, muted && 'breadcrumb-muted']
 
-const classes = ['breadcrumb', className, separator && `breadcrumb-${separator}`]
+// `pages` is a demo path: every page but the last is a link to "#".
+// Demo links like the other items; "/" would break a preview hosted in a subfolder.
+const items: (BreadcrumbItem & { icon?: string })[] = itemsProp ?? pages.map((title, index) => (index === pages.length - 1 ? { title } : { title, href: '#', ...(index === 0 && homeIcon ? { icon: 'home' } : {}) }))
+const activeIndex = (active ?? items.length) - 1
 ---
 
 <!-- BEGIN BREADCRUMB -->
-<nav aria-label="Breadcrumb" {...rest}>
+<nav aria-label={ariaLabel} {...attributes}>
   <ol class:list={classes}>
-    {items.map((page, index) =>
-      index === items.length - 1 ? (
-        <li class="breadcrumb-item active" aria-current="page">
-          {page}
-        </li>
-      ) : (
-        <li class="breadcrumb-item">
-          {index === 0 && homeIcon ? (
-            /* Demo link like the other items; "/" would break a preview hosted in a subfolder. */
-            <a href="#" aria-label={page}>
-              <Icon name="home" />
+    {items.map((item, index) => {
+      const isActive = index === activeIndex
+      const link = !isActive && !item.disabled && item.href
+      return <li class:list={['breadcrumb-item', isActive && 'active', item.disabled && 'disabled']} aria-current={isActive ? current : undefined}>
+        {link ? (
+          item.icon ? (
+            <a href={item.href} aria-label={item.title}>
+              <Icon name={item.icon} />
             </a>
           ) : (
-            <a href="#">{page}</a>
-          )}
-        </li>
-      ),
-    )}
+            <a href={item.href}>{item.title}</a>
+          )
+        ) : (
+          item.title
+        )}
+      </li>
+    })}
   </ol>
 </nav>
 <!-- END BREADCRUMB -->

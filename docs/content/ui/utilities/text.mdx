@@ -19,10 +19,10 @@ This page covers the classes that change the look of any text. For headings, par
 <p class="text-end">Text at the end</p>
 </Example>
 
-The alignment classes have responsive variants, for example `.text-md-start` or `.text-lg-center`. This text is centered on small screens and goes to the start from the `md` breakpoint.
+The alignment classes have responsive variants, for example `.md:text-start` or `.lg:text-center`. This text is centered on small screens and goes to the start from the `md` breakpoint.
 
 <Example background="primary">
-<p class="text-center text-md-start">Centered, then at the start from md</p>
+<p class="text-center md:text-start">Centered, then at the start from md</p>
 </Example>
 
 ## Font size
@@ -87,7 +87,7 @@ To change the color, opacity, offset or thickness of an underline, see [typograp
 `.text-nowrap` keeps text on one line, even if it runs over the edge of its container. Use it for short values that shouldn't break, such as dates and prices. `.text-wrap` lets the text wrap again inside an element that prevents it.
 
 <Example background="primary" centered>
-<div class="p-2 bg-primary-lt rounded" style="width: 8rem">
+<div class="p-2 theme-primary theme-subtle rounded" style="width: 8rem">
   <div class="text-nowrap">This text runs over the edge</div>
 </div>
 </Example>
@@ -95,22 +95,26 @@ To change the color, opacity, offset or thickness of an underline, see [typograp
 `.text-break` breaks a long word, file name or address that doesn't fit on the line.
 
 <Example background="primary" centered>
-<div class="p-2 bg-primary-lt rounded" style="width: 12rem">
+<div class="p-2 theme-primary theme-subtle rounded" style="width: 12rem">
   <div class="text-break">SalesReportForTheFirstQuarterOfTheYearFinalVersion.pdf</div>
 </div>
 </Example>
 
-## Reset color
+## Color
 
-`.text-reset` makes an element take the text color of its parent. Use it on a link that shouldn't stand out from the text around it.
+The color of text is set with the `.fg-*` classes, not with `.text-*`. See [text colors](/ui/base/colors#text-colors).
+
+### Reset color
+
+`.fg-reset` makes an element take the text color of its parent. Use it on a link that shouldn't stand out from the text around it.
 
 <Example background="primary" centered>
-<p class="text-secondary">Secondary text with a <a href="#" class="text-reset text-decoration-underline">link in the same color</a>.</p>
+<p class="fg-secondary">Secondary text with a <a href="#" class="fg-reset text-decoration-underline">link in the same color</a>.</p>
 </Example>
 
 ## Accessibility
 
 - These classes change only the look. Use a heading element for a heading, and `strong` or `em` when the emphasis matters to the meaning.
-- A link inside a paragraph needs more than color to stand out. Keep its underline when you use `.text-reset`.
+- A link inside a paragraph needs more than color to stand out. Keep its underline when you use `.fg-reset`.
 - Many screen readers don't announce a line through text. For an old price or a removed item, use the `del` element and say what changed in the text.
 - `.fs-6` is only 10 pixels high at the default browser settings. Don't use it for text that users have to read.

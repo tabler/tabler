@@ -91,7 +91,7 @@ A `value` in `YYYY-MM-DD` format is shown on load and the calendar opens on that
 
 ### Min and max dates
 
-Limit the pickable dates with `data-bs-date-min` and `data-bs-date-max`. Dates outside the range are shown but can't be picked.
+Limit the pickable dates with `data-bs-date-min` and `data-bs-date-max`. Dates outside the range are shown but can't be picked. When one is typed into the field, the field goes back to the previous date.
 
 <Example>
 <label class="form-label" for="datepicker-min-max">Event date (2026 only)</label>
@@ -160,11 +160,11 @@ The pattern uses `YYYY` for the year, `MM` and `M` for the month, and `DD` and `
 
 <Example>
 <div class="row g-3">
-  <div class="col-sm-6">
+  <div class="sm:col-6">
     <label class="form-label" for="datepicker-format-iso">ISO date, Polish calendar</label>
     <input type="text" class="form-control" id="datepicker-format-iso" data-bs-toggle="datepicker" autocomplete="off" data-bs-locale="pl-PL" data-bs-date-format="iso" value="2026-09-30" />
   </div>
-  <div class="col-sm-6">
+  <div class="sm:col-6">
     <label class="form-label" for="datepicker-format-pattern">Custom pattern</label>
     <input type="text" class="form-control" id="datepicker-format-pattern" data-bs-toggle="datepicker" autocomplete="off" data-bs-date-format="DD/MM/YYYY" placeholder="DD/MM/YYYY" />
   </div>
@@ -191,6 +191,26 @@ Any element can open the calendar, not only an input. A button shows the picked 
 </Example>
 
 To show the date somewhere else, pass the `displayElement` option when you create the picker in JavaScript.
+
+### Input with a button
+
+Point `data-bs-toggle-element` at a button to open and close the calendar of an input with it. Add `data-bs-show-on-focus="false"` when only the button should open the calendar, so that people can type in the field without a popup.
+
+<Example background="primary">
+<label class="form-label" for="datepicker-toggle">Date</label>
+<div class="input-group">
+  <input type="text" class="form-control" id="datepicker-toggle" data-bs-toggle="datepicker" autocomplete="off" data-bs-date-format="iso" data-bs-toggle-element="#datepicker-toggle-button" data-bs-show-on-focus="false" placeholder="YYYY-MM-DD" />
+  <button type="button" class="btn btn-icon" id="datepicker-toggle-button" aria-label="Open the calendar">
+    <Icon name="calendar" />
+  </button>
+</div>
+</Example>
+
+### Typed dates
+
+A typed text that is not a date in the format of the field makes the field invalid. The browser then stops the form, and the text of `data-bs-invalid-date-message` shows below the field. Set it to an empty string to turn the check off. There is no check when `dateFormat` is a function or an `Intl.DateTimeFormat` object, because Tabler cannot read such a text back.
+
+A date that cannot be picked, such as one before `data-bs-date-min`, is replaced with the last picked date. A field with `data-bs-bound-input` does the same with any text it cannot read, so the form never sends another date than the field shows.
 
 ### Inline calendar
 
@@ -238,7 +258,7 @@ The date picker integration is part of `tabler.js`. You can start it with data a
 
 ### Via data attributes
 
-Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus, other elements open on click, and inline calendars and fields with a value, `data-bs-selected-dates` or `data-bs-bound-input` render on page load. Every option in [Options](#options) can be set as a `data-bs-*` attribute, for example `data-bs-selection-mode="multiple"`.
+Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus, other elements open on click, and inline calendars and fields with a value, `data-bs-selected-dates`, `data-bs-bound-input` or `data-bs-toggle-element` render on page load. Every option in [Options](#options) can be set as a `data-bs-*` attribute, for example `data-bs-selection-mode="multiple"`.
 
 <CodeDocs name="datepicker-init" file="core/js/src/datepicker.ts" />
 
@@ -247,7 +267,9 @@ Add `data-bs-toggle="datepicker"` and Tabler does the rest. Inputs open on focus
 Create the picker yourself when you need options that don't fit in an attribute, such as `Intl.DateTimeFormat` options or a callback:
 
 ```js
-const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
+import { Datepicker } from '@tabler/core';
+
+const datepicker = new Datepicker(document.getElementById('my-date'), {
   selectionMode: 'multiple-ranged',
   firstWeekday: 0,
   dateFormat: { month: 'short', day: 'numeric', year: 'numeric' },
@@ -269,6 +291,10 @@ const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
 | `locale` | string | `'default'` | Locale for month names and the date shown in the field, for example `'en-US'` or `'de-DE'`. A `dateFormat` pattern takes over the field. |
 | `positionElement` | string, element | `null` | Element the popup lines up with. Defaults to the `.input-icon` or `.input-group` wrapper, or the field itself. |
 | `selectedDates` | array | `[]` | Preselected dates as `YYYY-MM-DD`. |
+| `showOnFocus` | boolean | `true` | Open the popup when an input gets the focus or a click. |
+| `toggleElement` | string, element | `null` | Button that opens and closes the popup of an input. |
+| `invalidDateMessage` | string | `'Enter a valid date available in the calendar.'` | Error for a typed text that is not a date. An empty string turns the check off. |
+| `rangeEndMessage` | string | `'Choose an end date.'` | Text for screen readers after the first date of a range is picked. |
 | `selectionMode` | string | `'single'` | `'single'`, `'multiple'` or `'multiple-ranged'`. |
 | `placement` | string, array | `'left'` | Where the popup lines up with the field: `'left'`, `'center'`, `'right'` or `'auto'`. An array sets the side too: `['bottom' or 'top', 'left', 'center' or 'right']`. |
 | `weekNumbers` | boolean | `false` | Show the week number in front of each row. |
@@ -278,7 +304,9 @@ const datepicker = new tabler.Datepicker(document.getElementById('my-date'), {
 Use `vcpOptions` for everything the plugin can do that Tabler doesn't expose, for example disabling weekends or adding a time picker:
 
 ```js
-const datepicker = new tabler.Datepicker(element, {
+import { Datepicker } from '@tabler/core';
+
+const datepicker = new Datepicker(element, {
   vcpOptions: {
     disableDatesPast: true,
     disableWeekdays: [0, 6],
@@ -291,9 +319,9 @@ const datepicker = new tabler.Datepicker(element, {
 
 | Method | Description |
 | --- | --- |
-| `show()` | Opens the popup. Does nothing for an inline calendar. |
+| `show(relatedTarget)` | Opens the popup. Does nothing for an inline calendar. The optional argument is the element that opens it. |
 | `hide()` | Closes the popup. |
-| `toggle()` | Opens or closes the popup. |
+| `toggle(relatedTarget)` | Opens or closes the popup. |
 | `getSelectedDates()` | Returns the picked dates as an array of `YYYY-MM-DD` strings. |
 | `setSelectedDates(dates)` | Sets the picked dates. Takes an array of `YYYY-MM-DD` strings. |
 | `dispose()` | Removes the calendar and the instance. |
@@ -323,11 +351,13 @@ document.getElementById('my-date').addEventListener('change.bs.datepicker', (eve
 - Vanilla Calendar Pro marks the calendar up as a grid with `role="grid"`, `role="row"` and `role="gridcell"`, labels every date and handles the arrow keys. Give an inline calendar an accessible name with `aria-label` when nothing around it names it.
 - The popup closes on <kbd>Escape</kbd>, on a click outside, and when focus moves to something outside the calendar, so keyboard users are never trapped in it.
 - Users can still type a date into the field. The picker is a shortcut, not the only way to set the value.
+- With `toggleElement`, focus moves to a day when the button opens the calendar and returns to the button when the calendar closes. Tabler sets `aria-haspopup`, `aria-expanded` and `aria-controls` on the button. Give a button with only an icon an `aria-label`.
+- After the first date of a range, a screen reader hears `rangeEndMessage`. Translate it together with `invalidDateMessage`.
 - The calendar respects `prefers-reduced-motion` and drops its animations for users who ask for that.
 
 ## Migration from Litepicker
 
-Tabler 1.5 and older used [Litepicker](https://github.com/wakirin/Litepicker), which has been archived since 2023. It's deprecated. `dist/libs/litepicker` and its styles in `tabler-vendors.css` stay until 2.0, so existing pages keep working. To move over, load Vanilla Calendar Pro instead and switch the markup with the mapping in this table:
+Tabler 1.5 and older used [Litepicker](https://github.com/wakirin/Litepicker), which has been archived since 2023. Tabler 2.0 removed it: `dist/libs/litepicker` and its styles in `tabler-vendors.css` are no longer shipped. To move over, load Vanilla Calendar Pro instead and switch the markup with the mapping in this table:
 
 | Litepicker | Datepicker |
 | --- | --- |

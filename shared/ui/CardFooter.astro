@@ -1,13 +1,21 @@
 ---
+import type { HTMLTag } from 'astro/types'
+
 // Card footer (.card-footer).
 
 interface Props {
+  /** `a` for a footer that is one link, such as "View all" */
+  as?: HTMLTag
+  /** .card-footer-transparent: no background, no line above it and no top padding */
+  transparent?: boolean
   class?: string
+  /** remaining attributes (href, id, …) are forwarded to the element */
+  [key: string]: unknown
 }
 
-const { class: className } = Astro.props
+const { as: Element = 'div', transparent, class: className, ...rest }: Props = Astro.props
 ---
 
-<div class:list={['card-footer', className]}>
+<Element class:list={['card-footer', transparent && 'card-footer-transparent', className]} {...rest}>
   <slot />
-</div>
+</Element>

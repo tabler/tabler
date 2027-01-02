@@ -1,0 +1,203 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import { themeSubtle } from '@shared/lib/theme-class'
+import site from '@data/site.json'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Input from '@ui/form/Input.astro'
+
+const siteColors = (site as { colors: Record<string, { hex: string }> }).colors
+const colors = ['dark', ...Object.keys(siteColors).slice(0, 10)]
+const lightColors = ['white', 'blue', 'green', 'yellow', 'red', 'purple']
+const sizes = ['1.25rem', '1.75rem', '2.25rem', '2.75rem']
+const customColors = [
+  { hex: '#0f172a', label: 'Midnight' },
+  { hex: '#0e7490', label: 'Teal' },
+  { hex: '#65a30d', label: 'Olive' },
+  { hex: '#c2410c', label: 'Rust' },
+  { hex: '#9d174d', label: 'Berry' },
+]
+const blueHex = siteColors.blue?.hex
+const colorName = (color: string) => color.replace(/^./, (letter) => letter.toUpperCase())
+---
+
+<DefaultLayout title="Color check" description="A color check is a checkbox or a radio drawn as a color swatch, for picking a color in a form.">
+  <DocsLink slot="page-header-actions" path="/ui/forms/color-check" />
+
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>A <code>form-colorinput</code> label holds a hidden <code>form-colorinput-input</code> and a <code>form-colorinput-color</code> with a <code>bg-*</code> class. Checkboxes let the user pick several colors.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Colors</legend>
+            <div class="row g-2">
+              {colors.map((color, index) => <div class="col-auto">
+                <label class="form-colorinput">
+                  <input name="color-check-basic" type="checkbox" value={color} class="form-colorinput-input" checked={index === 0 || index === 3} aria-label={colorName(color)} />
+                  <span class={`form-colorinput-color bg-${color}`} />
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Radio buttons</CardTitle>
+          <CardSubtitle>Change the input type to <code>radio</code> when only one color can be picked.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Color</legend>
+            <div class="row g-2">
+              {colors.map((color, index) => <div class="col-auto">
+                <label class="form-colorinput">
+                  <input name="color-check-radio" type="radio" value={color} class="form-colorinput-input" checked={index === 2} aria-label={colorName(color)} />
+                  <span class={`form-colorinput-color bg-${color}`} />
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Round</CardTitle>
+          <CardSubtitle>Add <code>rounded-circle</code> to the <code>form-colorinput-color</code> to make the swatch round.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Color</legend>
+            <div class="row g-2">
+              {colors.map((color, index) => <div class="col-auto">
+                <label class="form-colorinput">
+                  <input name="color-check-round" type="radio" value={color} class="form-colorinput-input" checked={index === 5} aria-label={colorName(color)} />
+                  <span class={`form-colorinput-color bg-${color} rounded-circle`} />
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Light colors</CardTitle>
+          <CardSubtitle>Add <code>form-colorinput-light</code> to the label of a light swatch. Its check mark turns dark.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Colors</legend>
+            <div class="row g-2">
+              {lightColors.map((color, index) => <div class="col-auto">
+                <label class="form-colorinput form-colorinput-light">
+                  <input name="color-check-light" type="checkbox" value={color} class="form-colorinput-input" checked={index < 3} aria-label={color === 'white' ? 'White' : `${colorName(color)} light`} />
+                  <span class={`form-colorinput-color ${color === 'white' ? 'bg-white' : themeSubtle(color)}`} />
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>With a label</CardTitle>
+          <CardSubtitle>Wrap the set in a <code>fieldset</code>. Its <code>legend</code> names the group.</CardSubtitle>
+          <FormGroup as="fieldset" label="Label color" class="mb-0">
+            <div class="row g-2">
+              {colors.slice(0, 6).map((color, index) => <div class="col-auto">
+                <label class="form-colorinput">
+                  <input name="color-check-label" type="radio" value={color} class="form-colorinput-input" checked={index === 1} aria-label={colorName(color)} />
+                  <span class={`form-colorinput-color bg-${color}`} />
+                </label>
+              </div>)}
+            </div>
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Custom size</CardTitle>
+          <CardSubtitle>Set <code>--tblr-form-colorinput-size</code> on the label to change the size of the swatch.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Color</legend>
+            <div class="row g-2 align-items-center">
+              {sizes.map((size, index) => <div class="col-auto">
+                <label class="form-colorinput" style={`--tblr-form-colorinput-size: ${size}`}>
+                  <input name="color-check-size" type="radio" value={size} class="form-colorinput-input" checked={index === 1} aria-label={`Blue, ${size}`} />
+                  <span class="form-colorinput-color bg-blue"></span>
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Custom colors</CardTitle>
+          <CardSubtitle>Set a <code>background-color</code> on the swatch for a color outside the palette.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Brand color</legend>
+            <div class="row g-2">
+              {customColors.map((color, index) => <div class="col-auto">
+                <label class="form-colorinput">
+                  <input name="color-check-custom" type="radio" value={color.hex} class="form-colorinput-input" checked={index === 0} aria-label={color.label} />
+                  <span class="form-colorinput-color" style={`background-color: ${color.hex}`} />
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Disabled</CardTitle>
+          <CardSubtitle>Add <code>disabled</code> to an input to turn one color off.</CardSubtitle>
+          <fieldset>
+            <legend class="visually-hidden">Colors</legend>
+            <div class="row g-2">
+              {colors.slice(0, 6).map((color, index) => <div class="col-auto">
+                <label class="form-colorinput">
+                  <input name="color-check-disabled" type="checkbox" value={color} class="form-colorinput-input" checked={index === 0} disabled={index > 2} aria-label={colorName(color)} />
+                  <span class={`form-colorinput-color bg-${color}`} />
+                </label>
+              </div>)}
+            </div>
+          </fieldset>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Color picker</CardTitle>
+          <CardSubtitle>For a free choice of color use the native <code>color</code> input with <code>form-control-color</code>.</CardSubtitle>
+          <FormGroup label="Accent color" for="color-check-picker" class="mb-0">
+            <Input type="color" id="color-check-picker" value={blueHex} title="Choose your color" />
+          </FormGroup>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+</DefaultLayout>

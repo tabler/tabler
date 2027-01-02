@@ -1,5 +1,6 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Check from '@ui/form/Check.astro'
 import Card from '@ui/Card.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -37,7 +38,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Basic</CardTitle>
@@ -52,7 +53,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Description list</CardTitle>
@@ -67,7 +68,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Narrow columns</CardTitle>
@@ -86,7 +87,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Compact gap</CardTitle>
@@ -105,7 +106,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Horizontal</CardTitle>
@@ -120,7 +121,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardBody>
           <CardTitle>Horizontal in columns</CardTitle>
@@ -137,7 +138,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Single column</CardTitle>
@@ -151,13 +152,13 @@ const owner = requireIndex(people, 4)
             </DatagridItem>
             <DatagridItem title="Email"><a href="#">{customer.email}</a></DatagridItem>
             <DatagridItem title="Shipping address">44 Harbor Street, Portland, OR 97209, United States</DatagridItem>
-            <DatagridItem title="Notes"><span class="text-secondary">Not set</span></DatagridItem>
+            <DatagridItem title="Notes"><span class="fg-secondary">Not set</span></DatagridItem>
           </Datagrid>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Two columns</CardTitle>
@@ -176,7 +177,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Statuses and progress</CardTitle>
@@ -199,7 +200,7 @@ const owner = requireIndex(people, 4)
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardHeader title="Domain details">
           <CardActions>
@@ -217,10 +218,7 @@ const owner = requireIndex(people, 4)
               Valid until May 2, 2027
             </DatagridItem>
             <DatagridItem title="Auto renew">
-              <label class="form-check form-switch mb-0">
-                <input class="form-check-input" type="checkbox" checked />
-                <span class="form-check-label">Enabled</span>
-              </label>
+              <Check title="Enabled" switch checked class="mb-0" />
             </DatagridItem>
             <DatagridItem title="Owner">
               <div class="d-flex align-items-center">
@@ -233,14 +231,14 @@ const owner = requireIndex(people, 4)
         </CardBody>
         <CardFooter>
           <ButtonList class="justify-content-end">
-            <Button text="Transfer" variant="ghost" color="secondary" />
+            <Button text="Transfer" />
             <Button text="Renew domain" color="primary" />
           </ButtonList>
         </CardFooter>
       </Card>
     </div>
 
-    <div class="col-lg-6">
+    <div class="lg:col-6">
       <Card>
         <CardHeader title="API credentials" />
         <CardBody>
@@ -249,21 +247,21 @@ const owner = requireIndex(people, 4)
             <DatagridItem title="Client ID">
               <div class="d-flex align-items-center gap-2">
                 <code id="datagrid-client-id" class="text-truncate">tblr_live_8f3a2c91d7e4</code>
-                <button type="button" class="btn btn-sm btn-icon btn-action" data-bs-toggle="clipboard" data-bs-target="#datagrid-client-id" aria-label="Copy the client ID">
+                <Button iconOnly text="Copy the client ID" size="sm" action data-bs-toggle="clipboard" data-bs-target="#datagrid-client-id">
                   <Icon name="clipboard" class="clipboard-label" />
-                  <Icon name="check" class="clipboard-feedback text-green" />
+                  <Icon name="check" class="clipboard-feedback" color="green" />
                   <span class="clipboard-feedback visually-hidden">Copied</span>
-                </button>
+                </Button>
               </div>
             </DatagridItem>
             <DatagridItem title="Webhook URL">
               <div class="d-flex align-items-center gap-2">
                 <code id="datagrid-webhook-url" class="text-truncate">https://example.com/hooks/tabler</code>
-                <button type="button" class="btn btn-sm btn-icon btn-action" data-bs-toggle="clipboard" data-bs-target="#datagrid-webhook-url" aria-label="Copy the webhook URL">
+                <Button iconOnly text="Copy the webhook URL" size="sm" action data-bs-toggle="clipboard" data-bs-target="#datagrid-webhook-url">
                   <Icon name="clipboard" class="clipboard-label" />
-                  <Icon name="check" class="clipboard-feedback text-green" />
+                  <Icon name="check" class="clipboard-feedback" color="green" />
                   <span class="clipboard-feedback visually-hidden">Copied</span>
-                </button>
+                </Button>
               </div>
             </DatagridItem>
             <DatagridItem title="Last used">2 hours ago</DatagridItem>

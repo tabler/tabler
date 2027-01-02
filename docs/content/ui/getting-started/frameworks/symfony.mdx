@@ -48,12 +48,12 @@ Sass alone writes custom properties without the `--tblr-` prefix, so you also ne
 
 ### Import and initialize JavaScript
 
-Tabler JavaScript is required for interactive components such as dropdowns, modals, and tooltips.
+Tabler JavaScript is required for interactive components such as menus, dialogs, and tooltips.
 
 If you use Webpack Encore, import Tabler JS in `assets/app.js`:
 
 ```js
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
 In your base Twig template, include the generated Encore assets with `{{ encore_entry_link_tags("app") }}` and `{{ encore_entry_script_tags("app") }}`.
@@ -87,11 +87,11 @@ Then add a simple page in `templates/home/index.html.twig`:
 {% block body %}
 <div class="page">
   <div class="page-wrapper">
-    <div class="container-xl py-4">
+    <div class="xl:container py-4">
       <div class="card">
         <div class="card-body">
           <h3 class="card-title">Symfony + Tabler</h3>
-          <p class="text-secondary mb-0">Your Tabler setup is working.</p>
+          <p class="fg-secondary mb-0">Your Tabler setup is working.</p>
         </div>
       </div>
     </div>

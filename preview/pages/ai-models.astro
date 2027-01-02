@@ -1,10 +1,13 @@
 ---
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
 import { aiBrand } from '@shared/lib/ai-brands'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import CaptureScript from '@components/CaptureScript.astro'
 import ModelCard from '@components/cards/ModelCard.astro'
 import AiLogo from '@components/parts/AiLogo.astro'
 import Icon from '@ui/Icon.astro'
+import ComboboxToggle from '@ui/form/ComboboxToggle.astro'
 import models from '@data/ai-models.json'
 
 const latest = models.slice(0, 3)
@@ -20,8 +23,8 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
       <a href="#all-models">View all models <Icon name="arrow-right" inline /></a>
     </div>
   </div>
-  <div class="row row-cards mb-4">
-    {latest.map((model) => <div class="col-md-6 col-lg-4">
+  <div class="row row-deck row-cards mb-4">
+    {latest.map((model) => <div class="md:col-6 lg:col-4">
       <ModelCard {...model} />
     </div>)}
   </div>
@@ -30,26 +33,24 @@ const providers = models.map((model) => aiBrand(model.brand)).sort((a, b) => a.n
     <div class="col">
       <h2 class="mb-0">All models</h2>
     </div>
-    <div class="col-7 col-sm-5 col-md-4 col-lg-3">
-      <button class="form-select combobox-toggle" type="button" id="model-provider" data-bs-toggle="combobox" data-bs-name="provider" aria-label="Provider">
-        <span class="combobox-value"></span>
-      </button>
-      <div class="dropdown-menu">
-        <button class="dropdown-item selected" type="button" data-bs-value="all" aria-selected="true">
-          <span class="dropdown-item-indicator"><Icon name="apps" /></span>
-          <span class="dropdown-item-label">All providers</span>
-          <Icon name="check" class="dropdown-item-check" />
-        </button>
-        {providers.map((provider) => <button class="dropdown-item" type="button" data-bs-value={provider.slug}>
-          <span class="dropdown-item-indicator"><AiLogo brand={provider.slug} /></span>
-          <span class="dropdown-item-label">{provider.name}</span>
-          <Icon name="check" class="dropdown-item-check" />
-        </button>)}
-      </div>
+    <div class="col-7 sm:col-5 md:col-4 lg:col-3">
+      <ComboboxToggle id="model-provider" name="provider" aria-label="Provider" />
+      <Menu>
+        <MenuItem selected data-bs-value="all">
+          <Icon slot="indicator" name="apps" />
+          <span class="menu-item-label">All providers</span>
+          <Icon name="check" class="menu-item-check" />
+        </MenuItem>
+        {providers.map((provider) => <MenuItem data-bs-value={provider.slug}>
+          <AiLogo slot="indicator" brand={provider.slug} />
+          <span class="menu-item-label">{provider.name}</span>
+          <Icon name="check" class="menu-item-check" />
+        </MenuItem>)}
+      </Menu>
     </div>
   </div>
-  <div class="row row-cards" id="model-list">
-    {models.map((model) => <div class="col-md-6 col-lg-4" data-provider={model.brand}>
+  <div class="row row-deck row-cards" id="model-list">
+    {models.map((model) => <div class="md:col-6 lg:col-4" data-provider={model.brand}>
       <ModelCard {...model} />
     </div>)}
   </div>

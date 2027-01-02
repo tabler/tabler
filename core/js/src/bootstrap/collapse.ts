@@ -9,7 +9,8 @@ import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
-import { defineJQueryPlugin, getElement, reflow, resolved } from './util/index'
+import { enableHashTarget } from './util/hash-target'
+import { defineJQueryPlugin, getElement, resolved } from './util/index'
 import type { ComponentConfig as BaseComponentConfig, ElementSelector, JQueryCollectionLike } from './types'
 import Manipulator from './dom/manipulator'
 
@@ -36,10 +37,6 @@ const CLASS_NAME_COLLAPSE = 'collapse'
 const CLASS_NAME_COLLAPSING = 'collapsing'
 const CLASS_NAME_COLLAPSED = 'collapsed'
 const CLASS_NAME_DEEPER_CHILDREN = `:scope .${CLASS_NAME_COLLAPSE} .${CLASS_NAME_COLLAPSE}`
-const CLASS_NAME_HORIZONTAL = 'collapse-horizontal'
-
-const WIDTH = 'width'
-const HEIGHT = 'height'
 
 const SELECTOR_ACTIVES = '.collapse.show, .collapse.collapsing'
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'collapse')
@@ -130,33 +127,13 @@ class Collapse extends BaseComponent {
       void activeInstance.hide()
     }
 
-    const dimension = this._getDimension()
-
-    this._element.classList.remove(CLASS_NAME_COLLAPSE)
-    this._element.classList.add(CLASS_NAME_COLLAPSING)
-
-    this._element.style[dimension] = '0'
+    // The CSS owns the animation: the browser interpolates the size between `0`
+    // and the shown size by itself. `.collapsing` only marks the transition.
+    this._element.classList.add(CLASS_NAME_COLLAPSING, CLASS_NAME_SHOW)
 
     this._addAriaAndCollapsedClass(this._triggerArray, true)
-    this._isTransitioning = true
 
-    const complete = () => {
-      this._isTransitioning = false
-
-      this._element.classList.remove(CLASS_NAME_COLLAPSING)
-      this._element.classList.add(CLASS_NAME_COLLAPSE, CLASS_NAME_SHOW)
-
-      this._element.style[dimension] = ''
-
-      EventHandler.trigger(this._element, EVENT_SHOWN)
-    }
-
-    const capitalizedDimension = dimension[0].toUpperCase() + dimension.slice(1)
-    const scrollSize = `scroll${capitalizedDimension}` as 'scrollWidth' | 'scrollHeight'
-
-    const transition = this._queueCallback(complete, this._element, true)
-    this._element.style[dimension] = `${this._element[scrollSize]}px`
-    return transition
+    return this._transition(EVENT_SHOWN)
   }
 
   hide(): Promise<void> | void {
@@ -169,14 +146,8 @@ class Collapse extends BaseComponent {
       return resolved()
     }
 
-    const dimension = this._getDimension()
-
-    this._element.style[dimension] = `${this._element.getBoundingClientRect()[dimension]}px`
-
-    reflow(this._element)
-
     this._element.classList.add(CLASS_NAME_COLLAPSING)
-    this._element.classList.remove(CLASS_NAME_COLLAPSE, CLASS_NAME_SHOW)
+    this._element.classList.remove(CLASS_NAME_SHOW)
 
     for (const trigger of this._triggerArray) {
       const element = SelectorEngine.getElementFromSelector(trigger)
@@ -186,16 +157,19 @@ class Collapse extends BaseComponent {
       }
     }
 
+    return this._transition(EVENT_HIDDEN)
+  }
+
+  // Without a transition (reduced motion, `$enable-transitions: false`, a browser
+  // that cannot animate to `auto`) the callback still runs, a few milliseconds later.
+  _transition(event: string): Promise<void> {
     this._isTransitioning = true
 
     const complete = () => {
       this._isTransitioning = false
       this._element.classList.remove(CLASS_NAME_COLLAPSING)
-      this._element.classList.add(CLASS_NAME_COLLAPSE)
-      EventHandler.trigger(this._element, EVENT_HIDDEN)
+      EventHandler.trigger(this._element, event)
     }
-
-    this._element.style[dimension] = ''
 
     return this._queueCallback(complete, this._element, true)
   }
@@ -208,10 +182,6 @@ class Collapse extends BaseComponent {
     config.toggle = Boolean(config.toggle)
     config.parent = getElement(config.parent)
     return config
-  }
-
-  _getDimension(): typeof WIDTH | typeof HEIGHT {
-    return this._element.classList.contains(CLASS_NAME_HORIZONTAL) ? WIDTH : HEIGHT
   }
 
   _initializeChildren(): void {
@@ -281,6 +251,16 @@ registerPlugin(Collapse, {
       },
     },
   ],
+})
+
+// Put `data-bs-hash` on the element that collapses
+enableHashTarget({
+  matches: (element) => element.classList.contains(CLASS_NAME_COLLAPSE),
+  getTrigger: (element) => SelectorEngine.find(SELECTOR_DATA_TOGGLE).find((trigger) => SelectorEngine.getMultipleElementsFromSelector(trigger).includes(element)) ?? null,
+  async open(element) {
+    await Collapse.getOrCreateInstance(element, { toggle: false }).show()
+    return element.classList.contains(CLASS_NAME_SHOW)
+  },
 })
 
 defineJQueryPlugin(Collapse)

@@ -170,14 +170,12 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
 
 // `import()` resolves a relative URL against this script, not against the page,
 // so the check must use the same base: with Tabler on a CDN, a relative URL points
-// to the CDN. The ES build knows its own URL; the UMD build has no `import.meta`,
-// so it reads the URL of the script tag while that script runs.
-const currentScript = typeof document === 'undefined' ? null : document.currentScript
-const scriptUrl: string | undefined = (import.meta as { url?: string }).url ?? ((currentScript as HTMLScriptElement | null)?.src || undefined)
+// to the CDN.
+const scriptUrl = import.meta.url
 
 const isSameOrigin = (url: string): boolean => {
   try {
-    return new URL(url, scriptUrl ?? window.location.href).origin === window.location.origin
+    return new URL(url, scriptUrl).origin === window.location.origin
   } catch {
     return false
   }
@@ -365,7 +363,9 @@ class MapView extends BaseComponent {
   onStyle(callback: (map: MapInstance) => void): void {
     this._styleCallbacks.push(callback)
 
-    if (this._map?.isStyleLoaded()) {
+    // `isStyleLoaded()` also waits for the tiles, and no `style.load` follows
+    // them. `getStyle()` gives nothing until the style itself is ready.
+    if (this._map?.getStyle()) {
       callback(this._map)
     }
   }
@@ -455,7 +455,8 @@ class MapView extends BaseComponent {
         map.setProjection({ type: 'globe' })
       }
 
-      for (const callback of this._styleCallbacks) {
+      // A copy: a callback added by another one has already run for this style
+      for (const callback of [...this._styleCallbacks]) {
         callback(map)
       }
     })

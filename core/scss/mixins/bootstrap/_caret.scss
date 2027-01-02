@@ -1,4 +1,7 @@
-@use '../../settings' as *;
+@use 'sass:meta';
+@use '../../config' as *;
+@use '../../colors' as *;
+@use '../../theme' as *;
 @use '../../variables' as *;
 @use '../functions' as *;
 @use 'breakpoints' as *;
@@ -37,7 +40,16 @@
 @mixin caret($direction: down, $width: $caret-width, $spacing: $caret-spacing, $vertical-align: $caret-vertical-align) {
   $selector: 'after';
   // The chevron spans 12 of the icon's 15 units.
-  $size: $width * 1.25;
+  $size: calc($width * 1.25);
+  // `$vertical-align` lifts the middle of the chevron, as it did before. Only a
+  // length can be corrected for the larger box: a keyword goes in as it is.
+  $align: $vertical-align;
+  @if meta.type-of($align) == 'number' {
+    $align: if(sass($align == 0): 0em; else: $align);
+  }
+  @if meta.type-of($align) == 'number' or meta.type-of($align) == 'calculation' {
+    $align: calc($align - ($size - $width) * 0.5);
+  }
 
   @if $direction == 'start' {
     $selector: 'before';
@@ -46,8 +58,7 @@
   &:#{$selector} {
     content: '';
     display: inline-block;
-    // `$vertical-align` lifts the middle of the chevron, as it did before.
-    vertical-align: calc($vertical-align - ($size - $width) * 0.5);
+    vertical-align: $align;
     width: $size;
     height: $size;
     background-color: currentColor;
@@ -67,10 +78,8 @@
     @if $direction == up {
       transform: rotate(180deg);
     } @else if $direction == end {
-      /* rtl:ignore */
       transform: rotate(dir-flip(-90deg));
     } @else if $direction == start {
-      /* rtl:ignore */
       transform: rotate(dir-flip(90deg));
     }
 

@@ -1,4 +1,9 @@
 ---
+import CardToggle from '@ui/CardToggle.astro'
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import CardActions from '@ui/CardActions.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
@@ -8,7 +13,6 @@ import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import Button from '@ui/Button.astro'
 import Avatar from '@ui/Avatar.astro'
-import Icon from '@ui/Icon.astro'
 import { people } from '@shared/lib/people'
 import { requireIndex } from '@shared/lib/array'
 import DocsLink from '@ui/DocsLink.astro'
@@ -29,11 +33,11 @@ const usage = [
 const [usageTop, ...usageRest] = usage
 ---
 
-<DefaultLayout title="Card actions" pageLibs={['apexcharts']}>
+<DefaultLayout title="Card actions" pageLibs={['tabler-charts']}>
   <DocsLink slot="page-header-actions" path="/ui/components/card" />
 
   <div class="row row-cards">
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
@@ -45,7 +49,7 @@ const [usageTop, ...usageRest] = usage
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
@@ -60,7 +64,7 @@ const [usageTop, ...usageRest] = usage
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
@@ -76,7 +80,7 @@ const [usageTop, ...usageRest] = usage
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
@@ -99,7 +103,7 @@ const [usageTop, ...usageRest] = usage
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
@@ -111,7 +115,7 @@ const [usageTop, ...usageRest] = usage
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
@@ -126,7 +130,7 @@ const [usageTop, ...usageRest] = usage
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
@@ -141,13 +145,14 @@ const [usageTop, ...usageRest] = usage
             </div>
           </div>
           <CardActions>
-            <div class="dropdown">
-              <a href="#" class="btn btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Actions"><Icon name="dots-vertical" /></a>
-              <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item" href="#">Edit user</a>
-                <a class="dropdown-item" href="#">Change permissions</a>
-                <a class="dropdown-item text-danger" href="#">Delete user</a>
-              </div>
+            <div>
+              <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text="Actions" menu action caret aria-haspopup="true" aria-expanded="false" />
+              <Menu>
+                <MenuItem text="Edit user" />
+                <MenuItem text="Change permissions" />
+                <div class="menu-divider"></div>
+                <MenuItem text="Delete user" color="danger" />
+              </Menu>
             </div>
           </CardActions>
         </CardHeader>
@@ -155,18 +160,18 @@ const [usageTop, ...usageRest] = usage
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
             <CardTitle>Icon toolbar</CardTitle>
             <CardSubtitle>A compact row of icon-only actions in the header.</CardSubtitle>
           </div>
-          <CardActions class="btn-actions">
-            <a href="#" class="btn btn-action" aria-label="Refresh"><Icon name="refresh" /></a>
-            <a href="#" class="btn btn-action" aria-label="Collapse"><Icon name="chevron-up" /></a>
-            <a href="#" class="btn btn-action" aria-label="More actions"><Icon name="dots-vertical" /></a>
-            <a href="#" class="btn btn-action" aria-label="Close"><Icon name="x" /></a>
+          <CardActions compact>
+            <Button href="#" icon="refresh" iconOnly text="Refresh" action />
+            <Button href="#" icon="chevron-up" iconOnly text="Collapse" action />
+            <Button href="#" icon="dots-vertical" iconOnly text="More actions" action />
+            <Button href="#" icon="x" iconOnly text="Close" action />
           </CardActions>
         </CardHeader>
         <BodyPlaceholder />
@@ -179,47 +184,49 @@ const [usageTop, ...usageRest] = usage
             <CardTitle>Fullscreen</CardTitle>
             <CardSubtitle>Add <code>data-bs-toggle="card-fullscreen"</code> to a header button to expand the card to the whole screen.</CardSubtitle>
           </div>
-          <CardActions class="btn-actions" fullscreen>
-            <div class="dropdown">
-              <button type="button" class="btn btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><Icon name="dots-vertical" /></button>
-              <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item" href="#">Export as CSV</a>
-                <a class="dropdown-item" href="#">Export as PNG</a>
-              </div>
+          <CardActions compact fullscreen>
+            <div>
+              <Button data-bs-placement="bottom-end" icon="dots-vertical" iconOnly text="More actions" menu action caret aria-haspopup="true" aria-expanded="false" />
+              <Menu>
+                <MenuItem text="Export as CSV" />
+                <MenuItem text="Export as PNG" />
+              </Menu>
             </div>
           </CardActions>
         </CardHeader>
         <CardBody>
           <Chart chartId="demo-area" height={15} label="Site traffic" />
-          <button type="button" class="btn" data-bs-toggle="tooltip" title="Data from the last 30 days">About this data</button>
+          <Button text="About this data" data-bs-toggle="tooltip" title="Data from the last 30 days" />
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardHeader>
           <div>
             <CardTitle>Toggle</CardTitle>
-            <CardSubtitle>Add a <code>card-toggle</code> button to show and hide the rest of the card.</CardSubtitle>
+            <CardSubtitle>Add a <code>CardToggle</code> to show and hide the rest of the card.</CardSubtitle>
           </div>
         </CardHeader>
-        <div class="list-group list-group-flush border-bottom-0">
-          {usageTop && <div class="list-group-item d-flex justify-content-between">
-            <span>{usageTop.name}</span>
-            <span>{usageTop.cost}</span>
-          </div>}
+        <div>
+          <ListGroup flush>
+            {usageTop && <ListGroupItem class="d-flex justify-content-between">
+              <span>{usageTop.name}</span>
+              <span>{usageTop.cost}</span>
+            </ListGroupItem>}
+          </ListGroup>
         </div>
         <div class="collapse" id="card-toggle-usage">
-          <div class="list-group list-group-flush border-top">
-            {usageRest.map((item) => <div class="list-group-item d-flex justify-content-between">
-              <span>{item.name}</span>
-              <span>{item.cost}</span>
-            </div>)}
+          <div class="border-top">
+            <ListGroup flush>
+              {usageRest.map((item) => <ListGroupItem class="d-flex justify-content-between">
+                <span>{item.name}</span>
+                <span>{item.cost}</span>
+              </ListGroupItem>)}
+            </ListGroup>
           </div>
         </div>
-        <button type="button" class="card-toggle" data-bs-toggle="collapse" data-bs-target="#card-toggle-usage" aria-expanded="false" aria-controls="card-toggle-usage" aria-label="Toggle details">
-          <Icon name="chevron-down" />
-        </button>
+        <CardToggle target="card-toggle-usage" label="Toggle details" />
       </Card>
     </div>
   </div>

@@ -9,7 +9,8 @@ interface Props {
   [key: string]: unknown
 }
 
-const { color, animated, ariaLabel, class: className, ...rest } = Astro.props
+// `slot` places it in a parent component, such as ListGroupItem; it is not an attribute to forward
+const { color, animated, ariaLabel, class: className, slot: _slot, ...rest } = Astro.props
 
 const classes = ['status-dot', color && `status-${color}`, animated && 'status-dot-animated', className]
 ---

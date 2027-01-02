@@ -16,21 +16,17 @@ const { href, icon, title, description, stacked = false }: Props = Astro.props
 const Tag = href ? 'a' : 'div'
 ---
 
-<div class="col-md-6">
-  <Tag href={href} class:list={['card', !href && 'bg-surface-tertiary']}>
-    <div class="card-body">
-      <div class="position-relative">
-        {!href && <span class="badge position-absolute top-0 end-0">Coming soon</span>}
-        <div class:list={['row', stacked && 'flex-column gy-3']}>
-          {icon && <div class="col-auto">
-            <Icon name={icon} class={stacked ? undefined : 'text-secondary'} />
-          </div>}
-          <div class="col">
-            <div class="h3">{title}</div>
-            <p class:list={['text-secondary m-0 lh-base', !stacked && 'fs-4']}>{description}</p>
-          </div>
-        </div>
-      </div>
-    </div>
+<div class="md:col-6">
+  <Tag href={href} class:list={['card docs-card', stacked && 'docs-card-stacked', !href && 'docs-card-soon']}>
+    {icon && <span class="docs-card-icon">
+      <Icon name={icon} />
+    </span>}
+    <span class="docs-card-content">
+      <span class="docs-card-title">
+        {title}
+        {!href && <span class="badge">Coming soon</span>}
+      </span>
+      <span class="docs-card-text">{description}</span>
+    </span>
   </Tag>
 </div>

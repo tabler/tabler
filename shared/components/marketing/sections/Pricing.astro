@@ -1,4 +1,7 @@
 ---
+import Button from '@ui/Button.astro'
+import Pricing from '@ui/Pricing.astro'
+import PricingTier from '@ui/PricingTier.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 
@@ -15,50 +18,25 @@ const features = ['Up to 5 developers', 'All marketing + app components', 'Figma
 
 <section class:list={sectionClass}>
   <div class="container">
-    <div class="pricing">
-      <div class="pricing-card">
-        <h2 class="pricing-title">Free</h2>
-        <div class="pricing-price">
-          <span class="pricing-price-currency">$</span>99
-          <div class="pricing-price-description">
-            <div>per user</div>
-            <div>per year</div>
-          </div>
-        </div>
+    <Pricing>
+      <PricingTier title="Free" price={99} period={['per user', 'per year']}>
         <IconList color="green" class="my-5">
           {features.map((text) => <IconListItem>{text}</IconListItem>)}
         </IconList>
-        <div class="pricing-btn"><a href="#" class="btn w-100">Get started</a></div>
-      </div>
-      <div class="pricing-card featured">
-        <div class="pricing-label"><div class="badge bg-primary text-primary-fg">Popular</div></div>
-        <h2 class="pricing-title">All features</h2>
-        <div class="pricing-price">
-          <span class="pricing-price-currency">$</span>199
-          <div class="pricing-price-description">
-            <div>per user</div>
-            <div>per year</div>
-          </div>
-        </div>
+        <Button slot="button" href="#" text="Get started" block />
+      </PricingTier>
+      <PricingTier title="All features" price={199} period={['per user', 'per year']} featured label="Popular">
         <IconList color="green" class="my-5">
           {features.map((text) => <IconListItem>{text}</IconListItem>)}
         </IconList>
-        <div class="pricing-btn"><a href="#" class="btn w-100 btn-primary">Get started</a></div>
-      </div>
-      <div class="pricing-card">
-        <h2 class="pricing-title">Other</h2>
-        <div class="pricing-price">
-          <span class="pricing-price-currency">$</span>99
-          <div class="pricing-price-description">
-            <div>per user</div>
-            <div>per year</div>
-          </div>
-        </div>
+        <Button slot="button" href="#" text="Get started" color="primary" block />
+      </PricingTier>
+      <PricingTier title="Other" price={99} period={['per user', 'per year']}>
         <IconList color="green" class="my-5">
           {features.map((text) => <IconListItem>{text}</IconListItem>)}
         </IconList>
-        <div class="pricing-btn"><a href="#" class="btn w-100">Get started</a></div>
-      </div>
-    </div>
+        <Button slot="button" href="#" text="Get started" block />
+      </PricingTier>
+    </Pricing>
   </div>
 </section>

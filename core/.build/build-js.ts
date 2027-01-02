@@ -1,8 +1,8 @@
 // Builds the JavaScript bundles of @tabler/core: every bundle the manifest
 // (core/bundles.json) lists, all at once.
 //
-// build: vite, one run per bundle, writes <name>.js (UMD) and <name>.esm.js
-// min:   terser on both, writes <name>.min.js and <name>.esm.min.js
+// build: vite, one run per bundle, writes <name>.js (an ES module; 2.0 ships ESM only)
+// min:   terser --module on it, writes <name>.min.js
 //
 // Usage: tsx .build/build-js.ts <build|min>   (cwd = core)
 import { spawn } from 'node:child_process'
@@ -20,12 +20,12 @@ const run = (command: string, args: string[], env: Record<string, string> = {}):
 // --bypass-lock: the runs share one config file and would wait for each other.
 const build = (name: string): Promise<void> => run('vite', ['build', '--bypass-lock', '--config', '.build/vite.config.mts'], { BASE_NAME: name })
 
-const terser = (file: string, module: boolean): Promise<void> => {
+const terser = (file: string): Promise<void> => {
   const min = file.replace(/\.js$/, '.min.js')
-  return run('terser', [file, ...(module ? ['--module'] : []), '--compress', 'passes=2,ecma=2020', '--ecma', '2020', '--mangle', '--source-map', `content=${file}.map,filename=${min}.map,url=${basename(min)}.map`, '-o', min])
+  return run('terser', [file, '--module', '--compress', 'passes=2,ecma=2020', '--ecma', '2020', '--mangle', '--source-map', `content=${file}.map,filename=${min}.map,url=${basename(min)}.map`, '-o', min])
 }
 
-const minify = (name: string): Promise<void[]> => Promise.all([terser(`dist/js/${name}.js`, false), terser(`dist/js/${name}.esm.js`, true)])
+const minify = (name: string): Promise<void> => terser(`dist/js/${name}.js`)
 
 const steps: Record<string, (name: string) => Promise<unknown>> = { build, min: minify }
 const step = steps[process.argv[2] ?? '']

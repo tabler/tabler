@@ -6,10 +6,7 @@
 // --no-prefix skips the --tblr- pass, for a stylesheet that inlines vendor css
 // whose variables are set at runtime (docs/scss/docs.scss).
 //
-// --fonts adds the @font-face rules of the fonts in core/fonts to tabler.css, see
-// core/fonts/inter/inter.css and core/fonts/jetbrains-mono/jetbrains-mono.css.
-//
-// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--fonts]
+// Usage: tsx ../.build/build-css.ts <scssDir> <outDir> [--minify] [--banner] [--no-prefix]
 // (cwd = the package)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
@@ -22,31 +19,17 @@ const args: string[] = isMainThread ? process.argv.slice(2) : workerData.args
 const flags = args.filter((arg) => arg.startsWith('--'))
 const [scssDir, outDir] = args.filter((arg) => !arg.startsWith('--'))
 if (!scssDir || !outDir) {
-  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--rtl] [--minify] [--banner] [--no-prefix] [--fonts]')
+  console.error('usage: tsx build-css.ts <scssDir> <outDir> [--minify] [--banner] [--no-prefix]')
   process.exit(1)
-}
-
-// The font rules of core, with the urls seen from dist/css instead of the font's
-// own folder in dist/fonts. The comments stay in the source files.
-function fontFaces(): string {
-  return ['inter', 'jetbrains-mono']
-    .map((font) =>
-      readFileSync(join('fonts', font, `${font}.css`), 'utf8')
-        .replace(/\/\*[\s\S]*?\*\/\s*/g, '')
-        .replaceAll("url('./", `url('../fonts/${font}/`),
-    )
-    .join('\n')
 }
 
 // The whole pipeline for one entry, in memory.
 function build(entry: string): Promise<Stylesheet> {
   return buildStylesheet(join(scssDir, entry), {
     outDir,
-    rtl: flags.includes('--rtl'),
     minify: flags.includes('--minify'),
     banner: flags.includes('--banner'),
     prefix: !flags.includes('--no-prefix'),
-    append: flags.includes('--fonts') && entry === 'tabler.scss' ? fontFaces() : undefined,
   })
 }
 
@@ -107,8 +90,8 @@ async function main() {
   // spread across the whole build (which would need a long reload debounce).
   const built = await buildAll(entries)
   for (const { warnings } of built) for (const warning of warnings) console.warn(`build-css: ${warning}`)
-  writeAll(built.flatMap(({ ltr, rtl }) => [ltr, rtl]))
-  writeAll(built.flatMap(({ min, rtlMin }) => [min, rtlMin]))
+  writeAll(built.map(({ expanded }) => expanded))
+  writeAll(built.map(({ min }) => min))
 }
 
 if (isMainThread) {

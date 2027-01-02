@@ -5,11 +5,11 @@
 import manifest from '@tabler/core/bundles.json'
 
 /**
- * How a bundle meets the page:
- * - `main`: tabler.js, creates the `tabler` global
- * - `standalone`: runs on its own, with a global named after the file
- * - `addon`: loaded after tabler.js, adds its exports to the `tabler` global
- * - `map`: map data, adds its map to the `tablerVectorMaps` global
+ * How a bundle meets the page (every bundle is an ES module):
+ * - `main`: tabler.js, the package entry
+ * - `standalone`: runs on its own, without tabler.js
+ * - `addon`: loaded after tabler.js, only on the pages that need it
+ * - `map`: map data, the page adds its export to the `tablerVectorMaps` global
  */
 export type JsBundleKind = 'main' | 'standalone' | 'addon' | 'map'
 
@@ -39,8 +39,8 @@ export interface BundleManifest {
 
 const isBefore = (version: string, other: string): boolean => version.localeCompare(other, undefined, { numeric: true }) < 0
 
-const jsVariants = ['.js', '.min.js', '.esm.js', '.esm.min.js']
-const cssVariants = ['.css', '.min.css', '.rtl.css', '.rtl.min.css']
+const jsVariants = ['.js', '.min.js']
+const cssVariants = ['.css', '.min.css']
 
 export function readBundles(source: BundleManifest) {
   const find = (name: string): JsBundle => {
@@ -56,7 +56,7 @@ export function readBundles(source: BundleManifest) {
     /** The bundle of that name; throws on a name the manifest does not have. */
     jsBundle: find,
 
-    /** The UMD global of a bundle, and whether it adds to that global instead of creating it. */
+    /** The library name the build gives a bundle, and whether it adds to that global instead of creating it. */
     jsGlobal(name: string): { name: string; extend: boolean } {
       const { kind } = find(name)
       if (kind === 'map') return { name: 'tablerVectorMaps', extend: true }
@@ -72,12 +72,13 @@ export function readBundles(source: BundleManifest) {
 
     /**
      * The files the docs hand out as CDN tags, for a version of the package: the
-     * minified build of every `cdn` bundle, left to right and right to left for
-     * a stylesheet. A bundle added after `version` is left out.
+     * minified build of every `cdn` bundle. A bundle added after `version` is
+     * left out. Releases before 2.0.0 also had a right-to-left stylesheet.
      */
     cdnFiles(version: string): string[] {
       const published = <T extends { cdn: boolean; addedIn?: string }>(entries: T[]): T[] => entries.filter((entry) => entry.cdn && !(entry.addedIn && isBefore(version, entry.addedIn)))
-      return [...published(source.css).flatMap((sheet) => [`dist/css/${sheet.name}.min.css`, `dist/css/${sheet.name}.rtl.min.css`]), ...published(source.js).map((bundle) => `dist/js/${bundle.name}.min.js`)]
+      const hasRtl = isBefore(version, '2.0.0')
+      return [...published(source.css).flatMap((sheet) => [`dist/css/${sheet.name}.min.css`, ...(hasRtl ? [`dist/css/${sheet.name}.rtl.min.css`] : [])]), ...published(source.js).map((bundle) => `dist/js/${bundle.name}.min.js`)]
     },
   }
 }

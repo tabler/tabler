@@ -1,5 +1,9 @@
 ---
+import Check from '@ui/form/Check.astro'
+import Progress from '@ui/Progress.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Badge from '@ui/Badge.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -9,8 +13,12 @@ import FormGroup from '@ui/FormGroup.astro'
 import site from '@data/site.json'
 import DocsLink from '@ui/DocsLink.astro'
 import Button from '@ui/Button.astro'
-import Modal from '@shared/components/modals/Modal.astro'
-import CaptureModal from '@shared/components/CaptureModal.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
+import Input from '@ui/form/Input.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
 import CaptureScript from '@shared/components/CaptureScript.astro'
 
 const colors = Object.values(site.colors) as { hex: string; title: string }[]
@@ -39,14 +47,14 @@ const alphaFormats = [
           <CardTitle>Basic</CardTitle>
           <CardSubtitle>Click a field to open the picker and choose any color.</CardSubtitle>
           <div class="row g-3">
-            {colors.map((color, index) => <div class="col-6 col-md-3 col-lg-2">
+            {colors.map((color, index) => <div class="col-6 md:col-3 lg:col-2">
               <Colorpicker value={color.hex} id={`colorpicker-${index + 1}`} ariaLabel={`${color.title} color value`} />
             </div>)}
           </div>
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Formats</CardTitle>
@@ -60,7 +68,7 @@ const alphaFormats = [
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Options</CardTitle>
@@ -77,7 +85,7 @@ const alphaFormats = [
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Alpha channel</CardTitle>
@@ -88,7 +96,7 @@ const alphaFormats = [
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Inline</CardTitle>
@@ -97,29 +105,29 @@ const alphaFormats = [
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Button trigger</CardTitle>
           <CardSubtitle>Any element opens the picker on click. The value lives in a hidden input, and can be shown in the button.</CardSubtitle>
-          <div class="btn-list">
-            <button type="button" class="btn" data-bs-toggle="colorpicker">
+          <ButtonList>
+            <Button data-bs-toggle="colorpicker">
               <input type="hidden" name="brand-color" value="#066fd1" />
               <span class="colorpicker-preview"></span>
               Brand color
-            </button>
-            <button type="button" class="btn" data-bs-toggle="colorpicker" data-bs-value="#2fb344">
+            </Button>
+            <Button data-bs-toggle="colorpicker" data-bs-value="#2fb344">
               <span class="colorpicker-preview"></span>
               <span data-bs-colorpicker-display>Pick a color</span>
-            </button>
-            <button type="button" class="btn btn-icon" data-bs-toggle="colorpicker" data-bs-value="#d6336c" data-bs-swatches-only="true" aria-label="Tag color">
+            </Button>
+            <Button iconOnly text="Tag color" data-bs-toggle="colorpicker" data-bs-value="#d6336c" data-bs-swatches-only="true">
               <span class="colorpicker-preview"></span>
-            </button>
-          </div>
+            </Button>
+          </ButtonList>
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Sizes and states</CardTitle>
@@ -136,24 +144,23 @@ const alphaFormats = [
           <FormGroup label="Disabled" for="colorpicker-disabled">
             <Colorpicker value="#f59f00" disabled id="colorpicker-disabled" />
           </FormGroup>
-          <div class="mb-0">
-            <label class="form-label" for="colorpicker-invalid">Invalid</label>
+          <FormGroup label="Invalid" for="colorpicker-invalid" class="mb-0">
             <Colorpicker value="#d63939" invalid id="colorpicker-invalid" />
             <div class="invalid-feedback d-block">This color does not have enough contrast with the background.</div>
-          </div>
+          </FormGroup>
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
-          <CardTitle>In a modal</CardTitle>
-          <CardSubtitle>The panel opens over the modal and closes before the modal does.</CardSubtitle>
-          <Button text="Edit label" modalId="colorpicker" />
+          <CardTitle>In a dialog</CardTitle>
+          <CardSubtitle>The panel opens over the dialog and closes before the dialog does.</CardSubtitle>
+          <Button text="Edit label" dialogId="colorpicker" />
         </CardBody>
       </Card>
     </div>
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Live preview</CardTitle>
@@ -162,16 +169,11 @@ const alphaFormats = [
             <Colorpicker value="#066fd1" id="colorpicker-live" />
           </FormGroup>
           <div class="d-flex flex-wrap align-items-center gap-3" id="colorpicker-live-preview">
-            <button type="button" class="btn btn-primary">Button</button>
-            <span class="badge bg-primary text-primary-fg">Badge</span>
+            <Button text="Button" color="primary" />
+            <Badge text="Badge" color="primary" />
             <span class="status status-primary">Status</span>
-            <label class="form-check form-switch m-0">
-              <input class="form-check-input" type="checkbox" checked />
-              <span class="form-check-label">Switch</span>
-            </label>
-            <div class="progress w-100">
-              <div class="progress-bar" style="width: 60%" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-label="60% complete"></div>
-            </div>
+            <Check title="Switch" switch checked class="m-0" />
+            <Progress value={60} class="w-100" />
           </div>
         </CardBody>
       </Card>
@@ -192,10 +194,8 @@ const alphaFormats = [
         field.addEventListener('change.bs.colorpicker', (event) => {
           if (event.value) {
             preview.style.setProperty('--tblr-primary', event.value)
-            preview.style.setProperty('--tblr-primary-rgb', `${event.rgba.r}, ${event.rgba.g}, ${event.rgba.b}`)
           } else {
             preview.style.removeProperty('--tblr-primary')
-            preview.style.removeProperty('--tblr-primary-rgb')
           }
         })
       }
@@ -205,24 +205,21 @@ const alphaFormats = [
     <!-- END COLORPICKER LIVE PREVIEW -->
   </CaptureScript>
 
-  <CaptureModal>
-    <Modal modalId="colorpicker">
-      <div class="modal-header">
-        <h4 class="modal-title" id="modal-colorpicker-title">Edit label</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <FormGroup label="Name" for="colorpicker-modal-name">
-          <input type="text" class="form-control" id="colorpicker-modal-name" value="Bug" />
+  <CaptureDialog>
+    <Dialog dialogId="colorpicker">
+      <DialogHeader title="Edit label" titleId="dialog-colorpicker-title" />
+      <DialogBody>
+        <FormGroup label="Name" for="colorpicker-dialog-name">
+          <Input id="colorpicker-dialog-name" value="Bug" />
         </FormGroup>
-        <FormGroup label="Color" for="colorpicker-modal-color" class="mb-0">
-          <Colorpicker value="#d63939" id="colorpicker-modal-color" />
+        <FormGroup label="Color" for="colorpicker-dialog-color" class="mb-0">
+          <Colorpicker value="#d63939" id="colorpicker-dialog-color" />
         </FormGroup>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn me-auto" data-bs-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save</button>
-      </div>
-    </Modal>
-  </CaptureModal>
+      </DialogBody>
+      <DialogFooter>
+        <Button text="Cancel" dismiss class="me-auto" />
+        <Button text="Save" color="primary" dismiss />
+      </DialogFooter>
+    </Dialog>
+  </CaptureDialog>
 </DefaultLayout>

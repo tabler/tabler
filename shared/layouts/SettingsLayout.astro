@@ -2,6 +2,8 @@
 // Wraps the page body in a card with a left settings-nav column; the active
 // nav item is driven by the `active` prop.
 
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import Subheader from '@ui/Subheader.astro'
 import DefaultLayout from './DefaultLayout.astro'
 import ListGroup from '@ui/ListGroup.astro'
@@ -15,35 +17,40 @@ interface Props {
 }
 
 const { active, title = 'Settings' } = Astro.props
+
+const pages = [{ slug: 'settings', title: 'My account' }, { slug: 'settings-notifications', title: 'My notifications' }, { slug: 'settings-integrations', title: 'Integrations' }, { slug: 'settings-plan', title: 'Plans' }, { title: 'Billing & invoices' }].map((page) => ({
+  ...page,
+  active: page.slug !== undefined && page.slug === active,
+}))
 ---
 
-<DefaultLayout title={title} pageHeader="Account Settings">
-  <div class="card">
+<DefaultLayout title={title} pageHeader="Account settings">
+  <Card>
     <div class="row g-0">
       <!-- BEGIN SETTINGS NAV -->
-      <div class="col-12 col-md-3 border-end">
-        <div class="card-body">
+      <div class="col-12 md:col-3">
+        <CardBody>
           <Subheader as="h2">Business settings</Subheader>
 
           <ListGroup as="nav" aria-label="Business settings" transparent>
-            <ListGroupItem as="a" action active={active === 'settings'} class="d-flex align-items-center" href="./settings.html">My Account</ListGroupItem>
-            <ListGroupItem as="a" action active={active === 'settings-notifications'} class="d-flex align-items-center" href="./settings-notifications.html">My Notifications</ListGroupItem>
-            <ListGroupItem as="a" action active={active === 'settings-integrations'} class="d-flex align-items-center" href="./settings-integrations.html">Integrations</ListGroupItem>
-            <ListGroupItem as="a" action active={active === 'settings-plan'} class="d-flex align-items-center" href="./settings-plan.html">Plans</ListGroupItem>
-            <ListGroupItem as="a" action class="d-flex align-items-center" href="#">Billing & Invoices</ListGroupItem>
+            {pages.map((page) => <ListGroupItem as="a" action active={page.active} aria-current={page.active ? 'page' : undefined} class="d-flex align-items-center" href={page.slug ? `./${page.slug}.html` : '#'}>{page.title}</ListGroupItem>)}
           </ListGroup>
 
           <Subheader as="h2" class="mt-4">Experience</Subheader>
 
           <ListGroup as="nav" aria-label="Experience" transparent>
-            <ListGroupItem as="a" action href="#">Give Feedback</ListGroupItem>
+            <ListGroupItem as="a" action href="#">Give feedback</ListGroupItem>
           </ListGroup>
-        </div>
+        </CardBody>
       </div>
       <!-- END SETTINGS NAV -->
-      <div class="col-12 col-md-9 d-flex flex-column">
+      <hr class="m-0 md:d-none" />
+      <div class="vr p-0 d-none md:d-block"></div>
+      <!-- BEGIN SETTINGS CONTENT -->
+      <div class="col-12 md:col d-flex flex-column">
         <slot />
       </div>
+      <!-- END SETTINGS CONTENT -->
     </div>
-  </div>
+  </Card>
 </DefaultLayout>

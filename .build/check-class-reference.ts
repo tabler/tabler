@@ -6,6 +6,9 @@
 // added to the scss never reaches the page. Two audits fixed this after the
 // fact (#3720, #3798); this reports it when it happens.
 //
+// Variant classes are listed in their 2.0 spelling (`{breakpoint}:drawer`);
+// the 1.x aliases from legacy-class-map.txt are left out of the comparison.
+//
 // - missing: a listed class that no stylesheet defines
 // - unlisted: a class defined under the name of the page's component
 //   (`card-…` on the page whose component is `card`) that no page lists
@@ -24,6 +27,7 @@ import { join, relative } from 'node:path'
 import { parse } from 'yaml'
 import { compareBaseline, readBaseline } from './baseline'
 import { classReferenceDrift, definedClasses, type ClassReferencePage } from './class-reference'
+import { readClassMap } from './postcss-legacy-classes'
 import { buildStylesheet, isEntry } from './stylesheet-pipeline'
 
 const scssDir = 'core/scss'
@@ -50,9 +54,13 @@ function pages(): ClassReferencePage[] {
 async function main() {
   const defined = new Set<string>()
   for (const entry of readdirSync(scssDir).filter(isEntry)) {
-    const { css } = (await buildStylesheet(join(scssDir, entry))).ltr
+    const { css } = (await buildStylesheet(join(scssDir, entry))).expanded
     for (const name of definedClasses(css)) defined.add(name)
   }
+
+  // The 1.x spellings (`.d-md-none`) still ship, as aliases of the 2.0 names.
+  // The reference documents the 2.0 name only, so an alias is not a class to list.
+  for (const legacy of readClassMap().values()) defined.delete(legacy)
 
   const documented = pages()
   const { missing, unlisted } = classReferenceDrift(documented, defined)

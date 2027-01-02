@@ -1,22 +1,23 @@
 ---
 import ThemeSettings from '@shared/components/demo/ThemeSettings.astro'
 import { site } from '@shared/lib/site'
-import PageModals from '@shared/components/PageModals.astro'
+import { tablerJsPath } from '@shared/lib/assets'
+import PageDialogs from '@shared/components/PageDialogs.astro'
 import PageScripts from '@shared/components/PageScripts.astro'
 import Analytics from '@shared/components/Analytics.astro'
 import PromoBanner from '@shared/components/PromoBanner.astro'
 import { resolvePageLibs } from '@shared/lib/page-libs'
-import { themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
+import { themeDefaults, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys, themeDataAttributes, type ThemeKey } from '@shared/lib/theme-config'
 
 interface Props {
   title?: string | undefined
-  /** Third-party libs from libs.json, e.g. ['apexcharts', 'vector-map'] */
+  /** Third-party libs from libs.json, e.g. ['tabler-charts', 'vector-map'] */
   pageLibs?: string[] | undefined
   /** Extra tabler-<name>.css plugin sheets (site.cssPlugins) the page uses, e.g. ['flags'] */
   cssPlugins?: string[] | undefined
   /** Extra body classes, e.g. "layout-boxed" / "layout-fluid" */
   bodyClass?: string | undefined
-  /** dir="rtl" + RTL variants of the tabler/plugin stylesheets */
+  /** dir="rtl" on the document */
   rtl?: boolean | undefined
   /** Relative asset base: '.' for root pages, '..' one level deep */
   base?: string
@@ -24,13 +25,19 @@ interface Props {
   description?: string | undefined
   /** layout settings the page renders as data-bs-* on <html>; the switcher's stored choice still wins */
   themeSettings?: Partial<Record<ThemeKey, string | undefined>> | undefined
+  /** keys of `themeSettings` the page always starts with, whatever the visitor has stored */
+  pinnedThemeKeys?: ThemeKey[] | undefined
 }
 
-const { title, pageLibs = [], cssPlugins = [], bodyClass, rtl = false, base = '.', description, themeSettings = {} } = Astro.props
+const { title, pageLibs = [], cssPlugins = [], bodyClass, rtl = false, base = '.', description, themeSettings = {}, pinnedThemeKeys = [] } = Astro.props
 
 // The page's own layout, in the switcher's vocabulary: rendered before the theme
 // script runs, so a page keeps its variant until the visitor chooses otherwise.
 const themeAttributes = themeDataAttributes(themeSettings)
+
+// A page that demonstrates one setting has to show it on every visit, so these
+// values are put back after the theme script has applied the stored choices.
+const pinnedSettings = Object.fromEntries(pinnedThemeKeys.map((key) => [key, themeSettings[key] ?? themeDefaults[key]]))
 
 // Development build: unminified assets, dev favicon (same rule as DocsLayout).
 const environment = process.env.NODE_ENV || 'production'
@@ -39,24 +46,22 @@ const min = isDevelopment ? '' : '.min'
 // The promo top banner loads on Vercel production deploys only, never on branch
 // previews, local builds or the packaged demo (VERCEL_ENV is "preview" or unset there).
 const isProduction = process.env.VERCEL_ENV === 'production'
-// RTL swaps tabler/plugin stylesheets for their .rtl.css variants (demo stays LTR)
-const rtlSuffix = rtl ? '.rtl' : ''
 
-// Plugin stylesheets load per page: `themes` always (the theme settings panel
-// is on every page), the rest only when the page asks for them.
+// Plugin stylesheets load per page: `fonts` and `themes` always (the demo is set
+// in Inter, and the theme settings panel is on every page), the rest only when
+// the page asks for them.
 const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   layout: 'BaseLayout',
   libs: pageLibs,
   cssPlugins,
-  alwaysCssPlugins: ['themes'],
+  alwaysCssPlugins: ['fonts', 'themes'],
   minified: !isDevelopment,
-  rtl,
   url: (path) => `${base}/${path}`,
 })
 ---
 
 <!doctype html>
-<html lang="en" class="web-fonts" dir={rtl ? 'rtl' : undefined} {...themeAttributes}>
+<html lang="en" dir={rtl ? 'rtl' : undefined} {...themeAttributes}>
   <head>
     <!-- BEGIN META -->
     <meta charset="utf-8" />
@@ -79,7 +84,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     </Fragment>}
 
     <!-- BEGIN GLOBAL MANDATORY STYLES -->
-    <link href={`${base}/dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
+    <link href={`${base}/dist/css/tabler${min}.css`} rel="stylesheet" />
     <!-- END GLOBAL MANDATORY STYLES -->
 
     <!-- BEGIN PLUGINS STYLES -->
@@ -96,15 +101,28 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   </head>
 
   <body class={bodyClass}>
+    <!-- BEGIN SKIP LINK -->
     <a href="#content" class="visually-hidden-focusable skip-link">Skip to main content</a>
+    <!-- END SKIP LINK -->
 
     <!-- BEGIN GLOBAL THEME SCRIPT -->
     <script is:inline src={`${base}/dist/js/tabler-theme${min}.js`}></script>
     <!-- END GLOBAL THEME SCRIPT -->
 
+    {pinnedThemeKeys.length > 0 && <Fragment>
+      <Fragment set:html={'<!-- BEGIN PINNED SETTINGS -->'} />
+      <script is:inline define:vars={{ pinnedSettings }}>
+        // This page demonstrates these settings, so they win over the stored choice.
+        for (var key in pinnedSettings) {
+          document.documentElement.setAttribute('data-bs-' + key, pinnedSettings[key])
+        }
+      </script>
+      <Fragment set:html={'<!-- END PINNED SETTINGS -->'} />
+    </Fragment>}
+
     <slot />
 
-    <PageModals />
+    <PageDialogs />
 
     <ThemeSettings />
 
@@ -120,21 +138,23 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     ))}
 
     <!-- BEGIN GLOBAL MANDATORY SCRIPTS -->
-    <script is:inline src={`${base}/dist/js/tabler${min}.js`} defer></script>
+    <script is:inline type="module" src={tablerJsPath(base)}></script>
+    <!-- Add-on bundles are ES modules too. A map file only exports its map, so register it
+    in the global `VectorMap` reads; maps are drawn after DOMContentLoaded, once every module has run. -->
     {addons.map((src) => (
-      <script is:inline src={src} defer />
+      <script is:inline type="module" src={src} />
     ))}
     {maps.map((src) => (
-      <script is:inline src={src} defer />
+      <script is:inline type="module" set:html={`import * as maps from '${src}';\nObject.assign((window.tablerVectorMaps ??= {}), maps);`} />
     ))}
     <!-- END GLOBAL MANDATORY SCRIPTS -->
 
     <PageScripts />
 
-    <!-- BEGIN PAGE SCRIPTS -->
-    <script is:inline define:vars={{ themeDefaults, themePresets, sidebarOnlyKeys, navbarOnlyKeys }}>
+    <!-- BEGIN THEME SETTINGS SCRIPT -->
+    <script is:inline define:vars={{ themeDefaults, pinnedSettings, themePresets, themeStyles, sidebarOnlyKeys, navbarOnlyKeys }}>
       /*
-			This script handles the theme settings offcanvas functionality
+			This script handles the theme settings drawer functionality
 			It saves the selected settings to localStorage and applies them to the document
 			It also updates the URL with the selected settings as query parameters
 			It also has a reset button to clear all settings and revert to default
@@ -143,7 +163,8 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 			*/
       document.addEventListener('DOMContentLoaded', function () {
         var url = new URL(window.location)
-        var form = document.getElementById('offcanvas-settings')
+        // The panel, a <dialog> around the form: `change` events bubble up to it.
+        var form = document.getElementById('drawer-settings')
         var resetButton = document.getElementById('reset-changes')
 
         // Same rule as the theme script: the default state is the absence of the
@@ -170,8 +191,10 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
         // Color mode is the exception: data-bs-theme holds the resolved value,
         // so "auto" on a light system looks exactly like an explicit "light"
         // and reading it back would silently turn the default into a choice.
+        //
+        // A setting the page pins ignores the stored choice, so the panel does too.
         var currentValue = function (key) {
-          var stored = window.localStorage['tabler-' + key]
+          var stored = key in pinnedSettings ? null : window.localStorage['tabler-' + key]
           var rendered = key === 'theme' ? null : document.documentElement.getAttribute('data-bs-' + key)
 
           return stored || rendered || themeDefaults[key]
@@ -225,8 +248,47 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
             })
           }
 
+          // The navbar's style picker: a style is active while all its keys match.
+          document.querySelectorAll('[data-theme-style]').forEach(function (item) {
+            var style = themeStyles.find(function (candidate) {
+              return candidate.value === item.getAttribute('data-theme-style')
+            })
+
+            var active = !!style && presetMatches(style.values)
+
+            item.classList.toggle('active', active)
+
+            // The class alone says nothing to a screen reader.
+            if (active) {
+              item.setAttribute('aria-current', 'true')
+            } else {
+              item.removeAttribute('aria-current')
+            }
+          })
+
           toggleSidebarSettings()
         }
+
+        document.addEventListener('click', function (event) {
+          var item = event.target.closest('[data-theme-style]')
+          var style =
+            item &&
+            themeStyles.find(function (candidate) {
+              return candidate.value === item.getAttribute('data-theme-style')
+            })
+
+          if (!style) {
+            return
+          }
+
+          for (var key in style.values) {
+            setValue(key, style.values[key])
+          }
+
+          checkItems()
+          window.dispatchEvent(new Event('resize'))
+          window.history.pushState({}, '', url)
+        })
 
         form.addEventListener('change', function (event) {
           var target = event.target,
@@ -243,7 +305,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
             setValue(name, value)
           }
 
-          toggleSidebarSettings()
+          checkItems()
           // Plugins that measured the old width (charts, maps) need a nudge.
           window.dispatchEvent(new Event('resize'))
           window.history.pushState({}, '', url)
@@ -251,7 +313,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
         resetButton.addEventListener('click', function () {
           for (var key in themeDefaults) {
-            applyValue(key, themeDefaults[key])
+            applyValue(key, pinnedSettings[key] || themeDefaults[key])
             window.localStorage.removeItem('tabler-' + key)
             url.searchParams.delete(key)
           }
@@ -267,8 +329,8 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
         checkItems()
       })
     </script>
-    <!-- END PAGE SCRIPTS -->
+    <!-- END THEME SETTINGS SCRIPT -->
 
-    {isProduction && <PromoBanner ref="tabler-preview-top-banner" />}
+    {isProduction && <PromoBanner ref="tabler-preview-top-banner" base={base} />}
   </body>
 </html>

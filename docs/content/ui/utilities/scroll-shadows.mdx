@@ -1,9 +1,10 @@
 ---
 title: Scroll shadows
+icon: shadow
 summary: Scroll shadows fade the edge of a scroll container while there is more content to scroll in that direction, so users can see that a list or a table goes on.
-description: 'Fade the edges of scrollable lists, cards, dropdowns and wide tables with scroll-shadow classes: pure CSS, opt-in, and only where there is more to scroll.'
+description: 'Fade the edges of scrollable lists, cards, menus and wide tables with scroll-shadow classes: pure CSS, opt-in, and only where there is more to scroll.'
 added-in: '1.8.0'
-related: [/ui/components/card, /ui/components/table, /ui/components/dropdown]
+related: [/ui/components/card, /ui/components/table, /ui/components/menu]
 source: core/scss/utils/_scroll.scss
 css-vars: scroll-shadow
 classnames:
@@ -31,7 +32,7 @@ A container that does not overflow shows no fade at all. The effect is pure CSS:
 
 ## Usage
 
-Put the class on the element that has the scrollbar. It works with `scrollable`, `scroll-y`, `scroll-x`, `card-body-scrollable`, `dropdown-menu-scrollable`, `table-responsive` and any element with `overflow: auto`.
+Put the class on the element that has the scrollbar. It works with `scrollable`, `scroll-y`, `scroll-x`, `card-body-scrollable`, `menu-scrollable`, `table-responsive` and any element with `overflow: auto`.
 
 | Class             | Fades                                          |
 | ----------------- | ---------------------------------------------- |
@@ -50,16 +51,16 @@ Scroll the list to see the top and bottom edges change.
   </div>
   <div class="card-body card-body-scrollable scroll-shadow" tabindex="0">
     <div class="divide-y">
-      <div>Notification 1</div>
-      <div>Notification 2</div>
-      <div>Notification 3</div>
-      <div>Notification 4</div>
-      <div>Notification 5</div>
-      <div>Notification 6</div>
-      <div>Notification 7</div>
-      <div>Notification 8</div>
-      <div>Notification 9</div>
-      <div>Notification 10</div>
+      <div class="py-3">Notification 1</div>
+      <div class="py-3">Notification 2</div>
+      <div class="py-3">Notification 3</div>
+      <div class="py-3">Notification 4</div>
+      <div class="py-3">Notification 5</div>
+      <div class="py-3">Notification 6</div>
+      <div class="py-3">Notification 7</div>
+      <div class="py-3">Notification 8</div>
+      <div class="py-3">Notification 9</div>
+      <div class="py-3">Notification 10</div>
     </div>
   </div>
 </div>
@@ -67,7 +68,7 @@ Scroll the list to see the top and bottom edges change.
 
 ### Wide table
 
-Use `scroll-shadow-x` on `table-responsive`, or on one of its breakpoint variants such as `table-responsive-md`. In a right-to-left layout the fades follow the reading direction.
+Use `scroll-shadow-x` on `table-responsive`, or on one of its breakpoint variants such as `md:table-responsive`. In a right-to-left layout the fades follow the reading direction.
 
 <Example centered>
 <div class="card" style="width: 24rem">
@@ -114,23 +115,23 @@ Use `scroll-shadow-x` on `table-responsive`, or on one of its breakpoint variant
 </div>
 </Example>
 
-### Scrollable dropdown
+### Scrollable menu
 
-Put the items in a `dropdown-menu-scrollable` inside the menu, and add `scroll-shadow-y` to it. The fade is a mask, and a mask also hides the shadow and the background of the element it is on, so it goes on the inner element and the menu keeps its shadow.
+Put the items in a `menu-scrollable` inside the menu, and add `scroll-shadow-y` to it. The fade is a mask, and a mask also hides the shadow and the background of the element it is on, so it goes on the inner element and the menu keeps its shadow.
 
 <Example centered height="18rem">
-<div class="dropdown-menu show position-static">
-  <div class="dropdown-menu-scrollable scroll-shadow-y">
-    <a class="dropdown-item" href="#">Germany</a>
-    <a class="dropdown-item" href="#">France</a>
-    <a class="dropdown-item" href="#">Poland</a>
-    <a class="dropdown-item" href="#">Spain</a>
-    <a class="dropdown-item" href="#">Italy</a>
-    <a class="dropdown-item" href="#">Canada</a>
-    <a class="dropdown-item" href="#">Brazil</a>
-    <a class="dropdown-item" href="#">Japan</a>
-    <a class="dropdown-item" href="#">Norway</a>
-    <a class="dropdown-item" href="#">Portugal</a>
+<div class="menu show position-static">
+  <div class="menu-scrollable scroll-shadow-y">
+    <a class="menu-item" href="#">Germany</a>
+    <a class="menu-item" href="#">France</a>
+    <a class="menu-item" href="#">Poland</a>
+    <a class="menu-item" href="#">Spain</a>
+    <a class="menu-item" href="#">Italy</a>
+    <a class="menu-item" href="#">Canada</a>
+    <a class="menu-item" href="#">Brazil</a>
+    <a class="menu-item" href="#">Japan</a>
+    <a class="menu-item" href="#">Norway</a>
+    <a class="menu-item" href="#">Portugal</a>
   </div>
 </div>
 </Example>
@@ -165,14 +166,27 @@ The top fade covers the first `--tblr-scroll-shadow-size` of the container, so i
 </div>
 ```
 
+### Sticky first column
+
+The start fade would also cover a [sticky first column](/ui/components/table). Set `--tblr-scroll-shadow-offset-start` to the width of the column, and the fade starts next to it.
+
+```html
+<div class="table-responsive scroll-shadow-x" style="--tblr-scroll-shadow-offset-start: 10rem">
+  <table class="table table-sticky-start">
+    ...
+  </table>
+</div>
+```
+
 ## Custom properties
 
 Set these on the element, with a `style` attribute or a class, to change one container.
 
-| Property                          | Default  | Description                                                |
-| --------------------------------- | -------- | ---------------------------------------------------------- |
-| `--tblr-scroll-shadow-size`       | `1.5rem` | Length of the fade at each edge.                           |
-| `--tblr-scroll-shadow-offset-top` | `0px`    | Space at the top that is never faded, for a sticky header. |
+| Property                            | Default  | Description                                                        |
+| ----------------------------------- | -------- | ------------------------------------------------------------------ |
+| `--tblr-scroll-shadow-size`         | `1.5rem` | Length of the fade at each edge.                                   |
+| `--tblr-scroll-shadow-offset-top`   | `0px`    | Space at the top that is never faded, for a sticky header.         |
+| `--tblr-scroll-shadow-offset-start` | `0px`    | Space at the start that is never faded, for a sticky first column. |
 
 The fade is a mask, not a color. It shows whatever is behind the container, so it works on any background and in dark mode without changes.
 

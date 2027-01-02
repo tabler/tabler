@@ -5,12 +5,14 @@
  * --------------------------------------------------------------------------
  */
 
-import * as Popper from '@popperjs/core'
+import { flip, offset as offsetMiddleware, shift, type Placement } from '@floating-ui/dom'
+import FloatingUi, { type FloatingConfig } from './bootstrap/util/floating-ui'
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { registerPlugin } from './bootstrap/util/component-functions'
 import { getElement, isDisabled, isRTL } from './bootstrap/util/index'
+import { getPopupContainer, onOverlayHide } from './bootstrap/util/popup'
 import type { ComponentConfig as BaseConfig, ElementSelector } from './bootstrap/types'
 import { detectColorFormat, formatColor, hsvaToRgba, parseColor, rgbaToHsva, type ColorFormat, type HSVA, type RGBA } from './util/color'
 import Manipulator from './bootstrap/dom/manipulator'
@@ -38,7 +40,7 @@ type ComponentConfig = {
   closeButton: boolean
   /** 'light', 'dark' or 'auto' for the panel only; null inherits from the nearest `[data-bs-theme]` */
   colorpickerTheme: string | null
-  /** element the panel is appended to; null picks the modal or offcanvas the element is in, or `<body>` */
+  /** element the panel is appended to; null picks the dialog or drawer the element is in, or `<body>` */
   container: string | HTMLElement | null
   /** colour the panel shows while the field is empty */
   defaultColor: string
@@ -50,7 +52,7 @@ type ComponentConfig = {
   inline: boolean
   /** texts read by assistive technology, merged with the defaults */
   labels: Labels
-  /** Popper placement; `start` and `end` follow the text direction */
+  /** Floating UI placement; `start` and `end` follow the text direction */
   placement: string
   /** element the popup is aligned with; defaults to the `.colorpicker` wrapper or the element */
   positionElement: string | HTMLElement | null
@@ -114,7 +116,6 @@ const CLASS_NAME_CLOSE = `${NAME}-close`
 
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', NAME)
 const SELECTOR_WRAPPER = `.${NAME}`
-const SELECTOR_DIALOG = '.modal, .offcanvas'
 const SELECTOR_BOUND_INPUT = 'input[type="hidden"], input[name]'
 const SELECTOR_DISPLAY = Manipulator.dataSelector(`${NAME}-display`)
 const SELECTOR_FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
@@ -229,10 +230,11 @@ class Colorpicker extends BaseComponent {
   _alphaInput: HTMLInputElement | null = null
   _valueInput: HTMLInputElement | null = null
   _formatSelect: HTMLSelectElement | null = null
-  _popper: Popper.Instance | null = null
+  _floatingUi = new FloatingUi()
   _stopWatchingPosition: (() => void) | null = null
   _themeObserver: MutationObserver | null = null
   _isShown = false
+  _offOverlayHide: (() => void) | null = null
   _isEmpty = true
   _isTyping = false
   _isWriting = false
@@ -294,7 +296,7 @@ class Colorpicker extends BaseComponent {
     }
 
     const panel = this._getPanel()
-    const container = this._getContainer()
+    const container = getPopupContainer(this._element, this._config.container)
     if (panel.parentElement !== container) {
       container.append(panel)
     }
@@ -303,7 +305,7 @@ class Colorpicker extends BaseComponent {
     this._render()
     panel.classList.add(CLASS_NAME_SHOW)
     const reference = this._getPositionElement()
-    this._popper = Popper.createPopper(reference, panel, this._getPopperConfig())
+    this._floatingUi.calculate(reference, panel, this._getFloatingConfig())
     this._watchPosition(reference)
     this._isShown = true
     this._element.setAttribute('aria-expanded', 'true')
@@ -311,6 +313,7 @@ class Colorpicker extends BaseComponent {
     EventHandler.on(document, EVENT_CLICK, this._onDocumentClick)
     EventHandler.on(document, EVENT_FOCUSIN, this._onDocumentFocusIn)
     document.addEventListener('keydown', this._onDocumentKeydown, true)
+    this._offOverlayHide = onOverlayHide(this._element, () => void this.hide())
 
     EventHandler.trigger(this._element, EVENT_SHOWN)
   }
@@ -329,14 +332,14 @@ class Colorpicker extends BaseComponent {
 
     this._panel?.classList.remove(CLASS_NAME_SHOW)
     this._stopWatchingPosition?.()
-    this._popper?.destroy()
-    this._popper = null
+    this._floatingUi.stop()
     this._isShown = false
     this._element.setAttribute('aria-expanded', 'false')
 
     EventHandler.off(document, EVENT_CLICK, this._onDocumentClick)
     EventHandler.off(document, EVENT_FOCUSIN, this._onDocumentFocusIn)
     document.removeEventListener('keydown', this._onDocumentKeydown, true)
+    this._offOverlayHide?.()
 
     if (focusWasInside) {
       this._isRestoringFocus = true
@@ -378,8 +381,9 @@ class Colorpicker extends BaseComponent {
       document.removeEventListener('keydown', this._onDocumentKeydown, true)
     }
 
+    this._offOverlayHide?.()
     this._stopWatchingPosition?.()
-    this._popper?.destroy()
+    this._floatingUi.stop()
     this._panel?.remove()
 
     this._themeMedia?.removeEventListener('change', this._onThemeMedia)
@@ -826,7 +830,7 @@ class Colorpicker extends BaseComponent {
   }
 
   // Runs in the capture phase and stops the event, so Escape closes the panel
-  // and not the modal or offcanvas around it
+  // and not the dialog or drawer around it
   _handleDocumentKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault()
@@ -857,18 +861,12 @@ class Colorpicker extends BaseComponent {
 
   // Position and theme
 
-  // Inside a modal or an offcanvas the panel has to live in it: on `<body>` it
-  // would sit under the dialog, and the dialog's focus trap would take focus back
-  _getContainer(): HTMLElement {
-    return getElement(this._config.container) ?? this._element.closest<HTMLElement>(SELECTOR_DIALOG) ?? document.body
-  }
-
   _getPositionElement(): HTMLElement {
     const { positionElement } = this._config
     return (typeof positionElement === 'string' ? getElement(positionElement) : positionElement) ?? this._wrapper ?? this._element
   }
 
-  // Popper follows scroll and resize only. Content that loads, opens or
+  // Floating UI's autoUpdate follows scroll and resize. Content that loads, opens or
   // closes around the field moves it without either, so while the panel is
   // open an IntersectionObserver whose root margin hugs the field reports
   // when the field leaves that box, and a ResizeObserver when it changes size.
@@ -883,7 +881,7 @@ class Colorpicker extends BaseComponent {
     let retry = 0
 
     const update = (): void => {
-      void this._popper?.update()
+      this._floatingUi.update()
     }
 
     const observe = (threshold = 1): void => {
@@ -945,15 +943,15 @@ class Colorpicker extends BaseComponent {
     }
   }
 
-  _getPopperConfig(): Partial<Popper.Options> {
+  _getFloatingConfig(): FloatingConfig {
     let { placement } = this._config
     if (isRTL()) {
       placement = placement.endsWith('-start') ? placement.replace('-start', '-end') : placement.endsWith('-end') ? placement.replace('-end', '-start') : placement
     }
 
     return {
-      placement: placement as Popper.Placement,
-      modifiers: [{ name: 'flip' }, { name: 'offset', options: { offset: [0, 4] } }, { name: 'preventOverflow', options: { boundary: 'clippingParents' } }],
+      placement: placement as Placement,
+      middleware: [offsetMiddleware(4), flip({ boundary: 'clippingAncestors' }), shift({ boundary: 'clippingAncestors' })],
     }
   }
 

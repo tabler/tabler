@@ -1,7 +1,14 @@
 ---
+import CardHeader from '@ui/CardHeader.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import { staticPath } from '@shared/lib/assets'
 import photos from '@data/photos.json'
 import CardTitle from '@ui/CardTitle.astro'
+import Carousel from '@ui/Carousel.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import CardActions from '@ui/CardActions.astro'
 
 interface Props {
   id?: string
@@ -16,23 +23,41 @@ interface Props {
   playPause?: boolean
   offset?: number
   fade?: boolean
+  /** number of slides; 5 by default */
+  limit?: number
+  /** previous and next buttons in the card header, outside the carousel */
+  headerControls?: boolean
+  /** controls and indicators in one row over the slides (`carousel-overlay`) */
+  overlay?: boolean
+  /** slides in view (`--tblr-carousel-items`) */
+  items?: number
+  itemsGap?: string
+  itemsPeek?: string
+  center?: boolean
+  ends?: 'wrap' | 'stop' | 'loop'
+  /** false: the carousel moves only when asked */
+  interval?: number | false
 }
 
-const { id: idProp, title = 'Carousel', indicators, indicatorsThumb, indicatorsThumbRatio, indicatorsDot, indicatorsVertical, controls, captions, playPause, offset = 0, fade } = Astro.props
+const { id: idProp, title = 'Carousel', indicators, indicatorsThumb, indicatorsThumbRatio, indicatorsDot, indicatorsVertical, controls, captions, playPause, offset = 0, fade, limit = 5, headerControls, overlay, items, itemsGap, itemsPeek, center, ends, interval } = Astro.props
 
-const limit = 5
 const carouselId = idProp ?? 'carousel'
 const filteredPhotos = (photos as { file: string; title?: string; horizontal?: boolean }[]).filter((p) => p.horizontal)
 const slides = filteredPhotos.slice(offset, offset + limit)
+const indicatorClasses = ['carousel-indicators', indicatorsVertical && 'carousel-indicators-vertical', indicatorsDot ? 'carousel-indicators-dot' : indicatorsThumb && 'carousel-indicators-thumb']
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>{title}</CardTitle>
-  </div>
-  <div class="card-body">
-    <div id={`carousel-${carouselId}`} class={`carousel slide${fade ? ' carousel-fade' : ''}`} data-bs-ride="carousel" aria-roledescription="carousel" aria-label={title}>
-      {indicators && <div class={`carousel-indicators${indicatorsVertical ? ' carousel-indicators-vertical' : ''}${indicatorsDot ? ' carousel-indicators-dot' : indicatorsThumb ? ' carousel-indicators-thumb' : ''}`}>
+    {headerControls && <CardActions compact>
+      <Button action icon="chevron-left" iconOnly text="Previous" data-bs-target={`#carousel-${carouselId}`} data-bs-slide="prev" />
+      <Button action icon="chevron-right" iconOnly text="Next" data-bs-target={`#carousel-${carouselId}`} data-bs-slide="next" />
+    </CardActions>}
+  </CardHeader>
+  <CardBody>
+    <Carousel id={`carousel-${carouselId}`} fade={fade} overlay={overlay} items={items} itemsGap={itemsGap} itemsPeek={itemsPeek} center={center} ends={ends} interval={interval} live="polite" aria-roledescription="carousel" aria-label={title}>
+      {indicators && !overlay && <div slot="indicators" class:list={indicatorClasses}>
         {slides.map((photo, i) => (
           <button
             type="button"
@@ -46,21 +71,18 @@ const slides = filteredPhotos.slice(offset, offset + limit)
         ))}
       </div>}
 
-      <div class="carousel-inner" aria-live="polite" aria-atomic="true">
-        {slides.map((photo, i) => <div class={`carousel-item${i === 0 ? ' active' : ''}`}>
-          <img class="d-block w-100" alt={captions ? '' : (photo.title ?? '')} src={staticPath(`photos/${photo.file}`)} />
+      {slides.map((photo, i) => <div class={`carousel-item${i === 0 ? ' active' : ''}`}>
+        <img class:list={['d-block w-100', (items || itemsPeek) && 'rounded']} alt={captions ? '' : (photo.title ?? '')} src={staticPath(`photos/${photo.file}`)} />
 
-          {captions && <Fragment>
-            <div class="carousel-caption-background d-none d-md-block" />
-            <div class="carousel-caption d-none d-md-block">
-              <h3>Slide label</h3>
-              <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
-            </div>
-          </Fragment>}
-        </div>)}
-      </div>
-
-      {controls && <Fragment>
+        {captions && <Fragment>
+          <div class="carousel-caption-background d-none md:d-block" />
+          <div class="carousel-caption d-none md:d-block">
+            <h3>Slide label</h3>
+            <p>Nulla vitae elit libero, a pharetra augue mollis interdum.</p>
+          </div>
+        </Fragment>}
+      </div>)}
+      {controls && !overlay && <Fragment slot="controls">
         <button type="button" class="carousel-control-prev" data-bs-target={`#carousel-${carouselId}`} data-bs-slide="prev">
           <span class="carousel-control-prev-icon" aria-hidden="true" />
           <span class="visually-hidden">Previous</span>
@@ -71,10 +93,26 @@ const slides = filteredPhotos.slice(offset, offset + limit)
         </button>
       </Fragment>}
 
-      {playPause && <button type="button" class="carousel-control-play-pause" data-bs-target={`#carousel-${carouselId}`} aria-label="Pause">
+      {playPause && !overlay && <button slot="controls" type="button" class="carousel-control-play-pause" data-bs-target={`#carousel-${carouselId}`} aria-label="Pause">
         <span class="carousel-control-pause-icon" aria-hidden="true" />
         <span class="carousel-control-play-icon" aria-hidden="true" />
       </button>}
-    </div>
-  </div>
-</div>
+
+      {overlay && <Fragment slot="overlay-controls">
+        {controls && <ButtonList>
+          <Button icon="chevron-left" iconOnly text="Previous" data-bs-target={`#carousel-${carouselId}`} data-bs-slide="prev" />
+          <Button icon="chevron-right" iconOnly text="Next" data-bs-target={`#carousel-${carouselId}`} data-bs-slide="next" />
+        </ButtonList>}
+        {indicators && <div class:list={indicatorClasses}>
+          {slides.map((_photo, i) => (
+            <button type="button" data-bs-target={`#carousel-${carouselId}`} data-bs-slide-to={`${i}`} class:list={[i === 0 && 'active']} aria-label={`Slide ${i + 1}`} aria-current={i === 0 ? 'true' : undefined} />
+          ))}
+        </div>}
+        {playPause && <button type="button" class="carousel-control-play-pause" data-bs-target={`#carousel-${carouselId}`} aria-label="Pause">
+          <span class="carousel-control-pause-icon" aria-hidden="true" />
+          <span class="carousel-control-play-icon" aria-hidden="true" />
+        </button>}
+      </Fragment>}
+    </Carousel>
+  </CardBody>
+</Card>

@@ -42,20 +42,21 @@ describe('cssPlugins', () => {
 })
 
 describe('distFiles', () => {
-  it('lists four variants per stylesheet and per bundle', () => {
+  it('lists two variants per stylesheet and two per bundle', () => {
     const files = read.distFiles()
-    expect(files).toHaveLength((3 + 4) * 4)
-    expect(files).toEqual(expect.arrayContaining(['dist/css/tabler-props.css', 'dist/css/tabler-props.min.css', 'dist/css/tabler-props.rtl.css', 'dist/css/tabler-props.rtl.min.css']))
-    expect(files).toEqual(expect.arrayContaining(['dist/js/maps/world.js', 'dist/js/maps/world.min.js', 'dist/js/maps/world.esm.js', 'dist/js/maps/world.esm.min.js']))
+    expect(files).toHaveLength(3 * 2 + 4 * 2)
+    expect(files).toEqual(expect.arrayContaining(['dist/css/tabler-props.css', 'dist/css/tabler-props.min.css']))
+    expect(files).toEqual(expect.arrayContaining(['dist/js/maps/world.js', 'dist/js/maps/world.min.js']))
+    expect(files.some((file) => file.includes('.esm.'))).toBe(false)
   })
 })
 
 describe('cdnFiles', () => {
-  it('lists the minified file of every cdn bundle, both directions for a stylesheet', () => {
-    expect(read.cdnFiles('2.0.0')).toEqual(['dist/css/tabler.min.css', 'dist/css/tabler.rtl.min.css', 'dist/css/tabler-flags.min.css', 'dist/css/tabler-flags.rtl.min.css', 'dist/js/tabler.min.js', 'dist/js/tabler-theme.min.js', 'dist/js/tabler-map.min.js'])
+  it('lists the minified file of every cdn bundle', () => {
+    expect(read.cdnFiles('2.0.0')).toEqual(['dist/css/tabler.min.css', 'dist/css/tabler-flags.min.css', 'dist/js/tabler.min.js', 'dist/js/tabler-theme.min.js', 'dist/js/tabler-map.min.js'])
   })
 
-  it('leaves out a bundle a later release added', () => {
+  it('leaves out a bundle a later release added, and keeps the rtl stylesheet of a 1.x release', () => {
     expect(read.cdnFiles('1.6.9')).toEqual(['dist/css/tabler.min.css', 'dist/css/tabler.rtl.min.css', 'dist/js/tabler.min.js', 'dist/js/tabler-theme.min.js'])
   })
 

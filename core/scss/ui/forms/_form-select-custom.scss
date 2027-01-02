@@ -1,0 +1,229 @@
+/**
+Customizable <select> (appearance: base-select, Chromium only). Unsupported
+browsers keep a plain native select — the extra markup isn't rendered there.
+ */
+@use '../../tokens' as *;
+
+@layer forms {
+  .form-select-custom {
+    @supports (appearance: base-select) {
+      padding: 0;
+      appearance: base-select;
+      background: none;
+      border: 0;
+      box-shadow: none;
+
+      // The picker only places the menu. The listbox inside looks like a .menu: same tokens,
+      // the edge drawn by the ring in the shadow. It is the listbox that animates, because the
+      // container query below can tell an element inside the picker which side it opened on.
+      &::picker(select) {
+        min-inline-size: max(anchor-size(self-inline), #{$menu-min-width});
+        padding: 0;
+        margin-block: $menu-spacer;
+        overflow: visible;
+        appearance: base-select;
+        container-type: anchored;
+        background: none;
+        border: 0;
+      }
+
+      .form-select-custom-listbox {
+        --menu-enter-scale: #{$menu-enter-scale};
+        padding: $menu-padding-y $menu-padding-x;
+        font-size: $menu-font-size;
+        color: $menu-color;
+        user-select: none;
+        background-color: $menu-bg;
+        @include border-radius($menu-border-radius);
+        @include box-shadow($menu-box-shadow);
+        transform-origin: top;
+        animation: menu-fade $menu-enter-duration $menu-enter-timing;
+
+        @media (prefers-reduced-motion: no-preference) {
+          animation-name: menu-enter;
+        }
+
+        &.scrollable {
+          max-block-size: $menu-scrollable-height;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+        }
+      }
+
+      // The picker opened above the field: the menu grows from its bottom edge.
+      @container anchored(fallback: self-start span-self-end) or anchored(fallback: self-start span-self-start) {
+        .form-select-custom-listbox {
+          transform-origin: bottom;
+        }
+      }
+
+      &::picker-icon {
+        display: none;
+      }
+
+      > button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        inline-size: 100%;
+        padding: var(--control-padding-y) var(--control-padding-x);
+        text-align: start;
+        background-color: var(--control-bg);
+        border: var(--control-border-width) solid var(--control-border-color);
+        @include border-radius(var(--control-border-radius), 0);
+        @include box-shadow(var(--control-box-shadow));
+        @include transition(var(--control-transition));
+
+        &:focus-visible {
+          --focus-ring-offset: -1px;
+          border-color: var(--control-focus-border-color);
+          @include focus-ring(true);
+        }
+      }
+
+      &:disabled > button {
+        color: var(--control-disabled-color);
+        background-color: var(--control-disabled-bg);
+        border-color: var(--control-disabled-border-color);
+      }
+
+      &:open > button .form-select-custom-caret {
+        transform: rotate(0.5turn);
+      }
+
+      .form-select-custom-toggle {
+        display: block;
+        min-inline-size: 0;
+      }
+
+      .form-select-custom-label {
+        display: block;
+        font-size: $font-size-sm;
+        color: $form-secondary-color;
+      }
+
+      // Cuts a long value, but leaves room for the 1px ring a flag or a payment logo draws outside its box.
+      selectedcontent {
+        display: block;
+        overflow: clip;
+        overflow-clip-margin: 1px;
+        white-space: nowrap;
+      }
+
+      .form-select-custom-caret {
+        flex-shrink: 0;
+        inline-size: 1.2em;
+        color: $form-select-indicator-color;
+        @include transition(transform 0.2s ease);
+      }
+
+      .form-select-custom-group-label {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 1;
+        display: block;
+        padding: $menu-header-padding-y $menu-header-padding-x $menu-header-padding-bottom;
+        @include subheader();
+        white-space: nowrap;
+        background: $menu-bg;
+      }
+
+      option {
+        display: flex;
+        gap: $menu-item-gap;
+        align-items: center;
+        padding: $menu-item-padding-y $menu-item-padding-x;
+        font-weight: $font-weight-normal;
+        line-height: $line-height-base;
+        color: $menu-item-color;
+        white-space: nowrap;
+        cursor: pointer;
+        @include border-radius(calc(#{$menu-border-radius} - #{$menu-padding-x}));
+
+        // The selected option is marked the way an active .menu-item is, by its color.
+        &::checkmark {
+          display: none;
+        }
+
+        &:is(:hover, :focus) {
+          color: $menu-item-hover-color;
+          background: $menu-item-hover-bg;
+        }
+
+        &:focus-visible {
+          @include focus-ring();
+          outline-offset: calc(-1 * var(--focus-ring-width));
+        }
+
+        &:checked {
+          color: $menu-item-active-color;
+          background: $menu-item-active-bg;
+        }
+
+        &:disabled {
+          color: $menu-item-disabled-color;
+          cursor: not-allowed;
+          background: transparent;
+        }
+
+        // As in .menu-item: a leading avatar, flag, logo or icon gets the same gap on the side as above and below.
+        &:has(> .form-select-custom-option > :is(.avatar, .flag, .payment, .icon):first-child) {
+          padding-inline-start: $menu-item-padding-y;
+        }
+      }
+
+      option + option {
+        margin-block-start: $menu-item-spacing;
+      }
+
+      &.form-select-custom-primary {
+        > button {
+          color: var(--white);
+          background-color: var(--primary);
+          border-color: var(--primary);
+        }
+
+        .form-select-custom-label {
+          color: inherit;
+          opacity: 0.7;
+        }
+
+        > button .icon {
+          color: inherit;
+        }
+      }
+    }
+  }
+
+  .form-select-custom-option {
+    display: flex;
+    flex: 1;
+    gap: $menu-item-gap;
+    align-items: center;
+    justify-content: space-between;
+
+    // As .menu-item-icon
+    > .icon {
+      color: var(--tertiary);
+    }
+  }
+
+  .form-select-custom-option-text {
+    flex: 1;
+  }
+
+  .form-select-custom-option-description {
+    display: block;
+    font-size: $font-size-sm;
+    color: $form-secondary-color;
+
+    option:checked & {
+      color: inherit;
+      opacity: 0.75;
+    }
+
+    selectedcontent & {
+      display: none;
+    }
+  }
+}

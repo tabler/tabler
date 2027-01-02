@@ -69,10 +69,6 @@ describe('resolvePageLibs', () => {
     it('loads the sheets of the layout on a page that asks for nothing', () => {
       expect(resolvePageLibs({ ...base, alwaysCssPlugins: ['themes'] }, catalog).pluginCss).toEqual(['/dist/css/tabler-themes.css'])
     })
-
-    it('loads the .rtl variant when asked', () => {
-      expect(resolvePageLibs({ ...base, minified: true, rtl: true, cssPlugins: ['flags'] }, catalog).pluginCss).toEqual(['/dist/css/tabler-flags.rtl.min.css'])
-    })
   })
 
   describe('unknown names', () => {
@@ -88,8 +84,8 @@ describe('resolvePageLibs', () => {
 
   describe('core/libs.json', () => {
     it('resolves every library in it', () => {
-      const result = resolvePageLibs({ ...base, libs: ['apexcharts', 'vector-map', 'maplibre-gl'] })
-      expect(result.libJs).toEqual(['/dist/libs/apexcharts/dist/apexcharts.min.js'])
+      const result = resolvePageLibs({ ...base, libs: ['tabler-charts', 'vector-map', 'maplibre-gl'] })
+      expect(result.libJs).toEqual(['/dist/libs/@tabler/charts-bootstrap/dist/tabler-charts-bootstrap.min.js'])
       expect(result.addons).toEqual(['/dist/js/tabler-vector-map.js', '/dist/js/tabler-map.js'])
       expect(result.maps).toEqual(['/dist/js/maps/world.js'])
     })

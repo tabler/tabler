@@ -1,122 +1,125 @@
 @use 'sass:list';
 @use 'sass:map';
 
-@use '../config' as *;
+@use '../tokens' as *;
 
-html {
-  font-optical-sizing: auto;
-}
-
-// stylelint-disable property-no-vendor-prefix
-body {
-  position: relative;
-  height: 100%;
-  min-height: 100%;
-  padding: 0;
-  font-feature-settings:
-    'liga' 0,
-    'cv03',
-    'cv04',
-    'cv11';
-  letter-spacing: $body-letter-spacing;
-  touch-action: manipulation;
-  text-rendering: optimizeLegibility;
-
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @include media-print() {
-    background: transparent;
+@layer components {
+  html {
+    font-optical-sizing: auto;
   }
-}
 
-// The ligatures of JetBrains Mono are in `calt`. They turn `!=` or `=>` into one
-// sign, which hides the characters to type. Only with `.web-fonts`: a project
-// on its own monospace font keeps the ligatures it had.
-.web-fonts {
-  pre,
-  code,
-  samp,
-  .font-monospace {
+  // stylelint-disable property-no-vendor-prefix
+  body {
+    position: relative;
+    height: 100%;
+    min-height: 100%;
+    padding: 0;
     font-feature-settings:
       'liga' 0,
-      'calt' 0;
-  }
-}
+      'cv03',
+      'cv04',
+      'cv11';
+    letter-spacing: $body-letter-spacing;
+    touch-action: manipulation;
+    text-rendering: optimizeLegibility;
 
-@include scrollbar();
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 
-// The default thumb is faint (about 1.5:1), so it gets stronger for users who ask for more contrast.
-@media (prefers-contrast: more) {
-  :root,
-  :host {
-    --scrollbar-opacity: 60%;
-    --scrollbar-hover-opacity: 80%;
-  }
-}
-
-//
-// Fluid container
-//
-// Two routes to the same state, like the folded sidebar: a class on the body
-// (static markup) or data-bs-layout on <html>, set pre-render from localStorage
-// by tabler-theme.js.
-.layout-fluid,
-html[data-bs-layout='fluid'] {
-  // Only the regular containers: `.container-tight`, `-narrow` and `-slim` are
-  // fixed widths for sign-in and error pages and stay as they are, also when
-  // they sit on a `.container`.
-  $fixed: ();
-  @each $variation, $size in $container-variations {
-    $fixed: list.append($fixed, '.container-#{$variation}', comma);
+    @include media-print() {
+      background: transparent;
+    }
   }
 
-  .container:not(#{$fixed}) {
-    max-width: 100%;
+  @include scrollbar();
+
+  // The default thumb is faint (about 1.5:1), so it gets stronger for users who ask for more contrast.
+  @media (prefers-contrast: more) {
+    :root,
+    :host {
+      --scrollbar-opacity: 60%;
+      --scrollbar-hover-opacity: 80%;
+    }
   }
 
-  @each $breakpoint, $container-max-width in $container-max-widths {
-    .container-#{$breakpoint} {
+  //
+  // Fluid container
+  //
+  // Two routes to the same state, like the folded sidebar: a class on the body
+  // (static markup) or data-bs-layout on <html>, set pre-render from localStorage
+  // by tabler-theme.js.
+  .layout-fluid,
+  html[data-bs-layout='fluid'] {
+    // Only the regular containers: `.container-tight`, `-narrow` and `-slim` are
+    // fixed widths for sign-in and error pages and stay as they are, also when
+    // they sit on a `.container`.
+    $fixed: ();
+    @each $variation, $size in $container-variations {
+      $fixed: list.append($fixed, '.container-#{$variation}', comma);
+    }
+
+    .container:not(#{$fixed}) {
       max-width: 100%;
     }
-  }
-}
 
-//
-// Boxed container
-//
-.layout-boxed,
-html[data-bs-layout='boxed'] body {
-  --theme-boxed-border-radius: 0;
-  --theme-boxed-width: #{map.get($container-max-widths, xxl)};
-
-  @include media-breakpoint-up(md) {
-    padding: 1rem;
-    background: var(--dark) linear-gradient(to right, color-transparent(var(--white), 0.1), transparent) fixed;
-    --theme-boxed-border-radius: #{$border-radius};
+    @each $breakpoint, $container-max-width in $container-max-widths {
+      .#{breakpoint-prefix($breakpoint, $container-max-widths)}container {
+        max-width: 100%;
+      }
+    }
   }
 
-  .page {
-    // Makes the frame the containing block of the fixed vertical navbar, so a
-    // sidebar stays inside the boxed page instead of pinning to the viewport.
-    contain: layout;
-    max-width: var(--theme-boxed-width);
-    margin: 0 auto;
-    color: var(--body-color);
-    @include border-radius(var(--theme-boxed-border-radius));
+  //
+  // Boxed container
+  //
+  .layout-boxed,
+  html[data-bs-layout='boxed'] body {
+    --theme-boxed-border-radius: 0;
+    --theme-boxed-width: #{map.get($container-max-widths, xxl)};
 
     @include media-breakpoint-up(md) {
-      background: var(--body-bg);
-      border: var(--border-width) var(--border-style) var(--border-color);
+      padding: 1rem;
+      background: var(--dark) linear-gradient(to right, color-transparent(var(--white), 0.1), transparent) fixed;
+      --theme-boxed-border-radius: #{$border-radius};
     }
 
-    // Whichever navbar opens the frame: the first child on a page that has one
-    // navbar, or the horizontal navbar on a page that renders the vertical
-    // sidebar before it.
-    > .navbar:first-child,
-    > .navbar:not(.navbar-vertical):first-of-type {
-      border-start-start-radius: var(--theme-boxed-border-radius);
-      border-start-end-radius: var(--theme-boxed-border-radius);
+    .page {
+      // Makes the frame the containing block of the fixed sidebar, so it stays
+      // inside the boxed page instead of pinning to the viewport.
+      contain: layout;
+      max-width: var(--theme-boxed-width);
+      margin: 0 auto;
+      color: var(--body-color);
+      @include border-radius(var(--theme-boxed-border-radius));
+
+      @include media-breakpoint-up(md) {
+        background: var(--body-bg);
+        border: var(--border-width) var(--border-style) var(--border-color);
+      }
+
+      // Whichever navbar opens the frame: the first child on a page that has
+      // only a navbar, or, after a sidebar, the first navbar of its element type
+      // (the `<div>` bar that opens the drawer and the `<header>` navbar).
+      > .navbar:first-child,
+      > .navbar:first-of-type {
+        border-start-start-radius: var(--theme-boxed-border-radius);
+        border-start-end-radius: var(--theme-boxed-border-radius);
+      }
+
+      // The sidebar is as tall as the frame, so it rounds the two corners on its
+      // side. A floating one keeps its own radius, and an open drawer is attached
+      // to the window, not to the frame.
+      @if $enable-sidebar {
+        > .sidebar:not([open], .sidebar-end) {
+          border-start-start-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+          border-end-start-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+        }
+
+        > .sidebar-end:not([open]) {
+          border-start-end-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+          border-end-end-radius: var(--sidebar-border-radius, var(--theme-boxed-border-radius));
+        }
+      }
     }
   }
 }

@@ -57,7 +57,7 @@ function universalHasSelectors(css) {
 
 describe(':has() selectors', () => {
   it.each(entries)('%s ends every :has() selector in a part with a tag, class, id or attribute', async (entry) => {
-    const { css } = (await buildStylesheet(path.join(scssDir, entry))).ltr
+    const { css } = (await buildStylesheet(path.join(scssDir, entry))).expanded
     expect(universalHasSelectors(css)).toEqual([])
   })
 })

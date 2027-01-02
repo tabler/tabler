@@ -1,0 +1,24 @@
+---
+import type { HTMLTag } from 'astro/types'
+
+// Masonry tile (.masonry-item): one item of `Masonry`, never split across lanes.
+
+// `as` must stay out of the Props body: Astro's frontmatter scanner bails on a member
+// literally named `as` and silently falls back to untyped props.
+type PolymorphicProps = {
+  /** tile element; `li` by default, to match the `ul` of `Masonry` */
+  as?: HTMLTag
+}
+
+interface Props extends PolymorphicProps {
+  class?: string
+  /** remaining attributes (id, style, data-*, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { as: Element = 'li', class: className, ...rest }: Props = Astro.props
+---
+
+<Element class:list={['masonry-item', className]} {...rest}>
+  <slot />
+</Element>

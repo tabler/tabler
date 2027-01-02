@@ -30,7 +30,7 @@ const isCircle = (type: string) => type === 'circle'
   <div class="d-grid gap-6 justify-content-center align-items-center" style="grid-template-columns: repeat(4, auto); justify-items: center">
     {charts.map((chart) => (
       <span
-        class:list={['sparkline', 'sparkline-lg', isCircle(chart.type) && 'sparkline-square', `text-${chart.color}`]}
+        class:list={['sparkline', 'sparkline-lg', isCircle(chart.type) && 'sparkline-square', `fg-${chart.color}`]}
         style={isCircle(chart.type) ? '--tblr-sparkline-stroke-width: 4' : '--tblr-sparkline-stroke-width: 2.5; --tblr-sparkline-spot-size: 3'}
         data-bs-toggle="sparkline"
         data-bs-type={chart.type}

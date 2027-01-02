@@ -9,16 +9,16 @@ import TopDeals from '@shared/components/cards/TopDeals.astro'
 
 <ScreenshotAppLayout title="Theme settings" pageHeader="CRM Dashboard" description="Welcome back — here's your CRM overview for today." pageMenu="dashboards.crm" themeSettings>
   <div class="row row-cards">
-    <div class="col-6 col-lg-3">
+    <div class="col-6 lg:col-3">
       <CrmStats color="primary" icon="currency-dollar" lt title="MRR" description="$92.4K" changeValue="+9.5" />
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-6 lg:col-3">
       <CrmStats color="azure" icon="filter" lt title="Pipeline" description="$2.4M" changeValue="+14" />
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-6 lg:col-3">
       <CrmStats color="green" icon="circle-check" lt title="Deals won" description="74" changeValue="+8" />
     </div>
-    <div class="col-6 col-lg-3">
+    <div class="col-6 lg:col-3">
       <CrmStats color="purple" icon="percentage" lt title="Win rate" description="38%" changeValue="+0.4" />
     </div>
     <div class="col-12">
@@ -30,17 +30,20 @@ import TopDeals from '@shared/components/cards/TopDeals.astro'
   than left to a click the capture tool cannot make. -->
   <script is:inline>
     document.addEventListener('DOMContentLoaded', () => {
-      const panel = document.getElementById('offcanvas-settings')
-      if (!panel || !window.tabler?.Offcanvas) return
+      const panel = document.getElementById('drawer-settings')
+      if (!panel || !window.tabler?.Drawer) return
 
-      window.tabler.Offcanvas.getOrCreateInstance(panel, { backdrop: false, scroll: true }).show()
+      window.tabler.Drawer.getOrCreateInstance(panel, { backdrop: false, scroll: true }).show()
 
-      // Its own backdrop, not the framework's: Bootstrap appends that one to
-      // <body>, outside the transformed capture frame, where it would cover the
-      // panel too. Rendered as a sibling of the panel it dims the page behind
-      // it and stays under it, the way an opened panel really looks.
+      // Its own backdrop, not the browser's: a modal <dialog> and its ::backdrop
+      // go to the top layer, outside the transformed capture frame. Opened as a
+      // non-modal panel with a sibling that dims the page behind it, it stays in
+      // the frame and looks the way an opened panel really does.
+      const panelStyle = getComputedStyle(panel)
       const backdrop = document.createElement('div')
-      backdrop.className = 'offcanvas-backdrop show'
+      backdrop.style.cssText = 'position: fixed; inset: 0; z-index: 1040;'
+      backdrop.style.backgroundColor = panelStyle.getPropertyValue('--tblr-drawer-backdrop-bg')
+      backdrop.style.opacity = panelStyle.getPropertyValue('--tblr-drawer-backdrop-opacity')
       panel.parentElement?.insertBefore(backdrop, panel)
 
       // The layout settings are the 1.5 addition and they sit below the fold of

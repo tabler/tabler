@@ -127,10 +127,10 @@ Add `.rating-sm` or `.rating-lg` for smaller or larger stars.
 
 ### Colors
 
-Add a `text-*` class to `.rating`, or set `--tblr-rating-color` and `--tblr-rating-color-inactive`.
+Add a `fg-*` class to `.rating`, or set `--tblr-rating-color` and `--tblr-rating-color-inactive`.
 
 <Example column>
-<div class="rating text-red" data-bs-toggle="rating">
+<div class="rating fg-red" data-bs-toggle="rating">
   <input type="hidden" value="4" />
 </div>
 </Example>
@@ -141,7 +141,7 @@ Set `data-bs-icon` to SVG markup, or to a selector of a `<template>` that holds 
 
 <Example column>
 <template id="rating-heart"><Icon name="heart" filled /></template>
-<div class="rating text-red" data-bs-toggle="rating" data-bs-icon="#rating-heart">
+<div class="rating fg-red" data-bs-toggle="rating" data-bs-icon="#rating-heart">
   <input type="hidden" value="3" />
 </div>
 </Example>
@@ -234,7 +234,7 @@ element.addEventListener('change.bs.rating', (event) => {
 ### star-rating.js
 
 The Rating plugin replaces the star-rating.js library.
-Its styles for `[data-star-rating]` stay in `tabler-vendors.css` until Tabler 2.0, so existing pages keep working.
+Tabler 2.0 removed its styles for `[data-star-rating]` from `tabler-vendors.css` and the library from `dist/libs`.
 
 ## Examples
 
@@ -254,7 +254,7 @@ This pattern works for cards, reviews, and product lists.
     <span class="star active"><Icon name="star" filled /></span>
     <span class="star"><Icon name="star" filled /></span>
   </div>
-  <span class="text-secondary">4.0 (128 reviews)</span>
+  <span class="fg-secondary">4.0 (128 reviews)</span>
 </div>
 </Example>
 

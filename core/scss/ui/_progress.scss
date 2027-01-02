@@ -1,154 +1,221 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
-@keyframes progress-indeterminate {
-  0% {
-    /* rtl:ignore */
-    transform: translateX(calc(var(--dir) * -35%)) scaleX(0.35);
+// scss-docs-start progress-variables
+$progress-height-sm: 0.25rem !default;
+$progress-height-lg: 0.75rem !default;
+$progress-height-xl: 1rem !default;
+$progressbg-padding-y: 0.25rem !default;
+$progressbg-padding-x: 0.5rem !default;
+$progressbg-value-padding-start: 2rem !default;
+$progress-separated-ring-width: 2px !default;
+$progress-header-gap: 0.5rem !default;
+$progress-header-margin-bottom: 0.25rem !default;
+$progress-label-font-size: $h5-font-size !default;
+$progress-label-font-weight: var(--font-weight-medium) !default;
+$progress-description-font-size: $h6-font-size !default;
+$progress-description-color: var(--secondary-text) !default;
+$progress-value-font-size: $h6-font-size !default;
+$progress-value-font-weight: var(--font-weight-medium) !default;
+$progress-steps-gap: 0.25rem !default;
+// scss-docs-end progress-variables
+
+$progress-steps-item-height: 0.25rem !default;
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start progress-header-css-vars
+$progress-header-tokens: () !default;
+$progress-header-tokens: defaults(
+  (
+    --progress-header-gap: $progress-header-gap,
+    --progress-header-margin-bottom: $progress-header-margin-bottom,
+    --progress-header-line-height: 1,
+    --progress-label-font-size: $progress-label-font-size,
+    --progress-label-font-weight: $progress-label-font-weight,
+    --progress-description-font-size: $progress-description-font-size,
+    --progress-description-color: $progress-description-color,
+    --progress-value-font-size: $progress-value-font-size,
+    --progress-value-font-weight: $progress-value-font-weight,
+  ),
+  $progress-header-tokens
+);
+// scss-docs-end progress-header-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  @keyframes progress-indeterminate {
+    0% {
+      transform: translateX(calc(var(--dir) * -35%)) scaleX(0.35);
+    }
+
+    100%,
+    60% {
+      transform: translateX(calc(var(--dir) * 100%)) scaleX(0.9);
+    }
   }
 
-  100%,
-  60% {
-    /* rtl:ignore */
-    transform: translateX(calc(var(--dir) * 100%)) scaleX(0.9);
-  }
-}
+  // Progress
+  .progress {
+    position: relative;
+    width: 100%;
+    line-height: $progress-height;
+    appearance: none;
 
-// Progress
-.progress {
-  position: relative;
-  width: 100%;
-  line-height: $progress-height;
-  appearance: none;
+    &::-webkit-progress-bar {
+      background: var(--progress-bg);
+    }
 
-  &::-webkit-progress-bar {
-    background: var(--progress-bg);
-  }
+    &::-webkit-progress-value {
+      background-color: var(--primary);
+    }
 
-  &::-webkit-progress-value {
-    background-color: var(--primary);
-  }
+    &::-moz-progress-bar {
+      background-color: var(--primary);
+    }
 
-  &::-moz-progress-bar {
-    background-color: var(--primary);
-  }
-
-  &::-ms-fill {
-    background-color: var(--primary);
-    border: none;
-  }
-}
-
-.progress-sm {
-  --progress-height: #{$progress-height-sm};
-}
-
-.progress-lg {
-  --progress-height: #{$progress-height-lg};
-}
-
-.progress-xl {
-  --progress-height: #{$progress-height-xl};
-}
-
-// Progress bar
-.progress-bar {
-  height: 100%;
-  @include transition(width $transition-time, background $transition-time);
-}
-
-@each $color, $value in $theme-colors {
-  .progress-bar.bg-#{'' + $color} {
-    --progress-bar-fg: var(--#{$color}-fg);
-  }
-}
-
-.progress-bar-indeterminate {
-  &::after,
-  &::before {
-    position: absolute;
-    inset: 0;
-    content: '';
-    background-color: inherit;
-    transform-origin: left center;
-    animation: progress-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+    &::-ms-fill {
+      background-color: var(--primary);
+      border: none;
+    }
   }
 
-  &::after {
-    animation-delay: 0.75s;
+  .progress-sm {
+    --progress-height: #{$progress-height-sm};
   }
-}
 
-.progress-separated {
-  --progress-separated-ring-width: #{$progress-separated-ring-width};
+  .progress-lg {
+    --progress-height: #{$progress-height-lg};
+  }
 
+  .progress-xl {
+    --progress-height: #{$progress-height-xl};
+  }
+
+  // Progress bar
   .progress-bar {
-    box-shadow: 0 0 0 var(--progress-separated-ring-width) var(--card-bg, var(--bg-surface));
+    height: 100%;
+    @include transition(width $transition-time, background $transition-time);
   }
-}
 
-// Progressbg
-.progressbg {
-  --progressbg-padding-y: #{$progressbg-padding-y};
-  --progressbg-padding-x: #{$progressbg-padding-x};
-  position: relative;
-  display: flex;
-  padding: var(--progressbg-padding-y) var(--progressbg-padding-x);
-}
+  @each $color, $value in $theme-colors {
+    .progress-bar.bg-#{'' + $color} {
+      --progress-bar-fg: var(--#{$color}-fg);
+    }
+  }
 
-.progressbg-text {
-  position: relative;
-  z-index: 1;
-  // A block, not a flex container: `text-overflow` does not apply to the
-  // text of a flex container.
-  align-self: center;
-  @include text-truncate();
-}
+  .progress-bar-indeterminate {
+    &::after,
+    &::before {
+      position: absolute;
+      inset: 0;
+      content: '';
+      background-color: inherit;
+      transform-origin: left center;
+      animation: progress-indeterminate 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+    }
 
-.progressbg-progress {
-  position: absolute;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
-  top: 0;
-  bottom: 0;
-  z-index: 0;
-  height: 100%;
-  pointer-events: none;
-  background: transparent;
-}
+    &::after {
+      animation-delay: 0.75s;
+    }
+  }
 
-.progressbg-value {
-  --progressbg-value-padding-start: #{$progressbg-value-padding-start};
-  padding-inline-start: var(--progressbg-value-padding-start);
-  margin-inline-start: auto;
-  font-weight: var(--font-weight-medium);
-}
+  .progress-separated {
+    --progress-separated-ring-width: #{$progress-separated-ring-width};
 
-// Progress steps
-.progress-steps {
-  // scss-docs-start progress-steps-css-vars
-  --progress-steps-gap: #{$progress-steps-gap};
-  // scss-docs-end progress-steps-css-vars
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--progress-steps-gap);
-  width: 100%;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
+    .progress-bar {
+      box-shadow: 0 0 0 var(--progress-separated-ring-width) var(--card-bg, var(--bg-surface));
+    }
+  }
 
-.progress-steps-item {
-  --progress-steps-item-height: #{$progress-steps-item-height};
-  flex: 1 1 0;
-  min-height: var(--progress-steps-item-height);
-  margin-top: 0;
-  color: inherit;
-  text-align: center;
-  cursor: default;
-  background-color: var(--border-color);
-  @include border-radius(var(--border-radius-pill));
+  // Progress header
+  .progress-header {
+    @include tokens($progress-header-tokens);
+    display: flex;
+    gap: var(--progress-header-gap);
+    align-items: center;
+    margin-bottom: var(--progress-header-margin-bottom);
+    line-height: var(--progress-header-line-height);
+  }
 
-  @at-root a#{&} {
-    cursor: pointer;
+  .progress-label {
+    font-size: var(--progress-label-font-size);
+    font-weight: var(--progress-label-font-weight);
+  }
+
+  .progress-description {
+    font-size: var(--progress-description-font-size);
+    color: var(--progress-description-color);
+  }
+
+  .progress-value {
+    margin-inline-start: auto;
+    font-size: var(--progress-value-font-size);
+    font-weight: var(--progress-value-font-weight);
+  }
+
+  // Progressbg
+  .progressbg {
+    --progressbg-padding-y: #{$progressbg-padding-y};
+    --progressbg-padding-x: #{$progressbg-padding-x};
+    position: relative;
+    display: flex;
+    padding: var(--progressbg-padding-y) var(--progressbg-padding-x);
+  }
+
+  .progressbg-text {
+    position: relative;
+    z-index: 1;
+    // A block, not a flex container: `text-overflow` does not apply to the
+    // text of a flex container.
+    align-self: center;
+    @include text-truncate();
+  }
+
+  .progressbg-progress {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    height: 100%;
+    pointer-events: none;
+    background: transparent;
+  }
+
+  .progressbg-value {
+    --progressbg-value-padding-start: #{$progressbg-value-padding-start};
+    padding-inline-start: var(--progressbg-value-padding-start);
+    margin-inline-start: auto;
+    font-weight: var(--font-weight-medium);
+  }
+
+  // Progress steps
+  .progress-steps {
+    // scss-docs-start progress-steps-css-vars
+    --progress-steps-gap: #{$progress-steps-gap};
+    // scss-docs-end progress-steps-css-vars
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--progress-steps-gap);
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .progress-steps-item {
+    --progress-steps-item-height: #{$progress-steps-item-height};
+    flex: 1 1 0;
+    min-height: var(--progress-steps-item-height);
+    margin-top: 0;
+    color: inherit;
+    text-align: center;
+    cursor: default;
+    background-color: var(--border-color);
+    @include border-radius(var(--border-radius-xl));
+
+    @at-root a#{&} {
+      cursor: pointer;
+    }
   }
 }

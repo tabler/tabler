@@ -31,6 +31,8 @@ A range slider lets users pick a value by dragging a handle instead of typing it
 
 The slider is built on the native `<input type="range" class="form-range">`. The inputs stay the fields a form submits, and they keep the browser's keyboard and screen reader support. The plugin fills the track, keeps two handles from crossing, and adds the optional tooltips, ticks and value output.
 
+For one value with a filled track, a value bubble that is always visible and ticks from a `<datalist>`, the [Range](/ui/forms/range) plugin is the lighter choice.
+
 <Example column>
   <input type="range" class="form-range" min="0" max="100" step="10" value="40" aria-label="Volume" data-bs-toggle="range-slider" />
 </Example>
@@ -102,7 +104,7 @@ Set `data-bs-output` to a selector, and the plugin writes the current value into
   <div>
     <div class="d-flex justify-content-between mb-2">
       <span class="form-label mb-0">Price</span>
-      <span class="text-secondary" id="range-price-output"></span>
+      <span class="fg-secondary" id="range-price-output"></span>
     </div>
     <div class="range-slider" data-bs-toggle="range-slider" data-bs-output="#range-price-output" data-bs-prefix="$">
       <input type="range" class="form-range" min="0" max="1000" step="50" value="200" aria-label="Minimum price" />
@@ -114,9 +116,11 @@ Set `data-bs-output` to a selector, and the plugin writes the current value into
 For other formats, pass a `format` function when you create the slider from JavaScript:
 
 ```javascript
+import { RangeSlider } from '@tabler/core'
+
 const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 
-tabler.RangeSlider.getOrCreateInstance(document.querySelector('#price'), {
+RangeSlider.getOrCreateInstance(document.querySelector('#price'), {
   format: (value) => formatter.format(value),
 })
 ```
@@ -155,8 +159,10 @@ Tabler creates a `RangeSlider` for every element matching `[data-bs-toggle="rang
 Create one manually, or get an existing instance:
 
 ```javascript
+import { RangeSlider } from '@tabler/core'
+
 const el = document.querySelector('#price')
-const slider = tabler.RangeSlider.getOrCreateInstance(el, { tooltip: true })
+const slider = RangeSlider.getOrCreateInstance(el, { tooltip: true })
 ```
 
 The inputs fire the usual `input` and `change` events. On top of that, `update.bs.rangeSlider` fires on the element the plugin was created on whenever a value changes, with a number for one handle or an array for several:
@@ -186,7 +192,7 @@ Each handle is a native range input, so screen readers announce its value and th
 
 ## Migration notes
 
-Earlier versions of Tabler styled the [noUiSlider](https://refreshless.com/nouislider/) plugin. Those styles stay in `tabler-vendors.css` until Tabler 2.0, so an existing noUiSlider keeps working. To move to the built-in slider, replace the empty `<div>` and the `noUiSlider.create()` call with range inputs:
+Earlier versions of Tabler styled the [noUiSlider](https://refreshless.com/nouislider/) plugin. Tabler 2.0 removed those styles from `tabler-vendors.css` and the library from `dist/libs`. To move to the built-in slider, replace the empty `<div>` and the `noUiSlider.create()` call with range inputs:
 
 ```html
 <!-- Before -->

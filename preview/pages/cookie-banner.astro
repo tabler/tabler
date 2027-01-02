@@ -1,12 +1,13 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
-import Offcanvas from '@ui/Offcanvas.astro'
-import OffcanvasBody from '@ui/OffcanvasBody.astro'
+import Button from '@ui/Button.astro'
+import Drawer from '@ui/Drawer.astro'
+import DrawerBody from '@ui/DrawerBody.astro'
 ---
 
 <DefaultLayout title="Cookie banner">
-  <Offcanvas direction="bottom" show class="h-auto" tabindex="-1" id="offcanvasBottom" aria-modal="true" role="dialog">
-    <OffcanvasBody>
+  <Drawer direction="bottom" show class="h-auto" id="drawerBottom" aria-label="Cookies">
+    <DrawerBody>
       <div class="container">
         <div class="row align-items-center">
           <div class="col">
@@ -14,13 +15,14 @@ import OffcanvasBody from '@ui/OffcanvasBody.astro'
             <a href="./terms-of-service.html" target="_blank">Learn more</a>
           </div>
           <div class="col-auto">
-            <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas">Essential Cookies Only</button>
+            {/* design-rules-allow too-many: refusing cookies has to be as easy and as visible as accepting them */}
+            <Button text="Essential cookies only" color="primary" data-bs-dismiss="drawer" />
           </div>
           <div class="col-auto">
-            <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas">Allow All Cookies</button>
+            <Button text="Allow all cookies" color="primary" data-bs-dismiss="drawer" />
           </div>
         </div>
       </div>
-    </OffcanvasBody>
-  </Offcanvas>
+    </DrawerBody>
+  </Drawer>
 </DefaultLayout>

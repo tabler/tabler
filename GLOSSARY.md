@@ -17,7 +17,7 @@ The rule that every data attribute a user writes works as `data-bs-*` and as `da
 _Avoid_: prefix fallback, dual attribute
 
 **Trigger**:
-An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="modal"`. A Plugin declares its Triggers with its Registration; it does not listen on the document itself.
+An element whose click (or other event) creates or drives a Plugin instance on a target, such as `data-bs-toggle="dialog"`. A Plugin declares its Triggers with its Registration; it does not listen on the document itself.
 _Avoid_: toggle, handler
 
 **Page start**:
@@ -31,6 +31,16 @@ _Avoid_: re-init, refresh
 **Root dispose**:
 Releasing every Plugin instance on the elements under one root before that markup is removed or replaced.
 _Avoid_: destroy, teardown
+
+## Layers
+
+**Overlay**:
+A `<dialog>` that is open over the page, such as a Dialog, a Drawer, a lightbox or a sidebar below its breakpoint. A sidebar that stands in the page as a column is not an Overlay.
+_Avoid_: panel, dialog (a Dialog is one kind of Overlay), modal
+
+**Popup**:
+An element a **Plugin** opens next to the element it belongs to, such as a tooltip, a calendar or a menu. A Popup that belongs to an element in an **Overlay** closes with that Overlay.
+_Avoid_: floating layer, panel, flyout
 
 ## Stylesheet build
 
@@ -51,6 +61,24 @@ _Avoid_: bundle for a stylesheet (that is an Entry), package, chunk
 **Bundle manifest**:
 The list of Bundles and Entries the package ships, in `core/bundles.json`. The build, the size budget, the SRI hashes and the CDN tags in the docs all read it.
 _Avoid_: bundle list, build config
+
+## Bootstrap 6 compatibility
+
+**Bootstrap 6 compatibility**:
+The promise that markup and JavaScript written for Bootstrap 6 work on Tabler without changes. Tabler is a superset: every name of Bootstrap 6 exists in Tabler, and Tabler's own names and the names kept from 1.x live next to them.
+_Avoid_: parity, port, Bootstrap 6 support
+
+**Compatibility surface**:
+The three kinds of names the promise covers: classes with their markup structure, the JavaScript API (data attributes, events, options, methods, exports) and the custom properties read at runtime. The Sass API is outside of it.
+_Avoid_: public API (that also covers Tabler's own names), contract
+
+**Reference version**:
+The one release of Bootstrap 6 that compatibility is measured against. It changes only on purpose, when a newer release is reviewed.
+_Avoid_: upstream, latest Bootstrap
+
+**Deviation**:
+A name of the Reference version that Tabler leaves out or defines differently on purpose. Each one is listed in the Baseline of the compatibility Gate.
+_Avoid_: exception, gap (a gap is a missing name nobody decided on)
 
 ## Gates
 
@@ -73,7 +101,7 @@ The navigation of the preview site, from `shared/data/menu.json`. The entry whos
 _Avoid_: navbar menu, sidebar menu (both render the same Preview menu), nav
 
 **Page library**:
-A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
+A third-party library from `core/libs.json` that a page asks for by name, such as `fullcalendar`. The layout loads its files; the page never writes the tags itself.
 _Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
 
 **Docs menu**:

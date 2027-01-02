@@ -1,0 +1,96 @@
+---
+// Parts that do not belong to the sections above. The menu, tooltip and spinner are still plain markup.
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+import CaptureDialog from '@shared/components/CaptureDialog.astro'
+import Accordion from '@shared/components/demo/Accordion.astro'
+import Badge from '@ui/Badge.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import FormGroup from '@ui/FormGroup.astro'
+import Dialog from '@ui/Dialog.astro'
+import DialogBody from '@ui/DialogBody.astro'
+import DialogFooter from '@ui/DialogFooter.astro'
+import DialogHeader from '@ui/DialogHeader.astro'
+import Input from '@ui/form/Input.astro'
+import { formatOrderDate, formatPrice, orders, orderStatuses } from '@shared/lib/store'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+import Nav from '@ui/Nav.astro'
+import NavItem from '@ui/NavItem.astro'
+import TabContent from '@ui/TabContent.astro'
+import TabPane from '@ui/TabPane.astro'
+import Table from '@ui/Table.astro'
+---
+
+<Section id="markup" title="More parts" description="A table, tabs, an accordion, a dialog and the small parts that open or load.">
+  <Cell title="Table" class="col-12">
+    <Table label="Recent orders" hover>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th class="text-end">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {orders.slice(0, 5).map((order) => <tr>
+          <td><a href="#">#{order.id}</a></td>
+          <td>{order.customer.full_name}</td>
+          <td class="fg-secondary">{formatOrderDate(order.date)}</td>
+          <td><Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light /></td>
+          <td class="text-end text-tabular">{formatPrice(order.totals.total)}</td>
+        </tr>)}
+      </tbody>
+    </Table>
+  </Cell>
+  <Cell title="Tabs">
+    <Nav variant="tabs" tabs class="mb-3">
+      <NavItem tab="ks-pane-details" text="Details" active />
+      <NavItem tab="ks-pane-activity" text="Activity" />
+      <NavItem tab text="Refunds" disabled />
+    </Nav>
+    <TabContent>
+      <TabPane id="ks-pane-details" active>Paid on June 2, waiting for the courier.</TabPane>
+      <TabPane id="ks-pane-activity">The warehouse packed the parcel at 1:40 PM.</TabPane>
+    </TabContent>
+  </Cell>
+  <Cell title="Accordion">
+    <Accordion id="ks" count={3} />
+  </Cell>
+  <Cell title="Menu, dialog">
+    <ButtonList>
+      <div>
+        <Button text="Order actions" menu caret aria-expanded="false" />
+        <Menu>
+          <MenuItem text="Print label" />
+          <MenuItem text="Refund" disabled />
+          <div class="menu-divider"></div>
+          <MenuItem text="Cancel order" color="danger" />
+        </Menu>
+      </div>
+      <Button text="Rename project" dialogId="ks-rename" />
+    </ButtonList>
+    <CaptureDialog>
+      <Dialog dialogId="ks-rename" size="sm">
+        <DialogHeader title="Rename project" titleId="dialog-ks-rename-title" />
+        <DialogBody>
+          <FormGroup label="Project name" for="ks-project" class="mb-0"><Input id="ks-project" value="Website redesign" /></FormGroup>
+        </DialogBody>
+        <DialogFooter>
+          <Button text="Cancel" dismiss class="me-auto" />
+          <Button text="Rename" color="primary" dismiss />
+        </DialogFooter>
+      </Dialog>
+    </CaptureDialog>
+  </Cell>
+  <Cell title="Tooltip, popover, spinner">
+    <ButtonList>
+      <Button text="Hover for a tooltip" data-bs-toggle="tooltip" title="Last sync was 5 minutes ago" />
+      <Button text="Press for a popover" data-bs-toggle="popover" title="Who can see this" data-bs-content="Everyone in the workspace, but not guests." />
+      <span class="spinner-border" role="status"><span class="visually-hidden">Loading</span></span>
+    </ButtonList>
+  </Cell>
+</Section>

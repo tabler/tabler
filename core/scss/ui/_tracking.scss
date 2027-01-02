@@ -1,34 +1,57 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
-.tracking {
-  // scss-docs-start tracking-css-vars
-  --tracking-height: #{$tracking-height};
-  --tracking-gap-width: #{$tracking-gap-width};
-  --tracking-block-border-radius: #{$tracking-border-radius};
-  --tracking-block-min-width: #{$tracking-block-min-width};
-  // scss-docs-end tracking-css-vars
-  display: flex;
-  gap: var(--tracking-gap-width);
-}
+// Tracking
 
-.tracking-squares {
-  --tracking-block-border-radius: var(--border-radius-sm);
+// scss-docs-start tracking-variables
+$tracking-height: 1.5rem !default;
+$tracking-gap-width: 0.125rem !default;
+$tracking-border-radius: var(--border-radius) !default;
+$tracking-block-min-width: 0.125rem !default;
+// scss-docs-end tracking-variables
 
-  .tracking-block {
-    height: auto;
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
 
-    &::before {
-      display: block;
-      padding-top: 100%;
-      content: '';
+// scss-docs-start tracking-css-vars
+$tracking-tokens: () !default;
+$tracking-tokens: defaults(
+  (
+    --tracking-height: $tracking-height,
+    --tracking-gap-width: $tracking-gap-width,
+    --tracking-block-border-radius: $tracking-border-radius,
+    --tracking-block-min-width: $tracking-block-min-width,
+  ),
+  $tracking-tokens
+);
+// scss-docs-end tracking-css-vars
+
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  .tracking {
+    @include tokens($tracking-tokens);
+    display: flex;
+    gap: var(--tracking-gap-width);
+  }
+
+  .tracking-squares {
+    --tracking-block-border-radius: var(--border-radius-sm);
+
+    .tracking-block {
+      height: auto;
+
+      &::before {
+        display: block;
+        padding-top: 100%;
+        content: '';
+      }
     }
   }
-}
 
-.tracking-block {
-  flex: 1;
-  min-width: var(--tracking-block-min-width);
-  height: var(--tracking-height);
-  background: var(--border-color);
-  @include border-radius(var(--tracking-block-border-radius));
+  .tracking-block {
+    flex: 1;
+    min-width: var(--tracking-block-min-width);
+    height: var(--tracking-height);
+    background: var(--border-color);
+    @include border-radius(var(--tracking-block-border-radius));
+  }
 }

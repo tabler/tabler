@@ -1,10 +1,10 @@
 // The top-level sections of the docs (Tabler UI, Icons, Illustrations, ...),
-// derived from the menu in shared/data/docs.json. They drive the section tabs
+// derived from the menu in shared/data/docs.json. They drive the section links
 // in the header and decide which part of the menu the sidebar shows.
 import docs from '@data/docs.json'
 
 export interface DocsSection {
-  /** short tab label: the menu title without the "Tabler " prefix, unless `labels` names it */
+  /** short link label: the menu title without the "Tabler " prefix, unless `labels` names it */
   label: string
   /** the menu title, e.g. "Tabler Icons" */
   title: string
@@ -14,7 +14,7 @@ export interface DocsSection {
 
 type MenuSection = { title: string; children?: { url?: string }[] }
 
-/** Tab labels that differ from the menu title, by section url. */
+/** Link labels that differ from the menu title, by section url. */
 const labels: Record<string, string> = {
   '/ui': 'UI Kit',
 }

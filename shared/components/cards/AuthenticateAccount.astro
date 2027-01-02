@@ -1,4 +1,7 @@
 ---
+import Check from '@ui/form/Check.astro'
+import CardBody from '@ui/CardBody.astro'
+import Card from '@ui/Card.astro'
 import FormFooter from '@ui/FormFooter.astro'
 import Button from '@ui/Button.astro'
 import ButtonList from '@ui/ButtonList.astro'
@@ -6,9 +9,9 @@ import CardTitle from '@ui/CardTitle.astro'
 import OtpInput from '@ui/OtpInput.astro'
 ---
 
-<form class="card card-md" action="#" method="get" autocomplete="off" novalidate>
-  <div class="card-body">
-    <CardTitle class="text-center mb-4">Authenticate Your Account</CardTitle>
+<Card as="form" size="md" action="#" method="get" autocomplete="off" novalidate>
+  <CardBody>
+    <CardTitle class="text-center mb-4">Authenticate your account</CardTitle>
 
     <p class="my-4 text-center">Please confirm your account by entering the authorization code sent to <strong>+1 856-672-8552</strong>.</p>
 
@@ -17,10 +20,7 @@ import OtpInput from '@ui/OtpInput.astro'
     </div>
 
     <div class="my-4">
-      <label class="form-check">
-        <input type="checkbox" class="form-check-input" />
-        Don't ask for codes again on this device
-      </label>
+      <Check title="Don't ask for codes again on this device" />
     </div>
 
     <FormFooter>
@@ -29,5 +29,5 @@ import OtpInput from '@ui/OtpInput.astro'
         <Button type="submit" text="Verify" block color="primary" />
       </ButtonList>
     </FormFooter>
-  </div>
-</form>
+  </CardBody>
+</Card>

@@ -1,0 +1,32 @@
+---
+import type { HTMLTag } from 'astro/types'
+
+// Masonry (.masonry): tiles of different heights in equal lanes. Put `MasonryItem` tiles in it.
+
+// `as` must stay out of the Props body: Astro's frontmatter scanner bails on a member
+// literally named `as` and silently falls back to untyped props.
+type PolymorphicProps = {
+  /** root element; a list by default, so use `div` together with `as="div"` on the tiles */
+  as?: HTMLTag
+}
+
+interface Props extends PolymorphicProps {
+  /** sets `--tblr-masonry-min`, the narrowest a lane can be, e.g. "10rem" */
+  min?: string | undefined
+  /** sets `--tblr-masonry-gap`, the space between the tiles, e.g. "0.5rem" */
+  gap?: string | undefined
+  /** inline style of the root element */
+  style?: string | undefined
+  class?: string
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { as: Element = 'ul', min, gap, style, class: className, ...rest }: Props = Astro.props
+
+const rootStyle = [min && `--tblr-masonry-min: ${min}`, gap && `--tblr-masonry-gap: ${gap}`, style].filter(Boolean).join('; ') || undefined
+---
+
+<Element class:list={['masonry', className]} style={rootStyle} {...rest}>
+  <slot />
+</Element>

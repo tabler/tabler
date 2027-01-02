@@ -14,7 +14,7 @@ import { resolvePageLibs } from '@shared/lib/page-libs'
 
 interface Props {
   title: string
-  /** dir="rtl" + the .rtl.css variant of tabler.css */
+  /** dir="rtl" on the document */
   rtl?: boolean
   /** the Tabler logo at the bottom of the frame */
   showLogo?: boolean
@@ -22,7 +22,7 @@ interface Props {
   columns?: number
   /** CSS zoom applied to [data-screenshot-target] */
   zoom?: number
-  /** third-party libs from libs.json the component needs, e.g. ['apexcharts'] */
+  /** third-party libs from libs.json the component needs, e.g. ['tabler-charts'] */
   pageLibs?: string[]
   /** core CSS plugins (site.cssPlugins), e.g. ['socials'] for tabler-socials.css */
   cssPlugins?: string[]
@@ -33,7 +33,6 @@ interface Props {
 const { title, rtl = false, showLogo = true, columns, zoom = 1, pageLibs = [], cssPlugins = [], class: className } = Astro.props
 
 const targetStyle = [columns && `max-width: ${columns * 310}px`, `zoom: ${zoom}`].filter(Boolean).join('; ')
-const rtlSuffix = rtl ? '.rtl' : ''
 // core/dist only has .min. files after a full `pnpm build`; `astro dev` (this
 // package's own dev-prepare-less dev script) runs against whatever core's own
 // dev watcher last emitted, which is unminified — so match the served core
@@ -44,15 +43,14 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
   layout: 'ScreenshotLayout',
   libs: pageLibs,
   cssPlugins,
-  alwaysCssPlugins: [],
+  alwaysCssPlugins: ['fonts'],
   minified: min !== '',
-  rtl,
   url: (path) => `/${path}`,
 })
 ---
 
 <!doctype html>
-<html lang="en" class="web-fonts" dir={rtl ? 'rtl' : undefined}>
+<html lang="en" dir={rtl ? 'rtl' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -66,7 +64,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
       <link href={href} rel="stylesheet" />
     ))}
 
-    <link href={`./dist/css/tabler${rtlSuffix}${min}.css`} rel="stylesheet" />
+    <link href={`./dist/css/tabler${min}.css`} rel="stylesheet" />
 
     {pluginCss.map((href) => (
       <link href={href} rel="stylesheet" />
@@ -170,12 +168,18 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
     {libModules.map((lib) => (
       <Fragment set:html={`<script type="module">import * as lib from '${lib.url}'; window.${lib.global} = lib</script>`} />
     ))}
-    <script is:inline src={`/dist/js/tabler${min}.js`} defer></script>
+    <!-- ESM-only build: load as a module and re-expose the namespace as a local
+    shim so the capture pages' window.tabler.Menu/Drawer calls keep working.
+    A static import (not import()) so window.tabler is set before DOMContentLoaded,
+    the way the old classic script guaranteed. -->
+    <script is:inline type="module" set:html={`import * as tabler from '/dist/js/tabler${min}.js';\nwindow.tabler = { ...tabler };`} />
+    <!-- Add-on bundles are ES modules too; their exports join the shim. A map file only exports its map, so register it
+    in the global `VectorMap` reads; maps are drawn after DOMContentLoaded, once every module has run. -->
     {addons.map((src) => (
-      <script is:inline src={src} defer />
+      <script is:inline type="module" set:html={`import * as addon from '${src}';\nObject.assign(window.tabler, addon);`} />
     ))}
     {maps.map((src) => (
-      <script is:inline src={src} defer />
+      <script is:inline type="module" set:html={`import * as maps from '${src}';\nObject.assign((window.tablerVectorMaps ??= {}), maps);`} />
     ))}
 
     <!-- components that render via CaptureScript (e.g. Chart) queue their init script
@@ -184,7 +188,7 @@ const { pluginCss, libCss, libJs, libModules, addons, maps } = resolvePageLibs({
 
     <script>
       // Signals to the screenshot tool that fonts and JS-driven component init
-      // (dropdowns, tooltips, charts via PageScripts, ...) are settled.
+      // (menus, tooltips, charts via PageScripts, ...) are settled.
       // DOMContentLoaded — not window "load" — on purpose: deferred scripts
       // (tabler(.min).js above, and everything PageScripts drained) already run
       // before DOMContentLoaded per spec, and unlike "load" it doesn't block on

@@ -1,6 +1,9 @@
 ---
+import Timeline from '@ui/Timeline.astro'
+import TimelineEvent from '@ui/TimelineEvent.astro'
 // The order page body, shared by the preview page and its screenshot page.
 import Card from '@ui/Card.astro'
+import CardActions from '@ui/CardActions.astro'
 import CardBody from '@ui/CardBody.astro'
 import CardHeader from '@ui/CardHeader.astro'
 import CardTitle from '@ui/CardTitle.astro'
@@ -8,7 +11,6 @@ import Avatar from '@ui/Avatar.astro'
 import Badge from '@ui/Badge.astro'
 import Datagrid from '@ui/Datagrid.astro'
 import DatagridItem from '@ui/DatagridItem.astro'
-import Icon from '@ui/Icon.astro'
 import IconList from '@ui/IconList.astro'
 import IconListItem from '@ui/IconListItem.astro'
 import Payment from '@ui/Payment.astro'
@@ -33,40 +35,31 @@ const events = [
 ---
 
 <div class="row row-cards">
-  <div class="col-lg-8">
+  <div class="lg:col-8">
     <div class="row row-cards">
       <div class="col-12">
         <Card>
           <CardHeader>
             <CardTitle>Items</CardTitle>
-            <div class="card-actions">
+            <CardActions>
               <Badge text={orderStatuses[order.status].label} color={orderStatuses[order.status].color} light />
-            </div>
+            </CardActions>
           </CardHeader>
           <OrderSummary lines={order.lines} totals={order.totals} taxRate={cartPricing.taxRate} totalLabel="Total paid" />
         </Card>
       </div>
       <div class="col-12">
-        <h2 class="card-title mb-3">Timeline</h2>
-        <ul class="timeline">
-          {events.map((event) => <li class="timeline-event">
-            <div class:list={['timeline-event-icon', event.done && 'bg-green-lt']}>
-              <Icon name={event.icon} />
-            </div>
-            <div class="card timeline-event-card">
-              <div class="card-body">
-                <div class="text-secondary float-end">{event.time}</div>
-                <h3 class:list={['h4', !event.done && 'text-secondary']}>{event.title}</h3>
-                <p class="text-secondary mb-0">{event.text}</p>
-              </div>
-            </div>
-          </li>)}
-        </ul>
+        <CardTitle class="mb-3">Timeline</CardTitle>
+        <Timeline>
+          {events.map((event) => <TimelineEvent icon={event.icon} color={event.done ? 'green' : undefined} light title={event.title} titleAs="h3" time={event.time} pending={!event.done}>
+            <p class="fg-secondary mb-0">{event.text}</p>
+          </TimelineEvent>)}
+        </Timeline>
       </div>
     </div>
   </div>
 
-  <div class="col-lg-4">
+  <div class="lg:col-4">
     <div class="row row-cards">
       <div class="col-12">
         <Card>
@@ -78,12 +71,12 @@ const events = [
               <Avatar person={customer} />
               <div>
                 <div class="fw-medium">{customer.full_name}</div>
-                <div class="text-secondary">{customerOrders.length} orders · {formatPrice(customerSpent)} spent</div>
+                <div class="fg-secondary">{customerOrders.length} orders · {formatPrice(customerSpent)} spent</div>
               </div>
             </div>
             <IconList class="mt-3 mb-0">
               <IconListItem icon="mail">
-                <a href={`mailto:${customer.email}`} class="text-reset">{customer.email}</a>
+                <a href={`mailto:${customer.email}`} class="fg-reset">{customer.email}</a>
               </IconListItem>
               <IconListItem icon="phone">+1 555 010 0199</IconListItem>
             </IconList>
@@ -100,7 +93,7 @@ const events = [
               <DatagridItem title="Order date" list>{formatOrderDate(order.date)}</DatagridItem>
               <DatagridItem title="Delivery method" list>{deliveryMethods[order.delivery].label}</DatagridItem>
               <DatagridItem title="Tracking number" list>
-                <span class="text-secondary">Not shipped yet</span>
+                <span class="fg-secondary">Not shipped yet</span>
               </DatagridItem>
               <DatagridItem title="Shipping address" list>
                 <address class="mb-0">
@@ -109,7 +102,7 @@ const events = [
                 </address>
               </DatagridItem>
               <DatagridItem title="Billing address" list>
-                <span class="text-secondary">Same as shipping address</span>
+                <span class="fg-secondary">Same as shipping address</span>
               </DatagridItem>
             </Datagrid>
           </CardBody>
@@ -119,16 +112,16 @@ const events = [
         <Card>
           <CardHeader>
             <CardTitle>Payment</CardTitle>
-            <div class="card-actions">
+            <CardActions>
               <Badge text={paymentStatuses[order.payment].label} color={paymentStatuses[order.payment].color} light />
-            </div>
+            </CardActions>
           </CardHeader>
           <CardBody>
             <div class="d-flex align-items-center gap-3">
               <Payment payment={order.payment_method} />
               <div>
                 <div class="fw-medium">Visa ending in 4242</div>
-                <div class="text-secondary">Charged {formatPrice(order.totals.total)} on {formatOrderDate(order.date)}</div>
+                <div class="fg-secondary">Charged {formatPrice(order.totals.total)} on {formatOrderDate(order.date)}</div>
               </div>
             </div>
           </CardBody>

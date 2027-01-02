@@ -70,7 +70,7 @@ describe('Collapse', () => {
       fixtureEl.innerHTML = '<div></div>'
 
       const collapseEl = fixtureEl.querySelector('div')!
-      const collapse = new Collapse(collapseEl)
+      const collapse = new Collapse(collapseEl, { toggle: false })
       const spy = vi.spyOn(collapse, 'show')
 
       collapse.toggle()
@@ -147,43 +147,44 @@ describe('Collapse', () => {
 
     it('should show a collapsed element', () => {
       return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = '<div class="collapse" style="height: 0px;"></div>'
+        fixtureEl.innerHTML = '<div class="collapse"></div>'
 
         const collapseEl = fixtureEl.querySelector('div')!
         const collapse = new Collapse(collapseEl, { toggle: false })
 
         collapseEl.addEventListener('show.bs.collapse', () => {
-          expect(collapseEl.style.height).toBe('0px')
+          expect(collapseEl.className).toBe('collapse')
         })
 
         collapseEl.addEventListener('shown.bs.collapse', () => {
-          expect(collapseEl.classList.contains('show')).toBe(true)
-          expect(collapseEl.style.height).toBe('')
+          expect(collapseEl.className).toBe('collapse show')
+          expect(collapseEl.hasAttribute('style')).toBe(false)
           resolve()
         })
 
         collapse.show()
+        // the size is animated by the CSS: the plugin only marks the transition
+        expect(collapseEl.className).toBe('collapse collapsing show')
+        expect(collapseEl.hasAttribute('style')).toBe(false)
       })
     })
 
     it('should show a collapsed element on width', () => {
       return new Promise<void>((resolve) => {
-        fixtureEl.innerHTML = '<div class="collapse collapse-horizontal" style="width: 0px;"></div>'
+        fixtureEl.innerHTML = '<div class="collapse collapse-horizontal"></div>'
 
         const collapseEl = fixtureEl.querySelector('div')!
         const collapse = new Collapse(collapseEl, { toggle: false })
 
-        collapseEl.addEventListener('show.bs.collapse', () => {
-          expect(collapseEl.style.width).toBe('0px')
-        })
-
         collapseEl.addEventListener('shown.bs.collapse', () => {
-          expect(collapseEl.classList.contains('show')).toBe(true)
-          expect(collapseEl.style.width).toBe('')
+          expect(collapseEl.className).toBe('collapse collapse-horizontal show')
+          expect(collapseEl.hasAttribute('style')).toBe(false)
           resolve()
         })
 
         collapse.show()
+        expect(collapseEl.className).toBe('collapse collapse-horizontal collapsing show')
+        expect(collapseEl.hasAttribute('style')).toBe(false)
       })
     })
 
@@ -331,12 +332,14 @@ describe('Collapse', () => {
         const collapse = new Collapse(collapseEl, { toggle: false })
 
         collapseEl.addEventListener('hidden.bs.collapse', () => {
-          expect(collapseEl.classList.contains('show')).toBe(false)
-          expect(collapseEl.style.height).toBe('')
+          expect(collapseEl.className).toBe('collapse')
+          expect(collapseEl.hasAttribute('style')).toBe(false)
           resolve()
         })
 
         collapse.hide()
+        expect(collapseEl.className).toBe('collapse collapsing')
+        expect(collapseEl.hasAttribute('style')).toBe(false)
       })
     })
 
@@ -571,13 +574,13 @@ describe('Collapse', () => {
         fixtureEl.innerHTML = [
           '<div id="accordion">',
           '  <div class="row">',
-          '    <div class="col-lg-6">',
+          '    <div class="lg:col-6">',
           '      <div class="item">',
           '        <a id="linkTrigger" data-bs-toggle="collapse" href="#collapseOne"></a>',
           '        <div id="collapseOne" class="collapse" data-bs-parent="#accordion"></div>',
           '      </div>',
           '    </div>',
-          '    <div class="col-lg-6">',
+          '    <div class="lg:col-6">',
           '      <div class="item">',
           '        <a id="linkTriggerTwo" data-bs-toggle="collapse" href="#collapseTwo"></a>',
           '        <div id="collapseTwo" class="collapse show" data-bs-parent="#accordion"></div>',

@@ -5,11 +5,13 @@
  * --------------------------------------------------------------------------
  */
 
-import * as Popper from '@popperjs/core'
+import { arrow, autoPlacement, flip, offset, shift, type Boundary, type Middleware, type MiddlewareState, type Placement } from '@floating-ui/dom'
 import BaseComponent from './base-component'
 import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
-import { defineJQueryPlugin, execute, findShadowRoot, getElement, getUID, isRTL, noop, resolved } from './util/index'
+import FloatingUi, { type FloatingConfig } from './util/floating-ui'
+import { defineJQueryPlugin, execute, findShadowRoot, getUID, isRTL, noop, resolved } from './util/index'
+import { getOverlay, getPopupContainer, linkPopup, onOverlayHide } from './util/popup'
 import { DefaultAllowlist } from './util/sanitizer'
 import TemplateFactory from './util/template-factory'
 import type { AllowList, ComponentConfig as BaseComponentConfig, JQueryCollectionLike, SanitizeFn } from './types'
@@ -22,13 +24,11 @@ const NAME = 'tooltip'
 const DISALLOWED_ATTRIBUTES = new Set(['sanitize', 'allowList', 'sanitizeFn'])
 
 const CLASS_NAME_FADE = 'fade'
-const CLASS_NAME_MODAL = 'modal'
 const CLASS_NAME_SHOW = 'show'
 
 const SELECTOR_TOOLTIP_INNER = '.tooltip-inner'
-const SELECTOR_MODAL = `.${CLASS_NAME_MODAL}`
 
-const EVENT_MODAL_HIDE = 'hide.bs.modal'
+const PLACEMENT_AUTO = 'auto'
 
 const TRIGGER_HOVER = 'hover'
 const TRIGGER_FOCUS = 'focus'
@@ -49,9 +49,7 @@ const EVENT_KEYDOWN = 'keydown'
 
 const ESCAPE_KEY = 'Escape'
 
-type PopperOffsetData = { placement: Popper.Placement; reference: Popper.Rect; popper: Popper.Rect }
-type PopperOffsetFunction = (popperData: PopperOffsetData) => number[]
-type PopperConfigFunction = (defaultConfig: Partial<Popper.Options>) => Partial<Popper.Options>
+type FloatingConfigFunction = (defaultConfig: FloatingConfig) => Partial<FloatingConfig>
 
 export type TooltipDelay = number | { show: number; hide: number }
 export type TooltipContent = string | HTMLElement | null | ((this: HTMLElement, element: HTMLElement) => string | HTMLElement | null)
@@ -62,15 +60,19 @@ export type TooltipPlacement = string | ((this: Tooltip, tip: HTMLElement, eleme
 export type TooltipConfig = {
   allowList: AllowList
   animation: boolean
-  boundary: Popper.Boundary
+  // A string is Popper's `clippingParents`, kept for v5 markup and mapped to `clippingAncestors`.
+  boundary: Exclude<Boundary, string> | string
   container: HTMLElement | string | false
   customClass: string | ((this: HTMLElement, element: HTMLElement) => string)
   delay: TooltipDelay
   fallbackPlacements: string[]
+  // The Bootstrap 6 name of `positionConfig`; it wins when both are set.
+  floatingConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
   html: boolean
-  offset: number[] | string | ((popperData: PopperOffsetData, element: HTMLElement) => number[])
+  offset: number[] | string | ((state: MiddlewareState, element: HTMLElement) => number[])
   placement: TooltipPlacement
-  popperConfig: Partial<Popper.Options> | PopperConfigFunction | null
+  popperConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
+  positionConfig: Partial<FloatingConfig> | FloatingConfigFunction | null
   sanitize: boolean
   sanitizeFn: SanitizeFn | null
   selector: string | false
@@ -101,10 +103,12 @@ const Default: ComponentConfig = {
   customClass: '',
   delay: 0,
   fallbackPlacements: ['top', 'right', 'bottom', 'left'],
+  floatingConfig: null,
   html: false,
   offset: [0, 6],
   placement: 'top',
   popperConfig: null,
+  positionConfig: null,
   sanitize: true,
   sanitizeFn: null,
   selector: false,
@@ -121,10 +125,12 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   customClass: '(string|function)',
   delay: '(number|object)',
   fallbackPlacements: 'array',
+  floatingConfig: '(null|object|function)',
   html: 'boolean',
   offset: '(array|string|function)',
   placement: '(string|function)',
   popperConfig: '(null|object|function)',
+  positionConfig: '(null|object|function)',
   sanitize: 'boolean',
   sanitizeFn: '(null|function)',
   selector: '(string|boolean)',
@@ -145,41 +151,49 @@ class Tooltip extends BaseComponent {
   _settleTimeout?: () => void
   _isHovered: boolean | null
   _activeTrigger: Record<string, boolean>
-  _popper: Popper.Instance | null
+  _floatingUi: FloatingUi
   _templateFactory: TemplateFactory | null
   _newContent: TooltipContentMap | null
   tip: HTMLElement | null
-  _hideModalHandler: () => void
+  _offOverlayHide: (() => void) | null
   _isHoverable: boolean
   _escapeHandler: (event: KeyboardEvent) => void
   _tipHandler: (event: Event) => void
+  _titleObserver: MutationObserver | null
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
-    if (typeof Popper === 'undefined') {
-      throw new TypeError("Bootstrap's tooltips require Popper (https://popper.js.org/docs/v2/)")
-    }
-
     super(element, config)
 
     this._isEnabled = true
     this._timeout = 0
     this._isHovered = null
     this._activeTrigger = {}
-    this._popper = null
+    this._floatingUi = new FloatingUi()
     this._templateFactory = null
     this._newContent = null
+    this._titleObserver = null
 
     this.tip = null
-    this._hideModalHandler = () => {
-      if (this._element) {
-        void this.hide()
-      }
-    }
-
+    this._offOverlayHide = null
     this._isHoverable = this._config.trigger.split(' ').includes(TRIGGER_HOVER)
     this._escapeHandler = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY) {
-        void this.hide()
+      if (event.key !== ESCAPE_KEY || !this._isShown()) {
+        return
+      }
+
+      void this.hide()
+
+      // Still shown when a listener prevented `hide`
+      if (this._isShown()) {
+        return
+      }
+
+      // One Escape closes one layer: without this the browser would also close the
+      // `<dialog>` around the trigger, unless another dialog is open over it.
+      const overlay = getOverlay(this._element)
+      const focused = event.target instanceof Element ? getOverlay(event.target) : null
+      if (overlay && (focused ?? overlay) === overlay) {
+        event.preventDefault()
       }
     }
     this._tipHandler = (event: Event) => {
@@ -198,6 +212,8 @@ class Tooltip extends BaseComponent {
 
     if (!this._config.selector) {
       this._fixTitle()
+      this._titleObserver = new MutationObserver(() => this._updateTitle())
+      this._titleObserver.observe(this._element, { attributeFilter: ['title'] })
     }
   }
 
@@ -236,8 +252,9 @@ class Tooltip extends BaseComponent {
   dispose(): void {
     clearTimeout(this._timeout)
     this._settleTimeout?.()
+    this._titleObserver?.disconnect()
 
-    EventHandler.off(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
+    this._offOverlayHide?.()
 
     if (Manipulator.getAttribute(this._element, 'original-title')) {
       this._element.setAttribute('title', Manipulator.getAttribute(this._element, 'original-title') || '')
@@ -249,7 +266,7 @@ class Tooltip extends BaseComponent {
       }
     }
 
-    this._disposePopper()
+    this._disposeFloatingUi()
     super.dispose()
   }
 
@@ -270,21 +287,22 @@ class Tooltip extends BaseComponent {
       return resolved()
     }
 
-    this._disposePopper()
+    this._disposeFloatingUi()
 
     const tip = this._getTipElement()!
 
     this._element.setAttribute('aria-describedby', tip.getAttribute('id')!)
 
-    const { container } = this._config
+    linkPopup(tip, this._element)
+    this._offOverlayHide?.()
+    this._offOverlayHide = onOverlayHide(this._element, () => void this.hide())
 
     if (!this._element.ownerDocument.documentElement.contains(this.tip)) {
-      // `_configAfterMerge` resolved the container to an element
-      ;(container as HTMLElement).append(tip)
+      getPopupContainer(this._element, this._config.container).append(tip)
       EventHandler.trigger(this._element, (this.constructor as typeof Tooltip).eventName(EVENT_INSERTED))
     }
 
-    this._popper = this._createPopper(tip)
+    this._createFloatingUi(tip)
 
     tip.classList.add(CLASS_NAME_SHOW)
 
@@ -322,6 +340,8 @@ class Tooltip extends BaseComponent {
     const tip = this._getTipElement()
     tip!.classList.remove(CLASS_NAME_SHOW)
     this._toggleTipListeners(tip, false)
+    this._offOverlayHide?.()
+    this._offOverlayHide = null
 
     if ('ontouchstart' in document.documentElement) {
       for (const element of Array.from(document.body.children)) {
@@ -340,7 +360,7 @@ class Tooltip extends BaseComponent {
       }
 
       if (!this._isHovered) {
-        this._disposePopper()
+        this._disposeFloatingUi()
       }
 
       this._element.removeAttribute('aria-describedby')
@@ -351,9 +371,7 @@ class Tooltip extends BaseComponent {
   }
 
   update(): void {
-    if (this._popper) {
-      void this._popper.update()
-    }
+    this._floatingUi.update()
   }
 
   _isWithContent(): boolean {
@@ -380,9 +398,10 @@ class Tooltip extends BaseComponent {
 
     if (this._isHoverable) {
       tip.classList.add(`bs-${(this.constructor as typeof Tooltip).NAME}-hoverable`)
-      const offset = this._getOffset()
-      if (Array.isArray(offset)) {
-        tip.style.setProperty(`--tblr-${(this.constructor as typeof Tooltip).NAME}-bridge`, `${offset[1]}px`)
+      const { offset: configOffset } = this._config
+      const distances = typeof configOffset === 'string' ? configOffset.split(',').map((value: string) => Number.parseInt(value, 10)) : configOffset
+      if (Array.isArray(distances)) {
+        tip.style.setProperty(`--tblr-${(this.constructor as typeof Tooltip).NAME}-bridge`, `${distances[1]}px`)
       }
     }
 
@@ -400,7 +419,7 @@ class Tooltip extends BaseComponent {
   setContent(content: TooltipContentMap): void {
     this._newContent = content
     if (this._isShown()) {
-      this._disposePopper()
+      this._disposeFloatingUi()
       void this.show()
     }
   }
@@ -443,73 +462,48 @@ class Tooltip extends BaseComponent {
     return this.tip !== null && this.tip.classList.contains(CLASS_NAME_SHOW)
   }
 
-  _createPopper(tip: HTMLElement): Popper.Instance {
+  _createFloatingUi(tip: HTMLElement): void {
     const placement = execute(this._config.placement, [this, tip, this._element]) as string
     const attachment = AttachmentMap[placement.toUpperCase()]
-    return Popper.createPopper(this._element, tip, this._getPopperConfig(attachment))
+    const arrowElement = this._getArrowElement(tip)
+
+    this._floatingUi.calculate(this._element, tip, this._getFloatingConfig(attachment, tip), arrowElement)
   }
 
-  _getOffset(): number[] | PopperOffsetFunction {
-    const { offset } = this._config
-
-    if (typeof offset === 'string') {
-      return offset.split(',').map((value: string) => Number.parseInt(value, 10))
-    }
-
-    if (typeof offset === 'function') {
-      return (popperData: PopperOffsetData) => offset(popperData, this._element)
-    }
-
-    return offset
+  _getArrowElement(tip: HTMLElement): HTMLElement | null {
+    return tip.querySelector<HTMLElement>(`.${(this.constructor as typeof Tooltip).NAME}-arrow`)
   }
 
   _resolvePossibleFunction<T>(arg: T | ((this: HTMLElement, element: HTMLElement) => T)): T {
     return execute(arg, [this._element, this._element]) as T
   }
 
-  _getPopperConfig(attachment: string): Partial<Popper.Options> {
-    const defaultBsPopperConfig: Partial<Popper.Options> = {
-      placement: attachment as Popper.Placement,
-      modifiers: [
-        {
-          name: 'flip',
-          options: {
-            fallbackPlacements: this._config.fallbackPlacements,
-          },
-        },
-        {
-          name: 'offset',
-          options: {
-            offset: this._getOffset(),
-          },
-        },
-        {
-          name: 'preventOverflow',
-          options: {
-            boundary: this._config.boundary,
-          },
-        },
-        {
-          name: 'arrow',
-          options: {
-            element: `.${(this.constructor as typeof Tooltip).NAME}-arrow`,
-          },
-        },
-        {
-          name: 'preSetPlacement',
-          enabled: true,
-          phase: 'beforeMain',
-          fn: (data: Popper.ModifierArguments<Record<string, unknown>>) => {
-            this._getTipElement()!.setAttribute('data-popper-placement', data.state.placement)
-          },
-        },
-      ],
+  _getFloatingConfig(attachment: string, tip: HTMLElement | null = null): FloatingConfig {
+    const boundary = FloatingUi.getBoundary(this._config.boundary)
+    const middleware: Middleware[] = [offset(FloatingUi.parseOffset(this._config.offset, this._element))]
+
+    // Popper resolved `auto` inside its flip modifier, Floating UI has a
+    // dedicated one and the two must not be combined.
+    middleware.push(attachment === PLACEMENT_AUTO ? autoPlacement({ boundary }) : flip({ boundary, fallbackPlacements: this._config.fallbackPlacements as Placement[] }), shift({ boundary }))
+
+    const arrowElement = tip ? this._getArrowElement(tip) : null
+
+    if (arrowElement) {
+      // The attribute has to land before the arrow is measured: the arrow swaps
+      // its width and height between the vertical and horizontal placements.
+      middleware.push(FloatingUi.setPlacement(tip!), arrow({ element: arrowElement }))
     }
 
-    const popperConfig = execute(this._config.popperConfig, [undefined, defaultBsPopperConfig])
+    const defaultBsConfig: FloatingConfig = {
+      // `auto` is not a Floating UI placement, `autoPlacement()` resolves it.
+      placement: attachment === PLACEMENT_AUTO ? undefined : (attachment as Placement),
+      middleware,
+    }
+
+    const positionConfig = execute(this._config.floatingConfig ?? this._config.positionConfig ?? this._config.popperConfig, [undefined, defaultBsConfig])
     return {
-      ...defaultBsPopperConfig,
-      ...(typeof popperConfig === 'object' && popperConfig !== null ? popperConfig : {}),
+      ...defaultBsConfig,
+      ...(typeof positionConfig === 'object' && positionConfig !== null ? positionConfig : {}),
     }
   }
 
@@ -540,8 +534,6 @@ class Tooltip extends BaseComponent {
         })
       }
     }
-
-    EventHandler.on(this._element.closest(SELECTOR_MODAL), EVENT_MODAL_HIDE, this._hideModalHandler)
   }
 
   _fixTitle(): void {
@@ -551,12 +543,36 @@ class Tooltip extends BaseComponent {
       return
     }
 
-    if (!this._element.getAttribute('aria-label') && !this._element.textContent.trim()) {
+    // The name taken from the previous title follows the new one
+    const label = this._element.getAttribute('aria-label')
+    if ((!label || label === this._element.getAttribute('data-bs-original-title')) && !this._element.textContent.trim()) {
       this._element.setAttribute('aria-label', title)
     }
 
     Manipulator.setDataAttribute(this._element, 'original-title', title)
     this._element.removeAttribute('title')
+  }
+
+  // A title set after the start, for example by a framework, replaces the first one
+  _updateTitle(): void {
+    if (!this._element?.getAttribute('title')) {
+      return
+    }
+
+    this._fixTitle()
+
+    if (!this.tip || this._newContent) {
+      return
+    }
+
+    const title = this._getTitle()
+    for (const [selector, content] of Object.entries(this._getContentForTemplate())) {
+      if (content === title) {
+        this._templateFactory!._setContent(this.tip, content, selector)
+      }
+    }
+
+    this.update()
   }
 
   _enter(): Promise<void> {
@@ -626,8 +642,6 @@ class Tooltip extends BaseComponent {
   }
 
   _configAfterMerge(config: ComponentConfig): ComponentConfig {
-    config.container = config.container === false ? document.body : (getElement(config.container) as HTMLElement)
-
     if (typeof config.delay === 'number') {
       config.delay = {
         show: config.delay,
@@ -680,13 +694,9 @@ class Tooltip extends BaseComponent {
     }
   }
 
-  _disposePopper(): void {
+  _disposeFloatingUi(): void {
     this._toggleTipListeners(this.tip, false)
-
-    if (this._popper) {
-      this._popper.destroy()
-      this._popper = null
-    }
+    this._floatingUi.stop()
 
     if (this.tip) {
       this.tip.remove()

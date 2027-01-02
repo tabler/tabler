@@ -3,8 +3,9 @@
 @use 'sass:meta';
 @use 'border-radius' as *;
 @use 'box-shadow' as *;
-@use 'rfs' as *;
-@use '../../settings' as *;
+@use '../../config' as *;
+@use '../../colors' as *;
+@use '../../theme' as *;
 @use '../../variables' as *;
 @use '../functions' as *;
 @use '../mixins' as *;
@@ -47,7 +48,7 @@
     display: none;
     width: 100%;
     margin-top: $form-feedback-margin-top;
-    @include font-size($form-feedback-font-size);
+    font-size: $form-feedback-font-size;
     font-style: $form-feedback-font-style;
     color: $color;
   }
@@ -60,7 +61,7 @@
     max-width: 100%;
     padding: $form-feedback-tooltip-padding-y $form-feedback-tooltip-padding-x;
     margin-top: 0.1rem;
-    @include font-size($form-feedback-tooltip-font-size);
+    font-size: $form-feedback-tooltip-font-size;
     line-height: $form-feedback-tooltip-line-height;
     color: $tooltip-color;
     background-color: $tooltip-bg-color;
@@ -83,7 +84,6 @@
         background-image: validation-icon($state, $icon);
         background-repeat: no-repeat;
 
-        /* rtl:ignore */
         background-position: dir-end($input-height-inner-quarter) center;
         background-size: $input-height-inner-half $input-height-inner-half;
       }
@@ -103,7 +103,6 @@
       @if $enable-validation-icons {
         padding-inline-end: $input-height-inner;
 
-        /* rtl:ignore */
         background-position: dir-end($input-height-inner-quarter) $input-height-inner-quarter;
       }
     }
@@ -127,7 +126,6 @@
                 else: $form-select-feedback-icon-padding-end
             )};
 
-          /* rtl:ignore */
           background-position:
             var(--control-select-bg-position),
             #{if(
@@ -158,7 +156,9 @@
     }
   }
 
-  .form-check-input {
+  // One compound selector for the three names keeps the selector lists short
+  // The `.switch` wrapper has its state on the input inside it: see ui/forms/_validation.scss
+  :is(.form-check-input, .check, .radio) {
     @include form-validation-state-selector($state) {
       border-color: $border-color;
 
@@ -172,8 +172,13 @@
         box-shadow: $focus-box-shadow;
       }
 
-      ~ .form-check-label {
+      ~ :is(.form-check-label, label, .form-field-content) {
         color: $color;
+      }
+
+      // The feedback can sit next to the label, inside `.form-field-content`
+      ~ .form-field-content .#{$state}-feedback {
+        display: block;
       }
     }
   }

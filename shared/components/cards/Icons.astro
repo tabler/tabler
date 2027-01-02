@@ -1,4 +1,7 @@
 ---
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import Card from '@ui/Card.astro'
 import Icon from '@ui/Icon.astro'
 import icons from '@data/icons.json'
 import CardTitle from '@ui/CardTitle.astro'
@@ -10,20 +13,14 @@ interface Props {
 
 const { title, type = 'outline' } = Astro.props
 
-// The dev server renders only the first 20 icons so the page stays fast;
-// `astro build` (the zip package and production site) renders all of them.
-const limit = import.meta.env.DEV ? 20 : Infinity
-
-const entries = Object.entries(icons as Record<string, { svg?: Record<string, string | null> }>)
-  .filter(([, icon]) => icon.svg?.[type])
-  .slice(0, limit)
+const entries = Object.entries(icons as Record<string, { svg?: Record<string, string | null> }>).filter(([, icon]) => icon.svg?.[type])
 ---
 
-<div class="card">
-  <div class="card-header">
+<Card>
+  <CardHeader>
     <CardTitle>{title}</CardTitle>
-  </div>
-  <div class="card-body p-0">
+  </CardHeader>
+  <CardBody padding="none">
     <div class="demo-icons-list-wrap">
       <div class="demo-icons-list">
         {entries.map(
@@ -38,5 +35,5 @@ const entries = Object.entries(icons as Record<string, { svg?: Record<string, st
         ))}
       </div>
     </div>
-  </div>
-</div>
+  </CardBody>
+</Card>

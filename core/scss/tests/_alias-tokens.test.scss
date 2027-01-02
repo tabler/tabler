@@ -1,0 +1,67 @@
+// Unit tests for `alias-tokens()` (scss/mixins/_mixins.scss), which keeps the
+// custom properties of a 1.x class working on a component with new token
+// names: `--check-bg: var(--form-check-bg, <default>)`.
+
+@use '../mixins/mixins' as *;
+
+@include describe('alias-tokens()') {
+  @include it('reads the old name first and falls back to the default') {
+    @include assert {
+      @include output {
+        @include tokens(
+          alias-tokens(
+            (
+              --check-size: 1.25rem,
+              --check-bg: var(--bg-forms),
+            ),
+            (
+              --check-size: --form-check-input-width,
+              --check-bg: --form-check-bg,
+            )
+          )
+        );
+      }
+
+      @include expect {
+        --check-size: var(--form-check-input-width, 1.25rem);
+        --check-bg: var(--form-check-bg, var(--bg-forms));
+      }
+    }
+  }
+
+  @include it('leaves a token with no alias as it is and keeps the order') {
+    @include assert-equal(
+      alias-tokens(
+        (
+          --a: 1,
+          --b: 2,
+          --c: 3,
+        ),
+        (
+          --b: --old-b,
+        )
+      ),
+      (
+        --a: 1,
+        --b: var(--old-b, 2),
+        --c: 3,
+      )
+    );
+  }
+
+  @include it('skips an alias of a token that was removed with null') {
+    @include assert-equal(
+      alias-tokens(
+        (
+          --a: 1,
+        ),
+        (
+          --gone: --old-gone,
+        )
+      ),
+      (
+        --a: 1,
+      )
+    );
+  }
+}

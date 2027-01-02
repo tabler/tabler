@@ -15,7 +15,6 @@ const themeColorNames = ['primary', 'secondary', 'success', 'info', 'warning', '
 const themeColors = (Object.entries(site.themeColors) as ColorEntry[]).filter(([name]) => themeColorNames.includes(name))
 const colors = Object.entries(site.colors) as ColorEntry[]
 const grayColors = Object.entries(site.grayColors) as ColorEntry[]
-const socialColors = Object.entries(site.socialColors) as ColorEntry[]
 
 const fillLevels = ['primary', 'secondary', 'tertiary', 'quaternary']
 
@@ -60,7 +59,7 @@ const sections: Section[] = [
   {
     title: 'Light colors',
     subtitle: 'A tinted, low-contrast version of each color.',
-    tiles: colors.map(([name, color]) => ({ title: `${color.title} light`, code: `var(${color.prop}-lt)`, class: `bg-${name}-lt` })),
+    tiles: colors.map(([name, color]) => ({ title: `${color.title} light`, code: `var(${color.prop}-lt)`, class: `theme-${name} theme-subtle` })),
   },
   {
     title: 'Gray colors',
@@ -71,11 +70,6 @@ const sections: Section[] = [
     title: 'Fill colors',
     subtitle: 'Translucent fills made from the text color, for hover states, tracks, and subtle backgrounds. Use them with <code>.bg-fill-*</code>.',
     tiles: fillLevels.map((level) => ({ title: `Fill ${level}`, code: `var(--tblr-fill-${level})`, class: `bg-fill-${level}` })),
-  },
-  {
-    title: 'Social colors',
-    subtitle: 'Brand colors for social networks. They are the same in light and dark mode.',
-    tiles: socialColors.map(([name, color]) => ({ title: color.title, code: `var(${color.prop})`, class: `bg-${name}` })),
   },
   {
     title: 'Gradient fade',
@@ -117,7 +111,7 @@ const modes = ['light', 'dark']
             <Fragment set:html={section.subtitle} />
           </CardSubtitle>
           <div class="row g-3">
-            {section.tiles.map((tile) => <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+            {section.tiles.map((tile) => <div class="col-6 sm:col-4 md:col-3 xl:col-2">
               <div class="border rounded overflow-hidden">
                 <div class="d-flex">
                   {modes.map((mode) => <div class="flex-fill bg-surface" data-bs-theme={mode}>

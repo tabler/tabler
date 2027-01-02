@@ -1,5 +1,107 @@
 # @tabler/core
 
+## 1.8.8
+
+### Patch Changes
+
+- 49aabeb: Updated the icon size in `.avatar-sm` and `.shape-sm` from `1.5rem` to `1.25rem` to match the proportion of other sizes.
+- fe64313: Fixed `.btn-icon` with `.dropdown-toggle`: the caret now sits next to the icon instead of pushing it off center.
+- fa77268: Fixed the `.alert-icon` sitting above the title when `.alert-heading` is an `h1`-`h3` element.
+- bcdcd44: Fixed `NavOverflow` re-measuring on height-only resizes and `VectorMap` querying the zoom buttons on every animation frame.
+- fffca37: Updated `pre` line height to `1.625` with a new `$pre-line-height` variable.
+
+## 1.8.7
+
+### Patch Changes
+
+- efde322: Fixed an empty `clipboard` button when it is disposed while it shows the copied state.
+- d639149: Fixed a `Combobox` on a `<button>` ignoring a form reset.
+- d639149: Fixed the search field of a `Combobox` with `container` losing focus inside a modal or an offcanvas.
+- d639149: Fixed validation styles of `.phone-input`, `.otp` and combobox in `.was-validated` and `data-bs-validate` forms.
+- 49278f9: Fixed `Datepicker` popup opening behind a modal or offcanvas, where its days could not be clicked.
+- efde322: Fixed dropdowns, comboboxes and datepickers staying open after the modal or `offcanvas` around them closes.
+- efde322: Fixed `dispose()` leaving an open or closing modal, `offcanvas` or dropdown visible on the page.
+- 49278f9: Fixed arrow keys in a `Combobox` list opening a dropdown placed next to it.
+- 49278f9: Fixed `Escape` in an open popover, tooltip or `Datepicker` also closing the modal or offcanvas around it.
+- efde322: Fixed `init()` adding controls twice to saved HTML with a number input, combobox, phone input or OTP field.
+- 0d49576: Fixed the extra space before the text of a combobox with only a trailing icon in `.input-icon`.
+- 0d49576: Fixed the arrow of a `.form-select` overlapping the trailing icon in `.input-icon`.
+- 0d49576: Fixed the validation icon overlapping the trailing icon of a field in `.input-icon`.
+- 46f59f3: Fixed `.mockup-browser` cutting off tooltips and dropdowns that open from its toolbar.
+- efde322: Fixed one Escape closing both dialogs when a modal or `offcanvas` sits in the markup of another one.
+- efde322: Fixed the number input ignoring `min`, `max` and `step` that change after it starts.
+- d639149: Fixed `NumberInput` putting the old value back after the user clears the field.
+- d639149: Fixed the `NumberInput` buttons not following a later change of `disabled` or `readonly`.
+- d639149: Fixed `NumberInput` changing the value on `Shift+Home` and other shortcuts with a modifier key.
+- d639149: Fixed `NumberInput` turning a typed `12.50` into `1250` in a field with a whole `step`.
+- efde322: Fixed an `offcanvas` opened from a modal showing up under it, where it could not be clicked.
+- cb163eb: Fixed `OtpInput` ignoring a pasted WebOTP SMS that contains the same code twice.
+- 49278f9: Fixed keyboard focus leaving an open offcanvas after a modal above it closes.
+- 5750810: Fixed `.pagination-sm` and `.pagination-lg` page links to be square instead of wider than they are tall.
+- d639149: Fixed the `Delete` key doing nothing in front of a separator in `PhoneInput`.
+- efde322: Fixed text fields in a popover opened from a modal or `offcanvas` losing focus to the dialog.
+- 49278f9: Fixed popovers and tooltips staying on the page after the offcanvas around them closes.
+- efde322: Fixed a dropdown closing when a date or an item is picked in a datepicker or combobox inside its menu.
+- efde322: Fixed `init()` and `dispose()` skipping the second plugin on an element, such as a tooltip on a countup.
+- efde322: Fixed tooltips and popovers ignoring a `title` that changes after they start.
+
+## 1.8.6
+
+### Patch Changes
+
+- 6ffa350: Fixed `.avatar` shrinking into an oval next to long text in flex containers.
+- fc063e4: Fixed `Combobox` scrolling the page to the top when its menu opens inside a tall card.
+- bae014b: Fixed `Autosize` keeping the old height of the `textarea` after a form reset.
+- bae014b: Fixed an error when a `Combobox` is disposed in its own `change` listener.
+- bae014b: Fixed `Combobox` search taking Enter and Escape while text is composed with a Chinese, Japanese or Korean keyboard.
+- bae014b: Fixed `Combobox` clearing its selection when the form `reset` event is prevented.
+- bae014b: Fixed a `Confetti` burst that never ends when `speed` is 0 or less.
+- bae014b: Fixed `CountUp` running on after it is paused, reset or disposed in a `start.bs.countup` listener.
+- bae014b: Fixed `Datepicker` accepting a typed date that `disableDates`, `disableWeekdays` or a similar option blocks.
+- bae014b: Fixed `Datepicker` showing a typed year below 100, such as `0026`, as a year of the 1900s.
+- bae014b: Fixed `Dropzone` rejecting every file when `accept` is `*/*` or `*`.
+- bae014b: Fixed `Dropzone` accepting dropped files inside a disabled `fieldset`.
+- bae014b: Fixed `Dropzone` clearing its files when the form `reset` event is prevented.
+- bae014b: Fixed a single-file `Dropzone` losing its file when the next one is rejected or prevented.
+- bae014b: Fixed `Dropzone` uploading a file that an `added` or `upload` event listener has removed.
+- bae014b: Fixed `InputMask` firing no `input` or `change` event when it corrects a number on blur.
+- bae014b: Fixed `InputMask` skipping every other character when a RegExp in `tokens` has the `g` flag.
+- bae014b: Fixed errors from the `NumberInput` and `OtpInput` methods when the markup has no `input` inside.
+- bae014b: Fixed disposing one `Modal` removing the window `resize` handler of the other modals.
+- 0daf760: Fixed `NavOverflow` so Enter and Space open a dropdown that moved into the overflow menu.
+- bae014b: Fixed `NumberInput` changing its value while the right mouse button is held on a step button.
+- 88966c9: Fixed `NumberInput` adding one extra step when a touch hold on a step button is released.
+- bae014b: Fixed `Offcanvas` losing `aria-modal` and its backdrop when `show()` is called before `hide()` has finished.
+- b3acbe4: Fixed `OtpInput` filling a wrong code when a pasted SMS holds other digits or letters.
+- bae014b: Fixed a disabled `PhoneInput` still submitting its number through the `hiddenInput` field.
+- bae014b: Fixed `tabler.dispose()` stopping with an error at a `PhoneInput`, which left the plugins after it running.
+- bae014b: Fixed `PhoneInput` dropping the leading 0 of numbers from Ivory Coast and the Republic of the Congo.
+- bae014b: Fixed `Strength` keeping the last level as the empty text after `dispose()` and a new start.
+- bae014b: Fixed `Strength` showing the `strong` level when a custom `scorer` returns `NaN`.
+- 4dc291f: Fixed `Offcanvas` closing on a mouse click that follows a touch scroll of its content.
+- 897d0da: Fixed dark card titles and headings inside an element with a `.text-*-fg` class, for example a `.card.bg-primary.text-primary-fg`.
+- 6ffa350: Fixed `.tracking` blocks overflowing the card on narrow screens.
+
+## 1.8.5
+
+### Patch Changes
+
+- d204b5d: Fixed `.btn-link` showing the default button background on hover, focus and press.
+- da67505: Fixed the carousel with `data-bs-interval="false"`, with no active indicator, and after `dispose()` on touch screens.
+- da67505: Fixed the combobox: Escape on the toggle, `refresh()` of a filtered menu, and `dispose()` with the `container` option.
+- da67505: Fixed `start()` and `reset()` of the countup replacing a text without a number, such as `N/A`, with `0`.
+- 257a6f1: Fixed the datepicker accepting typed dates outside `data-bs-date-min` and `data-bs-date-max`.
+- 257a6f1: Fixed datepicker, phone, OTP, number and masked inputs, `select-all` and `strength` keeping old values after a form reset.
+- da67505: Fixed `onStyle()` of the map not running its callback while the map tiles are still loading.
+- da67505: Fixed the page scroll staying locked after `dispose()` of an open modal or offcanvas.
+- fd67272: Fixed `nav-overflow` items overlapping the navbar, and dead dropdowns, after the navbar collapses and expands again.
+- 257a6f1: Fixed the number input rounding values with `step="any"`, fractional bounds and very small steps.
+- da67505: Fixed an error when an offcanvas opens next to a `.show` offcanvas that has no instance.
+- da67505: Fixed the phone input not starting on a page with an invalid language code such as `lang="en_US"`.
+- 4c98c34: Fixed round elements (notification dots, avatars, status dots, pill buttons and badges) turning square with `data-bs-theme-radius="0"`. The pill radius is no longer multiplied by the theme radius scale. Switches, range inputs, the password strength meter and step progress now use `--tblr-border-radius-xl`,
+  so they follow the theme radius like the progress bar does.
+- da67505: Fixed the `theme-radius` URL parameter ignoring `0.5` and `1.5`.
+
 ## 1.8.4
 
 ### Patch Changes

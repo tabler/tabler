@@ -90,6 +90,15 @@ describe('Chip', () => {
       expect(document.activeElement).toBe(fixtureEl.querySelector('#next'))
     })
 
+    it('should move focus to the previous focusable element when nothing follows the chip', () => {
+      fixtureEl.insertAdjacentHTML('afterbegin', '<a href="#" id="previous">Previous</a>')
+      button().focus()
+
+      button().click()
+
+      expect(document.activeElement).toBe(fixtureEl.querySelector('#previous'))
+    })
+
     it('should keep the chip when the close event is prevented', () => {
       const element = chip()!
       element.addEventListener('close.bs.chip', (event) => event.preventDefault())

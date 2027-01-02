@@ -1,0 +1,36 @@
+---
+// A menu (core/scss/ui/_menus.scss). It follows its toggle, which also says where it opens:
+// <Button menu … caret />. Also the menu of a combobox written as markup.
+// Headers, dividers and columns have no variants, so they stay plain elements: `.menu-header`,
+// `.menu-divider`, `.menu-columns`.
+interface Props {
+  /** menu-arrow */
+  arrow?: boolean | undefined
+  /** menu-card: the menu holds one Card instead of items */
+  card?: boolean | undefined
+  /** menu-compact: short rows and inset dividers, as in a native context menu */
+  compact?: boolean | undefined
+  /** menu-scrollable: the items scroll inside a fixed height, with shadows at the cut edges; the `header` slot stays above them */
+  scrollable?: boolean | undefined
+  /** a fixed CSS width: "24rem"; without it the menu is as wide as its items */
+  width?: string | undefined
+  /** open when the page loads */
+  show?: boolean | undefined
+  class?: string | undefined
+  /** remaining attributes (data-bs-theme, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { arrow, card, compact, scrollable, width, show, class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<div class:list={['menu', arrow && 'menu-arrow', card && 'menu-card', compact && 'menu-compact', show && 'show', className]} style={width && `width: ${width}`} {...rest}>
+  <slot name="header" />
+  {scrollable ? (
+    <div class="menu-scrollable scroll-shadow-y">
+      <slot />
+    </div>
+  ) : (
+    <slot />
+  )}
+</div>

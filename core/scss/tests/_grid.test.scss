@@ -1,16 +1,48 @@
 // Output tests for the grid mixins in scss/mixins/bootstrap/_grid.scss.
-// `make-col`/`make-col-offset`/`row-cols` do the real width maths (via `divide`
-// + math.percentage); `$columns` is passed explicitly so the tests don't depend
+// `make-col`/`make-col-offset`/`row-cols` do the real width maths: a share of the
+// row that subtracts the gaps, or a plain percentage outside a row; `$columns` is passed explicitly so the tests don't depend
 // on the global `$grid-columns`.
 
 @use '../mixins/bootstrap/grid' as *;
 
 @include describe('make-col') {
-  @include it('sets a fixed width as a percentage of the column count') {
+  @include it('subtracts the gaps from the share of the row') {
     @include assert() {
       @include output() {
         .t {
           @include make-col(6, 12);
+        }
+      }
+      @include expect() {
+        .t {
+          flex: 0 0 auto;
+          width: calc(50% - var(--gutter-x, 0px) * 0.5);
+        }
+      }
+    }
+  }
+
+  @include it('takes the full width when it spans every column') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include make-col(12, 12);
+        }
+      }
+      @include expect() {
+        .t {
+          flex: 0 0 auto;
+          width: 100%;
+        }
+      }
+    }
+  }
+
+  @include it('takes a plain percentage outside a row') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include make-col(6, 12, 0px);
         }
       }
       @include expect() {
@@ -58,11 +90,26 @@
 }
 
 @include describe('make-col-offset') {
-  @include it('offsets by a percentage of the column count') {
+  @include it('offsets by the columns it skips and the gaps after them') {
     @include assert() {
       @include output() {
         .t {
           @include make-col-offset(3, 12);
+        }
+      }
+      @include expect() {
+        .t {
+          margin-inline-start: calc(25% + var(--gutter-x, 0px) * 0.25);
+        }
+      }
+    }
+  }
+
+  @include it('offsets by a plain percentage outside a row') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include make-col-offset(3, 12, 0px);
         }
       }
       @include expect() {
@@ -90,7 +137,7 @@
 }
 
 @include describe('row-cols') {
-  @include it('splits children into equal fractions of the row') {
+  @include it('splits children into equal fractions of the row, minus the gaps') {
     @include assert() {
       @include output() {
         .t {
@@ -100,7 +147,7 @@
       @include expect() {
         .t > * {
           flex: 0 0 auto;
-          width: 33.33333333%;
+          width: calc(33.33333333% - var(--gutter-x, 0px) * 0.6666666667);
         }
       }
     }
@@ -108,7 +155,7 @@
 }
 
 @include describe('make-row') {
-  @include it('sets the gutter custom properties and negative margins') {
+  @include it('sets the gutter custom properties and a native gap') {
     @include assert() {
       @include output() {
         .t {
@@ -121,9 +168,26 @@
           --gutter-y: 0;
           display: flex;
           flex-wrap: wrap;
-          margin-top: calc(-1 * var(--gutter-y));
-          margin-inline-end: calc(-0.5 * var(--gutter-x));
-          margin-inline-start: calc(-0.5 * var(--gutter-x));
+          gap: var(--gutter-y) var(--gutter-x);
+        }
+      }
+    }
+  }
+
+  @include it('keeps the unit of a zero gutter, which calc() needs') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include make-row(0);
+        }
+      }
+      @include expect() {
+        .t {
+          --gutter-x: 0px;
+          --gutter-y: 0;
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--gutter-y) var(--gutter-x);
         }
       }
     }
@@ -131,7 +195,7 @@
 }
 
 @include describe('make-col-ready') {
-  @include it('primes a column with full width and gutter padding') {
+  @include it('primes a column with full width and no gutter padding') {
     @include assert() {
       @include output() {
         .t {
@@ -143,9 +207,6 @@
           flex-shrink: 0;
           width: 100%;
           max-width: 100%;
-          padding-inline-end: calc(var(--gutter-x) * 0.5);
-          padding-inline-start: calc(var(--gutter-x) * 0.5);
-          margin-top: var(--gutter-y);
         }
       }
     }

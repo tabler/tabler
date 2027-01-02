@@ -1,5 +1,34 @@
 # @tabler/preview
 
+## 1.8.8
+
+### Patch Changes
+
+- 9904d3c: Fixed the `github.svg` brand logo showing as an empty box in `.mention-app` and other background images.
+- e0908d2: Fixed the marketing navbar layout and the active link, which was always "Home".
+- 3b4da66: Added missing `<!-- BEGIN … -->` markers to the layouts, sidebar and page header, and removed duplicated ones.
+
+## 1.8.7
+
+### Patch Changes
+
+- 5750810: Added truncated, outline, circle, size, alignment and card footer examples to the Pagination page.
+- a9b1d58: Updated `ProgressDescription` to use `.fw-medium` for its label and value.
+
+## 1.8.6
+
+### Patch Changes
+
+- 6ffa350: Fixed `Avatar` initials for long names, name suffixes and names that start with an emoji.
+- 6ffa350: Fixed the Invoice page table overflowing the card on narrow screens.
+- 02a3b72: Added the `tabler-no-banner` iframe name to hide the promo banner in embedded preview pages.
+- 6ffa350: Fixed long unbroken task names overlapping the due date in the `TasksDue` card.
+- 6ffa350: Fixed table cells not matching their headers on narrow screens on the Task List page.
+
+## 1.8.5
+
+No changes in this release.
+
 ## 1.8.4
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 // The stylesheet pipeline: one entry in, the css that ships out.
 //
-// Runs sass, the `--tblr-` prefix, autoprefixer, rtlcss and cssnano in one
+// Runs sass, the `--tblr-` prefix, autoprefixer and cssnano in one
 // process and returns every requested variant in memory. Nothing here touches
 // the disk beyond reading the scss; build-css.ts is the CLI that writes the
 // result. The checks and the scss tests call this too, so they see the same
@@ -8,8 +8,8 @@
 //
 // The options mirror the CLI invocations this replaced:
 // - sass --no-source-map --load-path=node_modules --style expanded
-// - postcss (autoprefixer cascade:false, rtlcss for the rtl variant, external
-//   map with annotation + sourcesContent)
+// - postcss (autoprefixer cascade:false, external map with annotation +
+//   sourcesContent)
 // Minification is a cssnano pass restricted to lossless transforms, see
 // minifierOptions.
 //
@@ -22,9 +22,9 @@ import { compile as compileSass, compileString as compileSassString } from 'sass
 import postcss, { type Root } from 'postcss'
 import autoprefixer from 'autoprefixer'
 import prefixCustomProperties from 'postcss-prefix-custom-properties'
-import rtlcss from 'rtlcss'
 import type { Options as CssnanoOptions } from 'cssnano'
 import { addBanner } from '../shared/banner/index.mjs'
+import legacyClasses from './postcss-legacy-classes'
 
 export const cssVarPrefix = 'tblr-'
 
@@ -35,15 +35,26 @@ export const cssVarPrefix = 'tblr-'
 // foreign name.
 export const cssVarIgnore: readonly (string | RegExp)[] = [
   /^--tblr-/, // already prefixed, e.g. names that cannot round-trip postcss (see $navbar-light-icon-color)
-  /^--apx-/, // apexcharts
-  /^--bs-/, // bootstrap
   /^--fc-/, // fullcalendar
-  /^--gl-/, // star-rating.js
-  /^--litepicker-/, // litepicker, deprecated(2.0) with `vendor/_litepicker.scss`
-  /^--plyr-/, // plyr
-  /^--ts-/, // tom-select
   '--section-bg', // marketing sections, unprefixed since it was introduced
 ]
+
+// postcss-prefix-custom-properties renames declarations and `var()`, not the
+// name a style query reads: `@container style(--navbar-expanded: 1)` would go
+// on asking for a property that is now called `--tblr-navbar-expanded` and
+// never match. This renames the names inside `style(…)` by the same rules.
+const STYLE_QUERY_NAME = /(style\(\s*)(--[\w-]+)/g
+
+const isIgnoredName = (name: string): boolean => cssVarIgnore.some((pattern) => (pattern instanceof RegExp ? pattern.test(name) : pattern === name))
+
+export const prefixStyleQueries = {
+  postcssPlugin: 'tabler-prefix-style-queries',
+  Once(root: Root) {
+    root.walkAtRules('container', (rule) => {
+      rule.params = rule.params.replace(STYLE_QUERY_NAME, (_, open: string, name: string) => (isIgnoredName(name) ? `${open}${name}` : `${open}--${cssVarPrefix}${name.slice(2)}`))
+    })
+  },
+}
 
 // A path to an scss entry, or scss source given inline (for a test fixture).
 // `name` is the base name of the output files of an inline source.
@@ -53,9 +64,7 @@ export interface StylesheetOptions {
   // Directory the output file names are built from. The names end up in the
   // source maps and pick the banner, so the CLI passes its real output dir.
   outDir?: string
-  // Also build the right-to-left variant.
-  rtl?: boolean
-  // Also build a minified copy of every variant.
+  // Also build a minified copy.
   minify?: boolean
   // Add the license comment.
   banner?: boolean
@@ -63,9 +72,6 @@ export interface StylesheetOptions {
   // which is for a stylesheet that inlines vendor css whose variables are set
   // at runtime (docs/scss/docs.scss).
   prefix?: boolean
-  // Plain css to put after the compiled entry, e.g. the `@font-face` rules of
-  // core/fonts, which the scss sources leave out on purpose.
-  append?: string
 }
 
 export interface StylesheetOutput {
@@ -75,10 +81,8 @@ export interface StylesheetOutput {
 }
 
 export interface Stylesheet {
-  ltr: StylesheetOutput
-  rtl?: StylesheetOutput
+  expanded: StylesheetOutput
   min?: StylesheetOutput
-  rtlMin?: StylesheetOutput
   // cssnano warnings; empty without `minify`.
   warnings: string[]
 }
@@ -87,8 +91,7 @@ const mapOptions = { inline: false, annotation: true, sourcesContent: true }
 
 // postcss parks a comment trailing a declaration value in `raws.value.raw` and
 // hands plugins the cleaned `value`, so any plugin that writes `decl.value`
-// back drops the comment. That silently ate every `/*rtl:ignore*/` marker — the
-// ones rtlcss reads to leave a declaration alone in the .rtl build. Folding raw
+// back drops the comment. Folding raw
 // into value first costs nothing (it stringifies identically) and leaves the
 // comment in the value proper, where postcss-value-parser round-trips it.
 const inlineValueComments = {
@@ -154,44 +157,37 @@ async function minify(input: StylesheetOutput, warnings: string[]): Promise<Styl
 }
 
 export async function buildStylesheet(entry: StylesheetEntry, options: StylesheetOptions = {}): Promise<Stylesheet> {
-  const { outDir = '', rtl = false, minify: withMinify = false, banner = false, prefix = true, append = '' } = options
+  const { outDir = '', minify: withMinify = false, banner = false, prefix = true } = options
   const { name, css: compiled } = compileEntry(entry)
-  const ltrFile = join(outDir, `${name}.css`)
+  const file = join(outDir, `${name}.css`)
 
   // The sass CLI ends its output files with a newline; the JS API's css string
   // does not. Keep the byte-identical CLI behavior (the annotation comment then
   // lands after a blank line, exactly like `postcss --replace` produced).
-  const css = `${compiled}\n${append}`
+  const css = `${compiled}\n`
   // Banner goes in before postcss runs, so the map it generates already counts
-  // the banner's lines — and so does the rtl map chained onto it below (#2766).
-  const input = banner ? addBanner(css, ltrFile) : css
+  // the banner's lines (#2766).
+  const input = banner ? addBanner(css, file) : css
   // Prefixing is its own pass, ahead of the one that generates the map:
   // postcss maps generated positions back to *its own input*, so renaming
   // inside the map-generating pass would leave every mapping — and the
   // embedded sourcesContent — describing css that no longer exists on disk.
-  const { css: prefixed } = prefix ? await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: [...cssVarIgnore] })]).process(input, { from: ltrFile, to: ltrFile, map: false }) : { css: input }
+  // legacyClasses rides along in this pass rather than its own: it only adds
+  // selectors, so it needs to land before the map-generating pass. It runs on
+  // the prefixed stylesheets only — the shipped Tabler css is what has to stay
+  // backwards compatible, and `--no-prefix` is for a vendor-inlining sheet that
+  // emits no responsive classes of ours.
+  const { css: prefixed } = prefix ? await postcss([inlineValueComments, prefixCustomProperties({ prefix: cssVarPrefix, ignore: [...cssVarIgnore] }), prefixStyleQueries, legacyClasses()]).process(input, { from: file, to: file, map: false }) : { css: input }
   const base = await postcss([autoprefixer({ cascade: false })]).process(prefixed, {
-    from: ltrFile,
-    to: ltrFile,
+    from: file,
+    to: file,
     map: mapOptions,
   })
 
-  const stylesheet: Stylesheet = { ltr: { file: ltrFile, css: base.css, map: base.map.toString() }, warnings: [] }
-
-  if (rtl) {
-    // rtlcss over the prefixed, already autoprefixed output, chained onto its map.
-    const rtlFile = join(outDir, `${name}.rtl.css`)
-    const result = await postcss([rtlcss()]).process(base.css, {
-      from: ltrFile,
-      to: rtlFile,
-      map: { ...mapOptions, prev: stylesheet.ltr.map },
-    })
-    stylesheet.rtl = { file: rtlFile, css: result.css, map: result.map.toString() }
-  }
+  const stylesheet: Stylesheet = { expanded: { file, css: base.css, map: base.map.toString() }, warnings: [] }
 
   if (withMinify) {
-    stylesheet.min = await minify(stylesheet.ltr, stylesheet.warnings)
-    if (stylesheet.rtl) stylesheet.rtlMin = await minify(stylesheet.rtl, stylesheet.warnings)
+    stylesheet.min = await minify(stylesheet.expanded, stylesheet.warnings)
   }
 
   return stylesheet

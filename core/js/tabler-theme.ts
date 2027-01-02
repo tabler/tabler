@@ -3,7 +3,7 @@
  * to ensure we switch to the chosen dark/light theme as fast as possible.
  * This will prevent any flashes of the light theme (default) before switching.
  */
-import { themeDefaults, type ThemeKey } from './src/theme-config'
+import { setInitialTheme, themeDefaults, type ThemeKey } from './src/theme-config'
 
 const params = new URLSearchParams(window.location.search)
 
@@ -11,7 +11,7 @@ const prefersDark = window.matchMedia('(prefers-color-scheme: dark)')
 
 // A setting value is a short token: it ends up as a `data-bs-*` attribute on
 // <html> and in localStorage, so anything else from the URL is ignored.
-const VALUE_PATTERN = /^[a-z0-9-]{1,32}$/
+const VALUE_PATTERN = /^[a-z0-9.-]{1,32}$/
 
 // Accessing localStorage throws when site data is blocked (Chrome "block all
 // cookies", Safari with storage disabled, partitioned third-party frames), so
@@ -65,6 +65,8 @@ for (const key in themeDefaults) {
     document.documentElement.removeAttribute('data-bs-' + key)
   }
 }
+
+setInitialTheme(initialTheme)
 
 // Banners the visitor closed (tabler.js keeps the list) are hidden before they
 // render. A constructed stylesheet is used because it needs no CSP exception.

@@ -164,7 +164,7 @@ describe('salesSummary', () => {
 describe('topProducts', () => {
   it('ranks products by revenue and respects the limit', () => {
     const top = topProducts(orders, 3)
-    expect(top.map((sales) => sales.product.name)).toEqual(['Dragonfly eyes', 'Binoculars', 'Spy camera'])
+    expect(top.map((sales) => sales.product.name)).toEqual(['Wool scarf', 'Charcoal bow tie', 'Wireless headphones'])
     expect(top[0]?.units).toBe(3)
   })
 })
@@ -187,6 +187,6 @@ describe('revenueByDay', () => {
 
   it('matches the store-revenue chart in charts.json', () => {
     const chart = charts['store-revenue']
-    expect(chart.series[0]?.data).toEqual(revenueByDay(orders).map((day) => Math.round(day.revenue * 100) / 100))
+    expect(chart.data.series[0]?.values).toEqual(revenueByDay(orders).map((day) => Math.round(day.revenue * 100) / 100))
   })
 })

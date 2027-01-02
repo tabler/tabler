@@ -1,4 +1,4 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
 :root {
   --fc-border-color: var(--border-color);
@@ -64,5 +64,14 @@
     color: var(--primary-text) !important;
     background-color: var(--active-bg) !important;
     border-color: var(--primary) !important;
+  }
+
+  // The library draws a gray glow on `:focus`, also after a click
+  &:focus {
+    box-shadow: none !important;
+  }
+
+  .fc &:focus-visible {
+    @include focus-ring(true);
   }
 }

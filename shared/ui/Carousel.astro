@@ -1,26 +1,64 @@
 ---
 // Self-contained carousel (.carousel). Default slot holds the .carousel-item elements
 // (the caller marks the first one "active" — see CarouselCard.astro / hero/Side.astro);
-// a "controls" slot renders custom prev/next markup (e.g. an <Icon>-based pair).
+// a "controls" slot renders custom prev/next markup (e.g. an <Icon>-based pair), an
+// "indicators" slot renders the .carousel-indicators before the slides, and an
+// "overlay-controls" slot fills the .carousel-overlay-controls row of an overlay carousel.
+
+/** core/js/src/bootstrap/carousel.ts `ends` option */
+type CarouselEnds = 'wrap' | 'stop' | 'loop'
 
 interface Props {
   id?: string
   /** data-bs-interval in ms; false leaves out data-bs-ride too, so the carousel never moves by itself */
-  interval?: number | false
+  interval?: number | false | undefined
+  /** carousel-fade: slides cross-fade instead of sliding */
+  fade?: boolean | undefined
+  /** carousel-overlay: the "overlay-controls" slot becomes a row over the bottom of the slides */
+  overlay?: boolean | undefined
+  /** carousel-center: the active slide rests in the middle; pair it with `itemsPeek` */
+  center?: boolean | undefined
+  /** carousel-auto: every slide keeps the width the caller gives it */
+  autoWidth?: boolean | undefined
+  /** sets `--tblr-carousel-items`: how many slides are in view */
+  items?: number | undefined
+  /** sets `--tblr-carousel-items-gap`, e.g. "1rem". A length with a unit */
+  itemsGap?: string | undefined
+  /** sets `--tblr-carousel-items-peek`, e.g. "3rem": how much of the neighbours shows */
+  itemsPeek?: string | undefined
+  /** data-bs-ends: what happens after the last slide. `loop` goes on in the same direction */
+  ends?: CarouselEnds | undefined
+  /** aria-live on .carousel-inner, so a screen reader announces the slide that comes in */
+  live?: 'polite' | 'off' | undefined
   class?: string
+  style?: string
   /** remaining attributes forwarded to the element */
   [key: string]: unknown
 }
 
-const { id, interval, class: className, ...rest } = Astro.props
+const { id, interval, fade, overlay, center, autoWidth, items, itemsGap, itemsPeek, ends, live, class: className, style, ...rest } = Astro.props
 
 const hasCustomControls = Astro.slots.has('controls')
+const liveAttrs: Record<string, string> = live ? { 'aria-live': live, 'aria-atomic': 'true' } : {}
+const rootStyle = [items && `--tblr-carousel-items: ${items}`, itemsGap && `--tblr-carousel-items-gap: ${itemsGap}`, itemsPeek && `--tblr-carousel-items-peek: ${itemsPeek}`, style].filter(Boolean).join('; ') || undefined
 ---
 
-<div id={id} class:list={['carousel', 'slide', className]} data-bs-ride={interval === false ? undefined : 'carousel'} data-bs-interval={interval === false ? undefined : interval} {...rest}>
-  <div class="carousel-inner">
+<div
+  id={id}
+  class:list={['carousel', 'slide', fade && 'carousel-fade', overlay && 'carousel-overlay', center && 'carousel-center', autoWidth && 'carousel-auto', className]}
+  style={rootStyle}
+  data-bs-ride={interval === false ? undefined : 'carousel'}
+  data-bs-interval={interval === false ? undefined : interval}
+  data-bs-ends={ends}
+  {...rest}
+>
+  <slot name="indicators" />
+  <div class="carousel-inner" {...liveAttrs}>
     <slot />
   </div>
 
   {hasCustomControls && <slot name="controls" />}
+  {overlay && <div class="carousel-overlay-controls">
+    <slot name="overlay-controls" />
+  </div>}
 </div>

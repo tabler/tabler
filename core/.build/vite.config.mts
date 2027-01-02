@@ -9,9 +9,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const baseName = process.env.BASE_NAME || 'tabler'
 const entryFile = baseName
-// What global the UMD build gets, and whether it adds to one that exists
-// (an add-on extends `tabler`, a map file `tablerVectorMaps`), follows from the
-// kind of the bundle in core/bundles.json.
+// The library name and `extend` follow from the kind of the bundle in
+// core/bundles.json. They only matter for a non-ES format; the build is ESM only.
 const { name: libraryName, extend } = bundles.jsGlobal(baseName)
 
 const bannerText = getBanner()
@@ -22,11 +21,9 @@ const entry = `${entryPath}.ts`
 export default createViteConfig({
   entry: entry,
   name: libraryName,
-  fileName: (format) => {
-    const esmSuffix = format === 'es' ? '.esm' : ''
-    return `${baseName}${esmSuffix}.js`
-  },
-  formats: ['es', 'umd'],
+  // ESM only (Tabler 2.0, like Bootstrap v6): one artifact per entry, no `.esm` suffix.
+  fileName: () => `${baseName}.js`,
+  formats: ['es'],
   outDir: path.resolve(__dirname, '../dist/js'),
   banner: bannerText,
   minify: false,

@@ -107,6 +107,9 @@ class Clipboard extends BaseComponent {
       }
     }
 
+    // HTML saved while "Copied" was shown
+    this._endCopied()
+
     EventHandler.on(this._element, `click${EVENT_KEY}`, (event: Event) => {
       event.preventDefault()
       void this.copy()
@@ -181,6 +184,7 @@ class Clipboard extends BaseComponent {
 
   dispose(): void {
     window.clearTimeout(this._timeout)
+    this._endCopied()
     super.dispose()
   }
 
@@ -200,6 +204,12 @@ class Clipboard extends BaseComponent {
 
     if (this._config.delay > 0) {
       this._timeout = window.setTimeout(() => this._toggleCopied(false), this._config.delay)
+    }
+  }
+
+  _endCopied(): void {
+    if (this._element.classList.contains(CLASS_NAME_COPIED)) {
+      this._toggleCopied(false)
     }
   }
 

@@ -1,6 +1,5 @@
 ---
-"@tabler/core": minor
-"@tabler/docs": patch
+"@tabler/core": patch
 ---
 
-Updated `Tooltip`, `Popover` and `Dropdown` to initialize on first interaction and delegated handlers to use `matches()`.
+Updated delegated event handlers to use `matches()`, so an event on a page with many elements is handled faster.

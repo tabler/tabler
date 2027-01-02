@@ -1,0 +1,384 @@
+@use 'sass:map';
+@use 'config' as *;
+@use 'colors' as *;
+@use 'mixins/functions' as *;
+
+// Theme
+//
+// What the colors mean: the theme colors, the body, text, border and fill
+// colors, their dark mode counterparts and the maps the utilities read.
+
+$body-color: $gray-900 !default;
+$body-bg: $gray-50 !default;
+
+$body-secondary-color: color-transparent(var(--body-color), 0.75) !default;
+$body-secondary-bg: $gray-200 !default;
+
+$body-tertiary-color: color-transparent(var(--body-color), 0.5) !default;
+$body-tertiary-bg: $gray-100 !default;
+
+$headings-color: light-dark(var(--gray-900), var(--white)) !default;
+
+$mark-color: $body-color !default;
+$mark-bg: mix-color-css(var(--white), var(--yellow), 80%) !default;
+
+$text-secondary-opacity: 0.7 !default;
+
+$body-emphasis-color: $gray-700 !default;
+
+$text-secondary: $gray-500 !default;
+$text-secondary-light: $gray-400 !default;
+$text-secondary-dark: $gray-600 !default;
+
+$border-light-color: var(--gray-200) !default;
+$border-light-opacity: 4.7% !default;
+$border-light-color-translucent: color-transparent(var(--gray-800), $border-light-opacity) !default;
+
+$border-color: var(--gray-200) !default;
+$border-opacity: 11.9% !default;
+$border-color-translucent: color-transparent(var(--gray-800), $border-opacity) !default;
+
+$border-dark-color: var(--gray-300) !default;
+$border-dark-opacity: 20.7% !default;
+$border-dark-color-translucent: color-transparent(var(--gray-800), $border-dark-opacity) !default;
+
+$border-active-color: var(--gray-400) !default;
+$border-active-opacity: 44.8% !default;
+$border-active-color-translucent: color-transparent(var(--gray-800), $border-active-opacity) !default;
+
+$active-bg: light-dark(color-transparent(var(--primary), 0.04), color-transparent(var(--primary), 0.12)) !default;
+$active-color: var(--primary-text) !default;
+$active-border-color: var(--primary) !default;
+
+$selection-bg: light-dark(color-transparent(var(--primary), 0.1), color-transparent(var(--primary), 0.4)) !default;
+
+// Neutral fills: the text color over transparent, so one tint reads the same
+// on the page, a card, a menu or a dialog, in both color modes.
+
+// scss-docs-start fill-variables
+$fill-primary: color-transparent(var(--body-color), 0.16) !default;
+$fill-secondary: color-transparent(var(--body-color), 0.08) !default;
+$fill-tertiary: light-dark(color-transparent(var(--body-color), 0.04), color-transparent(var(--body-color), 0.06)) !default;
+$fill-quaternary: color-transparent(var(--body-color), 0.02) !default;
+// scss-docs-end fill-variables
+
+$hover-bg: var(--fill-tertiary) !default;
+
+$disabled-bg: var(--bg-surface-secondary) !default;
+$disabled-color: color-transparent(var(--body-color), 0.4) !default;
+
+// How much black (light mode) or white (dark mode) is mixed into the
+// `--{color}-text` shade for text on the `.theme-subtle` tint.
+$text-subtle-shade-percentage: 6% !default;
+$text-subtle-tint-percentage: 9% !default;
+
+$primary: $blue !default;
+$secondary: $text-secondary !default;
+// deprecated(2.0): `muted` is the old name of `secondary`
+$muted: $text-secondary !default;
+$success: $green !default;
+$info: $azure !default;
+$warning: oklch(56% 0.15 71.02deg) !default; // #a96100
+$danger: $red !default;
+
+$link-color: var(--primary) !default;
+$link-shade-percentage: 20% !default;
+$link-hover-color: shift-color($link-color, $link-shade-percentage) !default;
+
+$theme-colors: (
+  'primary': $primary,
+  'secondary': $secondary,
+  'success': $success,
+  'info': $info,
+  'warning': $warning,
+  'danger': $danger,
+  'light': $light,
+  'dark': $dark,
+  'muted': $muted,
+) !default;
+
+$theme-colors: map.merge($theme-colors, map.merge($extra-colors, ()));
+
+// Theme color emphasis
+$primary-text-emphasis: mix-color-css(var(--black), var(--primary), 60%) !default;
+$secondary-text-emphasis: mix-color-css(var(--black), var(--secondary), 60%) !default;
+$success-text-emphasis: mix-color-css(var(--black), var(--success), 60%) !default;
+$info-text-emphasis: mix-color-css(var(--black), var(--info), 60%) !default;
+$warning-text-emphasis: mix-color-css(var(--black), var(--warning), 60%) !default;
+$danger-text-emphasis: mix-color-css(var(--black), var(--danger), 60%) !default;
+$light-text-emphasis: $gray-700 !default;
+$dark-text-emphasis: $gray-700 !default;
+
+// Theme bg subtle
+$primary-bg-subtle: mix-color-css(var(--white), var(--primary), 80%) !default;
+$secondary-bg-subtle: mix-color-css(var(--white), var(--secondary), 80%) !default;
+$success-bg-subtle: mix-color-css(var(--white), var(--success), 80%) !default;
+$info-bg-subtle: mix-color-css(var(--white), var(--info), 80%) !default;
+$warning-bg-subtle: mix-color-css(var(--white), var(--warning), 80%) !default;
+$danger-bg-subtle: mix-color-css(var(--white), var(--danger), 80%) !default;
+$light-bg-subtle: mix-color-css(var(--gray-100), var(--white)) !default;
+$dark-bg-subtle: $gray-400 !default;
+
+// Theme border subtle
+$primary-border-subtle: mix-color-css(var(--white), var(--primary), 60%) !default;
+$secondary-border-subtle: mix-color-css(var(--white), var(--secondary), 60%) !default;
+$success-border-subtle: mix-color-css(var(--white), var(--success), 60%) !default;
+$info-border-subtle: mix-color-css(var(--white), var(--info), 60%) !default;
+$warning-border-subtle: mix-color-css(var(--white), var(--warning), 60%) !default;
+$danger-border-subtle: mix-color-css(var(--white), var(--danger), 60%) !default;
+$light-border-subtle: $gray-200 !default;
+$dark-border-subtle: $gray-500 !default;
+
+// Backdrops
+$backdrop-opacity: 0.32 !default;
+$backdrop-blur: 4px !default;
+$backdrop-bg: light-dark(var(--gray-800), var(--black)) !default;
+$backdrops: (
+  dark: color-transparent(var(--dark), calc(var(--backdrop-opacity) * 100%)),
+  light: color-transparent(var(--light), calc(var(--backdrop-opacity) * 100%)),
+) !default;
+
+$icon-color: var(--gray-400) !default;
+
+// Shadows
+// One colour and one strength drive every shadow: each layer below only sets
+// its own alpha, through `shadow-color()`. Dark surfaces need a stronger shadow
+// to show at all, hence the separate strength.
+$box-shadow-color: light-dark(rgb(18, 18, 23), #000) !default;
+$box-shadow-strength: 1 !default;
+$box-shadow-strength-dark: 2.5 !default;
+
+// Component active
+$component-active-color: $white !default;
+
+// Focus
+$focus-ring-width: 2px !default;
+$focus-ring-offset: 2px !default;
+$focus-ring-transition: outline-color 0.15s ease-in-out !default;
+// With these values the ring reaches 3:1 on the page, a card and a hovered row
+$focus-ring-opacity: 0.85 !default;
+$focus-ring-opacity-dark: 0.75 !default;
+$focus-ring-color: focus-ring-color(var(--primary)) !default;
+
+$border-color-dark: adjust-lightness-css(var(--dark), 8%) !default;
+$border-color-translucent-dark: rgba(255, 255, 255, 0.08) !default;
+// The default dark-mode border is `--gray-700`; the variants mirror the light
+// scale around it (light < default < dark < active), as gray-200/300/400 do in
+// light mode.
+$border-light-color-dark: color-mix(in oklab, var(--gray-700), var(--gray-800)) !default;
+$border-dark-color-dark: var(--gray-600) !default;
+$border-active-color-dark: var(--gray-500) !default;
+// White at the same ratios to `$border-color-translucent-dark` as the light-mode
+// opacities have to `$border-opacity`.
+$border-light-color-translucent-dark: rgba(255, 255, 255, 0.03) !default;
+$border-dark-color-translucent-dark: rgba(255, 255, 255, 0.14) !default;
+$border-active-color-translucent-dark: rgba(255, 255, 255, 0.3) !default;
+
+//new bootsrap variables
+$body-color-dark: $gray-200 !default;
+$body-emphasis-color-dark: $white !default;
+
+$text-secondary-dark: rgba(153, 159, 164, 1) !default;
+
+// Theme text emphasis dark
+$primary-text-emphasis-dark: mix-color-css(var(--white), var(--primary), 40%) !default;
+$secondary-text-emphasis-dark: mix-color-css(var(--white), var(--secondary), 40%) !default;
+$success-text-emphasis-dark: mix-color-css(var(--white), var(--success), 40%) !default;
+$info-text-emphasis-dark: mix-color-css(var(--white), var(--info), 40%) !default;
+$warning-text-emphasis-dark: mix-color-css(var(--white), var(--warning), 40%) !default;
+$danger-text-emphasis-dark: mix-color-css(var(--white), var(--danger), 40%) !default;
+$light-text-emphasis-dark: $gray-100 !default;
+$dark-text-emphasis-dark: $gray-300 !default;
+
+// Theme bg subtle dark
+$primary-bg-subtle-dark: mix-color-css(var(--black), var(--primary), 80%) !default;
+$secondary-bg-subtle-dark: mix-color-css(var(--black), var(--secondary), 80%) !default;
+$success-bg-subtle-dark: mix-color-css(var(--black), var(--success), 80%) !default;
+$info-bg-subtle-dark: mix-color-css(var(--black), var(--info), 80%) !default;
+$warning-bg-subtle-dark: mix-color-css(var(--black), var(--warning), 80%) !default;
+$danger-bg-subtle-dark: mix-color-css(var(--black), var(--danger), 80%) !default;
+$light-bg-subtle-dark: $gray-800 !default;
+$dark-bg-subtle-dark: mix-color-css(var(--gray-800), var(--black)) !default;
+
+// Theme border subtle dark
+$primary-border-subtle-dark: mix-color-css(var(--black), var(--primary), 40%) !default;
+$secondary-border-subtle-dark: mix-color-css(var(--black), var(--secondary), 40%) !default;
+$success-border-subtle-dark: mix-color-css(var(--black), var(--success), 40%) !default;
+$info-border-subtle-dark: mix-color-css(var(--black), var(--info), 40%) !default;
+$warning-border-subtle-dark: mix-color-css(var(--black), var(--warning), 40%) !default;
+$danger-border-subtle-dark: mix-color-css(var(--black), var(--danger), 40%) !default;
+$light-border-subtle-dark: $gray-700 !default;
+$dark-border-subtle-dark: $gray-800 !default;
+
+// Body dark
+$body-bg-dark: $gray-900 !default;
+$body-secondary-color-dark: color-transparent(var(--body-color), 0.75) !default;
+$body-secondary-bg-dark: $gray-800 !default;
+$body-tertiary-color-dark: color-transparent(var(--body-color), 0.5) !default;
+$body-tertiary-bg-dark: mix-color($gray-800, $gray-900, 50%) !default;
+
+// Headings dark
+$headings-color-dark: inherit !default;
+
+// Link dark
+$link-color-dark: mix-color-css(var(--white), var(--primary), 40%) !default;
+$link-hover-color-dark: shift-color($link-color-dark, -$link-shade-percentage) !default;
+
+// Mark dark
+$mark-color-dark: $body-color-dark !default;
+$mark-bg-dark: mix-color-css(var(--black), var(--yellow), 60%) !default;
+
+// Form validation colors dark
+$form-valid-color-dark: var(--success-text) !default;
+$form-valid-border-color-dark: var(--success-text) !default;
+$form-invalid-color-dark: var(--danger-text) !default;
+$form-invalid-border-color-dark: var(--danger-text) !default;
+
+// Re-assigned maps
+//
+// Placed here so that others can override the default Sass maps and see automatic updates to utilities and more.
+
+// True for a theme color whose `--{color}-text` is the runtime shade of
+// `--{color}`, so a component can derive it from its own variant token.
+@function has-runtime-text-shade($name) {
+  $color: map.get($theme-colors, '' + $name);
+  @return $color != null and $color != $light and $color != $dark and $color != $text-secondary;
+}
+
+$theme-colors-text: (
+  'primary': $primary-text-emphasis,
+  'secondary': $secondary-text-emphasis,
+  'success': $success-text-emphasis,
+  'info': $info-text-emphasis,
+  'warning': $warning-text-emphasis,
+  'danger': $danger-text-emphasis,
+  'light': $light-text-emphasis,
+  'dark': $dark-text-emphasis,
+) !default;
+
+$theme-colors-bg-subtle: (
+  'primary': $primary-bg-subtle,
+  'secondary': $secondary-bg-subtle,
+  'success': $success-bg-subtle,
+  'info': $info-bg-subtle,
+  'warning': $warning-bg-subtle,
+  'danger': $danger-bg-subtle,
+  'light': $light-bg-subtle,
+  'dark': $dark-bg-subtle,
+) !default;
+
+$theme-colors-border-subtle: (
+  'primary': $primary-border-subtle,
+  'secondary': $secondary-border-subtle,
+  'success': $success-border-subtle,
+  'info': $info-border-subtle,
+  'warning': $warning-border-subtle,
+  'danger': $danger-border-subtle,
+  'light': $light-border-subtle,
+  'dark': $dark-border-subtle,
+) !default;
+
+$theme-colors-text-dark: null !default;
+$theme-colors-bg-subtle-dark: null !default;
+$theme-colors-border-subtle-dark: null !default;
+
+@if $enable-dark-mode {
+  $theme-colors-text-dark: (
+    'primary': $primary-text-emphasis-dark,
+    'secondary': $secondary-text-emphasis-dark,
+    'success': $success-text-emphasis-dark,
+    'info': $info-text-emphasis-dark,
+    'warning': $warning-text-emphasis-dark,
+    'danger': $danger-text-emphasis-dark,
+    'light': $light-text-emphasis-dark,
+    'dark': $dark-text-emphasis-dark,
+  ) !default;
+
+  $theme-colors-bg-subtle-dark: (
+    'primary': $primary-bg-subtle-dark,
+    'secondary': $secondary-bg-subtle-dark,
+    'success': $success-bg-subtle-dark,
+    'info': $info-bg-subtle-dark,
+    'warning': $warning-bg-subtle-dark,
+    'danger': $danger-bg-subtle-dark,
+    'light': $light-bg-subtle-dark,
+    'dark': $dark-bg-subtle-dark,
+  ) !default;
+
+  $theme-colors-border-subtle-dark: (
+    'primary': $primary-border-subtle-dark,
+    'secondary': $secondary-border-subtle-dark,
+    'success': $success-border-subtle-dark,
+    'info': $info-border-subtle-dark,
+    'warning': $warning-border-subtle-dark,
+    'danger': $danger-border-subtle-dark,
+    'light': $light-border-subtle-dark,
+    'dark': $dark-border-subtle-dark,
+  ) !default;
+}
+
+// Utilities maps
+//
+// Extends the default `$theme-colors` maps to help create our utilities.
+
+// Come v6, we'll de-dupe these variables. Until then, for backward compatibility, we keep them to reassign.
+// Only the keys matter: `rgba-css-var()` builds every value from `var(--<key>)`.
+
+$utilities-colors: $theme-colors !default;
+
+$utilities-bg: map.merge(
+  $utilities-colors,
+  (
+    'black': $black,
+    'white': $white,
+    'body': $body-bg,
+  )
+) !default;
+$utilities-bg-colors: map-loop($utilities-bg, rgba-css-var, '$key', 'bg') !default;
+
+$utilities-shadow-colors: (
+  'primary': var(--primary),
+  'secondary': var(--secondary),
+  'success': var(--success),
+  'info': var(--info),
+  'warning': var(--warning),
+  'danger': var(--danger),
+  'light': var(--light),
+  'dark': var(--dark),
+  'black': var(--black),
+  'white': var(--white),
+  'current': currentColor,
+) !default;
+
+$utilities-bg-subtle: (
+  'primary-subtle': var(--primary-bg-subtle),
+  'secondary-subtle': var(--secondary-bg-subtle),
+  'success-subtle': var(--success-bg-subtle),
+  'info-subtle': var(--info-bg-subtle),
+  'warning-subtle': var(--warning-bg-subtle),
+  'danger-subtle': var(--danger-bg-subtle),
+  'light-subtle': var(--light-bg-subtle),
+  'dark-subtle': var(--dark-bg-subtle),
+) !default;
+
+$utilities-border: map.merge(
+  $utilities-colors,
+  (
+    'black': $black,
+    'white': $white,
+  )
+) !default;
+$utilities-border-colors: map-loop($utilities-border, rgba-css-var, '$key', 'border') !default;
+
+$utilities-border-subtle: (
+  'primary-subtle': var(--primary-border-subtle),
+  'secondary-subtle': var(--secondary-border-subtle),
+  'success-subtle': var(--success-border-subtle),
+  'info-subtle': var(--info-border-subtle),
+  'warning-subtle': var(--warning-border-subtle),
+  'danger-subtle': var(--danger-border-subtle),
+  'light-subtle': var(--light-border-subtle),
+  'dark-subtle': var(--dark-border-subtle),
+) !default;
+
+$utilities-links-underline: map-loop($utilities-colors, rgba-css-var, '$key', 'link-underline') !default;

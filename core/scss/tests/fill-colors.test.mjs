@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).ltr
+const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).expanded
 
 const flat = css.replace(/\s+/g, ' ')
 
@@ -25,7 +25,7 @@ describe('neutral fills', () => {
   })
 
   it('ships .bg-fill as an alias of .bg-fill-primary', () => {
-    expect(flat).toContain('.bg-fill { background-color: var(--tblr-fill) !important; }')
-    expect(flat).toContain('.bg-fill-quaternary { background-color: var(--tblr-fill-quaternary) !important; }')
+    expect(flat).toContain('.bg-fill { background-color: var(--tblr-fill); }')
+    expect(flat).toContain('.bg-fill-quaternary { background-color: var(--tblr-fill-quaternary); }')
   })
 })

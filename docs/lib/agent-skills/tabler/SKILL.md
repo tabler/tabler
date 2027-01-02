@@ -25,7 +25,7 @@ Plain HTML, from the CDN:
 ${cdnPackageSnippet()}
 ```
 
-Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the same files:
+Put the stylesheet in `<head>` and the script at the end of `<body>`. When the tags carry `integrity` and `crossorigin` attributes, keep them unchanged; the hashes belong to this exact version. In a project with a bundler install the package and import the CSS file and the package itself:
 
 ```shell
 npm install @tabler/core
@@ -33,10 +33,12 @@ npm install @tabler/core
 
 ```js
 import '@tabler/core/dist/css/tabler.min.css'
-import '@tabler/core/dist/js/tabler.min.js'
+import '@tabler/core'
 ```
 
-Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`. Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `${site.docsUrl}/ui/getting-started/frameworks`.
+Optional plugin stylesheets live next to the core file: `tabler-flags.min.css`, `tabler-socials.min.css`, `tabler-payments.min.css`, `tabler-vendors.min.css`, `tabler-marketing.min.css`, `tabler-themes.min.css`, `tabler-fonts.min.css` (since 1.9.0). Framework guides for React, Vue, Next.js, Nuxt, Angular, SvelteKit, Astro, Laravel, Rails, Django and Symfony are at `${site.docsUrl}/ui/getting-started/frameworks`.
+
+Tabler uses the system fonts by default. Load `tabler-fonts.min.css` after the core stylesheet to set the page in Inter and JetBrains Mono from `dist/fonts`; keep `dist/fonts` next to `dist/css` when you host the files yourself. For another font, or a framework font loader such as `next/font`, leave that stylesheet out and set `--tblr-font-sans-serif` or `--tblr-font-monospace`. Details are at `${site.docsUrl}/ui/getting-started/customize.md`.
 
 ## Page skeleton
 
@@ -44,40 +46,40 @@ Every app page follows the same structure. `${site.docsUrl}/ui/layout/page-layou
 
 ```html
 <div class="page">
-  <header class="navbar navbar-expand-md d-print-none">
+  <header class="navbar md:navbar-expand print:d-none">
     <!-- brand, navigation, user menu -->
   </header>
   <div class="page-wrapper">
-    <div class="page-header d-print-none">
-      <div class="container-xl">
+    <div class="page-header print:d-none">
+      <div class="xl:container">
         <div class="row g-2 align-items-center">
           <div class="col">
             <div class="page-pretitle">Overview</div>
             <h1 class="page-title">Dashboard</h1>
           </div>
-          <div class="col-auto ms-auto d-print-none">
+          <div class="col-auto ms-auto print:d-none">
             <!-- page actions -->
           </div>
         </div>
       </div>
     </div>
     <div class="page-body">
-      <div class="container-xl">
+      <div class="xl:container">
         <div class="row row-deck row-cards">
           <!-- cards -->
         </div>
       </div>
     </div>
-    <footer class="footer footer-transparent d-print-none">
-      <div class="container-xl"><!-- footer links --></div>
+    <footer class="footer footer-transparent print:d-none">
+      <div class="xl:container"><!-- footer links --></div>
     </footer>
   </div>
 </div>
 ```
 
-- A sidebar is `<aside class="navbar navbar-vertical navbar-expand-lg">` placed before `.page-wrapper`.
+- A sidebar is `<dialog class="sidebar">` placed before `.page-wrapper`.
 - Content goes in cards: `.card` with `.card-header`, `.card-body`, `.card-footer`. Put cards in `.row.row-deck.row-cards` so they align in height.
-- Use `.container-xl` for boxed pages and `.container-fluid` for full-width ones.
+- Use `.xl:container` for boxed pages and `.container-fluid` for full-width ones.
 
 ## Icons
 
@@ -87,15 +89,15 @@ Icons are inline SVGs from Tabler Icons (`https://tabler.io/icons`, also the `@t
 
 Set `data-bs-theme="dark"`, `"light"` or `"auto"` on `<html>` to pick the colour mode. `data-bs-theme-base`, `data-bs-theme-font`, `data-bs-theme-primary` and `data-bs-theme-radius` adjust the gray shade, font family, primary colour and corner radius. Details are at `${site.docsUrl}/ui/getting-started/color-modes.md` and `${site.docsUrl}/ui/getting-started/customize.md`.
 
-Colours are Bootstrap-style names: `primary`, `secondary`, `success`, `warning`, `danger`, `info` plus Tabler's palette (`blue`, `azure`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `cyan`). They work as `bg-{color}`, `text-{color}`, `btn-{color}`, `badge bg-{color}`, `alert-{color}` and so on.
+Colours are Bootstrap-style names: `primary`, `secondary`, `success`, `warning`, `danger`, `info` plus Tabler's palette (`blue`, `azure`, `indigo`, `purple`, `pink`, `red`, `orange`, `yellow`, `lime`, `green`, `teal`, `cyan`). They work as `bg-{color}`, `fg-{color}`, `btn-{color}`, `badge bg-{color}`, `alert-{color}` and so on.
 
 ## Interactive components
 
-Dropdowns, modals, offcanvas, tooltips, popovers, toasts, tabs and collapse use the Bootstrap 5 data API: `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`. Tooltips and popovers are initialised automatically by `tabler.min.js` when the element has `data-bs-toggle="tooltip"` or `data-bs-toggle="popover"`. No extra JavaScript is needed for the rest.
+Menus, dialogs, drawer, tooltips, popovers, toasts, tabs and collapse use the Bootstrap data API: `data-bs-toggle`, `data-bs-target`, `data-bs-dismiss`. Tooltips and popovers are initialised automatically by `tabler.min.js` when the element has `data-bs-toggle="tooltip"` or `data-bs-toggle="popover"`. No extra JavaScript is needed for the rest. A dialog is a native `<dialog class="dialog">` element, opened with `data-bs-toggle="dialog"`.
 
 ## Rules of thumb
 
-- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `text-secondary`, `fw-medium`).
+- Reach for a Tabler component before writing custom CSS. Spacing, colour and typography come from Bootstrap utilities (`mb-3`, `fg-secondary`, `fw-medium`).
 - Which spacing step, control size or card size to use, and how a page is composed, is the subject of the `tabler-design` skill. Read it before laying out a page.
 - Forms use `.form-label`, `.form-control`, `.form-select`, `.form-check` and `.form-text`, the same as Bootstrap.
 - Tables use `.table` inside `.table-responsive`, often with `.card-table` when they fill a card.

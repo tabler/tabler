@@ -1,4 +1,4 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
 .tox-hugerte {
   font-family: var(--font-sans-serif) !important;
@@ -31,6 +31,12 @@
     // deprecated(2.0): `--bg-surface-secondary` is the token this read before `--fill-*`
     background: var(--fill-tertiary, var(--bg-surface-secondary)) !important;
   }
+}
+
+// The editor skin sets `cursor: inherit` on everything inside `.tox`. It is not
+// in a layer, so it beats the pointer that the reboot gives to buttons.
+.tox .tox-tbtn:not(.tox-tbtn--disabled) {
+  cursor: pointer;
 }
 
 .tox-edit-area {

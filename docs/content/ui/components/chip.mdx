@@ -3,7 +3,7 @@ title: Chip
 icon: tag
 summary: Use chips for people, filters and choices that users can select, open or remove.
 description: Build compact pill elements with the chip class, with an avatar, an icon, a flag, a checkbox, a counter, a dismiss button, and active and disabled states.
-added-in: '1.9.0'
+added-in: '2.0.0'
 css-plugins: [flags, payments]
 related: [/ui/components/badge, /ui/components/mention]
 source: core/scss/ui/_chips.scss
@@ -190,7 +190,9 @@ Add the `disabled` attribute to a button chip. A link or a static chip has no su
 The dismiss button is the only part of the chip that needs JavaScript. It works through the `data-bs-dismiss="chip"` attribute, with no setup. To remove a chip from your own code, call `close()`:
 
 ```javascript
-const chip = tabler.Chip.getOrCreateInstance(document.querySelector('.chip'))
+import { Chip } from '@tabler/core'
+
+const chip = Chip.getOrCreateInstance(document.querySelector('.chip'))
 chip.close()
 ```
 
@@ -203,7 +205,7 @@ The chip is already detached when `closed.bs.chip` fires, so the event does not 
 
 ## Migrating from tag
 
-The tag component is now an alias of the chip. The `.tag` classes still work and look like a chip, but they are deprecated and will be removed in 2.0. Rename them when you touch the markup.
+The tag component is now an alias of the chip. The `.tag` classes still work and look like a chip, but they are deprecated and will be removed in 3.0. Rename them when you touch the markup.
 
 Existing tags change their look: they are now a taller pill with no shadow. Setting `$enable-deprecated: false` removes the `.tag` classes, so rename them first.
 

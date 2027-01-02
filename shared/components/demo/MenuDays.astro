@@ -1,0 +1,20 @@
+---
+import Menu from '@ui/Menu.astro'
+import MenuItem from '@ui/MenuItem.astro'
+interface Props {
+  id?: string
+  label?: string
+}
+
+const { id, label = 'Select time range' } = Astro.props
+const value = 'Last 7 days'
+---
+
+<div>
+  <button type="button" class="menu-toggle fg-secondary border-0 bg-transparent p-0" id={id ? `${id}-toggle` : undefined} data-bs-toggle="menu" data-bs-placement="bottom-end" aria-haspopup="true" aria-expanded="false" title={label}>{value}</button>
+  <Menu aria-labelledby={id ? `${id}-toggle` : undefined}>
+    <MenuItem text="Last 7 days" active />
+    <MenuItem text="Last 30 days" />
+    <MenuItem text="Last 3 months" />
+  </Menu>
+</div>

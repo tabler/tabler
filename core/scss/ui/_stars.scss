@@ -1,22 +1,35 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
-.stars {
-  // scss-docs-start stars-css-vars
-  --stars-gap: #{$stars-gap};
-  --stars-size: #{$h5-font-size};
-  --stars-color: var(--gray-400);
-  --stars-active-color: var(--yellow);
-  // scss-docs-end stars-css-vars
+// Stars
+$stars-gap: 0.25rem !default;
 
-  display: inline-flex;
-  font-size: var(--stars-size);
-  color: var(--stars-color);
+// scss-docs-start stars-css-vars
+$stars-tokens: () !default;
+$stars-tokens: defaults(
+  (
+    --stars-gap: $stars-gap,
+    --stars-size: $h5-font-size,
+    --stars-color: var(--tertiary),
+    --stars-active-color: var(--yellow),
+  ),
+  $stars-tokens
+);
+// scss-docs-end stars-css-vars
 
-  .star:not(:first-child) {
-    margin-inline-start: var(--stars-gap);
-  }
+@layer components {
+  .stars {
+    @include tokens($stars-tokens);
 
-  .star.active {
-    color: var(--stars-active-color);
+    display: inline-flex;
+    font-size: var(--stars-size);
+    color: var(--stars-color);
+
+    .star:not(:first-child) {
+      margin-inline-start: var(--stars-gap);
+    }
+
+    .star.active {
+      color: var(--stars-active-color);
+    }
   }
 }

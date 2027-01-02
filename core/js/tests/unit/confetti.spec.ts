@@ -266,4 +266,12 @@ describe('Confetti', () => {
       expect(start).not.toHaveBeenCalled()
     })
   })
+
+  describe('speed', () => {
+    it.each([0, -1, Number.NaN])('should fall back to the default for %s, so the burst ends', (speed) => {
+      fixtureEl.innerHTML = '<button type="button"></button>'
+
+      expect(new Confetti(button(), { speed })._config.speed).toBe(Confetti.Default.speed)
+    })
+  })
 })

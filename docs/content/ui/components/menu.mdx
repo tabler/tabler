@@ -1,0 +1,512 @@
+---
+title: Menu
+icon: select
+summary: A menu is a list of options or actions that opens from a button or a link, so the toolbar stays short.
+description: Build menus that reveal lists of options or actions. Add icons, dividers, and custom triggers.
+related: [/ui/components/button, /ui/components/popover]
+source: core/scss/ui/_menus.scss
+css-vars: menu
+classnames:
+  component:
+    - class: menu
+      desc: The menu. It follows its toggle in the markup
+  part:
+    - class: menu-toggle
+      desc: Adds a caret to the trigger
+    - class: menu-item
+      desc: One entry
+    - class: menu-item-icon
+      desc: Icon at the start of an entry
+    - class: menu-item-indicator
+      desc: Marker slot, for a checkbox or a radio
+    - class: menu-text
+      desc: Plain text that isn't an action
+    - class: menu-header
+      desc: Section label between entries
+    - class: menu-divider
+      desc: Separator line
+    - class: menu-columns
+      desc: Splits a long menu into columns, holding menu-column elements
+    - class: menu-column
+      desc: One column inside menu-columns
+    - class: menu-card
+      desc: Lets the menu hold card content instead of a list
+    - class: submenu
+      desc: Wrapper of an item and the nested menu it opens. Adds a caret to the item
+  style:
+    - class: menu-arrow
+      desc: Adds a pointer towards the trigger
+    - class: menu-compact
+      desc: Short rows and inset dividers
+    - class: menu-dark
+      desc: Dark menu
+    - class: menu-toggle-split
+      desc: Separates the caret into its own button
+  behavior:
+    - class: menu-scrollable
+      desc: Scrolls a long menu instead of growing it
+---
+import Example from '@components/Example.astro';
+import CodeDocs from '@components/CodeDocs.astro';
+import { photoAt } from '@shared/lib/photos';
+
+## Default menu
+
+Any `.btn` becomes a menu toggle with `data-bs-toggle="menu"` and a `.menu` next to it. The classes below add dividers, headers, icons and other details to the menu.
+
+<Example height="220px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu">
+    <a class="menu-item" href="#">Action</a>
+    <a class="menu-item" href="#">Another action</a>
+    <a class="menu-item" href="#">Third action</a>
+  </div>
+</div>
+</Example>
+
+## Menu divider
+
+A `.menu-divider` separates groups of items.
+
+<Example height="240px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu">
+    <a class="menu-item" href="#">Action</a>
+    <a class="menu-item" href="#">Another action</a>
+    <div class="menu-divider"></div>
+    <a class="menu-item" href="#">Separated link</a>
+  </div>
+</div>
+</Example>
+
+## Active state
+
+The `active` class marks the current item.
+
+<Example height="220px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu">
+    <a class="menu-item" href="#">Action</a>
+    <a class="menu-item" href="#">Another action</a>
+    <a class="menu-item active" href="#">Active action</a>
+  </div>
+</div>
+</Example>
+
+## Disabled state
+
+The `disabled` class shows an item that isn't available right now.
+
+<Example height="220px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu">
+    <a class="menu-item" href="#">Action</a>
+    <a class="menu-item" href="#">Another action</a>
+    <a class="menu-item disabled" href="#">Disabled action</a>
+  </div>
+</div>
+</Example>
+
+## Menu header
+
+A `.menu-header` names a group of items.
+
+<Example height="210px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu">
+    <span class="menu-header">Menu header</span>
+    <a class="menu-item" href="#">Action</a>
+    <a class="menu-item" href="#">Another action</a>
+  </div>
+</div>
+</Example>
+
+## Menu with icons
+
+An [icon](/ui/components/icon) in front of each item makes the options faster to scan.
+
+<Example height="210px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu">
+    <span class="menu-header">Menu header</span>
+    <a class="menu-item" href="#">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon menu-item-icon icon-tabler icon-tabler-settings" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"> <path stroke="none" d="M0 0h24v24H0z" fill="none"></path> <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"></path> <path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path> </svg> Action
+    </a>
+    <a class="menu-item" href="#">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon menu-item-icon icon-tabler icon-tabler-pencil" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"> <path stroke="none" d="M0 0h24v24H0z" fill="none"></path> <path d="M4 20h4l10.5 -10.5a1.5 1.5 0 0 0 -4 -4l-10.5 10.5v4"></path> <path d="M13.5 6.5l4 4"></path> </svg> Another action
+    </a>
+  </div>
+</div>
+</Example>
+
+## Menu with arrow
+
+Add an arrow that points at the menu button.
+
+<Example height="190px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu menu-arrow">
+    <a class="menu-item" href="#">Action</a>
+    <a class="menu-item" href="#">Another action</a>
+  </div>
+</div>
+</Example>
+
+## Menu with badge
+
+A [badge](/ui/components/badge) in an item shows a count or a status next to it.
+
+<Example height="190px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu">
+    <a class="menu-item" href="#"> Action <span class="badge bg-primary ms-auto">12</span> </a>
+    <a class="menu-item" href="#"> Another action <span class="badge bg-green ms-auto"></span> </a>
+  </div>
+</div>
+</Example>
+
+## Menu with checkboxes
+
+Items can hold [checkboxes](/ui/forms/elements), which makes a menu work as a filter. Add `data-bs-auto-close="outside"` to the toggle, so the menu stays open while options are picked.
+
+<Example height="220px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu" data-bs-auto-close="outside">Open menu</a>
+  <div class="menu">
+    <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Option 1 </label>
+    <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Option 2 </label>
+    <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Option 3 </label>
+  </div>
+</div>
+</Example>
+
+## Compact menu
+
+Add `menu-compact` to the menu for short rows and dividers that line up with the labels, as in a native context menu. It fits a long menu that mixes actions with settings. Submenus inside it are compact too.
+
+To disable a checkbox item, add `disabled` to both the label and the input.
+
+<Example height="360px">
+<div>
+  <button type="button" class="btn menu-toggle" data-bs-toggle="menu" data-bs-auto-close="outside" aria-expanded="false">Options</button>
+  <div class="menu menu-compact">
+    <button type="button" class="menu-item">Open in new tab</button>
+    <button type="button" class="menu-item">Copy link</button>
+    <div class="menu-divider"></div>
+    <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" checked /> Auto-save </label>
+    <label class="menu-item disabled"> <input class="form-check-input m-0" type="checkbox" disabled /> Publish when approved </label>
+    <label class="menu-item"> <input class="form-check-input m-0" type="checkbox" /> Archive after publishing </label>
+    <div class="menu-divider"></div>
+    <button type="button" class="menu-item">Convert to draft</button>
+    <div class="menu-divider"></div>
+    <button type="button" class="menu-item">Remove</button>
+  </div>
+</div>
+</Example>
+
+## Dark menu
+
+Add `menu-dark` to the menu for a dark menu on a light page.
+
+<Example height="220px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu menu-dark menu-arrow">
+    <span class="menu-header">Menu header</span>
+    <a class="menu-item" href="#">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon menu-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /> <circle cx="12" cy="12" r="3" /> </svg> Action
+    </a>
+    <a class="menu-item" href="#">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon menu-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"> <path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" /> <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" /> <path d="M16 5l3 3" /> </svg> Another action
+    </a>
+  </div>
+</div>
+</Example>
+
+## Menu with card content
+
+A menu can hold [card](/ui/components/card) content, such as a short profile or a summary, when a plain list isn't enough.
+
+<Example height="520px">
+<div>
+  <a href="#" class="btn menu-toggle" data-bs-toggle="menu">Open menu</a>
+  <div class="menu menu-card" style="max-width: 16rem">
+    <div class="card d-flex flex-column">
+      <a href="#">
+        <img class="card-img-top" src={photoAt(34).src} alt="How do you know she is a witch?" />
+      </a>
+      <div class="card-body d-flex flex-column">
+        <h3 class="card-title"><a href="#">How do you know she is a witch?</a></h3>
+        <div class="fg-secondary">Are you suggesting that coconuts migrate? No, no, no! Yes, yes. A bit.</div>
+        <div class="d-flex align-items-center pt-4 mt-auto">
+          <span class="avatar" style="background-image: url(/static/avatars/013m.jpg)"></span>
+          <div class="ms-3">
+            <a href="#" class="fg-body">Maryjo Lebarree</a>
+            <div class="fg-secondary">3 days ago</div>
+          </div>
+          <div class="ms-auto">
+            <a href="#" class="icon d-none md:d-inline-block ms-3 fg-secondary">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428m0 0a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</Example>
+
+## Multi-column menu
+
+A long menu can be split into columns instead of scrolling. Wrap the items in `menu-columns`, then group them into `menu-column` elements, one per column.
+
+<Example height="220px">
+<div>
+  <button class="btn menu-toggle" type="button" data-bs-toggle="menu" aria-expanded="false">Components</button>
+  <div class="menu">
+    <div class="menu-columns">
+      <div class="menu-column">
+        <a class="menu-item" href="#">Accordion</a>
+        <a class="menu-item" href="#">Alert</a>
+        <a class="menu-item" href="#">Avatar</a>
+      </div>
+      <div class="menu-column">
+        <a class="menu-item" href="#">Badge</a>
+        <a class="menu-item" href="#">Button</a>
+        <a class="menu-item" href="#">Card</a>
+      </div>
+    </div>
+  </div>
+</div>
+</Example>
+
+## Submenu
+
+Wrap a `.menu-item` and a nested `.menu` in a `.submenu` to open a menu from an item. The item gets a caret, and the submenu opens to the side, on the other side when there is no room. It opens on click, on hover and with the arrow keys.
+
+The submenu belongs to the menu around it, so its item needs no `data-bs-toggle`. Use a `button` for the item.
+
+<Example height="260px">
+<div>
+  <button class="btn menu-toggle" type="button" data-bs-toggle="menu" aria-expanded="false">Actions</button>
+  <div class="menu">
+    <button class="menu-item" type="button">Edit</button>
+    <div class="submenu">
+      <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Move to</button>
+      <div class="menu">
+        <button class="menu-item" type="button">Inbox</button>
+        <button class="menu-item" type="button">Archive</button>
+      </div>
+    </div>
+    <div class="submenu">
+      <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Share</button>
+      <div class="menu">
+        <button class="menu-item" type="button">Email</button>
+        <button class="menu-item" type="button">Copy link</button>
+      </div>
+    </div>
+    <div class="menu-divider"></div>
+    <button class="menu-item" type="button">Delete</button>
+  </div>
+</div>
+</Example>
+
+### Nested submenus
+
+A submenu can hold another `.submenu`. Opening a submenu closes the other submenus on the same level.
+
+<Example height="260px">
+<div>
+  <button class="btn menu-toggle" type="button" data-bs-toggle="menu" aria-expanded="false">File</button>
+  <div class="menu">
+    <button class="menu-item" type="button">New file</button>
+    <div class="submenu">
+      <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Open recent</button>
+      <div class="menu">
+        <button class="menu-item" type="button">Annual report</button>
+        <div class="submenu">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">More</button>
+          <div class="menu">
+            <button class="menu-item" type="button">Meeting notes</button>
+            <button class="menu-item" type="button">Release plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="menu-item" type="button">Save</button>
+  </div>
+</div>
+</Example>
+
+### Submenu options
+
+Set the options on the menu toggle, as `data-bs-*` attributes or in JavaScript. They apply to every submenu of that menu.
+
+| Option | Attribute | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `submenuTrigger` | `data-bs-submenu-trigger` | string | `'both'` | How a submenu opens: `'click'`, `'hover'` or `'both'`. The keyboard always works. |
+| `submenuDelay` | `data-bs-submenu-delay` | number | `100` | Time in milliseconds a submenu stays open after the pointer has left it. |
+
+<Example height="220px">
+<div>
+  <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-submenu-trigger="click" aria-expanded="false">Click only</button>
+  <div class="menu">
+    <button class="menu-item" type="button">Rename</button>
+    <div class="submenu">
+      <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Label</button>
+      <div class="menu">
+        <button class="menu-item" type="button">Bug</button>
+        <button class="menu-item" type="button">Feature</button>
+      </div>
+    </div>
+  </div>
+</div>
+</Example>
+
+While the pointer moves from an item towards its open submenu, the submenu stays open, even when the pointer crosses other items on the way.
+
+In a collapsed navbar and in a vertical navbar the menus are part of the page flow. A submenu there opens below its item, on click only.
+
+A menu that scrolls, such as `.menu-scrollable`, cuts off its submenus. Do not put a submenu in one.
+
+## Placement
+
+A menu opens below its toggle, aligned to the start. Set `data-bs-placement` on the toggle to change that. The value is a side, `top`, `bottom`, `start` or `end`, with an optional `-start` or `-end` alignment. `start` and `end` follow the text direction.
+
+| Value | The menu opens |
+| --- | --- |
+| `bottom-start` | Below the toggle, aligned to its start. The default. |
+| `bottom-end` | Below the toggle, aligned to its end. |
+| `bottom` | Below the toggle, centered. |
+| `top-start`, `top-end`, `top` | Above the toggle. |
+| `end-start` | Next to the toggle, at its end. |
+| `start-start` | Next to the toggle, at its start. |
+
+When there is no room, the menu opens on the other side.
+
+<Example height="220px" centered>
+<div class="btn-list">
+  <div>
+    <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false">Bottom end</button>
+    <div class="menu">
+      <a class="menu-item" href="#">Action</a>
+      <a class="menu-item" href="#">Another action</a>
+    </div>
+  </div>
+  <div>
+    <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="top-start" aria-expanded="false">Top</button>
+    <div class="menu">
+      <a class="menu-item" href="#">Action</a>
+      <a class="menu-item" href="#">Another action</a>
+    </div>
+  </div>
+  <div>
+    <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="end-start" aria-expanded="false">End</button>
+    <div class="menu">
+      <a class="menu-item" href="#">Action</a>
+      <a class="menu-item" href="#">Another action</a>
+    </div>
+  </div>
+</div>
+</Example>
+
+A breakpoint prefix changes the placement from that width up. This menu is aligned to the start on a small screen and to the end from `md`:
+
+```html
+<button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-placement="bottom-start md:bottom-end" aria-expanded="false">Open menu</button>
+```
+
+A menu with `data-bs-display="static"` is not placed by JavaScript. It stays below its toggle. For another placement, give the element around the toggle and the menu `position: relative`.
+
+### Menu in another container
+
+An element with `overflow: hidden` or `overflow: auto`, such as a scrollable table, cuts off a menu inside it. Set `data-bs-container="body"` on the toggle to move the menu to `<body>` while it is open. It goes back to its place when it closes. Any selector works, and `true` is the same as `body`.
+
+```html
+<div class="table-responsive">
+  …
+  <button class="btn menu-toggle" type="button" data-bs-toggle="menu" data-bs-container="body" aria-expanded="false">Actions</button>
+  <div class="menu">
+    <a class="menu-item" href="#">Edit</a>
+  </div>
+</div>
+```
+
+The arrow keys, <kbd>Escape</kbd> and <kbd>Tab</kbd> work as if the menu was still next to its toggle. A static menu stays where it is, and so does the menu of a collapsed navbar. For a toggle inside a dialog or a drawer, use a selector of an element inside that dialog, because everything outside an open dialog is covered.
+
+## JavaScript
+
+Tabler automatically initializes all elements with `data-bs-toggle="menu"` on page load. This is the code that runs:
+
+<CodeDocs name="menu-init" file="core/js/src/menu.ts" />
+
+Options can also be set together as JSON in `data-bs-config`, for example `data-bs-config='{"boundary": "viewport"}'`. A separate `data-bs-*` attribute wins over the same key in it.
+
+To use your own options, create the instance yourself. It replaces the one Tabler created, so only your options apply:
+
+```js
+import { Menu } from '@tabler/core';
+
+const el = document.getElementById('my-menu');
+new Menu(el, { autoClose: 'outside' });
+```
+
+To read or control the existing instance without changing its options, use `Menu.getInstance(el)` or `Menu.getOrCreateInstance(el)`.
+
+### Position options
+
+These options control where the menu is and how it is placed. `floatingConfig` and `menu` are JavaScript only.
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `container` | string, element, boolean | `false` | Element the menu is moved to while it is open. `true` is `<body>`. |
+| `menu` | element | `null` | The menu to open. By default it is the `.menu` next to the toggle. |
+| `strategy` | string | `'absolute'` | CSS position of the menu: `'absolute'` or `'fixed'`. |
+| `floatingConfig` | object, function | `null` | Your own [Floating UI](https://floating-ui.com/docs/computePosition) options. A function gets the default options and returns the ones to change. `positionConfig` is another name for this option. |
+
+Use `menu` when the menu is not next to its toggle:
+
+```js
+import { Menu } from '@tabler/core';
+
+new Menu(document.getElementById('open-actions'), {
+  menu: document.getElementById('actions'),
+  strategy: 'fixed',
+  floatingConfig: (defaults) => ({ middleware: defaults.middleware.slice(0, 2) }),
+});
+```
+
+### Promise return values
+
+`show()`, `hide()` and `toggle()` return a Promise that resolves right after `shown.bs.menu` or `hidden.bs.menu` fires. The menu has no transition, so this happens right away. Use it to run code after the menu has finished opening or closing:
+
+```js
+import { Menu } from '@tabler/core';
+
+const menu = Menu.getOrCreateInstance(el);
+await menu.show();
+menu.querySelector('.menu-item')?.focus();
+```
+
+The Promise never rejects. It also resolves, without doing anything, when the call has no effect: the menu is already open or closed, the toggle is disabled, or a listener called `preventDefault()` on `show.bs.menu` or `hide.bs.menu`. To act only when the menu has changed state, listen for `shown.bs.menu` or `hidden.bs.menu` instead.
+
+## Accessibility
+
+- The trigger must be a `button`, or an `a` with an `href`. Bootstrap toggles `aria-expanded` on it for you, so don't set it by hand.
+- Focus stays on the trigger when the menu opens. <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> move through the items, and <kbd>Escape</kbd> closes the menu and returns focus to the trigger. That only works while the items are `.menu-item` elements inside `.menu`.
+- On the item of a `.submenu`, <kbd>ArrowRight</kbd>, <kbd>Enter</kbd> and <kbd>Space</kbd> open the submenu and move focus to its first item. <kbd>ArrowLeft</kbd> and <kbd>Escape</kbd> close it and return focus to that item. The two arrows swap in a right-to-left page. The arrow keys move through one level only.
+- Tabler sets `aria-haspopup="true"` on the item of a `.submenu` and keeps its `aria-expanded` in sync. It does so when the menu is first used, so write both attributes in the markup too, as in the examples above.
+- An icon-only trigger needs an `aria-label`. The caret is decorative and carries no name.
+- A menu of actions should hold `button` items, and one used for navigation should hold links. Mixing them makes the keyboard behavior inconsistent.
+- Use `.menu-header` for a group title and `.menu-divider` for a separator, rather than styling a plain item to look like one.

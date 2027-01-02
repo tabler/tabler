@@ -1,0 +1,123 @@
+@use '../tokens' as *;
+
+// scss-docs-start drawer-variables
+$drawer-narrow-width: 20rem !default;
+$drawer-sheet-width: 760px !default;
+// scss-docs-end drawer-variables
+
+@layer components {
+  .drawer {
+    @include media-print() {
+      display: none;
+    }
+  }
+
+  .drawer-body {
+    overscroll-behavior: contain;
+  }
+
+  // Used by the `swipe-panel-body` mixin
+  @keyframes swipe-panel-body-scroll {
+    from,
+    to {
+      touch-action: auto;
+    }
+  }
+
+  // `[open]` keeps the rules off a responsive panel that is part of the page above
+  // its breakpoint.
+  .drawer-start[open],
+  .drawer-end[open] {
+    touch-action: pan-y;
+
+    .drawer-body {
+      @include swipe-panel-body();
+    }
+  }
+
+  .drawer-top .drawer-header,
+  .drawer-bottom .drawer-header {
+    touch-action: pan-x;
+  }
+
+  .drawer-header {
+    border-bottom: var(--border-width) var(--border-style) var(--border-color);
+  }
+
+  .drawer-footer {
+    padding: var(--drawer-padding-y) var(--drawer-padding-x);
+  }
+
+  .drawer-title {
+    --drawer-title-line-height: #{$drawer-title-line-height};
+
+    font-size: $h3-font-size;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--drawer-title-line-height);
+  }
+
+  .drawer-narrow {
+    --drawer-narrow-width: #{$drawer-narrow-width};
+    --drawer-width: var(--drawer-narrow-width);
+  }
+
+  // Opens and closes with no transition
+  .drawer-instant {
+    &,
+    &::backdrop {
+      transition: none;
+    }
+  }
+
+  // The page shows through the panel, blurred. `[open]` keeps the filter off a
+  // responsive panel that is part of the page above its breakpoint.
+  .drawer-translucent[open] {
+    background-color: color-transparent(var(--drawer-bg), 80%);
+    backdrop-filter: blur(5px) saturate(180%);
+  }
+}
+
+// Floating (inset) variant: the panel keeps a gap from the viewport edges. Two routes
+// to the same state: the .drawer-floating class on the panel, or
+// data-bs-drawer-style="floating" on <html> (the theme settings), which
+// covers every panel on the page — found by its direction class.
+//
+// --drawer-inset follows --drawer-margin, which is 0px above the breakpoint of a responsive variant, so
+// the inline content there is left alone.
+$drawer-floating-attr: "html[data-bs-drawer-style='floating']";
+
+@layer components {
+  .drawer-floating,
+  .drawer-inset,
+  #{$drawer-floating-attr} :is(.drawer-start, .drawer-end, .drawer-top, .drawer-bottom, .drawer-fullscreen) {
+    max-width: calc(100% - 2 * var(--drawer-inset));
+    max-height: calc(100% - 2 * var(--drawer-inset));
+    margin: var(--drawer-inset);
+    border: var(--drawer-border-width) solid var(--drawer-border-color);
+    border-radius: var(--drawer-border-radius);
+  }
+}
+
+// Sheet variant: a bottom panel with rounded top corners. From `lg` up it stops
+// growing at --drawer-sheet-width and sits in the middle of the edge.
+//
+// `[open]` keeps the rules off a responsive panel that is part of the page above
+// its breakpoint. `dialog` makes the rule as specific as the floating one above,
+// so a sheet stays on the edge when every panel on the page floats.
+@layer components {
+  dialog.drawer-sheet[open] {
+    // Nothing to keep away from the edge, also for the floating variant.
+    --drawer-inset: 0px;
+    // The home indicator of a phone covers the bottom of the viewport.
+    padding-bottom: env(safe-area-inset-bottom);
+    margin: 0 auto;
+    border: var(--drawer-border-width) solid var(--drawer-border-color);
+    border-bottom: 0;
+    @include border-radius(var(--drawer-border-radius) var(--drawer-border-radius) 0 0);
+
+    @include media-breakpoint-up(lg) {
+      // No token of its own: the fallback lets `--drawer-sheet-width` come from `:root`.
+      max-width: var(--drawer-sheet-width, #{$drawer-sheet-width});
+    }
+  }
+}

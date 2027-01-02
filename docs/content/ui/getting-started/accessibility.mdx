@@ -20,20 +20,20 @@ The default palette meets 4.5:1 in these pairings, in light and dark mode:
 
 Pairing|Classes|Lowest ratio
 -|-|-
-Body text on a card|`text-body`|12:1
-Secondary and muted text on a card|`text-secondary`, `text-muted`|6:1
-Colored text on a card|`text-{color}`, `link-{color}`|5.2:1
-Text on a solid color|`bg-{color}` with `text-{color}-fg`, `btn-{color}`|4.5:1
-Text on a light tint|`bg-{color}-lt`|5.4:1
+Body text on a card|`fg-body`|12:1
+Secondary and muted text on a card|`fg-secondary`, `fg-muted`|6:1
+Colored text on a card|`fg-{color}`, `link-{color}`|5.2:1
+Text on a solid color|`bg-{color}` with `fg-contrast-{color}`, `btn-{color}`|4.5:1
+Text on a light tint|`theme-{color} theme-subtle`|5.4:1
 
 The ratios are measured against the card surface. The [Color contrast](https://preview.tabler.io/colors-contrast.html) demo page shows the ratio of every color in both color modes.
 
 ### Colors that need care
 
-- Use `text-{color}` for colored text, not the color variable. `--tblr-primary` and the other base colors are picked as backgrounds. As text on a dark card, `--tblr-primary` only reaches 3:1. The `text-*` and `link-*` utilities use the `--tblr-{color}-text` shade, which is darker in light mode and lighter in dark mode.
-- Pair a solid color with its `-fg` color. `text-{color}-fg` picks light or dark text for you. `yellow` gets dark text, every other color gets light text.
+- Use `fg-{color}` for colored text, not the color variable. `--tblr-primary` and the other base colors are picked as backgrounds. As text on a dark card, `--tblr-primary` only reaches 3:1. The `fg-*` and `link-*` utilities use the `--tblr-{color}-text` shade, which is darker in light mode and lighter in dark mode.
+- Pair a solid color with its `-fg` color. `fg-contrast-{color}` picks light or dark text for you. `yellow` gets dark text, every other color gets light text.
 - `yellow` is hard to see as a shape on a light background. A yellow dot, icon or border reaches only 2.1:1 against white. Add a label or an icon next to it. The `warning` color is darker and doesn't have this problem.
-- The `-lt` colors are backgrounds. Don't use them as text colors.
+- The light `--tblr-{color}-lt` colors are backgrounds. Don't use them as text colors.
 - Disabled text is faint on purpose. WCAG doesn't set a contrast minimum for disabled controls, but don't use the disabled style for content users have to read.
 - Check your own colors. A custom `--tblr-primary`, a different base color or a brand color can fall below 4.5:1. Test them in both color modes.
 
@@ -64,7 +64,7 @@ Change the ring with CSS variables, on the root element or on one component:
 }
 ```
 
-The default ring color is a soft tint of the primary color. Its contrast against a card is about 2:1. Set `--tblr-focus-ring-color` to `var(--tblr-primary)`, as in the code above, when you need a ring that reaches 3:1.
+The default ring color is a tint of the primary color. It reaches a contrast of 3:1 against the page, a card and a hovered row, in light and dark mode. A light primary color, such as yellow, is below that in light mode, so set `--tblr-focus-ring-color` to a darker color there. On a link, the ring has the color of the text.
 
 In your own components, use the `focus-ring()` Sass mixin, or add the `focus-ring` class to an element. Never remove the outline without giving the element another visible focus style.
 
@@ -98,8 +98,8 @@ The JavaScript components handle these keys for you:
 
 Component|Keys
 -|-
-[Modal](/ui/components/modal), [Offcanvas](/ui/components/offcanvas)|Focus stays inside while open. <kbd>Escape</kbd> closes.
-[Dropdown](/ui/components/dropdown)|<kbd>↑</kbd> and <kbd>↓</kbd> move between items. <kbd>Escape</kbd> closes.
+[Dialog](/ui/components/dialog), [Drawer](/ui/components/drawer)|Focus stays inside while open. <kbd>Escape</kbd> closes.
+[Menu](/ui/components/menu)|<kbd>↑</kbd> and <kbd>↓</kbd> move between items. <kbd>Escape</kbd> closes.
 [Tabs](/ui/components/tab)|Arrow keys, <kbd>Home</kbd> and <kbd>End</kbd> move between tabs.
 [Tooltip](/ui/components/tooltip)|Shows on focus. <kbd>Escape</kbd> hides it.
 [Carousel](/ui/components/carousel)|<kbd>←</kbd> and <kbd>→</kbd> change the slide.
@@ -135,8 +135,7 @@ The JavaScript components set and update these attributes. You don't have to man
 
 Component|What the script sets
 -|-
-[Modal](/ui/components/modal)|`role="dialog"` and `aria-modal="true"` while open, `aria-hidden="true"` when closed
-[Dropdown](/ui/components/dropdown), collapse, [Accordion](/ui/components/accordion)|`aria-expanded` on the toggle
+[Menu](/ui/components/menu), collapse|`aria-expanded` on the toggle
 [Tabs](/ui/components/tab)|`role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected` and `aria-labelledby`
 [Tooltip](/ui/components/tooltip)|`aria-describedby` on the trigger while the tooltip is shown
 Toggle buttons, [Switch icon](/ui/components/switch-icon)|`aria-pressed`
@@ -145,7 +144,7 @@ Toggle buttons, [Switch icon](/ui/components/switch-icon)|`aria-pressed`
 
 What you still write yourself:
 
-- `aria-labelledby` or `aria-label` on a modal and an offcanvas, pointing at its title.
+- `aria-labelledby` or `aria-label` on a dialog and a drawer, pointing at its title.
 - `aria-controls` and the first `aria-expanded` value on a collapse toggle.
 - `role="alert"` or `role="status"` on an alert or a toast that appears after the page has loaded.
 - `aria-current="page"` on the active link in a navbar, breadcrumb or pagination.
@@ -157,7 +156,7 @@ The Accessibility section of each component page lists the exact markup.
 
 Tabler follows the `prefers-reduced-motion` setting of the operating system. When a user asks for reduced motion:
 
-- Transitions are off. Component transitions are only applied inside `prefers-reduced-motion: no-preference`. Modals, dropdowns, collapses and offcanvases open and close without animation.
+- Transitions are off. Component transitions are only applied inside `prefers-reduced-motion: no-preference`. Dialogs, menus, collapses and drawers open and close without animation.
 - Smooth scrolling is off.
 - Decorative loops stop. This covers `badge-blink`, `status-dot-animated`, `icon-pulse`, `icon-tada`, `icon-rotate`, the `btn-animate-icon-*` buttons, animated card gradients, placeholders, striped progress bars and the text shimmer.
 - Loading indicators slow down, but keep moving. They still tell users that something is in progress. This covers spinners, `loader`, `btn-loading`, `progress-bar-indeterminate` and `animated-dots`.
@@ -183,7 +182,7 @@ Control|Height
 -|-
 `btn-lg`, `form-control-lg`|48px
 `btn`, `btn-icon`, `form-control`, `form-select`|40px
-`dropdown-item`, `nav-link`|36px
+`menu-item`, `nav-link`|36px
 `btn-sm`, `form-control-sm`, `page-link`|32px
 `btn-close`, `btn-action`|about 24px
 Checkbox, radio|20px
@@ -199,7 +198,6 @@ Checkbox, radio|20px
 These parts don't meet WCAG AA with the default settings:
 
 - The border of an input, select, checkbox and radio has a contrast of about 1.3:1 against a card. WCAG asks for 3:1 (SC 1.4.11). Tracked in [#2672](https://github.com/tabler/tabler/issues/2672). Until it's fixed, set `--tblr-border-color` on your forms to a darker color.
-- The default focus ring color is about 2:1 against a card. See [Focus ring](#focus-ring) for a stronger color.
 - The hover utilities `hover-elevate-up`, `hover-elevate-down`, `hover-scale`, `hover-rotate-start` and `hover-rotate-end` still animate when reduced motion is on. `hover-lift` doesn't.
 - Third-party plugins such as charts, maps, the WYSIWYG editor and other vendor libraries bring their own markup and keyboard support. Check the plugin page and the library's own documentation.
 
@@ -223,7 +221,7 @@ Most pages in this documentation end with an **Accessibility** section. Start wi
 
 - [Form elements](/ui/forms/elements), [Fieldset](/ui/forms/fieldset) and [Validation](/ui/forms/validation) for labels, groups and error messages.
 - [Buttons](/ui/components/button) for icon-only buttons and button states.
-- [Modal](/ui/components/modal), [Dropdown](/ui/components/dropdown) and [Tabs](/ui/components/tab) for the markup the scripts expect.
+- [Dialog](/ui/components/dialog), [Menu](/ui/components/menu) and [Tabs](/ui/components/tab) for the markup the scripts expect.
 - [Date picker](/ui/plugins/date-picker) and [Inline player](/ui/plugins/inline-player) for plugin-specific rules.
 - [Colors](/ui/base/colors) and [Color modes](/ui/getting-started/color-modes) for contrast in both themes.
 - [Visually hidden](/ui/utilities/visually-hidden) and [Interactions](/ui/utilities/interactions) for utilities.

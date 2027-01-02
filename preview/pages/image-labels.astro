@@ -1,4 +1,5 @@
 ---
+import LabeledImage from '@ui/LabeledImage.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -8,6 +9,7 @@ import DocsLink from '@ui/DocsLink.astro'
 import Icon from '@ui/Icon.astro'
 import ImageLabel from '@ui/ImageLabel.astro'
 import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
 const photo = (file: string) => staticPath(`photos/${file}`)
 
@@ -21,9 +23,9 @@ const positions = [
 const colors = ['primary', 'red', 'green', 'yellow']
 
 const products = [
-  { name: 'Reading corner', price: '$129', file: 'book-on-the-grass.jpg', label: 'AI' },
-  { name: 'Designer sofa', price: '$849', file: 'blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', label: 'New' },
-  { name: 'Bedside stool', price: '$59', file: 'books-and-purple-flowers-on-a-wooden-stool-by-the-bed.jpg', label: '-20%', color: 'red' },
+  { name: 'Reading corner', price: '$129', file: photoAt(28).file, label: 'AI' },
+  { name: 'Designer sofa', price: '$849', file: photoAt(6).file, label: 'New' },
+  { name: 'Record player', price: '$59', file: photoAt(75).file, label: '-20%', color: 'red' },
 ]
 ---
 
@@ -31,79 +33,79 @@ const products = [
   <DocsLink slot="page-header-actions" path="/ui/components/image-label" />
 
   <div class="row row-cards">
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Basic</CardTitle>
           <CardSubtitle>Wrap the image in <code>.img-labeled</code> and add an <code>.img-label</code> next to it.</CardSubtitle>
-          <div class="img-labeled">
-            <img src={photo('book-on-the-grass.jpg')} class="rounded" width="240" alt="A book on the grass" />
+          <LabeledImage>
+            <img src={photoAt(28).src} class="rounded" width="240" alt={photoAt(28).title} />
             <ImageLabel>AI</ImageLabel>
-          </div>
+          </LabeledImage>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>With an icon</CardTitle>
           <CardSubtitle>A label can hold an icon, a text, or both. Add <code>.img-label-icon</code> to a label with only an icon.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
-            <div class="img-labeled">
-              <img src={photo('brainstorming-session-with-creative-designers.jpg')} class="rounded" width="160" alt="A brainstorming session" />
+            <LabeledImage>
+              <img src={photoAt(2).src} class="rounded" width="160" alt={photoAt(2).title} />
               <ImageLabel><Icon name="player-play" /> 1:24</ImageLabel>
-            </div>
-            <div class="img-labeled">
-              <img src={photo('blond-using-her-laptop-at-her-bedroom.jpg')} class="rounded" width="160" alt="A woman using a laptop" />
+            </LabeledImage>
+            <LabeledImage>
+              <img src={photoAt(25).src} class="rounded" width="160" alt={photoAt(25).title} />
               <ImageLabel icon><Icon name="crown" /><span class="visually-hidden">Premium</span></ImageLabel>
-            </div>
+            </LabeledImage>
           </div>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-md-6 col-lg-4">
+    <div class="md:col-6 lg:col-4">
       <Card>
         <CardBody>
           <CardTitle>Colors</CardTitle>
-          <CardSubtitle>Add a background utility such as <code>.bg-red</code> with its <code>.text-red-fg</code>.</CardSubtitle>
+          <CardSubtitle>Add a background utility such as <code>.bg-red</code> with its <code>.fg-contrast-red</code>.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
-            {colors.map((color) => <div class="img-labeled">
-              <img src={photo('a-visit-to-the-bookstore.jpg')} class="rounded" width="110" alt="A visit to the bookstore" />
+            {colors.map((color) => <LabeledImage>
+              <img src={photoAt(74).src} class="rounded" width="110" alt={photoAt(74).title} />
               <ImageLabel color={color}>New</ImageLabel>
-            </div>)}
+            </LabeledImage>)}
           </div>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Position</CardTitle>
           <CardSubtitle>Move the label to another corner with <code>.img-label-top-start</code>, <code>.img-label-top-end</code> or <code>.img-label-bottom-start</code>.</CardSubtitle>
           <div class="d-flex flex-wrap gap-3">
-            {positions.map((item) => <div class="img-labeled">
-              <img src={photo('a-woman-works-on-a-laptop-at-home.jpg')} class="rounded" width="140" alt="A woman working on a laptop" />
+            {positions.map((item) => <LabeledImage>
+              <img src={photoAt(38).src} class="rounded" width="140" alt={photoAt(38).title} />
               <ImageLabel position={item.position}>{item.label}</ImageLabel>
-            </div>)}
+            </LabeledImage>)}
           </div>
         </CardBody>
       </Card>
     </div>
 
-    <div class="col-md-6">
+    <div class="md:col-6">
       <Card>
         <CardBody>
           <CardTitle>Multiple labels</CardTitle>
           <CardSubtitle>Put several labels on one image, each in its own corner.</CardSubtitle>
-          <div class="img-labeled">
-            <img src={photo('brainstorming-session-with-creative-designers-2.jpg')} class="rounded" width="320" alt="Designers at a brainstorming session" />
+          <LabeledImage>
+            <img src={photoAt(42).src} class="rounded" width="320" alt={photoAt(42).title} />
             <ImageLabel position="top-start" color="red">Live</ImageLabel>
             <ImageLabel position="top-end"><Icon name="lock" /> Members</ImageLabel>
             <ImageLabel>4K</ImageLabel>
-          </div>
+          </LabeledImage>
         </CardBody>
       </Card>
     </div>
@@ -114,17 +116,17 @@ const products = [
           <CardTitle>In a list</CardTitle>
           <CardSubtitle>Labels mark single items in a list of products or media.</CardSubtitle>
           <div class="row g-3">
-            {products.map((product) => <div class="col-md-4">
+            {products.map((product) => <div class="md:col-4">
               <div class="row g-3 align-items-center">
                 <a href="#" class="col-auto">
-                  <span class="img-labeled">
+                  <LabeledImage as="span">
                     <img src={photo(product.file)} class="rounded" width="120" alt={product.name} />
                     <ImageLabel color={product.color}>{product.label}</ImageLabel>
-                  </span>
+                  </LabeledImage>
                 </a>
                 <div class="col">
                   <div class="fw-medium">{product.name}</div>
-                  <div class="text-secondary">{product.price}</div>
+                  <div class="fg-secondary">{product.price}</div>
                 </div>
               </div>
             </div>)}

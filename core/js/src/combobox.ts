@@ -5,26 +5,34 @@
  * --------------------------------------------------------------------------
  */
 
-import * as Popper from '@popperjs/core'
+import { flip, offset as offsetMiddleware, shift, type Boundary, type Placement } from '@floating-ui/dom'
 import BaseComponent from './bootstrap/base-component'
 import EventHandler from './bootstrap/dom/event-handler'
 import SelectorEngine from './bootstrap/dom/selector-engine'
 import { eventActionOnPlugin, registerPlugin } from './bootstrap/util/component-functions'
+import FloatingUi, { type FloatingConfig } from './bootstrap/util/floating-ui'
 import { getElement, getNextActiveElement, isDisabled, isRTL, isVisible } from './bootstrap/util/index'
+import { linkPopup, onOverlayHide } from './bootstrap/util/popup'
 import { DefaultAllowlist, DefaultIconAllowlist, sanitizeHtml } from './bootstrap/util/sanitizer'
+import { onFormReset } from './util/form-reset'
 import type { DelegatedEvent } from './bootstrap/dom/event-handler'
 import type { AllowList, SanitizeFn } from './bootstrap/types'
 import Manipulator from './bootstrap/dom/manipulator'
 
 type ComponentConfig = {
+  allowCustom: boolean
   allowList: AllowList
-  boundary: Popper.Boundary
+  // A string is Popper's `clippingParents`, kept for v5 markup and mapped to `clippingAncestors`.
+  boundary: Exclude<Boundary, string> | string
   clearable: boolean
   clearLabel: string
   container: string | HTMLElement | null
   create: boolean | CreateFunction
+  createOnBlur: boolean
   createText: string
   errorText: string
+  // A hidden input of the page that takes the value, one input for each value with `multiple`
+  input: string | HTMLInputElement | null
   load: LoadFunction | null
   loadDelay: number
   loadingText: string
@@ -43,6 +51,7 @@ type ComponentConfig = {
   search: boolean | null
   searchNormalize: boolean
   searchPlaceholder: string
+  separator: string | null
   sortable: boolean
   tagsOverflow: 'count' | 'wrap'
 }
@@ -85,6 +94,8 @@ const ARROW_RIGHT_KEY = 'ArrowRight'
 const HOME_KEY = 'Home'
 const END_KEY = 'End'
 const ENTER_KEY = 'Enter'
+// Safari sends the confirming Enter after `isComposing` is off again, with this code
+const KEY_CODE_COMPOSING = 229
 const SPACE_KEY = ' '
 const BACKSPACE_KEY = 'Backspace'
 const DELETE_KEY = 'Delete'
@@ -100,6 +111,7 @@ const EVENT_HIDDEN = `hidden${EVENT_KEY}`
 const EVENT_LOAD = `load${EVENT_KEY}`
 const EVENT_LOADED = `loaded${EVENT_KEY}`
 const EVENT_CLICK = `click${EVENT_KEY}`
+const EVENT_MOUSEDOWN = `mousedown${EVENT_KEY}`
 const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_FOCUSIN = `focusin${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
@@ -123,25 +135,29 @@ const CLASS_NAME_ACTIONS = 'combobox-actions'
 const CLASS_NAME_SORTABLE = 'combobox-sortable'
 const CLASS_NAME_DRAGGING = 'combobox-tag-dragging'
 const CLASS_NAME_HIDDEN = 'd-none'
+const CLASS_NAME_NATIVE = 'combobox-native'
 const CLASS_NAMES_STATE = ['is-valid', 'is-invalid', 'is-valid-lite', 'is-invalid-lite']
 
 const DISALLOWED_ATTRIBUTES = ['allowList', 'load', 'render', 'sanitize', 'sanitizeFn'] as const
 
+// Written by the plugin on the input of the `input` option and on the ones it adds
+const ATTRIBUTE_INPUT = 'data-bs-combobox-input'
+
 const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'combobox')
-const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_ITEM = `.dropdown-item${Manipulator.dataSelector('value')}`
-const SELECTOR_LIST_CHILD = '.dropdown-item, .dropdown-header, .dropdown-divider'
+const SELECTOR_MENU = '.menu'
+const SELECTOR_ITEM = `.menu-item${Manipulator.dataSelector('value')}`
+const SELECTOR_LIST_CHILD = '.menu-item, .menu-header, .menu-divider'
 const SELECTOR_CREATE = '.combobox-create'
 const SELECTOR_ACTION_ITEM = `${SELECTOR_ITEM}, ${SELECTOR_CREATE}`
 const SELECTOR_VISIBLE_ITEMS = `${SELECTOR_ITEM}:not(.disabled):not(:disabled), ${SELECTOR_CREATE}`
-const SELECTOR_ITEM_LABEL = '.dropdown-item-label, .dropdown-item-content > span:first-child'
-const SELECTOR_ITEM_INDICATOR = '.dropdown-item-indicator'
+const SELECTOR_ITEM_LABEL = '.menu-item-label, .menu-item-content > span:first-child'
+const SELECTOR_ITEM_INDICATOR = '.menu-item-indicator'
 const SELECTOR_VALUE = '.combobox-value'
 const SELECTOR_TAG = '.combobox-tag'
 const SELECTOR_SEARCH_INPUT = '.combobox-search-input'
 const SELECTOR_NO_RESULTS = '.combobox-no-results'
 
-const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="dropdown-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
+const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="menu-item-check icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10" /></svg>'
 
 const DISMISS_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>'
 
@@ -161,15 +177,40 @@ const nextUid = (): string => {
   return uid
 }
 
+const activeMenus = new WeakSet<Element>()
+
+// The menu of a toggle from saved HTML, which `container` may have moved away
+const findSavedMenu = (toggle: Element): HTMLElement | null => {
+  const id = toggle.getAttribute('aria-controls')
+  const menu = id ? document.getElementById(id)?.closest<HTMLElement>('.combobox-menu') : null
+
+  return menu && !activeMenus.has(menu) ? menu : null
+}
+
+// HTML saved while the plugin was running, such as a page from the history cache,
+// still holds the controls it built. They have no instance, so new ones replace them.
+const removeSavedControls = (toggle: Element): void => {
+  // `clearable` and `sortable` wrap the toggle
+  const controls = toggle.closest(`.${CLASS_NAME_CONTROL}`) ?? toggle
+  const next = controls.nextElementSibling
+  const menu = next?.matches('.combobox-menu') ? next : findSavedMenu(toggle)
+
+  menu?.remove()
+  controls.remove()
+}
+
 const Default: ComponentConfig = {
+  allowCustom: false,
   allowList: { ...DefaultIconAllowlist, ...DefaultAllowlist, span: ['style'] },
   boundary: 'clippingParents',
   clearable: false,
   clearLabel: 'Clear',
   container: null,
   create: false,
+  createOnBlur: false,
   createText: 'Add "%s"',
   errorText: 'Could not load the results',
+  input: null,
   load: null,
   loadDelay: 300,
   loadingText: 'Loading…',
@@ -188,19 +229,23 @@ const Default: ComponentConfig = {
   search: null,
   searchNormalize: false,
   searchPlaceholder: 'Search…',
+  separator: null,
   sortable: false,
   tagsOverflow: 'count',
 }
 
 const DefaultType: Record<keyof ComponentConfig, string> = {
+  allowCustom: 'boolean',
   allowList: 'object',
   boundary: '(string|element)',
   clearable: 'boolean',
   clearLabel: 'string',
   container: '(string|element|null)',
   create: '(boolean|function|asyncfunction)',
+  createOnBlur: 'boolean',
   createText: 'string',
   errorText: 'string',
+  input: '(null|element)',
   load: '(null|function|asyncfunction)',
   loadDelay: 'number',
   loadingText: 'string',
@@ -219,6 +264,7 @@ const DefaultType: Record<keyof ComponentConfig, string> = {
   search: '(boolean|null)',
   searchNormalize: 'boolean',
   searchPlaceholder: 'string',
+  separator: '(string|null)',
   sortable: 'boolean',
   tagsOverflow: 'string',
 }
@@ -235,8 +281,10 @@ class Combobox extends BaseComponent {
   declare _element: HTMLElement
   declare _config: ComponentConfig
   _select: HTMLSelectElement | null
-  _form: HTMLFormElement | null
+  _offFormReset: (() => void) | null
+  _offOverlayHide: (() => void) | null
   _clearsDefault: boolean
+  _initialItems: HTMLElement[]
   _highlighted: HTMLElement | null
   _uid: string
   _toggle: HTMLElement
@@ -246,7 +294,11 @@ class Combobox extends BaseComponent {
   _list: HTMLElement
   _noResults: HTMLElement | null
   _hiddenInput: HTMLInputElement | null
-  _popper: Popper.Instance | null
+  // The inputs of the other values, next to the one of the `input` option
+  _extraInputs: HTMLInputElement[]
+  _inputDisabled: boolean
+  _inputObserver: MutationObserver | null
+  _floatingUi: FloatingUi
   _optionByItem: Map<HTMLElement, HTMLOptionElement>
   _isSyncing: boolean
   _resizeObserver: ResizeObserver | null
@@ -270,22 +322,34 @@ class Combobox extends BaseComponent {
     super(element, config)
 
     this._select = this._element instanceof HTMLSelectElement ? this._element : null
-    this._form = this._select?.form ?? null
+    this._offFormReset = null
+    this._offOverlayHide = null
     this._clearsDefault = false
+    this._initialItems = []
     this._highlighted = null
     this._uid = nextUid()
     this._optionByItem = new Map()
     this._hiddenInput = null
-    this._popper = null
+    this._extraInputs = []
+    this._inputDisabled = false
+    this._inputObserver = null
+    this._floatingUi = new FloatingUi()
     this._isSyncing = false
     this._resizeObserver = null
     this._nextId = 0
 
     if (this._select) {
+      const saved = this._select.nextElementSibling
+      const savedToggle = saved?.matches(`.${CLASS_NAME_CONTROL}`) ? saved.querySelector('.combobox-toggle') : saved
+      if (savedToggle?.matches('.combobox-toggle')) {
+        removeSavedControls(savedToggle)
+        this._select.classList.remove(CLASS_NAME_NATIVE)
+      }
+
       this._toggle = this._createToggle(this._select)
       this._valueDisplay = SelectorEngine.findOne(SELECTOR_VALUE, this._toggle) as HTMLElement
       this._menu = document.createElement('div')
-      this._menu.className = 'dropdown-menu'
+      this._menu.className = 'menu'
       this._list = this._createList()
       this._noResults = null
       this._searchInput = null
@@ -294,7 +358,7 @@ class Combobox extends BaseComponent {
       this._toggle.after(this._menu)
     } else {
       this._toggle = this._element
-      this._menu = SelectorEngine.next(this._toggle, SELECTOR_MENU)[0] || SelectorEngine.findOne(SELECTOR_MENU, this._toggle.parentNode as Element)
+      this._menu = SelectorEngine.next(this._toggle, SELECTOR_MENU)[0] || findSavedMenu(this._toggle) || SelectorEngine.findOne(SELECTOR_MENU, this._toggle.parentNode as Element)
       this._valueDisplay = SelectorEngine.findOne(SELECTOR_VALUE, this._toggle) as HTMLElement
       this._searchInput = SelectorEngine.findOne(SELECTOR_SEARCH_INPUT, this._menu) as HTMLInputElement | null
       this._noResults = SelectorEngine.findOne(SELECTOR_NO_RESULTS, this._menu)
@@ -303,16 +367,18 @@ class Combobox extends BaseComponent {
     }
 
     this._menu.classList.add('combobox-menu')
+    activeMenus.add(this._menu)
+    linkPopup(this._menu, this._toggle)
     this._clear = null
     this._control = null
     this._summary = null
     this._live = null
     this._createItem = null
 
-    if (this._config.create) {
+    if (this._canCreate()) {
       this._createItem = Object.assign(document.createElement('button'), {
         type: 'button',
-        className: `dropdown-item combobox-create ${CLASS_NAME_HIDDEN}`,
+        className: `menu-item combobox-create ${CLASS_NAME_HIDDEN}`,
         id: `${this._uid}-create`,
         role: 'option',
         ariaSelected: 'false',
@@ -343,6 +409,7 @@ class Combobox extends BaseComponent {
 
     this._setAriaAttributes()
     this._syncInitialSelection()
+    this._initialItems = this._getSelectedItems()
     this._addEventListeners()
   }
 
@@ -379,7 +446,7 @@ class Combobox extends BaseComponent {
 
     this._menu.style.minWidth = ''
     this._menu.style.minWidth = `${Math.max(Number.parseFloat(getComputedStyle(this._menu).minWidth) || 0, this._toggle.offsetWidth)}px`
-    this._popper = Popper.createPopper(this._toggle, this._menu, this._getPopperConfig())
+    this._floatingUi.calculate(this._toggle, this._menu, this._getFloatingConfig())
 
     this._menu.classList.add(CLASS_NAME_SHOW)
     this._toggle.classList.add(CLASS_NAME_SHOW)
@@ -392,6 +459,8 @@ class Combobox extends BaseComponent {
     if (this._searchInput || this._config.load) {
       this._search('')
     }
+
+    this._placeMenu()
 
     this._searchInput?.focus()
     this._scrollToSelected()
@@ -408,8 +477,7 @@ class Combobox extends BaseComponent {
       return
     }
 
-    this._popper?.destroy()
-    this._popper = null
+    this._floatingUi.stop()
     this._highlight(null)
     this._cancelLoad()
 
@@ -422,7 +490,7 @@ class Combobox extends BaseComponent {
   }
 
   update(): void {
-    void this._popper?.update()
+    this._floatingUi.update()
   }
 
   // Re-reads the chosen option of the `<select>` without rebuilding the menu.
@@ -447,17 +515,57 @@ class Combobox extends BaseComponent {
 
     this._syncInitialSelection()
 
-    if (this._searchInput?.value) {
-      this._filterItems(this._searchInput.value)
-    }
+    // The items may be new: filter them again and drop the highlight of an old one.
+    this._filterItems(this._searchInput?.value ?? '')
   }
 
   clear(): void {
     this.setValue(null)
   }
 
+  // Selects one more value. Returns its item, or `null` when nothing was selected.
+  add(value: string): HTMLElement | null {
+    const existing = this._findItem(value)
+
+    if (isDisabled(this._toggle) || this._isFull() || (existing ? isDisabled(existing) || existing.classList.contains(CLASS_NAME_SELECTED) : !this._config.allowCustom || !value.trim())) {
+      return null
+    }
+
+    const item = existing ?? this._addOption(value, value)
+
+    if (!item) {
+      return null
+    }
+
+    this._setSelected(item)
+
+    // A `change` listener may have disposed the instance
+    return this._element ? item : null
+  }
+
+  // Takes a value, its item or its tag. Returns whether the value was removed.
+  remove(value: string | HTMLElement): boolean {
+    const item = typeof value === 'string' ? this._findItem(value) : (this._itemByTag.get(value) ?? value)
+
+    if (!item || isDisabled(this._toggle) || isDisabled(item) || !this._getSelectedItems().includes(item)) {
+      return false
+    }
+
+    this._removeItem(item)
+    return true
+  }
+
+  focus(): void {
+    this._toggle.focus()
+  }
+
+  // The value as a list, also when only one can be chosen
+  getValues(): string[] {
+    return this._getSelectedItems().map((item) => getItemValue(item)!)
+  }
+
   getValue(): ComboboxValue {
-    const values = this._getSelectedItems().map((item) => getItemValue(item)!)
+    const values = this.getValues()
 
     return this._config.multiple ? values : (values[0] ?? null)
   }
@@ -487,18 +595,26 @@ class Combobox extends BaseComponent {
   }
 
   dispose(): void {
-    this._popper?.destroy()
+    this._floatingUi.stop()
     this._cancelLoad()
     this._list.removeEventListener('scroll', this._loadMore)
     this._status?.remove()
+    this._highlight(null)
+    this._menu.classList.remove(CLASS_NAME_SHOW)
+    this._toggle.classList.remove(CLASS_NAME_SHOW)
+    this._toggle.setAttribute('aria-expanded', 'false')
     this._removeOutsideListeners()
-    this._hiddenInput?.remove()
-    this._hiddenInput = null
+    this._offFormReset?.()
+    this._disposeHiddenInput()
 
     EventHandler.off(this._menu, EVENT_KEY)
     EventHandler.off(this._toggle, EVENT_KEY)
     this._searchInput?.removeEventListener('input', this._onSearchInput)
+    this._searchInput?.removeEventListener('compositionend', this._onSearchInput)
+    this._searchInput?.removeEventListener('paste', this._onPaste)
+    this._searchInput?.removeEventListener('blur', this._onSearchBlur)
     this._resizeObserver?.disconnect()
+    activeMenus.delete(this._menu)
 
     this._createItem?.remove()
     this._list.removeAttribute('aria-owns')
@@ -508,12 +624,15 @@ class Combobox extends BaseComponent {
     if (this._select) {
       this._select.removeEventListener('change', this._onNativeChange)
       this._select.removeEventListener('focus', this._onNativeFocus)
-      this._form?.removeEventListener('reset', this._onFormReset)
-      this._select.classList.remove('combobox-native')
+      this._select.classList.remove(CLASS_NAME_NATIVE)
       this._select.removeAttribute('aria-hidden')
       this._select.removeAttribute('tabindex')
       this._toggle.remove()
       this._menu.remove()
+    } else if (this._config.container) {
+      // Back next to the toggle, where a new instance looks for it
+      this._menu.remove()
+      this._toggle.after(this._menu)
     }
 
     super.dispose()
@@ -525,6 +644,16 @@ class Combobox extends BaseComponent {
 
     for (const name of DISALLOWED_ATTRIBUTES) {
       merged[name] = config?.[name] ?? Default[name]
+    }
+
+    if (merged.input) {
+      const input = getElement(merged.input)
+
+      if (!(input instanceof HTMLInputElement) || input.type !== 'hidden') {
+        throw new TypeError(`${NAME.toUpperCase()}: Option "input" must reference a hidden input.`)
+      }
+
+      merged.input = input
     }
 
     this._typeCheckConfig(merged)
@@ -570,19 +699,26 @@ class Combobox extends BaseComponent {
     return this._select !== null && this._config.multiple
   }
 
-  _getPopperConfig(): Partial<Popper.Options> {
-    const { boundary, container, offset, placement } = this._config
+  // Floating UI parks the menu at the top of its offset parent and places it in a microtask. Put it next to
+  // the toggle now, or the browser scrolls the page to the parked menu when the search field or an item takes focus.
+  _placeMenu(): void {
+    const toggle = this._toggle.getBoundingClientRect()
+    const menu = this._menu.getBoundingClientRect()
+    const fitsBelow = toggle.bottom + menu.height <= document.documentElement.clientHeight
+    const top = fitsBelow || toggle.top < menu.height ? toggle.bottom : toggle.top - menu.height
+
+    this._menu.style.top = `${top - menu.top}px`
+    this._menu.style.left = `${toggle.left - menu.left}px`
+  }
+
+  _getFloatingConfig(): FloatingConfig {
+    const { container, offset, placement } = this._config
+    const boundary = FloatingUi.getBoundary(this._config.boundary)
 
     return {
-      placement: (placement || (isRTL() ? 'bottom-end' : 'bottom-start')) as Popper.Placement,
+      placement: (placement || (isRTL() ? 'bottom-end' : 'bottom-start')) as Placement,
       strategy: container ? 'fixed' : 'absolute',
-      modifiers: [
-        { name: 'preventOverflow', options: { boundary } },
-        {
-          name: 'offset',
-          options: { offset: typeof offset === 'string' ? offset.split(',').map((value) => Number.parseInt(value, 10)) : offset },
-        },
-      ],
+      middleware: [offsetMiddleware(FloatingUi.parseOffset(offset, this._toggle)), flip({ boundary }), shift({ boundary })],
     }
   }
 
@@ -607,7 +743,7 @@ class Combobox extends BaseComponent {
       toggle.setAttribute('aria-label', select.getAttribute('aria-label')!)
     }
 
-    select.classList.add('combobox-native')
+    select.classList.add(CLASS_NAME_NATIVE)
     select.tabIndex = -1
     select.setAttribute('aria-hidden', 'true')
 
@@ -642,7 +778,7 @@ class Combobox extends BaseComponent {
   _buildMenu(): void {
     const select = this._select!
 
-    for (const element of SelectorEngine.find(`${SELECTOR_ITEM}, .dropdown-header`, this._list)) {
+    for (const element of SelectorEngine.find(`${SELECTOR_ITEM}, .menu-header`, this._list)) {
       element.remove()
     }
 
@@ -650,7 +786,7 @@ class Combobox extends BaseComponent {
 
     for (const child of Array.from(select.children)) {
       if (child instanceof HTMLOptGroupElement) {
-        this._list.append(Object.assign(document.createElement('div'), { className: 'dropdown-header', textContent: child.label }))
+        this._list.append(Object.assign(document.createElement('div'), { className: 'menu-header', textContent: child.label }))
 
         for (const option of Array.from(child.children)) {
           this._appendOption(option as HTMLOptionElement, child.disabled)
@@ -672,7 +808,7 @@ class Combobox extends BaseComponent {
 
     const item = document.createElement('button')
     item.type = 'button'
-    item.className = 'dropdown-item'
+    item.className = 'menu-item'
     item.dataset.bsValue = option.value
     item.disabled = option.disabled || groupDisabled
     this._optionByItem.set(item, option)
@@ -690,15 +826,15 @@ class Combobox extends BaseComponent {
 
       if (custom) {
         const indicator = document.createElement('span')
-        indicator.className = 'dropdown-item-indicator'
+        indicator.className = 'menu-item-indicator'
         indicator.innerHTML = this._sanitize(custom)
         item.append(indicator)
       }
 
-      item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-label', textContent: option.textContent }))
+      item.append(Object.assign(document.createElement('span'), { className: 'menu-item-label', textContent: option.textContent }))
 
       if (option.dataset.hint) {
-        item.append(Object.assign(document.createElement('span'), { className: 'dropdown-item-hint', textContent: option.dataset.hint }))
+        item.append(Object.assign(document.createElement('span'), { className: 'menu-item-hint', textContent: option.dataset.hint }))
       }
     }
 
@@ -718,7 +854,7 @@ class Combobox extends BaseComponent {
     const rendered = render({
       value: getItemValue(item)!,
       label: this._getItemLabel(item),
-      hint: option ? (option.dataset.hint ?? null) : (SelectorEngine.findOne('.dropdown-item-hint', item)?.textContent ?? null),
+      hint: option ? (option.dataset.hint ?? null) : (SelectorEngine.findOne('.menu-item-hint', item)?.textContent ?? null),
       disabled: isDisabled(item),
       dataset: (option ?? item).dataset,
     })
@@ -801,8 +937,8 @@ class Combobox extends BaseComponent {
 
     let header: HTMLElement | null = null
 
-    for (const element of SelectorEngine.find(`.dropdown-header, ${SELECTOR_ITEM}`, list)) {
-      if (element.matches('.dropdown-header')) {
+    for (const element of SelectorEngine.find(`.menu-header, ${SELECTOR_ITEM}`, list)) {
+      if (element.matches('.menu-header')) {
         element.id ||= `${this._uid}-group-${this._nextId++}`
         element.setAttribute('role', 'presentation')
         header = element
@@ -835,9 +971,28 @@ class Combobox extends BaseComponent {
   }
 
   _createHiddenInput(): void {
-    const { name } = this._config
+    const { input, name } = this._config
+
+    if (input) {
+      this._hiddenInput = input as HTMLInputElement
+      this._restoreSavedInput(this._hiddenInput)
+      this._inputDisabled = this._hiddenInput.disabled
+      this._inputObserver = new MutationObserver((records) => {
+        this._readInputDisabled(records)
+        this._updateHiddenInput()
+      })
+      this._inputObserver.observe(this._toggle, { attributeFilter: ['class', 'disabled'] })
+      this._inputObserver.observe(this._hiddenInput, { attributeFilter: ['disabled'] })
+      return
+    }
 
     if (!name) {
+      return
+    }
+
+    const saved = this._toggle.previousElementSibling
+    if (saved instanceof HTMLInputElement && saved.type === 'hidden' && saved.name === name) {
+      this._hiddenInput = saved
       return
     }
 
@@ -845,6 +1000,42 @@ class Combobox extends BaseComponent {
     this._hiddenInput.type = 'hidden'
     this._hiddenInput.name = name
     this._toggle.before(this._hiddenInput)
+  }
+
+  // Saved HTML holds the inputs of the other values, and the state this plugin gave to the first one
+  _restoreSavedInput(input: HTMLInputElement): void {
+    if (input.hasAttribute(ATTRIBUTE_INPUT)) {
+      input.disabled = input.getAttribute(ATTRIBUTE_INPUT) === 'disabled'
+    }
+
+    while (input.nextElementSibling?.getAttribute(ATTRIBUTE_INPUT) === 'extra') {
+      input.nextElementSibling.remove()
+    }
+  }
+
+  // The page can turn its own input off and on
+  _readInputDisabled(records: MutationRecord[]): void {
+    if (records.some((record) => record.target === this._hiddenInput)) {
+      this._inputDisabled = this._hiddenInput!.disabled
+    }
+  }
+
+  _disposeHiddenInput(): void {
+    this._readInputDisabled(this._inputObserver?.takeRecords() ?? [])
+    this._inputObserver?.disconnect()
+
+    for (const extra of this._extraInputs) {
+      extra.remove()
+    }
+
+    if (this._config.input && this._hiddenInput) {
+      this._hiddenInput.disabled = this._inputDisabled
+      this._hiddenInput.removeAttribute(ATTRIBUTE_INPUT)
+    } else {
+      this._hiddenInput?.remove()
+    }
+
+    this._hiddenInput = null
   }
 
   _syncInitialSelection(): void {
@@ -873,22 +1064,76 @@ class Combobox extends BaseComponent {
     }
   }
 
-  // The browser resets the options after the `reset` event.
-  _onFormReset = (): void => {
-    setTimeout(() => {
-      if (this._select) {
-        this._clearDefaultSelection()
-        this._syncInitialSelection()
-      }
-    })
-  }
-
   _onNativeFocus = (): void => {
     this._toggle.focus()
   }
 
-  _onSearchInput = (): void => {
-    this._search(this._searchInput!.value, this._config.loadDelay)
+  _onSearchInput = (event: Event): void => {
+    const input = this._searchInput!
+    const { loadDelay, separator } = this._config
+
+    if (separator && this._canCreate() && input.value.includes(separator) && !(event as InputEvent).isComposing) {
+      const parts = input.value.split(separator)
+
+      // The text after the last separator is still being typed
+      input.value = parts.pop()!
+      this._addTexts(parts)
+    }
+
+    // A `change` listener may have disposed the instance
+    if (this._element) {
+      this._search(input.value, loadDelay)
+    }
+  }
+
+  _onPaste = (event: ClipboardEvent): void => {
+    const { separator } = this._config
+    const text = event.clipboardData?.getData('text') ?? ''
+
+    if (separator && this._canCreate() && text.includes(separator)) {
+      event.preventDefault()
+      this._addTexts(text.split(separator))
+    }
+  }
+
+  _onSearchBlur = (event: FocusEvent): void => {
+    // The field keeps the focus when the user goes to another window
+    if (!this._menu.contains(event.relatedTarget as Node | null) && document.activeElement !== this._searchInput) {
+      this._addSearchText()
+    }
+  }
+
+  // The text left in the search field becomes a value when the user moves on
+  _addSearchText(): void {
+    const text = this._searchInput?.value
+
+    if (text?.trim() && this._config.createOnBlur && this._canCreate() && this._isShown()) {
+      this._searchInput!.value = ''
+      this._addTexts([text])
+
+      if (this._element) {
+        this._search('')
+      }
+    }
+  }
+
+  _addTexts(texts: string[]): void {
+    for (const text of texts.map((part) => part.trim())) {
+      // A `change` listener may have disposed the instance
+      if (!text || !this._element) {
+        continue
+      }
+
+      // As in the menu, the label of an item stands for that item
+      const query = this._normalizeText(text.toLowerCase())
+      const item = SelectorEngine.find(SELECTOR_ITEM, this._list).find((element) => this._normalizeText(this._getItemLabel(element).toLowerCase()) === query)
+
+      if (item) {
+        this.add(getItemValue(item)!)
+      } else {
+        void this._create(text, false)
+      }
+    }
   }
 
   _search(query: string, delay = 0): void {
@@ -979,7 +1224,7 @@ class Combobox extends BaseComponent {
     const items = new Map(SelectorEngine.find(SELECTOR_ITEM, this._list).map((item) => [getItemValue(item), item]))
 
     if (replace) {
-      for (const header of SelectorEngine.find('.dropdown-header', this._list)) {
+      for (const header of SelectorEngine.find('.menu-header', this._list)) {
         header.remove()
       }
 
@@ -1063,6 +1308,17 @@ class Combobox extends BaseComponent {
 
     this._searchInput?.addEventListener('input', this._onSearchInput)
 
+    if (this._config.separator) {
+      this._searchInput?.addEventListener('compositionend', this._onSearchInput)
+      this._searchInput?.addEventListener('paste', this._onPaste)
+    }
+
+    if (this._config.createOnBlur) {
+      this._searchInput?.addEventListener('blur', this._onSearchBlur)
+      // Safari does not focus a clicked button, so the blur would not tell that the focus stays in the menu
+      EventHandler.on(this._menu, EVENT_MOUSEDOWN, SELECTOR_ACTION_ITEM, (event: MouseEvent) => event.preventDefault())
+    }
+
     if (this._config.multiple && typeof ResizeObserver !== 'undefined') {
       this._resizeObserver = new ResizeObserver(() => this._layoutValue())
       this._resizeObserver.observe(this._valueDisplay)
@@ -1071,12 +1327,34 @@ class Combobox extends BaseComponent {
     if (this._select) {
       this._select.addEventListener('change', this._onNativeChange)
       this._select.addEventListener('focus', this._onNativeFocus)
-      this._form?.addEventListener('reset', this._onFormReset)
+      this._offFormReset = onFormReset(
+        (form) => form === this._select!.form,
+        () => {
+          this._clearDefaultSelection()
+          this._syncInitialSelection()
+        },
+      )
     }
 
     if (this._select) {
       EventHandler.on(this._toggle, EVENT_CLICK, () => this.toggle())
+    } else {
+      this._offFormReset = onFormReset(
+        (form) => form === (this._hiddenInput?.form ?? this._toggle.closest('form')),
+        () => this._restoreInitialSelection(),
+      )
     }
+  }
+
+  // The items written in the markup are not form fields, so a form reset leaves them as they are
+  _restoreInitialSelection(): void {
+    for (const item of SelectorEngine.find(SELECTOR_ITEM, this._menu)) {
+      const selected = this._initialItems.includes(item)
+      item.classList.toggle(CLASS_NAME_SELECTED, selected)
+      item.setAttribute('aria-selected', String(selected))
+    }
+
+    this._syncInitialSelection()
   }
 
   _createControl(): void {
@@ -1264,96 +1542,99 @@ class Combobox extends BaseComponent {
   _addOutsideListeners(): void {
     EventHandler.on(document, EVENT_CLICK_OUTSIDE, this._onOutsideClick)
     EventHandler.on(document, EVENT_KEYUP_OUTSIDE, this._onOutsideKeyup)
+    this._offOverlayHide = onOverlayHide(this._toggle, () => this.hide())
   }
 
   _removeOutsideListeners(): void {
     EventHandler.off(document, EVENT_CLICK_OUTSIDE, this._onOutsideClick)
     EventHandler.off(document, EVENT_KEYUP_OUTSIDE, this._onOutsideKeyup)
+    this._offOverlayHide?.()
+    this._offOverlayHide = null
+  }
+
+  _findItem(value: string): HTMLElement | undefined {
+    return SelectorEngine.find(SELECTOR_ITEM, this._menu).find((item) => getItemValue(item) === value)
+  }
+
+  _canCreate(): boolean {
+    return Boolean(this._config.create) || this._config.allowCustom
+  }
+
+  _isFull(): boolean {
+    const { maxItems, multiple } = this._config
+
+    return multiple && maxItems !== null && this._getSelectedItems().length >= maxItems
   }
 
   _selectItem(item: HTMLElement): void {
-    const { maxItems, multiple } = this._config
+    const { multiple } = this._config
 
     if (item === this._createItem) {
       void this._create(this._searchInput!.value.trim())
       return
     }
 
-    if (multiple) {
-      const selected = !item.classList.contains(CLASS_NAME_SELECTED)
+    const selected = !multiple || !item.classList.contains(CLASS_NAME_SELECTED)
 
-      if (selected && maxItems !== null && this._getSelectedItems().length >= maxItems) {
-        return
-      }
-
-      item.classList.toggle(CLASS_NAME_SELECTED, selected)
-      item.setAttribute('aria-selected', String(selected))
-    } else {
-      for (const previous of this._getSelectedItems()) {
-        previous.classList.remove(CLASS_NAME_SELECTED)
-        previous.setAttribute('aria-selected', 'false')
-      }
-
-      item.classList.add(CLASS_NAME_SELECTED)
-      item.setAttribute('aria-selected', 'true')
+    if (selected && this._isFull()) {
+      return
     }
 
-    this._commit(item)
+    this._setSelected(item, selected)
 
-    if (!multiple) {
+    // A `change` listener may have disposed the instance
+    if (!multiple && this._element) {
       this.hide()
       this._toggle.focus()
     }
   }
 
-  async _create(text: string): Promise<void> {
-    const { create, maxItems, multiple } = this._config
-    const isFull = (): boolean => multiple && maxItems !== null && this._getSelectedItems().length >= maxItems
+  _setSelected(item: HTMLElement, selected = true): void {
+    if (!this._config.multiple) {
+      for (const previous of this._getSelectedItems()) {
+        previous.classList.remove(CLASS_NAME_SELECTED)
+        previous.setAttribute('aria-selected', 'false')
+      }
+    }
 
-    if (isFull()) {
+    item.classList.toggle(CLASS_NAME_SELECTED, selected)
+    item.setAttribute('aria-selected', String(selected))
+    this._commit(item)
+  }
+
+  // `close` is off for a text the user did not pick in the menu: the search field and the focus stay as they are.
+  async _create(text: string, close = true): Promise<void> {
+    const { create } = this._config
+
+    if (this._isFull()) {
       return
     }
 
     const created = typeof create === 'function' ? await create(text) : { value: text }
 
-    if (!created || !this._menu || isFull()) {
+    if (!created || !this._menu || this._isFull()) {
       return
     }
 
     const value = String(created.value)
-    const label = created.label ?? value
 
     if (!value) {
       return
     }
 
-    let item = SelectorEngine.find(SELECTOR_ITEM, this._menu).find((element) => getItemValue(element) === value)
+    const existing = this._findItem(value)
 
-    if (item && isDisabled(item)) {
+    if (existing && isDisabled(existing)) {
       return
     }
 
+    const item = existing ?? this._addOption(value, created.label ?? value)
+
     if (!item) {
-      if (EventHandler.trigger(this._element, EVENT_CREATE, { value, label })?.defaultPrevented) {
-        return
-      }
-
-      if (this._select) {
-        const option = new Option(label, value)
-
-        this._select.append(option)
-        this._appendOption(option, false)
-        item = this._list.lastElementChild as HTMLElement
-      } else {
-        item = Object.assign(document.createElement('button'), { type: 'button', className: 'dropdown-item', textContent: label })
-        item.dataset.bsValue = value
-        this._list.append(item)
-      }
-
-      this._setAriaAttributes()
+      return
     }
 
-    if (this._searchInput) {
+    if (close && this._searchInput) {
       if (document.activeElement === this._createItem) {
         this._searchInput.focus()
       }
@@ -1362,16 +1643,51 @@ class Combobox extends BaseComponent {
       this._search('')
     }
 
-    if (!item.classList.contains(CLASS_NAME_SELECTED)) {
-      this._selectItem(item)
+    if (item.classList.contains(CLASS_NAME_SELECTED)) {
+      return
     }
+
+    if (close) {
+      this._selectItem(item)
+    } else {
+      this._setSelected(item)
+    }
+  }
+
+  // Returns `null` when a listener prevented the `create` event.
+  _addOption(value: string, label: string): HTMLElement | null {
+    if (EventHandler.trigger(this._element, EVENT_CREATE, { value, label })?.defaultPrevented) {
+      return null
+    }
+
+    let item: HTMLElement
+
+    if (this._select) {
+      const option = new Option(label, value)
+
+      this._select.append(option)
+      this._appendOption(option, false)
+      item = this._list.lastElementChild as HTMLElement
+    } else {
+      item = Object.assign(document.createElement('button'), { type: 'button', className: 'menu-item', textContent: label })
+      item.dataset.bsValue = value
+      this._list.append(item)
+    }
+
+    this._setAriaAttributes()
+
+    if (this._isShown() && this._searchInput) {
+      this._filterItems(this._searchInput.value)
+    }
+
+    return item
   }
 
   _removeItem(item?: HTMLElement): void {
     if (item?.classList.contains(CLASS_NAME_SELECTED)) {
       item.classList.remove(CLASS_NAME_SELECTED)
       item.setAttribute('aria-selected', 'false')
-      this._commit(item)
+      this._commit(this._config.multiple ? item : null)
     }
   }
 
@@ -1389,7 +1705,7 @@ class Combobox extends BaseComponent {
     const selectedValues = this._getSelectedItems().map((element) => getItemValue(element))
 
     this._syncOptions()
-    void this._popper?.update()
+    this._floatingUi.update()
 
     if (silent) {
       return
@@ -1406,6 +1722,11 @@ class Combobox extends BaseComponent {
     }
 
     this._isSyncing = false
+
+    // A `change` listener may have disposed the instance
+    for (const type of this._config?.input ? ['input', 'change'] : []) {
+      this._hiddenInput?.dispatchEvent(new Event(type, { bubbles: true }))
+    }
   }
 
   _getItemLabel(item: HTMLElement): string {
@@ -1559,12 +1880,43 @@ class Combobox extends BaseComponent {
   }
 
   _updateHiddenInput(): void {
-    if (!this._hiddenInput) {
+    const input = this._hiddenInput
+
+    if (!input) {
       return
     }
 
-    const values = this._getSelectedItems().map((element) => getItemValue(element))
-    this._hiddenInput.value = this._config.multiple ? values.join(',') : (values[0] ?? '')
+    const values = this.getValues()
+
+    if (!this._config.input) {
+      input.value = this._config.multiple ? values.join(',') : (values[0] ?? '')
+      return
+    }
+
+    this._readInputDisabled(this._inputObserver?.takeRecords() ?? [])
+
+    // A form sends one field for each value, and none for an empty list
+    const disabled = this._inputDisabled || isDisabled(this._toggle)
+
+    input.value = values[0] ?? ''
+    input.disabled = disabled || (this._config.multiple && values.length === 0)
+    input.setAttribute(ATTRIBUTE_INPUT, this._inputDisabled ? 'disabled' : 'enabled')
+
+    for (const extra of this._extraInputs) {
+      extra.remove()
+    }
+
+    this._extraInputs = values.slice(1).map((value) => {
+      const extra = input.cloneNode() as HTMLInputElement
+
+      extra.removeAttribute('id')
+      extra.setAttribute(ATTRIBUTE_INPUT, 'extra')
+      extra.value = value
+      return extra
+    })
+    input.after(...this._extraInputs)
+    // Forget the changes made here, so only the ones of the page are read
+    this._inputObserver?.takeRecords()
   }
 
   _getSelectedItems(): HTMLElement[] {
@@ -1589,7 +1941,7 @@ class Combobox extends BaseComponent {
     let headerHasMatch = false
 
     for (const element of Array.from(this._list.children) as HTMLElement[]) {
-      if (element.matches('.dropdown-header')) {
+      if (element.matches('.menu-header')) {
         header?.style.setProperty('display', headerHasMatch ? '' : 'none')
         header = element
         headerHasMatch = false
@@ -1618,7 +1970,7 @@ class Combobox extends BaseComponent {
 
     this._noResults?.classList.toggle(CLASS_NAME_HIDDEN, visibleCount > 0 || (this._config.load !== null && query.trim().length < this._config.minLength))
     this._highlight(normalizedQuery ? (this._getVisibleItems()[0] ?? null) : null)
-    void this._popper?.update()
+    this._floatingUi.update()
   }
 
   // Marks the item that Enter picks while the focus stays in the search field.
@@ -1646,6 +1998,13 @@ class Combobox extends BaseComponent {
 
   _handleToggleKeydown(event: KeyboardEvent): void {
     const { key } = event
+
+    if (key === ESCAPE_KEY && this._isShown()) {
+      event.preventDefault()
+      event.stopPropagation()
+      this.hide()
+      return
+    }
 
     if (key === ARROW_DOWN_KEY || key === ARROW_UP_KEY) {
       event.preventDefault()
@@ -1684,6 +2043,12 @@ class Combobox extends BaseComponent {
     const { key } = event
     const target = event.target as HTMLElement
 
+    // The key belongs to the input method: Enter confirms the composed text and Escape cancels it
+    if (event.isComposing || event.keyCode === KEY_CODE_COMPOSING) {
+      event.stopPropagation()
+      return
+    }
+
     if (key === ESCAPE_KEY) {
       event.preventDefault()
       event.stopPropagation()
@@ -1693,6 +2058,13 @@ class Combobox extends BaseComponent {
     }
 
     if (key === TAB_KEY) {
+      this._addSearchText()
+
+      // A `change` listener may have disposed the instance
+      if (!this._element) {
+        return
+      }
+
       this.hide()
 
       if (!this._isShown()) {
@@ -1770,5 +2142,6 @@ eventActionOnPlugin(Combobox, EVENT_CLICK_DATA_API, `${SELECTOR_DATA_TOGGLE}:not
 registerPlugin(Combobox, { selector: SELECTOR_DATA_TOGGLE })
 // js-docs-end combobox-init
 
+export { removeSavedControls }
 export default Combobox
 export type { ComponentConfig as ComboboxConfig, ComponentConfigInput as ComboboxConfigInput }

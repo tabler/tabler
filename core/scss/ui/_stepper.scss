@@ -1,0 +1,212 @@
+@use 'sass:map';
+@use '../tokens' as *;
+
+// Stepper
+
+// scss-docs-start stepper-variables
+$stepper-size: 2rem !default;
+$stepper-dots-size: 0.5rem !default;
+$stepper-gap: 1rem !default;
+$stepper-font-size: $font-size-sm !default;
+$stepper-font-weight: $font-weight-medium !default;
+$stepper-text-gap: 0.5rem !default;
+$stepper-track-size: 2px !default;
+$stepper-bg: var(--border-color) !default;
+$stepper-color: var(--secondary-color) !default;
+$stepper-active-color: var(--primary-fg) !default;
+$stepper-active-bg: var(--primary) !default;
+$stepper-active-track-bg: var(--stepper-active-bg) !default;
+// scss-docs-end stepper-variables
+
+@mixin stepper-horizontal() {
+  --stepper-horizontal: 1;
+  display: inline-grid;
+  grid-auto-rows: auto;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+}
+
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start stepper-css-vars
+$stepper-tokens: () !default;
+$stepper-tokens: defaults(
+  (
+    --stepper-size: $stepper-size,
+    --stepper-gap: $stepper-gap,
+    --stepper-font-size: $stepper-font-size,
+    --stepper-font-weight: $stepper-font-weight,
+    --stepper-text-gap: $stepper-text-gap,
+    --stepper-align-items: center,
+    --stepper-track-size: $stepper-track-size,
+    --stepper-bg: $stepper-bg,
+    --stepper-color: $stepper-color,
+    --stepper-active-color: var(--theme-contrast, #{$stepper-active-color}),
+    --stepper-active-bg: var(--theme-bg, #{$stepper-active-bg}),
+    --stepper-active-track-bg: $stepper-active-track-bg,
+    --stepper-variant-color: var(--theme-base, var(--primary)),
+    --stepper-variant-text: var(--theme-fg, var(--primary-text)),
+  ),
+  $stepper-tokens
+);
+// scss-docs-end stepper-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
+@layer components {
+  .stepper {
+    @include tokens($stepper-tokens);
+    display: grid;
+    grid-auto-rows: 1fr;
+    grid-auto-flow: row;
+    gap: var(--stepper-gap);
+    padding-inline-start: 0;
+    margin-bottom: 0;
+    list-style-type: '';
+    counter-reset: stepper;
+  }
+
+  .stepper-item {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto;
+    grid-template-columns: var(--stepper-size) auto;
+    gap: var(--stepper-text-gap);
+    align-items: var(--stepper-align-items);
+    color: inherit;
+    text-decoration: none;
+
+    &::before {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: var(--stepper-size);
+      height: var(--stepper-size);
+      font-size: var(--stepper-font-size);
+      font-weight: var(--stepper-font-weight);
+      line-height: 1;
+      color: var(--stepper-color);
+      text-align: center;
+      content: counter(stepper);
+      counter-increment: stepper;
+      background-color: var(--stepper-bg);
+      border-radius: 50%;
+    }
+
+    &::after {
+      position: absolute;
+      inset-block: 50% auto;
+      inset-inline-start: calc(var(--stepper-size) * 0.5 - var(--stepper-track-size) * 0.5);
+      width: var(--stepper-track-size);
+      height: calc(100% + var(--stepper-gap));
+      content: '';
+      background-color: var(--stepper-bg);
+    }
+
+    &:last-child::after {
+      display: none;
+    }
+
+    &.active {
+      &::before {
+        color: var(--stepper-active-color);
+        background-color: var(--stepper-active-bg);
+      }
+
+      &::after {
+        background-color: var(--stepper-active-track-bg);
+      }
+    }
+
+    @at-root a#{&}:hover {
+      color: inherit;
+    }
+  }
+
+  .stepper-item.active:not(:has(+ .stepper-item.active))::after {
+    background-color: var(--stepper-bg);
+  }
+
+  // The class only sets `--stepper-horizontal`; the rules of the steps are written
+  // once, in the style query below, and not once for every breakpoint.
+  [class*='stepper-horizontal'] {
+    --stepper-horizontal: 0;
+  }
+
+  .stepper-horizontal {
+    @include stepper-horizontal();
+  }
+
+  @each $breakpoint in map.keys($grid-breakpoints) {
+    $prefix: breakpoint-prefix($breakpoint, $grid-breakpoints);
+
+    @if $prefix != '' {
+      @include media-breakpoint-up($breakpoint) {
+        .#{$prefix}stepper-horizontal {
+          @include stepper-horizontal();
+        }
+      }
+    }
+  }
+
+  // A style query reads the parent of an element, never the element itself: only
+  // rules for the steps can be here.
+  @container style(--stepper-horizontal: 1) {
+    [class*='stepper-horizontal'] {
+      .stepper-item {
+        grid-template-rows: var(--stepper-size) auto;
+        grid-template-columns: auto;
+        align-items: start;
+        justify-items: center;
+        text-align: center;
+
+        &::after {
+          inset-block: calc(var(--stepper-size) * 0.5 - var(--stepper-track-size) * 0.5) auto;
+          inset-inline-start: 50%;
+          width: calc(100% + var(--stepper-gap));
+          height: var(--stepper-track-size);
+        }
+      }
+    }
+  }
+
+  // A small dot instead of the number
+  .stepper-dots {
+    --stepper-size: #{$stepper-dots-size};
+
+    .stepper-item::before {
+      content: '';
+    }
+  }
+
+  .stepper-overflow {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+
+    > .stepper {
+      width: max-content;
+      min-width: 100%;
+    }
+  }
+
+  @each $name, $color in $extra-colors {
+    .stepper-#{$name} {
+      --stepper-active-bg: var(--#{$name});
+      --stepper-active-color: var(--#{$name}-fg);
+      --stepper-variant-color: var(--#{$name});
+      --stepper-variant-text: var(--#{$name}-text);
+    }
+  }
+
+  // The soft tint of the color: `class="stepper theme-success stepper-subtle"`.
+  // Mixed with the surface, not `--theme-bg-subtle`: that tint is transparent, and
+  // the line would show through the circle.
+  .stepper-subtle {
+    --stepper-active-bg: color-mix(in oklab, var(--stepper-variant-color) 10%, var(--bg-surface));
+    --stepper-active-color: var(--stepper-variant-text);
+    // The tint is too faint for a thin line, so the line keeps the full color.
+    --stepper-active-track-bg: var(--stepper-variant-color);
+  }
+}

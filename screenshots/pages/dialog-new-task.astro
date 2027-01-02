@@ -1,0 +1,25 @@
+---
+// The New task dialog added in 1.5. Rendered inline (Dialog + `show`) so a
+// static capture shows the open dialog; the datepicker backs the due date; the
+// assignee and tags selects are comboboxes from tabler.js.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import NewTaskDialogContent from '@shared/components/dialogs/NewTaskDialogContent.astro'
+import Dialog from '@ui/Dialog.astro'
+---
+
+<ScreenshotLayout title="New task dialog" columns={2} pageLibs={['vanilla-calendar-pro']}>
+  <!-- In the page the frame sets the height, not the window, so the limit of the dialog has to go -->
+  <Dialog class="position-relative z-0" style="max-height: none" dialogId="new-task" size="lg" show>
+    <NewTaskDialogContent />
+  </Dialog>
+  <!-- An empty form makes a poor screenshot: fill the text fields in once the dialog is
+  in the DOM. The tags come preselected from selects.json. -->
+  <script is:inline>
+    document.addEventListener('DOMContentLoaded', () => {
+      const name = document.getElementById('task-name')
+      const description = document.getElementById('task-description')
+      if (name) name.value = 'Prepare the 1.5 release notes'
+      if (description) description.value = 'Collect the changesets, group them by package and draft the announcement post.'
+    })
+  </script>
+</ScreenshotLayout>

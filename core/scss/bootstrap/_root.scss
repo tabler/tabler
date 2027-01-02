@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use 'sass:meta';
 
-@use '../config' as *;
+@use '../tokens' as *;
 
 :root {
   // Note: Custom variable values only support SassScript inside `#{}`.
@@ -24,7 +24,7 @@
     }
   }
 
-  // $theme-colors-*-dark maps are only populated when $enable-dark-mode is true (see _maps.scss)
+  // $theme-colors-*-dark maps are only populated when $enable-dark-mode is true (see _theme.scss)
   @if $enable-dark-mode {
     @each $color, $value in $theme-colors-text {
       --#{$color}-text-emphasis: light-dark(#{$value}, #{map.get($theme-colors-text-dark, $color)});
@@ -65,7 +65,7 @@
     --root-font-size: #{$font-size-root};
   }
   --body-font-family: #{meta.inspect($font-family-base)};
-  @include rfs($font-size-base, --body-font-size);
+  --body-font-size: #{$font-size-base};
   --body-font-weight: #{$font-weight-base};
   --body-line-height: #{$line-height-base};
   --body-text-align: #{$body-text-align};
@@ -103,24 +103,7 @@
   --border-style: #{$border-style};
   --border-color: light-dark(#{$border-color}, #{$border-color-dark});
   --border-color-translucent: light-dark(#{$border-color-translucent}, #{$border-color-translucent-dark});
-
-  --border-radius: #{$border-radius};
-  --border-radius-sm: #{$border-radius-sm};
-  --border-radius-lg: #{$border-radius-lg};
-  --border-radius-xl: #{$border-radius-xl};
-  --border-radius-xxl: #{$border-radius-xxl};
-  --border-radius-2xl: var(--border-radius-xxl); // Deprecated in v5.3.0 for consistency
-  --border-radius-pill: #{$border-radius-pill};
   // scss-docs-end root-border-var
-
-  --box-shadow: #{$box-shadow};
-  --box-shadow-xs: #{$box-shadow-xs};
-  --box-shadow-sm: #{$box-shadow-sm};
-  --box-shadow-md: #{$box-shadow-md};
-  --box-shadow-lg: #{$box-shadow-lg};
-  --box-shadow-xl: #{$box-shadow-xl};
-  --box-shadow-2xl: #{$box-shadow-2xl};
-  --box-shadow-inset: #{$box-shadow-inset};
 
   // Focus styles
   // scss-docs-start root-focus-variables

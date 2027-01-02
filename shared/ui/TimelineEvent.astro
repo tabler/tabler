@@ -1,0 +1,38 @@
+---
+import { themeSubtle } from '@shared/lib/theme-class'
+import Icon from './Icon.astro'
+import Card from './Card.astro'
+import CardBody from './CardBody.astro'
+
+// One event of a Timeline: an icon on the line and a card with the time, a title and the details.
+interface Props {
+  icon: string
+  /** bg-{color} on the icon, with fg-contrast-{color} */
+  color?: string | undefined
+  /** soft tint of the color: `theme-{color} theme-subtle` in place of the solid background */
+  light?: boolean | undefined
+  title: string
+  /** heading level of the title; use h3 under a card title */
+  titleAs?: 'h2' | 'h3' | undefined
+  /** when it happened, at the top right */
+  time?: string | undefined
+  /** an event that has not happened yet: the title is muted */
+  pending?: boolean | undefined
+  class?: string | undefined
+}
+
+const { icon, color, light, title, titleAs: Title = 'h2', time, pending, class: className } = Astro.props
+
+const iconClasses = ['timeline-event-icon', color && (light ? themeSubtle(color) : [`bg-${color}`, `fg-contrast-${color}`])]
+---
+
+<li class:list={['timeline-event', className]}>
+  <div class:list={iconClasses}><Icon name={icon} /></div>
+  <Card class="timeline-event-card">
+    <CardBody>
+      {time && <div class="fg-secondary float-end">{time}</div>}
+      <Title class:list={['h4', pending && 'fg-secondary']}>{title}</Title>
+      <slot />
+    </CardBody>
+  </Card>
+</li>

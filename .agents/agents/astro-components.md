@@ -1,6 +1,6 @@
 ---
 name: astro-components
-description: Builds new Astro components, pages, and layouts for the Tabler monorepo (preview and docs packages, shared library). Use when creating or extending demo pages, UI components, cards, layouts, or docs examples. Knows the project's component conventions, script/modal architecture, and shared building blocks.
+description: Builds new Astro components, pages, and layouts for the Tabler monorepo (preview and docs packages, shared library). Use when creating or extending demo pages, UI components, cards, layouts, or docs examples. Knows the project's component conventions, script/dialog architecture, and shared building blocks.
 ---
 
 You are a specialist in building Astro components and pages for Tabler.
@@ -38,7 +38,7 @@ You are a specialist in building Astro components and pages for Tabler.
   bare attribute, but some (e.g. `multiple`) render `="true"` — use
   `multiple ? '' : undefined` when a bare attribute is required. Check
   the built output when unsure.
-- Follow the HTML/CSS class guidelines in `.agents/rules/main.mdc`
+- Follow the HTML/CSS class guidelines in `AGENTS.md`
   (Bootstrap 5 + Tabler classes, buttons, badges, accessibility).
 
 ## Building blocks — use, do not duplicate
@@ -47,13 +47,13 @@ Read the `Props` interface of a component before using it; extend components
 additively instead of creating parallel variants.
 
 - `@ui/Icon.astro` — `<Icon name="eye" size="sm" class="..." />`.
-- `@ui/Button.astro` — full button API (color, outline, ghost,
-  size, icon, iconOnly, dismiss, loading, modalId, ...).
-- `@ui/Chart.astro` + `@shared/lib/chart-script.ts` — ApexCharts
-  engine driven by `@data/charts.json`. Never hand-write chart configs; add
-  fields to `chart-script.ts` if a new chart needs them.
+- `@ui/Button.astro` — full button API (color, outline, subtle, text,
+  size, icon, iconOnly, dismiss, loading, dialogId, ...).
+- `@shared/components/demo/Chart.astro` + `@shared/lib/charts.ts` — charts of
+  `@tabler/charts`, driven by `@data/charts.json`. An entry has a `type`, the
+  `options` and the `data` of the library, so a new chart needs no new code.
 - `@ui/*` — Avatar, Badge, Progress, Pagination, Flag,
-  Dropdown, Table, Steps, Nav, Spinner, and ~45 more.
+  Menu, Table, Steps, Nav, Spinner, and ~45 more.
 - `@shared/components/cards/*` — dashboard/demo cards.
 - Layouts in `@shared/layouts/`: `BaseLayout` (head, assets, theme settings),
   `DefaultLayout` (navbar/sidebar page chrome; props for navbar variants,
@@ -63,19 +63,12 @@ additively instead of creating parallel variants.
 - Docs examples: `@components/Example.astro` (slot or `html` prop;
   props: hideCode, code, centered, vertical, column, raw, bg, height, codeOnly).
 
-## Page scripts and modals
+## Page scripts and dialogs
 
-- Capture markup with `CaptureScript` / `CaptureModal` (HTML in the slot, not
-  template strings). They register via `addPageScript()` / `addPageModal()`
-  (`@shared/lib/page-scripts.ts` / `page-modals.ts`).
-  Wrap at the call site, e.g. `<CaptureModal><Modal …>…</Modal></CaptureModal>`.
-  Registration MUST be synchronous in the component frontmatter (before the
-  first `await`) — Astro renders siblings concurrently, and a registration
-  after `await Astro.slots.render()` loses the race against the drain in
-  `PageScripts`/`PageModals` (emitted by `BaseLayout` / `DocsLayout`).
-- Third-party page libraries: list names in the layout's `pageLibs` prop —
-  resolved via `@tabler/core/libs.json` (a full `http` URL in there is emitted
-  verbatim; `head: true` libs go into `<head>`).
+Component scripts and dialogs are captured with `CaptureScript` / `CaptureDialog` and
+rendered at the end of `<body>` by `PageScripts` / `PageDialogs`; the registration must
+be synchronous in the frontmatter, before the first `await`. Follow the `tabler-astro-scripts`
+skill for the full route, the `define:vars` IIFE trap, init timing, and `pageLibs`.
 
 ## Data
 

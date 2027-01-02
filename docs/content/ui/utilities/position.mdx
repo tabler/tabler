@@ -25,10 +25,10 @@ These classes have no responsive variants.
 
 <Example background="primary">
 <div class="position-relative border rounded" style="height: 10rem">
-  <div class="position-absolute top-0 start-0 p-2 bg-primary-lt rounded">top-0 start-0</div>
-  <div class="position-absolute top-0 end-0 p-2 bg-primary-lt rounded">top-0 end-0</div>
-  <div class="position-absolute bottom-0 start-0 p-2 bg-primary-lt rounded">bottom-0 start-0</div>
-  <div class="position-absolute bottom-0 end-0 p-2 bg-primary-lt rounded">bottom-0 end-0</div>
+  <div class="position-absolute top-0 start-0 p-2 theme-primary theme-subtle rounded">top-0 start-0</div>
+  <div class="position-absolute top-0 end-0 p-2 theme-primary theme-subtle rounded">top-0 end-0</div>
+  <div class="position-absolute bottom-0 start-0 p-2 theme-primary theme-subtle rounded">bottom-0 start-0</div>
+  <div class="position-absolute bottom-0 end-0 p-2 theme-primary theme-subtle rounded">bottom-0 end-0</div>
 </div>
 </Example>
 
@@ -40,7 +40,7 @@ An edge class needs a position other than `static` to have an effect.
 
 <Example background="primary">
 <div class="position-relative border rounded" style="height: 10rem">
-  <div class="position-absolute top-50 start-50 translate-middle p-2 bg-primary-lt rounded">Centered</div>
+  <div class="position-absolute top-50 start-50 translate-middle p-2 theme-primary theme-subtle rounded">Centered</div>
 </div>
 </Example>
 
@@ -48,8 +48,8 @@ Use `.translate-middle-x` or `.translate-middle-y` to center on one axis only.
 
 <Example background="primary">
 <div class="position-relative border rounded" style="height: 10rem">
-  <div class="position-absolute bottom-0 start-50 translate-middle-x p-2 bg-primary-lt rounded">translate-middle-x</div>
-  <div class="position-absolute top-50 end-0 translate-middle-y p-2 bg-primary-lt rounded">translate-middle-y</div>
+  <div class="position-absolute bottom-0 start-50 translate-middle-x p-2 theme-primary theme-subtle rounded">translate-middle-x</div>
+  <div class="position-absolute top-50 end-0 translate-middle-y p-2 theme-primary theme-subtle rounded">translate-middle-y</div>
 </div>
 </Example>
 
@@ -58,7 +58,7 @@ The same classes place a counter on the corner of a button.
 <Example background="primary" centered>
 <button type="button" class="btn position-relative">
   Inbox
-  <span class="badge bg-red text-red-fg position-absolute top-0 start-100 translate-middle">4<span class="visually-hidden"> unread messages</span></span>
+  <span class="badge bg-red fg-contrast-red position-absolute top-0 start-100 translate-middle">4<span class="visually-hidden"> unread messages</span></span>
 </button>
 </Example>
 
@@ -80,7 +80,7 @@ Scroll the box to see the heading stay in place.
 
 <Example background="primary">
 <div class="overflow-auto border rounded" style="height: 10rem" tabindex="0" role="region" aria-label="Team members">
-  <div class="sticky-top p-2 bg-primary text-primary-fg">Team members</div>
+  <div class="sticky-top p-2 bg-primary fg-contrast-primary">Team members</div>
   <div class="p-2">Anna Brown</div>
   <div class="p-2">James Miller</div>
   <div class="p-2">Olivia Davis</div>
@@ -90,10 +90,10 @@ Scroll the box to see the heading stay in place.
 </div>
 </Example>
 
-The sticky helpers have responsive variants, for example `.sticky-md-top` or `.sticky-lg-bottom`. The element is sticky from that breakpoint up.
+The sticky helpers have responsive variants, for example `.md:sticky-top` or `.lg:sticky-bottom`. The element is sticky from that breakpoint up.
 
 ```html
-<div class="sticky-lg-top">...</div>
+<div class="lg:sticky-top">...</div>
 ```
 
 If an element doesn't stick, check its parents. A parent with `overflow` set to `hidden`, `auto` or `scroll` becomes the scroll container, and the element sticks to that parent instead of the page.
@@ -104,13 +104,13 @@ If an element doesn't stick, check its parents. A parent with `overflow` set to 
 
 <Example background="primary" centered>
 <div class="position-relative" style="width: 9rem; height: 8rem">
-  <div class="position-absolute z-3 p-3 bg-primary text-primary-fg rounded" style="top: 0; inset-inline-start: 0">z-3</div>
-  <div class="position-absolute z-2 p-3 bg-azure text-azure-fg rounded" style="top: 1.5rem; inset-inline-start: 2.5rem">z-2</div>
-  <div class="position-absolute z-1 p-3 bg-teal text-teal-fg rounded" style="top: 3rem; inset-inline-start: 5rem">z-1</div>
+  <div class="position-absolute z-3 p-3 bg-primary fg-contrast-primary rounded" style="top: 0; inset-inline-start: 0">z-3</div>
+  <div class="position-absolute z-2 p-3 bg-azure fg-contrast-azure rounded" style="top: 1.5rem; inset-inline-start: 2.5rem">z-2</div>
+  <div class="position-absolute z-1 p-3 bg-teal fg-contrast-teal rounded" style="top: 3rem; inset-inline-start: 5rem">z-1</div>
 </div>
 </Example>
 
-The levels are low on purpose. They order elements inside a component, and they stay below dropdowns, modals and tooltips, which start at `1000`.
+The levels are low on purpose. They order elements inside a component, and they stay below menus, dialogs and tooltips, which start at `1000`.
 
 `z-index` works on positioned elements and on the children of a flex or grid container.
 

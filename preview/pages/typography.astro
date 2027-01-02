@@ -1,22 +1,291 @@
 ---
+import Lead from '@ui/Lead.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
+import ButtonList from '@ui/ButtonList.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import HrText from '@ui/HrText.astro'
 import Prose from '@ui/Prose.astro'
 import DocsLink from '@ui/DocsLink.astro'
+import { photoAt } from '@shared/lib/photos'
+
+const headings = [1, 2, 3, 4, 5, 6]
+const alphabets = [
+  { lang: 'zh', text: '汉字' },
+  { lang: 'ja', text: '日本語の表記体系' },
+  { lang: 'ru', text: 'Кириллица' },
+  { lang: 'el', text: 'Eλληνική' },
+  { lang: 'ka', text: 'ქართული დამწერლობა' },
+  { lang: 'hy', text: 'Հայերենի այբուբեն' },
+  { lang: 'ar', text: 'الحروف العربية' },
+  { lang: 'he', text: 'אלפבית עברי' },
+  { lang: 'th', text: 'อักษรไทย' },
+]
+const lineHeights = [
+  { value: '1', label: 'Tight' },
+  { value: 'sm', label: 'Small' },
+  { value: 'md', label: 'Medium' },
+  { value: 'lg', label: 'Large' },
+]
+const longText = 'Tabler comes with hundreds of responsive components and thousands of icons, so a dashboard, an admin panel or a whole application can be put together from ready parts without writing the styles from scratch.'
 ---
 
-<DefaultLayout title="Typography">
+<DefaultLayout title="Typography" description="Typography covers headings, paragraphs, inline text elements and the classes that change how text wraps, spaces and underlines.">
   <DocsLink slot="page-header-actions" path="/ui/base/typography" />
-  <div class="row justify-content-center">
-    <div class="col-lg-9 col-xl-8">
-      <div class="card card-lg">
-        <div class="card-body">
+  <div class="row row-cards">
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Headings</CardTitle>
+          <CardSubtitle>Use <code>h1</code> to <code>h6</code>, or the classes of the same name on another element.</CardSubtitle>
+          {headings.map((level) => <div class={`h${level} ${level === 6 ? 'mb-0' : ''}`}>H{level} heading</div>)}
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Paragraphs</CardTitle>
+          <CardSubtitle>A <code>p</code> holds a block of text. Two paragraphs are separated by a blank line.</CardSubtitle>
+          <p>Tabler is a set of ready components for dashboards and admin panels, built on Bootstrap.</p>
+          <p class="mb-0">Every component works in the light and the dark theme.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Lead paragraph</CardTitle>
+          <CardSubtitle>Add <code>lead</code> to the first paragraph of a section. It reads as a subtitle under the heading.</CardSubtitle>
+          <div class="h2">Installation</div>
+          <Lead>Everything you need to get Tabler running in your project.</Lead>
+          <p class="mb-0">Install the package, import the stylesheet and add the script to the page.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Selected text</CardTitle>
+          <CardSubtitle><code>text-selected</code> paints a fragment with the highlight of a browser selection.</CardSubtitle>
+          <p class="mb-0">To select text with the mouse, click and drag the cursor over the text <span class="text-selected">you want to highlight</span>.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Semantic elements</CardTitle>
+          <CardSubtitle>Tabler styles the inline elements of HTML, such as <code>abbr</code>, <code>mark</code>, <code>kbd</code> and <code>var</code>.</CardSubtitle>
+          <div class="row g-2">
+            <div class="col-6"><abbr title="Internationalization">I18N</abbr></div>
+            <div class="col-6"><strong>Bold</strong></div>
+            <div class="col-6"><cite>Citation</cite></div>
+            <div class="col-6"><code>Hello World!</code></div>
+            <div class="col-6"><del>Deleted</del></div>
+            <div class="col-6"><em>Emphasis</em></div>
+            <div class="col-6"><i>Italic</i></div>
+            <div class="col-6"><ins>Inserted</ins></div>
+            <div class="col-6"><kbd>Ctrl + S</kbd></div>
+            <div class="col-6"><mark>Highlighted</mark></div>
+            <div class="col-6"><s>Strikethrough</s></div>
+            <div class="col-6"><samp>Sample</samp></div>
+            <div class="col-6">Text <sub>Subscript</sub></div>
+            <div class="col-6">Text <sup>Superscript</sup></div>
+            <div class="col-6"><time>20:00</time></div>
+            <div class="col-6"><u>Underline</u></div>
+            <div class="col-6"><var>x</var> = <var>y</var> + 2</div>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Horizontal rule</CardTitle>
+          <CardSubtitle>An <code>hr</code> marks a break between two topics in one section.</CardSubtitle>
+          <p>The first release covered the core components and the dashboard layout.</p>
+          <hr />
+          <p class="mb-0">The second release added the form plugins and the dark theme.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Horizontal rule with a label</CardTitle>
+          <CardSubtitle>An <code>hr-text</code> draws a rule with a label. <code>hr-text-start</code> and <code>hr-text-end</code> move the label to an end.</CardSubtitle>
+          <HrText text="Centered" />
+          <HrText text="At the start" position="start" />
+          <HrText text="At the end" position="end" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Other alphabets</CardTitle>
+          <CardSubtitle>Tabler does not limit the character set. Other scripts fall back to the system fonts.</CardSubtitle>
+          <div class="row g-2">
+            {alphabets.map((sample) => <div class="col-6" lang={sample.lang}>
+              {sample.text}
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Text transform</CardTitle>
+          <CardSubtitle><code>text-lowercase</code>, <code>text-uppercase</code> and <code>text-capitalize</code> change the case of the text.</CardSubtitle>
+          <p class="text-lowercase">Lowercased text.</p>
+          <p class="text-uppercase">Uppercased text.</p>
+          <p class="text-capitalize mb-0">Capitalized text.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Text wrapping</CardTitle>
+          <CardSubtitle><code>text-balance</code> evens out the lines of a heading. <code>text-pretty</code> keeps a single word off the last line.</CardSubtitle>
+          <div class="h3 text-balance">A heading that wraps onto two lines of almost the same length</div>
+          <p class="text-pretty mb-0">A paragraph with pretty wrapping avoids leaving a single short word alone on the last line of the block.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Text truncation</CardTitle>
+          <CardSubtitle><code>text-truncate</code> cuts the text after one line. <code>text-truncate-2</code> to <code>text-truncate-5</code> cut it after that many lines.</CardSubtitle>
+          <p class="text-truncate">One line: {longText}</p>
+          <p class="text-truncate-2">Two lines: {longText}</p>
+          <p class="text-truncate-3 mb-0">Three lines: {longText}</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Line height</CardTitle>
+          <CardSubtitle>The <code>lh-*</code> classes set the space between the lines of a block.</CardSubtitle>
+          <div class="row g-3">
+            {lineHeights.map((lineHeight) => <div class="col-6">
+              <p class={`lh-${lineHeight.value} mb-0`}>
+                {lineHeight.label} line height.
+                <br />
+                The second line.
+                <br />
+                The third line.
+              </p>
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Underline thickness</CardTitle>
+          <CardSubtitle><code>underline-thickness-1</code> to <code>underline-thickness-5</code> set the thickness from 1 to 5 pixels.</CardSubtitle>
+          {[1, 3, 5].map((thickness, index) => <p class:list={[index === 2 && 'mb-0']}>
+            <a href="#" class={`text-decoration-underline underline-thickness-${thickness}`}> Underline thickness {thickness} </a>
+          </p>)}
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Underline color and offset</CardTitle>
+          <CardSubtitle>The <code>underline-*</code> classes set the color, the opacity and the offset of the underline of a link.</CardSubtitle>
+          <p><a href="#" class="text-decoration-underline underline-primary underline-50 underline-offset-2 hover:underline-50">Primary underline with 50% opacity</a></p>
+          <p><a href="#" class="text-decoration-underline underline-danger underline-offset-3 underline-thickness-2">Danger underline with offset 3</a></p>
+          <p class="mb-0"><a href="#" class="text-decoration-underline underline-offset-1 hover:underline-offset-3">The offset changes on hover</a></p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Antialiasing</CardTitle>
+          <CardSubtitle><code>antialiased</code> smooths the text in grayscale. <code>subpixel-antialiased</code> goes back to the default of the browser.</CardSubtitle>
+          <p class="antialiased">Text with grayscale antialiasing</p>
+          <p class="subpixel-antialiased mb-0">Text with subpixel antialiasing</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Keyboard input</CardTitle>
+          <CardSubtitle>A <code>kbd</code> shows a key the user presses.</CardSubtitle>
+          <p class="mb-0">To open the settings, press <kbd>Ctrl</kbd> + <kbd>,</kbd> and to copy, press <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Key group</CardTitle>
+          <CardSubtitle>Wrap the keys of one shortcut in a <code>kbd-group</code> to keep them on one line with an even gap.</CardSubtitle>
+          <div class="d-flex flex-wrap gap-3">
+            <kbd class="kbd-group"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>⌥</kbd><kbd>⌃</kbd></kbd>
+            <kbd class="kbd-group"><kbd>Ctrl</kbd><span>+</span><kbd>B</kbd></kbd>
+          </div>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="md:col-6 lg:col-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Key in a button</CardTitle>
+          <CardSubtitle>In a button or a tooltip the key takes the color of the text around it.</CardSubtitle>
+          <ButtonList>
+            <Button text="Accept"><kbd>⏎</kbd></Button>
+            <Button text="Save" color="primary"
+              ><kbd class="kbd-group"><kbd>⌘</kbd><kbd>S</kbd></kbd></Button
+            >
+            <Button text="Print" data-bs-toggle="tooltip" data-bs-html="true" title="Print <kbd class='kbd-group'><kbd>Ctrl</kbd><kbd>P</kbd></kbd>" />
+          </ButtonList>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
+
+  <div class="row justify-content-center mt-3">
+    <div class="lg:col-9 xl:col-8">
+      <Card size="lg">
+        <CardBody>
           <Prose>
             <div class="h1">Brewing better coffee at home</div>
-            <p class="lead">Good coffee isn't about expensive gear — it's about <mark>consistency</mark>. Get the ratio, the grind, and the water temperature right, and almost any method will taste better.</p>
+            <Lead>Good coffee isn't about expensive gear — it's about <mark>consistency</mark>. Get the ratio, the grind, and the water temperature right, and almost any method will taste better.</Lead>
 
             <figure>
-              <img src="./static/photos/cup-of-coffee-and-an-open-book.jpg" alt="A cup of coffee next to an open book" />
-              <figcaption class="text-secondary small mt-2">Ten minutes of prep, and the rest of the morning is yours.</figcaption>
+              <img src={photoAt(59).src} alt={photoAt(59).title} />
+              <figcaption class="fg-secondary small mt-2">Ten minutes of prep, and the rest of the morning is yours.</figcaption>
             </figure>
 
             <p>As <cite>The Professional Barista's Handbook</cite> puts it, most bad coffee isn't a bad bean — it's an inconsistent process.</p>
@@ -99,19 +368,19 @@ import DocsLink from '@ui/DocsLink.astro'
 
             <h5>Roast levels at a glance</h5>
             <ul class="list-unstyled">
-              <li class="text-warning">Light — bright, acidic, tastes like the origin</li>
-              <li class="text-primary">Medium — balanced, the everyday default</li>
-              <li class="text-secondary">Medium-dark — fuller body, less acidity</li>
-              <li class="text-danger">Dark — bold and smoky, roast flavor dominates</li>
+              <li class="fg-warning">Light — bright, acidic, tastes like the origin</li>
+              <li class="fg-primary">Medium — balanced, the everyday default</li>
+              <li class="fg-secondary">Medium-dark — fuller body, less acidity</li>
+              <li class="fg-danger">Dark — bold and smoky, roast flavor dominates</li>
             </ul>
 
             <h5>Reading your cup</h5>
             <p>Taste it before you change anything else — the cup itself tells you what to adjust:</p>
             <ul class="list-unstyled">
-              <li class="text-success">Balanced — this is the one to repeat next time.</li>
-              <li class="text-info">Thin or sour — grind a little finer, or pour more slowly.</li>
-              <li class="text-pink">A standout — jot down the bag and roast date while you remember.</li>
-              <li class="text-body">Still figuring out your taste — that's normal, brew a few more before settling on a ratio.</li>
+              <li class="fg-success">Balanced — this is the one to repeat next time.</li>
+              <li class="fg-info">Thin or sour — grind a little finer, or pour more slowly.</li>
+              <li class="fg-pink">A standout — jot down the bag and roast date while you remember.</li>
+              <li class="fg-body">Still figuring out your taste — that's normal, brew a few more before settling on a ratio.</li>
             </ul>
 
             <h5>A minimal brew config</h5>
@@ -119,15 +388,15 @@ import DocsLink from '@ui/DocsLink.astro'
             <pre><code>{`coffee: 18g\nwater: 300g\ntemperature: 96C\nbloom: 30s\ntotal_time: 3m30s`}</code></pre>
 
             <h6>Fine print</h6>
-            <p><small class="text-secondary">Ratios are a starting point, not a rule — adjust to taste once you've got the basics down.</small></p>
+            <p><small class="fg-secondary">Ratios are a starting point, not a rule — adjust to taste once you've got the basics down.</small></p>
 
             <address>
               <strong>Written by the Tabler team <br /></strong>
               <a href="mailto:#">hello@example.com</a>
             </address>
           </Prose>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
     </div>
   </div>
 </DefaultLayout>

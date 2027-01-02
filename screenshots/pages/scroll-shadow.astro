@@ -46,11 +46,11 @@ const statusColor: Record<string, string> = { Paid: 'green', Pending: 'yellow', 
         </div>
         <div class="card-body card-body-scrollable scroll-shadow-y" id="shot-scroll-activity">
           <div class="divide-y">
-            {activity.map((item) => <div class="d-flex align-items-center gap-3">
-              <span class={`avatar avatar-sm flex-shrink-0 bg-${item.color}-lt`}>{item.initials}</span>
+            {activity.map((item) => <div class="d-flex align-items-center gap-3 py-3">
+              <span class={`avatar avatar-sm flex-shrink-0 theme-${item.color} theme-subtle`}>{item.initials}</span>
               <div>
                 <strong>{item.name}</strong> {item.action}
-                <div class="text-secondary">{item.time}</div>
+                <div class="fg-secondary">{item.time}</div>
               </div>
             </div>)}
           </div>
@@ -78,15 +78,15 @@ const statusColor: Record<string, string> = { Paid: 'green', Pending: 'yellow', 
             </thead>
             <tbody>
               {orders.map((order) => <tr>
-                <td class="text-secondary">{order.id}</td>
+                <td class="fg-secondary">{order.id}</td>
                 <td>{order.customer}</td>
-                <td class="text-secondary">{order.product}</td>
-                <td class="text-secondary">{order.country}</td>
-                <td class="text-secondary">{order.payment}</td>
+                <td class="fg-secondary">{order.product}</td>
+                <td class="fg-secondary">{order.country}</td>
+                <td class="fg-secondary">{order.payment}</td>
                 <td>
-                  <span class={`badge bg-${statusColor[order.status]}-lt`}>{order.status}</span>
+                  <span class={`badge theme-${statusColor[order.status]} theme-subtle`}>{order.status}</span>
                 </td>
-                <td class="text-secondary">{order.date}</td>
+                <td class="fg-secondary">{order.date}</td>
                 <td class="text-end">{order.total}</td>
               </tr>)}
             </tbody>

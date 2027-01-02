@@ -10,13 +10,13 @@ import EventHandler from './dom/event-handler'
 import Manipulator from './dom/manipulator'
 import SelectorEngine from './dom/selector-engine'
 import { registerPlugin } from './util/component-functions'
-import { defineJQueryPlugin, getNextActiveElement, isRTL, isVisible, reflow, triggerTransitionEnd } from './util/index'
+import { defineJQueryPlugin, getNextActiveElement, isRTL, isVisible } from './util/index'
+import { prefersReducedMotion } from '../util/prefers-reduced-motion'
 import type { ComponentConfig as BaseComponentConfig, JQueryCollectionLike } from './types'
-import Swipe from './util/swipe'
 
 type ComponentConfig = {
   autoplay: boolean
-  ends: 'wrap' | 'stop' | null
+  ends: 'wrap' | 'stop' | 'loop' | null
   interval: number | boolean
   keyboard: boolean
   pause: 'hover' | boolean
@@ -35,7 +35,6 @@ const DATA_API_KEY = '.data-api'
 
 const ARROW_LEFT_KEY = 'ArrowLeft'
 const ARROW_RIGHT_KEY = 'ArrowRight'
-const TOUCHEVENT_COMPAT_WAIT = 500
 
 const ORDER_NEXT = 'next'
 const ORDER_PREV = 'prev'
@@ -47,28 +46,43 @@ const EVENT_SLID = `slid${EVENT_KEY}`
 const EVENT_KEYDOWN = `keydown${EVENT_KEY}`
 const EVENT_MOUSEENTER = `mouseenter${EVENT_KEY}`
 const EVENT_MOUSELEAVE = `mouseleave${EVENT_KEY}`
-const EVENT_DRAG_START = `dragstart${EVENT_KEY}`
 const EVENT_CLICK_DATA_API = `click${EVENT_KEY}${DATA_API_KEY}`
 
 const CLASS_NAME_CAROUSEL = 'carousel'
 const CLASS_NAME_ACTIVE = 'active'
-const CLASS_NAME_SLIDE = 'slide'
-const CLASS_NAME_END = 'carousel-item-end'
-const CLASS_NAME_START = 'carousel-item-start'
-const CLASS_NAME_NEXT = 'carousel-item-next'
-const CLASS_NAME_PREV = 'carousel-item-prev'
+const CLASS_NAME_FADE = 'carousel-fade'
+const CLASS_NAME_CENTER = 'carousel-center'
+const CLASS_NAME_CLONE = 'carousel-item-clone'
 const CLASS_NAME_PAUSED = 'paused'
 
 const ENDS_WRAP = 'wrap'
 const ENDS_STOP = 'stop'
+const ENDS_LOOP = 'loop'
+
+// Duration (ms) of a slide started from code: a control, an indicator, the
+// keyboard, autoplay. The position is stepped by hand, because with
+// `scroll-snap-stop: always` a smooth scroll cannot pass a slide, and the loop
+// needs to know when the slide has arrived.
+const SCROLL_DURATION = 300
+
+// With several slides in view the active one is the first of those fully in
+// view. A slide may rest a fraction of a pixel short of that.
+const ACTIVE_RATIO_TOLERANCE = 0.05
+
+// Below this share a slide counts as out of view: a slide can rest with a
+// fraction of a pixel still showing.
+const VISIBLE_RATIO = 0.01
 
 const SELECTOR_ACTIVE = '.active'
-const SELECTOR_ITEM = '.carousel-item'
+// The clone of a loop is not a slide: it has no index and no indicator.
+const SELECTOR_ITEM = `.carousel-item:not(.${CLASS_NAME_CLONE})`
 const SELECTOR_ACTIVE_ITEM = SELECTOR_ACTIVE + SELECTOR_ITEM
-const SELECTOR_ITEM_IMG = '.carousel-item img'
+const SELECTOR_INNER = '.carousel-inner'
 const SELECTOR_INDICATORS = '.carousel-indicators'
 const SELECTOR_DATA_SLIDE = `${Manipulator.dataSelector('slide')}, ${Manipulator.dataSelector('slide-to')}`
-const SELECTOR_DATA_RIDE = `${Manipulator.dataSelector('ride', 'carousel')}, .carousel${Manipulator.dataSelector('autoplay', 'true')}`
+// `ends: stop` is here for its end controls: they are disabled from the start.
+const SELECTOR_DATA_RIDE = `${Manipulator.dataSelector('ride', 'carousel')}, .carousel${Manipulator.dataSelector('autoplay', 'true')}, .carousel${Manipulator.dataSelector('ends', 'stop')}`
+const SELECTOR_DATA_SLIDE_CONTROL = Manipulator.dataSelector('slide')
 const SELECTOR_PLAY_PAUSE = '.carousel-control-play-pause'
 const SELECTOR_PLAY_PAUSE_WITH_TARGET = `${SELECTOR_PLAY_PAUSE}:is(${Manipulator.dataSelector('target')}, [href])`
 
@@ -87,6 +101,8 @@ const Default: ComponentConfig = {
   touch: true,
   wrap: true,
 }
+
+const easeInOutCubic = (progress: number): number => (progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2)
 
 const DefaultType: Record<Exclude<keyof ComponentConfig, 'defaultInterval'>, string> = {
   autoplay: 'boolean',
@@ -108,23 +124,32 @@ class Carousel extends BaseComponent {
   // null until the play/pause buttons are synced for the first time
   _isPlaying: boolean | null
   _userChoice: 'play' | 'pause' | null
-  touchTimeout: ReturnType<typeof setTimeout> | null
-  _swipeHelper: Swipe | null
   _indicatorsElement: HTMLElement | null
+  _viewport: HTMLElement | null
+  _observer: IntersectionObserver | null
+  _pendingElement: HTMLElement | null
+  _scrollFrame: number | null
+  _visibility: Map<Element, number>
 
   constructor(element: HTMLElement | string, config?: ComponentConfigInput) {
     super(element, config)
 
     this._interval = null
-    this._activeElement = null
+    this._activeElement = this._getActive()
     this._isSliding = false
-    this.touchTimeout = null
-    this._swipeHelper = null
+    this._observer = null
+    this._pendingElement = null
+    this._scrollFrame = null
+    this._visibility = new Map()
     this._isPlaying = null
     this._userChoice = null
 
+    this._viewport = SelectorEngine.findOne(SELECTOR_INNER, this._element)
     this._indicatorsElement = SelectorEngine.findOne(SELECTOR_INDICATORS, this._element)
+
     this._addEventListeners()
+    this._observeItems()
+    this._updateControls()
 
     if (this._config.ride === CLASS_NAME_CAROUSEL) {
       this.cycle()
@@ -165,13 +190,18 @@ class Carousel extends BaseComponent {
   }
 
   pause(): void {
-    this._stopInterval()
+    this._clearInterval()
     this._setPlaying(false)
   }
 
   cycle(): void {
     this._clearInterval()
     this._updateInterval()
+
+    // `interval: false` turns the automatic cycling off
+    if (!this._config.interval) {
+      return
+    }
 
     this._interval = setInterval(() => this.nextWhenVisible(), this._config.interval as number)
 
@@ -233,13 +263,32 @@ class Carousel extends BaseComponent {
   dispose(): void {
     this._clearInterval()
 
-    if (this._swipeHelper) {
-      this._swipeHelper.dispose()
+    if (this._observer) {
+      this._observer.disconnect()
     }
 
-    for (const img of SelectorEngine.find(SELECTOR_ITEM_IMG, this._element)) {
-      EventHandler.off(img, EVENT_DRAG_START)
+    if (this._scrollFrame !== null) {
+      cancelAnimationFrame(this._scrollFrame)
+      this._scrollFrame = null
     }
+
+    this._pendingElement = null
+    this._isSliding = false
+
+    if (this._viewport) {
+      // A slide may be on its way: drop the clone of a loop and snap again.
+      for (const clone of SelectorEngine.find(`.${CLASS_NAME_CLONE}`, this._viewport)) {
+        clone.remove()
+      }
+
+      this._viewport.style.scrollSnapType = ''
+    }
+
+    for (const item of this._getItems()) {
+      item.inert = false
+    }
+
+    this._updateControls(true)
 
     super.dispose()
   }
@@ -252,11 +301,12 @@ class Carousel extends BaseComponent {
     }
 
     if (config.ends !== null) {
-      if (config.ends !== ENDS_WRAP && config.ends !== ENDS_STOP) {
-        throw new TypeError(`${NAME.toUpperCase()}: Option "ends" must be "wrap" or "stop".`)
+      if (config.ends !== ENDS_WRAP && config.ends !== ENDS_STOP && config.ends !== ENDS_LOOP) {
+        throw new TypeError(`${NAME.toUpperCase()}: Option "ends" must be "wrap", "stop" or "loop".`)
       }
 
-      config.wrap = config.ends === ENDS_WRAP
+      // A loop goes past the ends too; where it cannot run, it is a wrap.
+      config.wrap = config.ends !== ENDS_STOP
     }
 
     return config
@@ -269,40 +319,15 @@ class Carousel extends BaseComponent {
 
     if (this._config.pause === 'hover') {
       // Hovering only holds the slides: the play/pause button keeps its state.
-      EventHandler.on(this._element, EVENT_MOUSEENTER, () => this._stopInterval())
+      EventHandler.on(this._element, EVENT_MOUSEENTER, () => this._clearInterval())
       EventHandler.on(this._element, EVENT_MOUSELEAVE, () => this._maybeEnableCycle())
     }
 
-    if (this._config.touch && Swipe.isSupported()) {
-      this._addTouchEventListeners()
+    // Scrolling is native; `touch: false` only turns off the drag gesture on the
+    // viewport, buttons/keyboard/indicators keep working.
+    if (this._viewport) {
+      this._viewport.style.touchAction = this._config.touch ? '' : 'none'
     }
-  }
-
-  _addTouchEventListeners(): void {
-    for (const img of SelectorEngine.find(SELECTOR_ITEM_IMG, this._element)) {
-      EventHandler.on(img, EVENT_DRAG_START, (event: Event) => event.preventDefault())
-    }
-
-    const endCallBack = () => {
-      if (this._config.pause !== 'hover') {
-        return
-      }
-
-      this._stopInterval()
-      if (this.touchTimeout) {
-        clearTimeout(this.touchTimeout)
-      }
-
-      this.touchTimeout = setTimeout(() => this._maybeEnableCycle(), TOUCHEVENT_COMPAT_WAIT + (this._config.interval as number))
-    }
-
-    const swipeConfig = {
-      leftCallback: () => this._slide(this._directionToOrder(DIRECTION_LEFT)),
-      rightCallback: () => this._slide(this._directionToOrder(DIRECTION_RIGHT)),
-      endCallback: endCallBack,
-    }
-
-    this._swipeHelper = new Swipe(this._element, swipeConfig)
   }
 
   _keydown(event: KeyboardEvent): void {
@@ -328,18 +353,76 @@ class Carousel extends BaseComponent {
     this.cycle()
   }
 
-  // Stops the slides without changing the state of the play/pause button.
-  _stopInterval(): void {
-    if (this._isSliding) {
-      triggerTransitionEnd(this._element)
-    }
-
-    this._clearInterval()
-  }
-
   _isAtEnd(): boolean {
     const items = this._getItems()
-    return !this._config.wrap && items.length > 0 && this._getActive() === items[items.length - 1]
+    return !this._config.wrap && items.length > 0 && (this._getActive() === items[items.length - 1] || this._isAtEdge(true))
+  }
+
+  // How far the viewport can scroll; 0 for a fade carousel and without a layout.
+  _maxScroll(): number {
+    return this._viewport ? this._viewport.scrollWidth - this._viewport.clientWidth : 0
+  }
+
+  // With several slides in view the viewport is at its end before the last
+  // slide is the active one, so the end is read from the scroll position.
+  // `Math.abs`: in RTL `scrollLeft` runs from 0 down.
+  _isAtEdge(isNext: boolean): boolean {
+    const maxScroll = this._maxScroll()
+    const progress = Math.abs(this._viewport?.scrollLeft ?? 0)
+
+    return maxScroll > 0 && (isNext ? progress >= maxScroll - 1 : progress <= 1)
+  }
+
+  // With `ends: stop` the control that has nowhere to go is disabled. A link
+  // cannot be, so it says so with `aria-disabled`. Focus on a control that
+  // goes off moves to the other one. `reset` puts every control back.
+  _updateControls(reset = false): void {
+    if (this._config.ends !== ENDS_STOP) {
+      return
+    }
+
+    const items = this._getItems()
+    const index = this._getItemIndex(this._activeElement ?? this._getActive() ?? items[0])
+    const scrollable = this._maxScroll() > 0
+    const controls = SelectorEngine.find(SELECTOR_DATA_SLIDE_CONTROL).filter((control) => SelectorEngine.getElementFromSelector(control) === this._element)
+
+    for (const control of controls) {
+      const isNext = Manipulator.getDataAttribute(control, 'slide') === 'next'
+      const atEdge = scrollable ? this._isAtEdge(isNext) : index === (isNext ? items.length - 1 : 0)
+      const disabled = !reset && items.length > 0 && atEdge
+
+      if (disabled && control === document.activeElement) {
+        const other = controls.find((candidate) => (Manipulator.getDataAttribute(candidate, 'slide') === 'next') !== isNext)
+        ;(other ?? this._viewport)?.focus({ preventScroll: true })
+      }
+
+      if (control instanceof HTMLButtonElement) {
+        control.disabled = disabled
+      } else {
+        control.classList.toggle('disabled', disabled)
+        if (disabled) {
+          control.setAttribute('aria-disabled', 'true')
+        } else {
+          control.removeAttribute('aria-disabled')
+        }
+      }
+    }
+  }
+
+  // The slide that rests at the start of the viewport when `element` is asked
+  // for. The last slides of a view with several slides cannot get there.
+  _reachable(element: HTMLElement): HTMLElement {
+    const maxScroll = this._maxScroll()
+
+    if (maxScroll <= 0 || this._element.classList.contains(CLASS_NAME_CENTER)) {
+      return element
+    }
+
+    const items = this._getItems()
+    const scrollLeft = this._viewport!.scrollLeft
+    const last = items.find((item) => Math.abs(scrollLeft + this._scrollDelta(item)) >= maxScroll - 1)
+
+    return last && items.indexOf(element) > items.indexOf(last) ? last : element
   }
 
   _setPlaying(isPlaying: boolean): void {
@@ -377,8 +460,8 @@ class Carousel extends BaseComponent {
 
     const activeIndicator = SelectorEngine.findOne(SELECTOR_ACTIVE, this._indicatorsElement)
 
-    activeIndicator!.classList.remove(CLASS_NAME_ACTIVE)
-    activeIndicator!.removeAttribute('aria-current')
+    activeIndicator?.classList.remove(CLASS_NAME_ACTIVE)
+    activeIndicator?.removeAttribute('aria-current')
 
     const newActiveIndicator = SelectorEngine.findOne(Manipulator.dataSelector('slide-to', String(index)), this._indicatorsElement)
 
@@ -407,69 +490,71 @@ class Carousel extends BaseComponent {
 
     const activeElement = this._getActive()
     const isNext = order === ORDER_NEXT
-    const nextElement = element || getNextActiveElement<HTMLElement>(this._getItems(), activeElement!, isNext, this._config.wrap)
+    const items = this._getItems()
+    const edgeElement = items[isNext ? 0 : items.length - 1]
+    let nextElement: HTMLElement | null = element
 
-    if (nextElement === activeElement) {
+    if (!nextElement) {
+      // At the end of the viewport there is no next slide to scroll to, also
+      // when the active slide is not the last one.
+      if (!this._isAtEdge(isNext)) {
+        nextElement = getNextActiveElement<HTMLElement>(items, activeElement!, isNext, this._config.wrap)
+      } else if (this._config.wrap) {
+        nextElement = edgeElement
+      }
+    }
+
+    nextElement &&= this._reachable(nextElement)
+
+    if (!activeElement || !nextElement || nextElement === activeElement) {
       return
     }
 
-    const nextElementIndex = this._getItemIndex(nextElement)
+    // Past an end and round to the other one.
+    const isWrap = !element && items.length > 1 && nextElement === this._reachable(edgeElement) && (this._isAtEdge(isNext) || activeElement === items[isNext ? items.length - 1 : 0])
 
-    const triggerEvent = (eventName: string) => {
-      return EventHandler.trigger(this._element, eventName, {
-        relatedTarget: nextElement,
-        direction: this._orderToDirection(order),
-        from: this._getItemIndex(activeElement!),
-        to: nextElementIndex,
-      })
-    }
-
-    const slideEvent = triggerEvent(EVENT_SLIDE)
+    const slideEvent = EventHandler.trigger(this._element, EVENT_SLIDE, {
+      relatedTarget: nextElement,
+      direction: this._orderToDirection(order),
+      from: this._getItemIndex(activeElement),
+      to: this._getItemIndex(nextElement),
+    })
 
     if (slideEvent?.defaultPrevented) {
       return
     }
 
-    if (!activeElement || !nextElement) {
-      return
-    }
-
     const isCycling = Boolean(this._interval)
-    this._stopInterval()
-
+    // Stops the slides without changing the state of the play/pause button.
+    this._clearInterval()
     this._isSliding = true
 
-    this._setActiveIndicatorElement(nextElementIndex)
-    this._activeElement = nextElement
-
-    const directionalClassName = isNext ? CLASS_NAME_START : CLASS_NAME_END
-    const orderClassName = isNext ? CLASS_NAME_NEXT : CLASS_NAME_PREV
-
-    nextElement.classList.add(orderClassName)
-
-    reflow(nextElement)
-
-    activeElement.classList.add(directionalClassName)
-    nextElement.classList.add(directionalClassName)
-
-    const completeCallBack = () => {
-      nextElement.classList.remove(directionalClassName, orderClassName)
+    if (this._element.classList.contains(CLASS_NAME_FADE)) {
+      activeElement.classList.remove(CLASS_NAME_ACTIVE)
       nextElement.classList.add(CLASS_NAME_ACTIVE)
+      void this._queueCallback(() => this._finishSlide(activeElement, nextElement), nextElement, true)
+    } else {
+      // A jump of more than one item (wrap-around, `to()`) scrolls past the
+      // items in between; pin the target so their transient crossings are
+      // ignored until it actually arrives — see `_handleIntersection()`.
+      this._pendingElement = nextElement
 
-      activeElement.classList.remove(CLASS_NAME_ACTIVE, orderClassName, directionalClassName)
-
-      this._isSliding = false
-
-      triggerEvent(EVENT_SLID)
+      if (!this._viewport) {
+        this._arrive(nextElement)
+      } else if (isWrap && this._config.ends === ENDS_LOOP && this._canLoop()) {
+        this._loopTo(nextElement, activeElement, isNext)
+      } else {
+        // The viewport itself is scrolled, not scrollIntoView(): the latter
+        // walks up every scrollable ancestor, so on a page taller than the
+        // window it would also scroll the page to chase a carousel that isn't
+        // fully in view.
+        this._animateScroll(this._viewport.scrollLeft + this._scrollDelta(nextElement), () => this._arrive(nextElement))
+      }
     }
 
-    void this._queueCallback(completeCallBack, activeElement, this._isAnimated())
-
     if (isCycling) {
-      const items = this._getItems()
-
       // Autoplay that reaches the last slide of a carousel that stops at its ends is over.
-      if (!this._config.wrap && nextElement === items[items.length - 1]) {
+      if (!this._config.wrap && nextElement === this._reachable(items[items.length - 1])) {
         this._setPlaying(false)
       } else {
         this.cycle()
@@ -477,8 +562,201 @@ class Carousel extends BaseComponent {
     }
   }
 
-  _isAnimated(): boolean {
-    return this._element.classList.contains(CLASS_NAME_SLIDE)
+  _observeItems(): void {
+    // Fade carousels stack every item in one grid cell, so every item always
+    // intersects the viewport fully — geometry can't tell them apart.
+    if (!this._viewport || this._element.classList.contains(CLASS_NAME_FADE)) {
+      return
+    }
+
+    this._observer = new IntersectionObserver((entries) => this._handleIntersection(entries), {
+      root: this._viewport,
+      threshold: [0, VISIBLE_RATIO, 0.25, 0.5, 0.75, 1],
+    })
+
+    for (const item of this._getItems()) {
+      this._observer.observe(item)
+    }
+  }
+
+  _handleIntersection(entries: IntersectionObserverEntry[]): void {
+    for (const entry of entries) {
+      const item = entry.target as HTMLElement
+      const ratio = entry.isIntersecting ? entry.intersectionRatio : 0
+
+      this._visibility.set(item, ratio)
+      // A slide out of view takes no focus and is not read out. One that still
+      // holds the focus keeps it.
+      item.inert = ratio < VISIBLE_RATIO && !item.contains(document.activeElement)
+    }
+
+    if (this._pendingElement) {
+      // A programmatic jump (wrap-around, `to()`) scrolls past items in
+      // between; ignore their transient crossings until the actual target
+      // — the only one that can clear `_pendingElement` — arrives. On its way
+      // it is in view long before it rests, so its place is checked as well.
+      const arrived = entries.find((entry) => entry.target === this._pendingElement && entry.intersectionRatio >= 0.5)
+      if (arrived && (!this._viewport || Math.abs(this._scrollDelta(this._pendingElement)) < 1)) {
+        this._arrive(this._pendingElement)
+      }
+
+      return
+    }
+
+    // A manual swipe/scroll has no pinned target. The active slide is the
+    // first of those most in view, so that with several slides in view it is
+    // the one at the start. A slide that rests a hair short of the others
+    // still counts, hence the tolerance.
+    const items = this._getItems()
+    const ratios = items.map((item) => this._visibility.get(item) ?? 0)
+    const maxRatio = Math.max(...ratios)
+
+    if (maxRatio >= 0.5) {
+      this._setActive(items[ratios.findIndex((ratio) => ratio >= maxRatio - ACTIVE_RATIO_TOLERANCE)])
+    }
+
+    this._updateControls()
+  }
+
+  // The target of a slide started from code has come to rest.
+  _arrive(element: HTMLElement, order?: string): void {
+    if (this._pendingElement === element) {
+      this._pendingElement = null
+      this._setActive(element, order)
+    }
+  }
+
+  // Animates `scrollLeft` to `targetLeft` with snapping off, then snaps again.
+  _animateScroll(targetLeft: number, onComplete: () => void): void {
+    const viewport = this._viewport!
+
+    if (this._scrollFrame !== null) {
+      cancelAnimationFrame(this._scrollFrame)
+    }
+
+    const startLeft = viewport.scrollLeft
+    const finish = (): void => {
+      // `instant`: the viewport has `scroll-behavior: smooth`.
+      viewport.scrollTo({ left: targetLeft, behavior: 'instant' })
+      this._scrollFrame = null
+      onComplete()
+      viewport.style.scrollSnapType = ''
+    }
+
+    viewport.style.scrollSnapType = 'none'
+
+    if (prefersReducedMotion()) {
+      finish()
+      return
+    }
+
+    let startTime: number | null = null
+    const step = (now: number): void => {
+      startTime ??= now
+
+      const progress = Math.min((now - startTime) / SCROLL_DURATION, 1)
+
+      if (progress === 1) {
+        finish()
+        return
+      }
+
+      viewport.scrollTo({ left: startLeft + (targetLeft - startLeft) * easeInOutCubic(progress), behavior: 'instant' })
+      this._scrollFrame = requestAnimationFrame(step)
+    }
+
+    this._scrollFrame = requestAnimationFrame(step)
+  }
+
+  // How far the viewport has to scroll for `element` to rest where the active
+  // slide sits: at the start, after the peek, or in the middle.
+  _scrollDelta(element: HTMLElement): number {
+    const viewport = this._viewport!
+    const viewportRect = viewport.getBoundingClientRect()
+    const rect = element.getBoundingClientRect()
+
+    if (this._element.classList.contains(CLASS_NAME_CENTER)) {
+      return rect.left + rect.width / 2 - (viewportRect.left + viewportRect.width / 2)
+    }
+
+    const padStart = Number.parseFloat(getComputedStyle(viewport).scrollPaddingInlineStart) || 0
+
+    return isRTL() ? rect.right - (viewportRect.right - padStart) : rect.left - (viewportRect.left + padStart)
+  }
+
+  // A loop runs where one slide fills the viewport. With several slides in
+  // view, a peek or slides of their own width it is a wrap, and so it is for
+  // users who prefer reduced motion.
+  _canLoop(): boolean {
+    const [item] = this._getItems()
+
+    return !prefersReducedMotion() && item.offsetWidth >= this._viewport!.clientWidth - 1
+  }
+
+  // Goes on in the same direction into a clone of the destination, then swaps
+  // the clone for the real slide, so nothing is seen to jump back.
+  _loopTo(element: HTMLElement, activeElement: HTMLElement, isNext: boolean): void {
+    const viewport = this._viewport!
+    const jump = (target: HTMLElement): void => viewport.scrollBy({ left: this._scrollDelta(target), behavior: 'instant' })
+    const clone = element.cloneNode(true) as HTMLElement
+
+    clone.classList.add(CLASS_NAME_CLONE)
+    clone.classList.remove(CLASS_NAME_ACTIVE)
+    clone.setAttribute('aria-hidden', 'true')
+    clone.inert = true
+
+    for (const node of [clone, ...SelectorEngine.find('[id]', clone)]) {
+      node.removeAttribute('id')
+    }
+
+    viewport.style.scrollSnapType = 'none'
+
+    if (isNext) {
+      viewport.append(clone)
+    } else {
+      // The slides move over by one: keep the current one where it is.
+      viewport.prepend(clone)
+      jump(activeElement)
+    }
+
+    this._animateScroll(viewport.scrollLeft + this._scrollDelta(clone), () => {
+      // Both in one frame, before the browser paints.
+      clone.remove()
+      jump(element)
+      this._arrive(element, isNext ? ORDER_NEXT : ORDER_PREV)
+    })
+  }
+
+  _setActive(nextElement: HTMLElement, order?: string): void {
+    const activeElement = this._activeElement ?? this._getActive()
+
+    if (!activeElement || nextElement === activeElement) {
+      return
+    }
+
+    activeElement.classList.remove(CLASS_NAME_ACTIVE)
+    nextElement.classList.add(CLASS_NAME_ACTIVE)
+
+    this._finishSlide(activeElement, nextElement, order)
+  }
+
+  // A loop passes the way it went as `order`; elsewhere it is read from the indexes.
+  _finishSlide(fromElement: HTMLElement, toElement: HTMLElement, order?: string): void {
+    const fromIndex = this._getItemIndex(fromElement)
+    const toIndex = this._getItemIndex(toElement)
+    order ??= toIndex > fromIndex ? ORDER_NEXT : ORDER_PREV
+
+    this._setActiveIndicatorElement(toIndex)
+    this._activeElement = toElement
+    this._isSliding = false
+    this._updateControls()
+
+    EventHandler.trigger(this._element, EVENT_SLID, {
+      relatedTarget: toElement,
+      direction: this._orderToDirection(order),
+      from: fromIndex,
+      to: toIndex,
+    })
   }
 
   _getActive(): HTMLElement | null {

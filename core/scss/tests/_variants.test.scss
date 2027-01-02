@@ -1,0 +1,334 @@
+// Output tests for the variant mixins: one call writes the rules of a whole
+// colour, size or validation state, so a slip in the mixin is a slip in every
+// variant at once. Custom properties are expected unprefixed; the `--tblr-`
+// prefix is added later, by the css pipeline.
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use '../tokens' as *;
+@use '../mixins/functions' as *;
+@use '../mixins/mixins' as *;
+@use '../mixins/bootstrap/alert' as *;
+@use '../mixins/bootstrap/buttons' as *;
+@use '../mixins/bootstrap/forms' as *;
+@use '../mixins/bootstrap/pagination' as *;
+@use '../mixins/bootstrap/table-variants' as *;
+
+@include describe('table-variant') {
+  @include it('computes every colour at build time for a Sass colour') {
+    $bg: #000000;
+    $color: color-contrast($bg);
+    $striped: mix-color($color, $bg, math.percentage($table-striped-bg-factor));
+    $active: mix-color($color, $bg, math.percentage($table-active-bg-factor));
+    $hover: mix-color($color, $bg, math.percentage($table-hover-bg-factor));
+
+    @include assert() {
+      @include output() {
+        @include table-variant('t', $bg);
+      }
+      @include expect() {
+        .table-t {
+          --table-color: #{$color};
+          --table-bg: #{$bg};
+          --table-border-color: #{mix-color($color, $bg, math.percentage($table-border-factor))};
+          --table-striped-bg: #{$striped};
+          --table-striped-color: #{color-contrast($striped)};
+          --table-active-bg: #{$active};
+          --table-active-color: #{color-contrast($active)};
+          --table-hover-bg: #{$hover};
+          --table-hover-color: #{color-contrast($hover)};
+          color: var(--table-color);
+          border-color: var(--table-border-color);
+        }
+      }
+    }
+  }
+
+  @include it('reads light text on a dark background and dark text on a light one') {
+    @include assert-equal(color-contrast(opaque($body-bg, #000000)), #ffffff);
+    @include assert-equal(color-contrast(opaque($body-bg, #ffffff)), #000000);
+  }
+
+  @include it('leaves the mixing to the browser for a custom property') {
+    @include assert() {
+      @include output() {
+        @include table-variant('t', var(--x));
+      }
+      @include expect() {
+        .table-t {
+          --table-color: var(--body-color);
+          --table-bg: var(--x);
+          --table-border-color: color-mix(in oklab, var(--body-color) 20%, var(--x));
+          --table-striped-bg: color-mix(in oklab, var(--body-color) 5%, var(--x));
+          --table-striped-color: var(--body-color);
+          --table-active-bg: color-mix(in oklab, var(--body-color) 10%, var(--x));
+          --table-active-color: var(--body-color);
+          --table-hover-bg: color-mix(in oklab, var(--body-color) 7.5%, var(--x));
+          --table-hover-color: var(--body-color);
+          color: var(--table-color);
+          border-color: var(--table-border-color);
+        }
+      }
+    }
+  }
+}
+
+@include describe('button-size') {
+  @include it('sets the size tokens') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include button-size(1px, 2px, 3px, 4px);
+        }
+      }
+      @include expect() {
+        .t {
+          --btn-padding-y: 1px;
+          --btn-padding-x: 2px;
+          --btn-font-size: 3px;
+          --btn-border-radius: 4px;
+        }
+      }
+    }
+  }
+
+  @include it('leaves the font size alone when it is null') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include button-size(1px, 2px, null, 4px);
+        }
+      }
+      @include expect() {
+        .t {
+          --btn-padding-y: 1px;
+          --btn-padding-x: 2px;
+          --btn-border-radius: 4px;
+        }
+      }
+    }
+  }
+}
+
+@include describe('pagination-size') {
+  @include it('sets the size tokens') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include pagination-size(1px, 2px, 3px, 4px);
+        }
+      }
+      @include expect() {
+        .t {
+          --pagination-padding-x: 2px;
+          --pagination-padding-y: 1px;
+          --pagination-font-size: 3px;
+          --pagination-border-radius: 4px;
+        }
+      }
+    }
+  }
+
+  @include it('leaves the font size alone when it is null') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include pagination-size(1px, 2px, null, 4px);
+        }
+      }
+      @include expect() {
+        .t {
+          --pagination-padding-x: 2px;
+          --pagination-padding-y: 1px;
+          --pagination-border-radius: 4px;
+        }
+      }
+    }
+  }
+}
+
+// Bootstrap's own colour mixins are kept as empty stubs, so a project that still
+// calls them compiles, and gets no rules that would fight Tabler's variants.
+@include describe('button-variant, button-outline-variant and alert-variant') {
+  @include it('write nothing') {
+    @include assert() {
+      @include output() {
+        .t {
+          color: red;
+          @include button-variant(#ff0000, #ff0000);
+          @include button-outline-variant(#ff0000);
+          @include alert-variant(#ff0000, #ff0000, #ff0000);
+        }
+      }
+      @include expect() {
+        .t {
+          color: red;
+        }
+      }
+    }
+  }
+}
+
+@include describe('btn-color-selectors') {
+  @include it('fills each pattern with each colour, pattern by pattern') {
+    @include assert-equal(meta.inspect(btn-color-selectors(('a', 'b'), '.btn-{c}', '.btn-outline-{c}')), '".btn-a", ".btn-b", ".btn-outline-a", ".btn-outline-b"');
+  }
+}
+
+@include describe('button-color-variants') {
+  @include it('points the variant tokens of a colour at its palette') {
+    @include assert() {
+      @include output() {
+        @include button-color-variants(('primary'));
+      }
+      @include contains() {
+        .btn-primary,
+        .btn-outline-primary {
+          --btn-variant: var(--primary);
+          --btn-variant-fg: var(--primary-fg);
+          --btn-variant-darken: var(--primary-darken);
+        }
+      }
+    }
+  }
+
+  @include it('derives the text shade of a hued colour from the variant at runtime') {
+    @include assert() {
+      @include output() {
+        @include button-color-variants(('primary'));
+      }
+      @include contains() {
+        .btn-primary,
+        .btn-outline-primary {
+          --btn-variant-text: #{text-shade-css(var(--btn-variant))};
+        }
+      }
+    }
+  }
+
+  @include it('gives a neutral colour its fixed text colour and the dark-mode border') {
+    @include assert() {
+      @include output() {
+        @include button-color-variants(('dark'));
+      }
+      @include contains() {
+        .btn-dark,
+        .btn-outline-dark {
+          --btn-variant-text: var(--dark-text);
+        }
+
+        .btn-dark {
+          --btn-border-color: var(--dark-mode-border-color);
+        }
+      }
+    }
+  }
+
+  @include it('writes the solid and outline rules once, for every colour together') {
+    @include assert() {
+      @include output() {
+        @include button-color-variants(('primary', 'dark'));
+      }
+      @include contains() {
+        .btn-primary,
+        .btn-dark,
+        .btn-solid {
+          --btn-bg: var(--btn-variant);
+          --btn-hover-bg: var(--btn-variant-darken);
+        }
+
+        .btn-outline-primary,
+        .btn-outline-dark,
+        .btn-outline,
+        .btn-outline:is(.btn-primary, .btn-dark) {
+          --btn-bg: transparent;
+          --btn-border-color: var(--btn-variant);
+        }
+      }
+    }
+  }
+}
+
+// sass-true nests both blocks in a selector of its own, and the mixin places `&`
+// in the middle of a selector, so the expected rules are written with `&` too.
+@include describe('form-validation-state-selector') {
+  @include it('matches the class, a validated form and the opt-in attribute for valid') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include form-validation-state-selector('valid') {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        .t {
+          .was-validated &:valid,
+          &.is-valid {
+            color: red;
+          }
+
+          form:is([data-bs-validate='valid'], [data-tblr-validate='valid']) &:is(:user-valid) {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('needs no attribute value for invalid') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include form-validation-state-selector('invalid') {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        .t {
+          .was-validated &:invalid,
+          &.is-invalid {
+            color: red;
+          }
+
+          form:is([data-bs-validate], [data-tblr-validate]) &:is(:user-invalid) {
+            color: red;
+          }
+        }
+      }
+    }
+  }
+
+  @include it('writes only the class for a custom state') {
+    @include assert() {
+      @include output() {
+        .t {
+          @include form-validation-state-selector('warning') {
+            color: red;
+          }
+        }
+      }
+      @include expect() {
+        .t.is-warning {
+          color: red;
+        }
+      }
+    }
+  }
+}
+
+@include describe('validation-icon') {
+  @include it('reads the custom property for the icon the state is configured with') {
+    $icon: map.get($form-validation-states, 'valid', 'icon');
+    @include assert-equal(validation-icon('valid', $icon), var(--form-feedback-icon-valid));
+  }
+
+  @include it('inlines any other icon as an escaped data uri') {
+    $icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>");
+    @include assert-equal(validation-icon('valid', $icon), escape-svg($icon));
+    @include assert-equal(validation-icon('custom', $icon), escape-svg($icon));
+  }
+}

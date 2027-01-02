@@ -1,4 +1,5 @@
 ---
+import Badge from '@ui/Badge.astro'
 import Avatar from '@ui/Avatar.astro'
 import { people } from '@shared/lib/people'
 import activity from '@data/activity.json'
@@ -25,18 +26,18 @@ const items = (activity as { text: string; icon?: string }[]).slice(0, limit).ma
 <div class="divide-y">
   {
     items.map((item) => (
-      <div>
+      <div class="py-3">
         <div class="row">
           <div class="col-auto">
             <Avatar person={item.person} />
           </div>
           <div class="col">
             <div class="text-truncate" set:html={item.text} />
-            <div class="text-secondary">{item.timeago}</div>
+            <div class="fg-secondary">{item.timeago}</div>
           </div>
           {item.badge && (
             <div class="col-auto align-self-center">
-              <div class="badge bg-primary" />
+              <Badge color="primary" />
             </div>
           )}
         </div>

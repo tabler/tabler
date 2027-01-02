@@ -1,90 +1,113 @@
-@use '../config' as *;
+@use 'sass:math';
+@use '../tokens' as *;
 
-// A highlight that sweeps across the text, for "Thinking…" or "Generating…" labels
-.text-shimmer {
-  // scss-docs-start text-shimmer-css-vars
-  --text-shimmer-duration: #{$text-shimmer-duration};
-  --text-shimmer-opacity: #{$text-shimmer-opacity};
-  --text-shimmer-width: #{$text-shimmer-width};
-  --text-shimmer-fade-duration: #{$text-shimmer-fade-duration};
-  --text-shimmer-fade-easing: #{$text-shimmer-fade-easing};
-  --text-shimmer-loader-size: #{$text-shimmer-loader-size};
-  --text-shimmer-loader-border-width: #{$text-shimmer-loader-border-width};
-  --text-shimmer-loader-margin: #{$text-shimmer-loader-margin};
-  --text-shimmer-loader-duration: #{$text-shimmer-loader-duration};
-  --text-shimmer-loader-opacity: #{$text-shimmer-loader-opacity};
-  // scss-docs-end text-shimmer-css-vars
-  display: inline-block;
+// scss-docs-start text-shimmer-variables
+$text-shimmer-duration: 2s !default;
+$text-shimmer-opacity: 0.4 !default;
+$text-shimmer-width: 20% !default;
+$text-shimmer-fade-duration: 0.3s !default;
+$text-shimmer-fade-easing: cubic-bezier(0.23, 1, 0.32, 1) !default;
+// Sized against 14px text: a 12px ring and 4px before the label
+$text-shimmer-loader-size: math.div(12em, 14) !default;
+$text-shimmer-loader-border-width: 0.1em !default;
+$text-shimmer-loader-margin: math.div(4em, 14) !default;
+$text-shimmer-loader-duration: 0.75s !default;
+$text-shimmer-loader-opacity: 0.25 !default;
+// scss-docs-end text-shimmer-variables
 
-  @media (prefers-reduced-motion: no-preference) {
-    // The mask dims the text and lets a band of full opacity move through it, so the text keeps its own color
-    mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--text-shimmer-opacity)) calc(50% - var(--text-shimmer-width) / 2), $black 50%, rgba(0, 0, 0, var(--text-shimmer-opacity)) calc(50% + var(--text-shimmer-width) / 2));
-    mask-size: 300% 100%;
-    // The label fades in once, then the highlight keeps sweeping
-    animation:
-      text-shimmer-in var(--text-shimmer-fade-duration) var(--text-shimmer-fade-easing) both,
-      text-shimmer var(--text-shimmer-duration) linear infinite;
-  }
-}
+// scss-docs-start text-shimmer-css-vars
+$text-shimmer-tokens: () !default;
+$text-shimmer-tokens: defaults(
+  (
+    --text-shimmer-duration: $text-shimmer-duration,
+    --text-shimmer-opacity: $text-shimmer-opacity,
+    --text-shimmer-width: $text-shimmer-width,
+    --text-shimmer-fade-duration: $text-shimmer-fade-duration,
+    --text-shimmer-fade-easing: $text-shimmer-fade-easing,
+    --text-shimmer-loader-size: $text-shimmer-loader-size,
+    --text-shimmer-loader-border-width: $text-shimmer-loader-border-width,
+    --text-shimmer-loader-margin: $text-shimmer-loader-margin,
+    --text-shimmer-loader-duration: $text-shimmer-loader-duration,
+    --text-shimmer-loader-opacity: $text-shimmer-loader-opacity,
+  ),
+  $text-shimmer-tokens
+);
+// scss-docs-end text-shimmer-css-vars
 
-// A small spinner before the label: the element is a 1em box, ::before draws
-// a faint ring in the text color and ::after the bright arc that turns on top
-// of it. It sits inside the mask, so it dims and lights up with the text
-.text-shimmer-loader {
-  position: relative;
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-inline-end: var(--text-shimmer-loader-margin);
-  vertical-align: -0.125em;
+@layer components {
+  // A highlight that sweeps across the text, for "Thinking…" or "Generating…" labels
+  .text-shimmer {
+    @include tokens($text-shimmer-tokens);
+    display: inline-block;
 
-  // The ring is --text-shimmer-loader-size wide, centered in the 1em box
-  &::before,
-  &::after {
-    position: absolute;
-    inset: 0;
-    width: var(--text-shimmer-loader-size);
-    height: var(--text-shimmer-loader-size);
-    margin: auto;
-    content: '';
-    border: var(--text-shimmer-loader-border-width) solid;
-    border-radius: 50%;
-  }
-
-  &::before {
-    border-color: currentColor;
-    opacity: var(--text-shimmer-loader-opacity);
-  }
-
-  &::after {
-    border-color: currentColor transparent transparent;
-    animation: rotate-360 var(--text-shimmer-loader-duration) linear infinite;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation-duration: calc(var(--text-shimmer-loader-duration) * 2);
+    @media (prefers-reduced-motion: no-preference) {
+      // The mask dims the text and lets a band of full opacity move through it, so the text keeps its own color
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, var(--text-shimmer-opacity)) calc(50% - var(--text-shimmer-width) / 2), $black 50%, rgba(0, 0, 0, var(--text-shimmer-opacity)) calc(50% + var(--text-shimmer-width) / 2));
+      mask-size: 300% 100%;
+      // The label fades in once, then the highlight keeps sweeping
+      animation:
+        text-shimmer-in var(--text-shimmer-fade-duration) var(--text-shimmer-fade-easing) both,
+        text-shimmer var(--text-shimmer-duration) linear infinite;
     }
   }
-}
 
-@keyframes text-shimmer-in {
-  from {
-    opacity: 0;
+  // A small spinner before the label: the element is a 1em box, ::before draws
+  // a faint ring in the text color and ::after the bright arc that turns on top
+  // of it. It sits inside the mask, so it dims and lights up with the text
+  .text-shimmer-loader {
+    position: relative;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-inline-end: var(--text-shimmer-loader-margin);
+    vertical-align: -0.125em;
+
+    // The ring is --text-shimmer-loader-size wide, centered in the 1em box
+    &::before,
+    &::after {
+      position: absolute;
+      inset: 0;
+      width: var(--text-shimmer-loader-size);
+      height: var(--text-shimmer-loader-size);
+      margin: auto;
+      content: '';
+      border: var(--text-shimmer-loader-border-width) solid;
+      border-radius: 50%;
+    }
+
+    &::before {
+      border-color: currentColor;
+      opacity: var(--text-shimmer-loader-opacity);
+    }
+
+    &::after {
+      border-color: currentColor transparent transparent;
+      animation: rotate-360 var(--text-shimmer-loader-duration) linear infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation-duration: calc(var(--text-shimmer-loader-duration) * 2);
+      }
+    }
   }
 
-  to {
-    opacity: 1;
-  }
-}
+  @keyframes text-shimmer-in {
+    from {
+      opacity: 0;
+    }
 
-// The highlight travels in the reading direction: --dir flips the start and end in RTL
-@keyframes text-shimmer {
-  from {
-    /* rtl:ignore */
-    mask-position: dir-end() 0;
+    to {
+      opacity: 1;
+    }
   }
 
-  to {
-    /* rtl:ignore */
-    mask-position: dir-start() 0;
+  // The highlight travels in the reading direction: --dir flips the start and end in RTL
+  @keyframes text-shimmer {
+    from {
+      mask-position: dir-end() 0;
+    }
+
+    to {
+      mask-position: dir-start() 0;
+    }
   }
 }

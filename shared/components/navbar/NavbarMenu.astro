@@ -1,8 +1,11 @@
 ---
+import Menu from '@ui/Menu.astro'
+import Badge from '@ui/Badge.astro'
 import Icon from '@ui/Icon.astro'
 import NavbarMenuItem from './NavbarMenuItem.astro'
+import Submenu from '@ui/Submenu.astro'
 import menuSample from '@data/menu-sample.json'
-import { previewMenu, type PreviewMenuData } from '@shared/lib/preview-menu'
+import { menuGroups, previewMenu, type PreviewMenuData } from '@shared/lib/preview-menu'
 
 interface Props {
   /**
@@ -18,10 +21,12 @@ interface Props {
   autoOpen?: boolean
   /** renders `section` fields from the menu data as group labels */
   sections?: boolean
+  /** class of the list: navbar-nav in a navbar, sidebar-nav in a sidebar */
+  listClass?: 'navbar-nav' | 'sidebar-nav'
   class?: string
 }
 
-const { pageMenu, sample = false, hideIcons = false, longTitles = false, keepOpen = false, autoOpen = false, sections = false, class: className } = Astro.props
+const { pageMenu, sample = false, hideIcons = false, longTitles = false, keepOpen = false, autoOpen = false, sections = false, listClass = 'navbar-nav', class: className } = Astro.props
 
 // The sample menu links nowhere, so no page of the site is active in it.
 const { items, activePath } = sample ? previewMenu(menuSample as PreviewMenuData) : previewMenu()
@@ -36,22 +41,24 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 ---
 
 <!-- BEGIN NAVBAR MENU -->
-<ul class:list={['navbar-nav', className]}>
+<ul class:list={[listClass, className]}>
   {items.map(([key, item]) => {
     const active = key === currentPage[0] || item.active
     const hasChildren = !!item.children
     const children = Object.entries(item.children ?? {})
+    const grouped = item.groups ? menuGroups(key, item) : null
     const columns = item.columns ? chunk(children, Math.ceil(children.length / item.columns)) : null
     const title = longTitles ? (item['title-long'] ?? item.title) : item.title
 
     return <Fragment>
       {sections && item.section && <li class="nav-section-title">{item.section}</li>}
       <Fragment set:html={'<!-- BEGIN NAVBAR ITEM -->'} />
-      <li class:list={['nav-item', active && 'active', hasChildren && 'dropdown']}>
+      <li class:list={['nav-item', active && 'active']}>
         <a
-          class:list={['nav-link', hasChildren && 'dropdown-toggle', item.disabled && 'disabled']}
+          class:list={['nav-link', hasChildren && 'menu-toggle', item.disabled && 'disabled']}
           href={hasChildren ? '#' : `./${item.url}`}
-          data-bs-toggle={hasChildren ? 'dropdown' : undefined}
+          data-bs-toggle={hasChildren ? 'menu' : undefined}
+          data-bs-placement={hasChildren && item.right ? 'bottom-end' : undefined}
           data-bs-auto-close={hasChildren ? (keepOpen ? 'false' : 'outside') : undefined}
           role={hasChildren ? 'button' : undefined}
           aria-haspopup={hasChildren ? 'true' : undefined}
@@ -62,13 +69,35 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 
           <span class="nav-link-title">{title}</span>
 
-          {item.badge && <span class="badge badge-sm bg-red text-red-fg">{item.badge}</span>}
+          {item.badge && <Badge text={String(item.badge)} color="red" size="sm" />}
         </a>
 
-        {hasChildren && <div class:list={['dropdown-menu', item.right && 'dropdown-menu-end', autoOpen && key === currentPage[0] && 'show']}>
-          {columns ? (
-            <div class="dropdown-menu-columns">
-              {columns.map((column) => <div class="dropdown-menu-column">
+        {hasChildren && <Menu show={autoOpen && key === currentPage[0]}>
+          {grouped ? (
+            <Fragment>
+              {grouped.groups.map((group) => {
+                const groupActive = key === currentPage[0] && group.entries.some(([childKey]) => childKey === currentPage[1])
+                return <Submenu text={group.title} active={groupActive}>
+                  {group.columns ? (
+                    <div class="menu-columns">
+                      {chunk(group.entries, Math.ceil(group.entries.length / group.columns)).map((column) => <div class="menu-column">
+                        {column.map(([childKey, child]) => (
+                          <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
+                        ))}
+                      </div>)}
+                    </div>
+                  ) : (
+                    group.entries.map(([childKey, child]) => <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />)
+                  )}
+                </Submenu>
+              })}
+              {grouped.ungrouped.map(([childKey, child]) => (
+                <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
+              ))}
+            </Fragment>
+          ) : columns ? (
+            <div class="menu-columns">
+              {columns.map((column) => <div class="menu-column">
                 {column.map(([childKey, child]) => (
                   <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />
                 ))}
@@ -77,7 +106,7 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
           ) : (
             children.map(([childKey, child]) => <NavbarMenuItem level1Key={key} itemKey={childKey} item={child} currentPage={currentPage} keepOpen={keepOpen} />)
           )}
-        </div>}
+        </Menu>}
       </li>
       <Fragment set:html={'<!-- END NAVBAR ITEM -->'} />
     </Fragment>

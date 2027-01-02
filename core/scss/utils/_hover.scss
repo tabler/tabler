@@ -1,66 +1,71 @@
-@use '../config' as *;
+@use '../tokens' as *;
 
-%hover-animation {
-  transition: transform $transition-time ease;
-}
+$hover-lift-transform: translateY(-0.25rem) !default;
+$hover-lift-box-shadow: var(--box-shadow-lg) !default;
+$hover-lift-transition-duration: 0.2s !default;
+$hover-lift-transition-timing: ease-out !default;
 
-.hover-elevate-up {
-  @extend %hover-animation;
-
-  &:hover {
-    transform: translateY(-4px);
-  }
-}
-
-.hover-elevate-down {
-  @extend %hover-animation;
-
-  &:hover {
-    transform: translateY(4px);
-  }
-}
-
-.hover-scale {
-  @extend %hover-animation;
-
-  &:hover {
-    transform: scale(1.1);
-  }
-}
-
-.hover-rotate-end {
-  @extend %hover-animation;
-
-  &:hover {
-    /* rtl:ignore */
-    transform: rotate(dir-flip(4deg));
-  }
-}
-
-.hover-rotate-start {
-  @extend %hover-animation;
-
-  &:hover {
-    /* rtl:ignore */
-    transform: rotate(dir-flip(-4deg));
-  }
-}
-
-.hover-lift {
-  --hover-lift-transform: #{$hover-lift-transform};
-  --hover-lift-box-shadow: #{$hover-lift-box-shadow};
-  --hover-lift-transition-duration: #{$hover-lift-transition-duration};
-  --hover-lift-transition-timing: #{$hover-lift-transition-timing};
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      transform var(--hover-lift-transition-duration) var(--hover-lift-transition-timing),
-      box-shadow var(--hover-lift-transition-duration) var(--hover-lift-transition-timing);
+@layer utilities {
+  %hover-animation {
+    @include transition(transform $transition-time ease);
   }
 
-  &:hover,
-  &:focus-visible {
-    box-shadow: var(--hover-lift-box-shadow);
-    transform: var(--hover-lift-transform);
+  .hover-elevate-up {
+    @extend %hover-animation;
+
+    &:hover {
+      transform: translateY(-4px);
+    }
+  }
+
+  .hover-elevate-down {
+    @extend %hover-animation;
+
+    &:hover {
+      transform: translateY(4px);
+    }
+  }
+
+  .hover-scale {
+    @extend %hover-animation;
+
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+
+  .hover-rotate-end {
+    @extend %hover-animation;
+
+    &:hover {
+      transform: rotate(dir-flip(4deg));
+    }
+  }
+
+  .hover-rotate-start {
+    @extend %hover-animation;
+
+    &:hover {
+      transform: rotate(dir-flip(-4deg));
+    }
+  }
+
+  .hover-lift {
+    --hover-lift-transform: #{$hover-lift-transform};
+    --hover-lift-box-shadow: #{$hover-lift-box-shadow};
+    --hover-lift-transition-duration: #{$hover-lift-transition-duration};
+    --hover-lift-transition-timing: #{$hover-lift-transition-timing};
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform var(--hover-lift-transition-duration) var(--hover-lift-transition-timing),
+        box-shadow var(--hover-lift-transition-duration) var(--hover-lift-transition-timing);
+    }
+
+    &:hover,
+    &:focus-visible {
+      box-shadow: var(--hover-lift-box-shadow);
+      transform: var(--hover-lift-transform);
+    }
   }
 }
