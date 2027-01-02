@@ -169,7 +169,7 @@ List.js still ships in `dist/libs` too. For sorting, search and pagination of a 
 
 ## Bundle size
 
-Nine more plugins are part of `tabler.js`, so the file is bigger. In return, a page no longer has to load the [libraries they replace](#libraries-replaced-by-plugins).
+`tabler.js` has 14 new [plugins](#what-is-new-in-19), so the file is bigger. In return, a page no longer has to load the [libraries they replace](#libraries-replaced-by-plugins).
 
 File|1.8.7|1.9.0
 ---|---|---
@@ -213,7 +213,7 @@ Variable|1.8|1.9
 - **Help icon.** `.form-help` is 24px instead of 18px.
 - **Tags.** The corner of a `.tag` is 4px instead of 6px.
 - **Code blocks.** The line height of a `<pre>` is 1.625 instead of 1.43, so a block with many lines is taller. To go back, set `$pre-line-height: 1.4285714` in your Sass.
-- **Border colors in dark mode.** `--tblr-border-light-color-translucent`, `--tblr-border-dark-color-translucent` and `--tblr-border-active-color-translucent` have their own values for dark mode.
+- **Border colors in dark mode.** `--tblr-border-light-color`, `--tblr-border-dark-color` and `--tblr-border-active-color` are lighter in dark mode, so the border of a button under the pointer is easier to see. Their `-translucent` variants have their own values for dark mode now.
 - **Disabled rating.** The value of a disabled `.rating` is visible.
 - **Components on another step of the scale:**
 
@@ -224,7 +224,7 @@ Popover|`lg`|Default shadow
 Toast|Its own small shadow from `$alert-shadow`|Default shadow, from `$toast-box-shadow`
 Dropdown, date picker|Its own four layers with a 1px ring|`lg` with the 1px ring
 
-- **Small text.** Tooltips, popovers, the calendar, the date picker, small pagination and dropdown headers use 12px instead of 12.25px. `<small>`, `.small`, `.form-text`, validation messages and captions are `0.857em` instead of `0.875em`, which is 12px next to the 14px body text. To keep the old sizes, set `$font-size-sm: 0.765625rem` and `$small-font-size: 0.875em` in your Sass.
+- **Small text.** Tooltips, popovers, the calendar, the date picker and small pagination use 12px instead of 12.25px. `<small>`, `.small`, `.form-text`, validation messages and `.figure-caption` are `0.857em` instead of `0.875em`, which is 12px next to the 14px body text. To keep the old sizes, set `$font-size-sm: 0.765625rem` and `$small-font-size: 0.875em` in your Sass.
 - **Text shimmer and calendar.** The text shimmer fades in over 0.3s instead of 0.32s, with the same easing as toasts and alerts. The focus shadow of a calendar day takes 0.3s too.
 
 ## Sass changes
@@ -248,9 +248,13 @@ Variable|1.8|1.9
 ---|---|---
 `$box-shadow-color`|`light-dark(rgba(18, 18, 23, 0.4), #000)`|`light-dark(rgb(18, 18, 23), #000)`
 `$box-shadow-xs` to `$box-shadow-xl`, `$box-shadow-overlay`|One or two layers|The new scale, see [Shadows](#shadows)
+`$box-shadow-card-hover`|`$box-shadow-lg`|`var(--box-shadow-md)`
 `$modal-content-box-shadow-xs`, `$modal-content-box-shadow-sm-up`|`var(--box-shadow-sm)`, `var(--box-shadow)`|`var(--box-shadow-xl)`
 `$popover-box-shadow`|`var(--shadow-lg)`|`var(--box-shadow)`
 `$focus-ring-opacity`|`0.5`|`0.85`
+`$border-light-color-dark`|`--tblr-dark`, 6% lighter|`color-mix(in oklab, var(--gray-700), var(--gray-800))`
+`$border-dark-color-dark`|`--tblr-dark`, 4% lighter|`var(--gray-600)`
+`$border-active-color-dark`|`--tblr-dark`, 12% lighter|`var(--gray-500)`
 `$btn-gradient`|White, 12% to 0%|Black, 0% to 10%
 `$font-size-sm`|`$font-size-base * 0.875`|`$font-size-base * math.div(6, 7)`
 `$small-font-size`|`0.875em`|`0.85714285em`
@@ -284,6 +288,8 @@ The `$nav-segmented-height` and `$nav-segmented-radius` variables, with their `-
 
 ## What is new in 1.9
 
+- Nine plugins for tables, media and input: [Datatable](/ui/plugins/datatable), [Player](/ui/plugins/inline-player), [Lightbox](/ui/plugins/lightbox), [Color picker](/ui/forms/color-picker), [Range slider](/ui/plugins/range-slider), [Tour](/ui/plugins/tour), [Signature](/ui/plugins/signature), [Rating](/ui/components/star-rating#interactive-rating) and [Typed](/ui/plugins/typed).
+- Five smaller plugins: [Alert dialog](/ui/components/alert-dialog) to replace `confirm()`, [fullscreen cards](/ui/components/card#fullscreen), [Character count](/ui/forms/char-count), [Password toggle](/ui/forms/password-toggle) and [Time ago](/ui/plugins/time-ago).
 - Two more steps in the [shadow](/ui/utilities/shadows) scale: `.shadow-md`, the same as `.shadow`, and `.shadow-2xl`, with `--tblr-box-shadow-md` and `--tblr-box-shadow-2xl`.
 - [`.shadow-{color}`](/ui/utilities/shadows#color) to tint a shadow and [`.shadow-opacity-*`](/ui/utilities/shadows#opacity) to make one shadow lighter or stronger.
 - [`.icon-flip-rtl`](/ui/components/icon#directional-icons) to mirror an arrow or a chevron in RTL.

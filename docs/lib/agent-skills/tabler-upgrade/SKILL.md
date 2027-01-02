@@ -13,7 +13,7 @@ Look for `@tabler/core` in the project, in this order:
 
 - `package.json` and the lockfile (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`).
 - CDN links: `cdn.jsdelivr.net/npm/@tabler/core@<version>/`, `unpkg.com/@tabler/core@<version>/` or another CDN. Pin without a version (`@tabler/core/dist/...`) means "latest", so that project is upgraded already and only needs the checks in step 5.
-- A copied `dist/` folder: the first line of `tabler.css` or `tabler.min.css` says `Tabler v<version>`.
+- A copied `dist/` folder: the comment at the top of `tabler.css` or `tabler.min.css` says `Tabler v<version>`.
 - A Sass build that imports `@tabler/core/scss/...` or a `@use` of it: the version comes from the package.
 
 Write down the version and how Tabler is loaded (npm package, CDN tags, copied files, compiled Sass), because the guides have different steps for each.
@@ -28,7 +28,7 @@ If the user asked for a specific version, use that one. Never downgrade.
 
 The guides are at `${site.docsUrl}/ui/getting-started/upgrade`. Append `.md` to any docs url to read it as markdown:
 
-- `${site.docsUrl}/ui/getting-started/upgrade.md` lists every guide. Releases that are not listed needed no work on the user's side.
+- `${site.docsUrl}/ui/getting-started/upgrade.md` lists every guide. Releases that are not listed needed no work on the user's side. If the page shows no guides at all, the list is missing, not empty: fetch the guide of each minor version by its url instead.
 - `${site.docsUrl}/ui/getting-started/upgrade/1-8.md` is the guide for 1.8, `1-7.md` for 1.7 and so on.
 
 Read every guide between the installed version and the target, oldest first, and read each one in full. Each guide has the same layout:
@@ -47,8 +47,8 @@ A guide says "deprecated" for things that still work and go away in the next maj
 Go through the Overview rows of every guide and search the project for each one. Search the project's own source files, not `node_modules`, `dist` or `vendor` directories. The categories that come up in most guides:
 
 - **Package and CDN tags**: `@tabler/core@` in html, templates, layouts and build configs. When a `<link>` or `<script>` tag carries an `integrity` attribute, the hash belongs to one file of one version. Take the complete new tags from the guide's "Update the package" section or from `${site.docsUrl}/ui/getting-started/installation.md`, never change only the version number in the url.
-- **Bundled libraries**: `dist/libs/<name>` paths in `<script>` and `<link>` tags, and the globals those libraries define (`new Dropzone(`, `new Litepicker(`, `new ClipboardJS(`, `IMask(`, `autosize(`, `countUp`). A library that a guide marks as moved or deprecated has a replacement in `tabler.js`.
-- **Custom properties**: `--tblr-` in the project's CSS and inline styles, in particular the `--tblr-*-rgb` triplets.
+- **Bundled libraries**: `dist/libs/<name>` paths in `<script>` and `<link>` tags, and the globals those libraries define (`new Dropzone(`, `new Litepicker(`, `new ClipboardJS(`, `IMask(`, `autosize(`, `countUp`, `new Plyr(`, `refreshFsLightbox`, `Coloris(`, `noUiSlider.create(`, `driver.js.driver`, `new SignaturePad(`, `new StarRating(`, `new Typed(`) or the attributes they read (`data-fslightbox`, `data-coloris`). A library that a guide marks as moved or deprecated has a replacement in `tabler.js`.
+- **Custom properties**: `--tblr-` in the project's CSS and inline styles, in particular the `--tblr-*-rgb` triplets and the variables whose value a guide says has changed, such as `--tblr-shadow-color` in 1.9.
 - **Sass**: `@use '@tabler/core` and `@import '@tabler/core`, the `with (…)` block, every `$` variable the project overrides, and Sass color functions (`darken(`, `lighten(`, `rgba(`, `color.adjust(`, `color.scale(`, `mix(`) called on a Tabler variable.
 - **JavaScript**: `window.bootstrap`, `window.tabler`, `tabler.tabler.`, `bootstrap.bundle` and the component methods the guide names.
 - **Class names**: the classes listed in the guide's tables, as whole words in markup and in template strings.
@@ -66,7 +66,7 @@ Then change the code:
 - Start the app and open the pages that use the changed code. Watch the browser console for `404` on `dist/libs/...` paths and for JavaScript errors, and look at a page in dark mode as well as light mode.
 - Check that Bootstrap's own CSS and JS are not loaded next to Tabler. Tabler ships them since 1.5, and a second copy starts every component twice.
 - Walk through the **Visual changes** section of each guide and look at the elements it names when the project styles them itself.
-- Confirm the version: `npm ls @tabler/core`, or the version in the CDN url, or the first line of `tabler.css`.
+- Confirm the version: `npm ls @tabler/core`, or the version in the CDN url, or the comment at the top of `tabler.css`.
 
 ## 6. Report
 
