@@ -17,6 +17,8 @@ export const redirects: Record<string, Redirect> = {
   '/ui/plugins/color-picker': { status: 301, destination: '/ui/forms/color-picker' },
   // @tabler/icons-eps is no longer maintained; PDF is the vector format to use.
   '/icons/static-files/eps': { status: 301, destination: '/icons/static-files/pdf' },
+  // Tag became an alias of Chip in 2.0.
+  '/ui/components/tag': { status: 301, destination: '/ui/components/chip' },
   // The page covers skills as well as llms.txt, so it took the broader name.
   '/ui/getting-started/llms': { status: 301, destination: '/ui/getting-started/ai' },
   // The Dropdown became the Menu in 2.0.

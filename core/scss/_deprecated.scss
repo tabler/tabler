@@ -22,6 +22,27 @@
   @warn '$enable-rfs has been removed in 2.0 together with RFS and no longer rescales font sizes. Set a clamp() value on the font-size variables you want fluid.';
 }
 
+// stylelint-disable custom-property-no-missing-var-function -- token-map keys are dashed-idents by design, not unwrapped var() references
+// deprecated(3.0): the token map of `.tag`, use `$chip-tokens`
+$tag-tokens: () !default;
+$tag-tokens: defaults(
+  (
+    --tag-height: $tag-height,
+    --tag-padding-x: $tag-padding-x,
+    --tag-gap: $tag-gap,
+    --tag-close-margin-end: $tag-close-margin-end,
+    --tag-close-margin-start: $tag-close-margin-start,
+    --tag-close-size: $tag-close-size,
+    --tag-close-font-size: $tag-close-font-size,
+    --tag-addon-margin-start: $tag-addon-margin-start,
+    --tag-icon-margin-end: $tag-icon-margin-end,
+    --tag-icon-size: $tag-icon-size,
+    --tag-check-size: $tag-check-size,
+  ),
+  $tag-tokens
+);
+// stylelint-enable custom-property-no-missing-var-function
+
 @if $enable-deprecated {
   :root {
     // deprecated(2.0): `$input-btn-focus-width` and `$input-btn-focus-color`
@@ -186,6 +207,67 @@
 
     .form-switch .form-check-input {
       background-image: var(--form-switch-bg, none);
+    }
+  }
+
+  // deprecated(3.0): `.tag` and its parts are aliases of `.chip`, `.chip-flag`,
+  // `.chip-check`, `.chip-badge` and `.chip-list`.
+  .tag {
+    @extend .chip;
+
+    @layer components {
+      @include tokens($tag-tokens);
+      --chip-height: var(--tag-height);
+      --chip-padding-x: var(--tag-padding-x);
+      --chip-gap: var(--tag-gap);
+
+      .btn-close {
+        width: var(--tag-close-size);
+        height: var(--tag-close-size);
+        padding: 0;
+        margin-inline-start: var(--tag-close-margin-start);
+        margin-inline-end: var(--tag-close-margin-end);
+        font-size: var(--tag-close-font-size);
+      }
+    }
+  }
+
+  .tag-list,
+  .tags-list {
+    @extend .chip-list;
+  }
+
+  @layer components {
+    .tag-badge {
+      --tag-badge-padding-y: #{$tag-badge-padding-y};
+      --tag-badge-padding-x: #{$tag-badge-padding-x};
+      --tag-badge-margin-end: #{$tag-badge-margin-end};
+
+      --badge-font-size: #{$h6-font-size};
+      --badge-padding-x: var(--tag-badge-padding-x);
+      --badge-padding-y: var(--tag-badge-padding-y);
+      margin-inline-end: var(--tag-badge-margin-end);
+    }
+
+    .tag-avatar,
+    .tag-flag,
+    .tag-payment,
+    .tag-icon,
+    .tag-check {
+      margin-inline-start: var(--tag-addon-margin-start);
+    }
+
+    .tag-icon {
+      width: var(--tag-icon-size);
+      height: var(--tag-icon-size);
+      margin-inline-end: var(--tag-icon-margin-end);
+      color: var(--secondary-color);
+    }
+
+    .tag-check {
+      width: var(--tag-check-size);
+      height: var(--tag-check-size);
+      background-size: var(--tag-check-size);
     }
   }
 }
