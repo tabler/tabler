@@ -576,6 +576,46 @@ describe('Colorpicker', () => {
       expect(button.getAttribute('aria-expanded')).toBe('false')
     })
 
+    it('moves focus into the panel on Tab and back to the button', async () => {
+      fixtureEl.innerHTML = '<button type="button" data-bs-toggle="colorpicker" data-bs-value="#00f" data-bs-close-button="true">Color</button>'
+      const button = fixtureEl.querySelector('button')!
+      const instance = new Colorpicker(button)
+
+      // A closed panel leaves Tab to the browser
+      button.focus()
+      keydown(button, 'Tab')
+      expect(document.activeElement).toBe(button)
+
+      await instance.show()
+      keydown(button, 'Tab')
+      const panel = panels()[0]!
+      const marker = panel.querySelector<HTMLElement>('.colorpicker-marker')!
+      expect(document.activeElement).toBe(marker)
+      expect(panel.classList.contains('show')).toBe(true)
+
+      keydown(marker, 'Tab', { shiftKey: true })
+      expect(document.activeElement).toBe(button)
+      expect(panel.classList.contains('show')).toBe(true)
+
+      const close = panel.querySelector<HTMLElement>('.colorpicker-close')!
+      close.focus()
+      keydown(close, 'Tab')
+      expect(panel.classList.contains('show')).toBe(false)
+      expect(document.activeElement).toBe(button)
+    })
+
+    it('leaves Tab inside the panel alone when the trigger contains the panel', async () => {
+      fixtureEl.innerHTML = '<div id="trigger" tabindex="0" data-bs-toggle="colorpicker" data-bs-container="#trigger" data-bs-value="#00f">Color</div>'
+      const trigger = fixtureEl.querySelector<HTMLElement>('#trigger')!
+      const instance = new Colorpicker(trigger)
+
+      await instance.show()
+      const hue = trigger.querySelector<HTMLElement>('input[type="range"]')!
+      hue.focus()
+      keydown(hue, 'Tab')
+      expect(document.activeElement).toBe(hue)
+    })
+
     it('writes the value to the display element', () => {
       fixtureEl.innerHTML = '<button type="button" data-bs-toggle="colorpicker" data-bs-value="#00f"><span data-bs-colorpicker-display>Pick</span></button>'
       const display = fixtureEl.querySelector('span')!
