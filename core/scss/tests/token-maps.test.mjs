@@ -31,6 +31,7 @@ const maps = {
   'colorpicker': '.colorpicker',
   'colorpicker-panel': '.colorpicker-panel',
   'control': '.form-control',
+  'credit-card': '.credit-card',
   'datagrid': '.datagrid',
   'dropdown': '.dropdown-menu',
   'dropzone': '.dropzone',

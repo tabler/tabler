@@ -1,0 +1,34 @@
+---
+// The back of a payment card (.credit-card-back): stripe, signature strip and a short text. Goes in CreditCardFlip, after CreditCard.
+interface Props {
+  /** small text at the bottom */
+  text?: string | undefined
+  /** --tblr-credit-card-bg from the palette: primary, green, … */
+  color?: string | undefined
+  /** --tblr-credit-card-bg as any CSS color; wins over `color` */
+  background?: string | undefined
+  /** data-bs-theme="dark" */
+  dark?: boolean | undefined
+  class?: string | undefined
+  /** inline styles as a string, added after the background; an object is not accepted */
+  style?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { text, color, background, dark, class: className, style: callerStyle, ...rest } = Astro.props
+
+const bg = background ?? (color && `var(--tblr-${color})`)
+const style = [bg && `--tblr-credit-card-bg: ${bg}`, callerStyle].filter(Boolean).join('; ') || undefined
+---
+
+<div class:list={['credit-card credit-card-back', className]} data-bs-theme={dark ? 'dark' : undefined} style={style} {...rest}>
+  <div class="credit-card-stripe"></div>
+  <div class="credit-card-signature">
+    <span aria-hidden="true">•••</span>
+    <span class="visually-hidden">Security code hidden</span>
+  </div>
+  <div class="credit-card-body">
+    <slot>{text && <div class="credit-card-label">{text}</div>}</slot>
+  </div>
+</div>

@@ -1912,6 +1912,43 @@ $status-indicator-size: 2.5rem !default;
 $status-circle-size: 0.75rem !default;
 // scss-docs-end status-variables
 
+// scss-docs-start credit-card-variables
+// `cqw` is 1% of the width of the card
+$credit-card-max-width: 24rem !default;
+$credit-card-aspect-ratio: string.unquote('85.6 / 53.98') !default; // ISO/IEC 7810 ID-1, in mm
+$credit-card-padding: 6cqw !default;
+$credit-card-gap: 3cqw !default;
+$credit-card-color: var(--body-color) !default;
+$credit-card-muted-color: var(--secondary) !default;
+$credit-card-border-color: var(--border-color) !default;
+$credit-card-border-radius: var(--border-radius-lg) !default;
+$credit-card-label-font-size: max(0.75rem, 3.65cqw) !default;
+$credit-card-value-font-size: 7.8cqw !default;
+$credit-card-expiry-font-size: 5cqw !default;
+$credit-card-contrast-threshold: 0.6 !default; // oklch lightness of `--credit-card-bg` where the text turns dark
+$credit-card-stripe-bg: rgba($black, 0.85) !default;
+$credit-card-signature-color: $gray-900 !default;
+$credit-card-signature-bg: $gray-200 !default;
+$credit-card-flip-duration: 0.5s !default;
+$credit-card-flip-perspective: 60rem !default;
+// scss-docs-end credit-card-variables
+
+$credit-card-chip-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24' fill='none' stroke='#5c3d12'><rect width='32' height='24' rx='5' fill='#e8b96a' stroke='none'/><path d='M0 8h10.5M0 16h10.5M21.5 8H32M21.5 16H32M10.5 0v24M21.5 0v24M10.5 12h11'/></svg>") !default;
+$credit-card-visa-color: #1434cb !default;
+$credit-card-visa-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='17.1 20.1 63.4 19.8'><path d='M48.44 20.43 44.2 39.55h-5.12l4.24-19.12zm21.54 12.35 2.7-7.17 1.55 7.17zm5.71 6.77h4.73l-4.13-19.12h-4.37a2.3 2.3 0 0 0-2.18 1.4l-7.68 17.72h5.38l1.06-2.86h6.57zm-13.36-6.24c.02-5.05-7.22-5.33-7.17-7.58.02-.69.69-1.42 2.17-1.6.73-.1 2.75-.17 5.04.85l.9-4.06a14 14 0 0 0-4.78-.84c-5.06 0-8.62 2.6-8.65 6.33-.03 2.75 2.54 4.29 4.48 5.2 2 .94 2.66 1.54 2.65 2.38-.01 1.29-1.59 1.85-3.06 1.87-2.57.04-4.06-.67-5.25-1.21l-.93 4.2c1.2.53 3.4 1 5.69 1.02 5.38 0 8.9-2.57 8.91-6.56m-21.2-12.88-8.29 19.12h-5.41l-4.08-15.28c-.25-.94-.46-1.29-1.22-1.69a22 22 0 0 0-5.06-1.63l.12-.57h8.71a2.35 2.35 0 0 1 2.36 1.95l2.16 11.1 5.32-13.05z'/></svg>") !default;
+$credit-card-discover-color: #1a1919 !default;
+$credit-card-discover-accent-color: #fd6020 !default;
+$credit-card-discover-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='12.1 24 76 12.1'><path d='M18.29 32.96c-.75.64-1.7.92-3.24.92h-.63v-7.66h.63c1.53 0 2.45.27 3.24.94a3.9 3.9 0 0 1 0 5.8m-2.76-8.7h-3.47v11.59h3.45a6.5 6.5 0 0 0 4.32-1.34 5.7 5.7 0 0 0 2.2-4.45c0-3.42-2.68-5.8-6.5-5.8m7.58 0h2.36v11.59H23.1zm8.13 4.44c-1.42-.5-1.83-.83-1.83-1.45 0-.73.74-1.28 1.76-1.28.7 0 1.3.27 1.91.93l1.23-1.54c-1-.85-2.25-1.3-3.55-1.3-2.15 0-3.78 1.44-3.78 3.32 0 1.6.76 2.42 2.97 3.19.93.3 1.4.52 1.64.66q.7.45.7 1.2c0 .93-.77 1.63-1.83 1.63a2.8 2.8 0 0 1-2.57-1.55l-1.53 1.4a4.8 4.8 0 0 0 4.2 2.22c2.44 0 4.17-1.57 4.17-3.81 0-1.84-.8-2.68-3.49-3.62m4.23 1.36c0 3.4 2.8 6.04 6.4 6.04 1.01 0 1.88-.19 2.95-.67v-2.66c-.95.9-1.78 1.27-2.85 1.27-2.38 0-4.06-1.65-4.06-4a3.93 3.93 0 0 1 3.96-3.98c1.12 0 1.97.38 2.95 1.3v-2.65a6 6 0 0 0-2.9-.71c-3.58 0-6.45 2.7-6.45 6.06m28.48 1.98-3.23-7.78h-2.57l5.13 11.88h1.26l5.24-11.88h-2.56zm6.9 3.8h6.7v-1.96H73.2v-3.12h4.17v-1.97H73.2v-2.57h4.33v-1.96h-6.7zm11.3-6.25h-.68v-3.5h.72c1.48 0 2.27.59 2.27 1.72 0 1.16-.8 1.78-2.3 1.78m4.74-1.91c0-2.17-1.56-3.42-4.28-3.42h-3.5v11.59h2.36v-4.66h.3l3.27 4.66h2.9l-3.8-4.89c1.77-.34 2.75-1.5 2.75-3.28M58.48 30.08a6.2 6.2 0 0 1-6.31 6.04 6.2 6.2 0 0 1-6.31-6.04 6.2 6.2 0 0 1 6.3-6.04c3.5 0 6.32 2.7 6.32 6.04'/></svg>") !default;
+
+// Networks shown as an image: the class name and the file in `img/`.
+// `card-networks/` is written by `pnpm run generate:card-networks`.
+$credit-card-network-images: (
+  'americanexpress': 'payments/americanexpress-dark',
+  'dinersclub': 'card-networks/dinersclub',
+  'jcb': 'card-networks/jcb',
+  'unionpay': 'card-networks/unionpay',
+) !default;
+
 // scss-docs-start hover-gallery-variables
 $hover-gallery-aspect-ratio: 1 !default;
 $hover-gallery-indicator-size: 2px !default;

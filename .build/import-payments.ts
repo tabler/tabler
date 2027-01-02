@@ -9,6 +9,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFile
 import { tmpdir } from 'node:os'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { generateCardNetworks } from './generate-card-networks.js'
 import { optimizeSvgDir } from './optimize-svg.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -75,6 +76,7 @@ try {
     copyFileSync(join(darkDir, `${name}.svg`), join(imgDir, `${name}-dark.svg`))
   }
   optimizeSvgDir(imgDir)
+  generateCardNetworks()
 
   const scss = readFileSync(scssFile, 'utf8')
   const listPattern = /(\$payment-providers: \(\n)[\s\S]*?(\n\);)/

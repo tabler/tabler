@@ -1,0 +1,87 @@
+---
+// A picture of a payment card (.credit-card): chip, network, and a label with a value.
+import Icon from './Icon.astro'
+
+/** core/scss/ui/_credit-card-networks.scss `.credit-card-network-{network}` classes (tabler-payments.css), with the name read by screen readers */
+const networkNames = {
+  americanexpress: 'American Express',
+  dinersclub: 'Diners Club',
+  discover: 'Discover',
+  jcb: 'JCB',
+  maestro: 'Maestro',
+  mastercard: 'Mastercard',
+  unionpay: 'UnionPay',
+  visa: 'Visa',
+}
+export type CreditCardNetwork = keyof typeof networkNames
+
+/** `.credit-card-pattern-{pattern}`; names with `bg-pattern-` come from core/scss/ui/_patterns.scss */
+export type CreditCardPattern = 'rings' | 'glow' | 'facets' | `bg-pattern-${string}`
+
+interface Props {
+  network?: CreditCardNetwork | undefined
+  /** small text above the value */
+  label?: string | undefined
+  /** large text: a balance, a card name, a cardholder */
+  value?: string | undefined
+  /** last digits of the card number, shown as •••• 4242 in place of `value` */
+  lastDigits?: string | undefined
+  /** expiry date as printed on the card: 12/29 */
+  expiry?: string | undefined
+  /** small text above the expiry date */
+  expiryLabel?: string | undefined
+  pattern?: CreditCardPattern | undefined
+  /** --tblr-credit-card-bg from the palette: primary, green, … */
+  color?: string | undefined
+  /** --tblr-credit-card-bg as any CSS color; wins over `color` */
+  background?: string | undefined
+  /** data-bs-theme="dark" */
+  dark?: boolean | undefined
+  showChip?: boolean | undefined
+  showContactless?: boolean | undefined
+  class?: string | undefined
+  /** inline styles as a string, added after the background; an object is not accepted */
+  style?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+// Slots: `issuer` (an icon or a logo in a circle), `header` (a badge after the icons), default (replaces the label and the value).
+const { network, label, value, lastDigits, expiry, expiryLabel = 'Expires', pattern, color, background, dark, showChip, showContactless, class: className, style: callerStyle, ...rest } = Astro.props
+
+const bg = background ?? (color && `var(--tblr-${color})`)
+const style = [bg && `--tblr-credit-card-bg: ${bg}`, callerStyle].filter(Boolean).join('; ') || undefined
+const patternClass = pattern && (pattern.startsWith('bg-pattern-') ? pattern : `credit-card-pattern-${pattern}`)
+---
+
+<div class:list={['credit-card', className]} data-bs-theme={dark ? 'dark' : undefined} style={style} {...rest}>
+  {patternClass && <div class:list={['credit-card-pattern', patternClass]}></div>}
+  <div class="credit-card-header">
+    {Astro.slots.has('issuer') && <span class="credit-card-issuer">
+      <slot name="issuer" />
+    </span>}
+    {showChip && <span class="credit-card-chip"></span>}
+    {showContactless && <span class="credit-card-contactless">
+      <Icon name="wifi" />
+    </span>}
+    <slot name="header" />
+    {network && <span class:list={['credit-card-network', `credit-card-network-${network}`]} role="img" aria-label={networkNames[network]}></span>}
+  </div>
+  <div class="credit-card-body">
+    <slot>
+      {label && <div class="credit-card-label">{label}</div>}
+      {lastDigits ? (
+        <div class="credit-card-value credit-card-number">
+          <span aria-hidden="true">•••• {lastDigits}</span>
+          <span class="visually-hidden">ending in {lastDigits}</span>
+        </div>
+      ) : (
+        value && <div class="credit-card-value">{value}</div>
+      )}
+    </slot>
+    {expiry && <div class="credit-card-expiry">
+      <div class="credit-card-label">{expiryLabel}</div>
+      <div class="credit-card-value">{expiry}</div>
+    </div>}
+  </div>
+</div>

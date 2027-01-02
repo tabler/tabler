@@ -1,0 +1,120 @@
+---
+import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Badge from '@ui/Badge.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CreditCard from '@ui/CreditCard.astro'
+import CreditCardBack from '@ui/CreditCardBack.astro'
+import CreditCardFlip from '@ui/CreditCardFlip.astro'
+import DocsLink from '@ui/DocsLink.astro'
+import Icon from '@ui/Icon.astro'
+
+const colors = ['primary', 'green', 'yellow'] as const
+const patterns = [
+  { name: 'Rings', pattern: 'rings' },
+  { name: 'Glow', pattern: 'glow' },
+  { name: 'Facets', pattern: 'facets' },
+] as const
+const flips = [
+  { title: 'Flip', subtitle: 'Click the card to see the back.', active: false, props: { color: 'primary' } },
+  { title: 'Back', subtitle: 'The back shows the stripe and a hidden security code.', active: true, props: {} },
+  { title: 'Dark back', subtitle: 'Set the theme on both sides of the card.', active: true, props: { dark: true } },
+]
+const networks = ['visa', 'mastercard', 'maestro', 'americanexpress', 'discover', 'dinersclub', 'jcb', 'unionpay'] as const
+const themes = [
+  { title: 'Networks', subtitle: 'The logos keep their brand colors on a light card.', props: {} },
+  { title: 'Networks on a dark card', subtitle: 'Visa and Discover turn white.', props: { dark: true } },
+  { title: 'Networks on a custom color', subtitle: 'Visa, Discover and Mastercard take the color of the text.', props: { background: '#5b2a86' } },
+]
+---
+
+<DefaultLayout title="Credit card" pageMenu="base.credit-card" cssPlugins={['payments']} description="Credit cards show a payment card with its network, balance, holder, or last digits.">
+  <DocsLink slot="page-header-actions" path="/ui/components/credit-card" />
+
+  <div class="row row-cards">
+    <div class="col-md-6 col-xl-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Light</CardTitle>
+          <CardSubtitle>The default card, with an issuer, a badge and a balance.</CardSubtitle>
+          <CreditCard label="Available balance" value="$8,240.50" network="mastercard" pattern="rings" showContactless>
+            <Icon slot="issuer" name="bolt" />
+            <Badge slot="header" text="Active" color="green" light />
+          </CreditCard>
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Dark</CardTitle>
+          <CardSubtitle>Add <code>data-bs-theme="dark"</code> to the card.</CardSubtitle>
+          <CreditCard dark label="Cardholder name" value="Business card" network="mastercard" pattern="rings" showChip showContactless />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6 col-xl-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Card number</CardTitle>
+          <CardSubtitle>Add <code>.credit-card-number</code> and show only the last digits. The expiry date goes in <code>.credit-card-expiry</code>.</CardSubtitle>
+          <CreditCard label="Card number" lastDigits="4242" expiry="12/29" network="visa" pattern="rings" showChip showContactless />
+        </CardBody>
+      </Card>
+    </div>
+
+    {colors.map((color) => <div class="col-md-6 col-xl-4">
+      <Card>
+        <CardBody>
+          <CardTitle>Custom color: {color}</CardTitle>
+          <CardSubtitle> Set <code>--tblr-credit-card-bg</code>; the text color follows. </CardSubtitle>
+          <CreditCard color={color} label="Cardholder name" value="Travel budget" network="mastercard" pattern="rings" showChip showContactless />
+        </CardBody>
+      </Card>
+    </div>)}
+
+    {flips.map(({ title, subtitle, active, props }) => <div class="col-md-6 col-xl-4">
+      <Card>
+        <CardBody>
+          <CardTitle>{title}</CardTitle>
+          <CardSubtitle>{subtitle}</CardSubtitle>
+          <CreditCardFlip active={active}>
+            <CreditCard {...props} label="Card number" lastDigits="4242" expiry="12/29" network="visa" pattern="rings" showChip showContactless />
+            <CreditCardBack {...props} text="Lost your card? Block it in the app." />
+          </CreditCardFlip>
+        </CardBody>
+      </Card>
+    </div>)}
+
+    {patterns.map(({ name, pattern }) => <div class="col-md-6 col-xl-4">
+      <Card>
+        <CardBody>
+          <CardTitle>{name}</CardTitle>
+          <CardSubtitle> Add <code>.credit-card-pattern-{pattern}</code> to the pattern. </CardSubtitle>
+          <div class="d-grid gap-3">
+            <CreditCard label="Card number" lastDigits="4242" expiry="12/29" network="visa" pattern={pattern} showChip showContactless />
+            <CreditCard background="#5b2a86" label="Card number" lastDigits="4242" expiry="12/29" network="visa" pattern={pattern} showChip showContactless />
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
+
+    {themes.map(({ title, subtitle, props }) => <div class="col-12">
+      <Card>
+        <CardBody>
+          <CardTitle>{title}</CardTitle>
+          <CardSubtitle>{subtitle}</CardSubtitle>
+          <div class="row g-3">
+            {networks.map((network) => <div class="col-sm-6 col-lg-3">
+              <CreditCard {...props} label="Card number" lastDigits="4242" expiry="12/29" network={network} showChip showContactless />
+            </div>)}
+          </div>
+        </CardBody>
+      </Card>
+    </div>)}
+  </div>
+</DefaultLayout>
