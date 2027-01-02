@@ -963,11 +963,14 @@ Card list group
 // Split out so scss/tests/_cards.test.scss can assert on it directly — a bare
 // top-level ruleset like .card-gradient can't be @include-d or otherwise
 // referenced in isolation by sass-true.
+//
+// The color stops at the padding box and the layers that cover it reach the
+// border box. With the same box, the antialiased corners let the color through.
 @mixin card-gradient-background {
   background:
     radial-gradient(ellipse at center, var(--card-bg) 0%, color-transparent(var(--card-bg), 0) 80%) border-box,
     linear-gradient(var(--card-gradient-direction), color-transparent(var(--card-bg), var(--card-gradient-opacity)) 0%, var(--card-bg) 40%) border-box,
-    linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) border-box;
+    linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) padding-box var(--card-bg);
 }
 
 @layer components {
@@ -975,10 +978,40 @@ Card list group
     // scss-docs-start card-gradient-css-vars
     --card-gradient-direction: 180deg;
     --card-gradient-opacity: 86%;
+    --card-gradient-border-opacity: 82%;
     // scss-docs-end card-gradient-css-vars
     --card-gradient: var(--theme-base, var(--primary)), var(--theme-base, var(--primary));
 
     @include card-gradient-background();
+
+    // The border, in the same gradient. A mask fades it out, so nothing has to
+    // cover the color where the gradient ends.
+    &::before {
+      // Registered with `inherits: false`, so it has to be taken from the card
+      --card-gradient-direction: inherit;
+      position: absolute;
+      inset: calc(-1 * var(--card-border-width));
+      padding: var(--card-border-width);
+      pointer-events: none;
+      content: '';
+      background: linear-gradient(calc(270deg + var(--card-gradient-direction)), var(--card-gradient)) border-box;
+      border-radius: inherit;
+      mask:
+        linear-gradient(var(--card-gradient-direction), rgb(0 0 0 / calc(100% - var(--card-gradient-border-opacity))), transparent 80%) border-box,
+        linear-gradient(#000, #000) content-box;
+      mask-composite: subtract;
+    }
+
+    // These cards set a border of their own, or none
+    &:is(.card-active, .card-borderless, .card-dashed, .card-transparent)::before {
+      content: none;
+    }
+
+    // `--active-bg` is translucent, and the gradient needs an opaque background
+    // to fade into. The same tint, mixed with the surface.
+    &.card-active {
+      --card-bg: #{light-dark(color-transparent(var(--primary), 0.04, var(--bg-surface)), color-transparent(var(--primary), 0.12, var(--bg-surface)))};
+    }
   }
 
   @each $name, $color in map.merge($colors, $theme-colors) {
