@@ -4,6 +4,20 @@ icon: border-all
 summary: Border utilities set the sides, width, color, radius and opacity of an element's border with a class.
 description: Style borders with utility classes. Control sides, colors, width, and radius without writing any custom CSS.
 related: [/ui/base/colors]
+classnames:
+  modifier:
+    - class: rounded-{0-9}
+      desc: Border radius step, from square corners (0) to the largest step (9)
+    - class: rounded
+      desc: The base radius
+    - class: rounded-{side}
+      desc: One side only, with the same steps as `rounded-*` and the same `circle` and `pill` shapes
+    - class: rounded-size-{0-9}
+      desc: Sets `--tblr-rounded-size` without applying it, so a plain side class picks it up
+    - class: rounded-circle
+      desc: A full circle
+    - class: rounded-pill
+      desc: A pill, whatever the theme radius is
 ---
 import Example from '@components/Example.astro';
 
@@ -112,24 +126,36 @@ Set the border color with one of the theme color classes. The names follow the [
 
 ## Border radius
 
-The `rounded-*` classes set the border radius, from square corners through three sizes to a full circle.
+The `rounded-*` classes set the border radius, from square corners through the numeric scale to a full circle. The scale runs from `rounded-0` to `rounded-9`; `rounded` is the base radius, and `rounded-circle` and `rounded-pill` are shapes. `rounded-top-*`, `rounded-end-*`, `rounded-bottom-*` and `rounded-start-*` set one side.
 
 ```html
 <div class="border rounded-0">1</div>
 <div class="border rounded">2</div>
-<div class="border rounded-1">3</div>
-<div class="border rounded-2">4</div>
-<div class="border rounded-3">5</div>
+<div class="border rounded-3">3</div>
+<div class="border rounded-6">4</div>
+<div class="border rounded-9">5</div>
 <div class="border rounded-circle">6</div>
 ```
 
 <Example background="primary" centered hideCode>
 <div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-0">1</div>
 <div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded">2</div>
-<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-1">3</div>
-<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-2">4</div>
-<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-3">5</div>
+<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-3">3</div>
+<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-6">4</div>
+<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-9">5</div>
 <div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-circle">6</div>
+</Example>
+
+The `rounded-size-*` classes set `--tblr-rounded-size` without applying it, so a size and a corner can be chosen apart: `rounded-size-*` sets the size, and the plain `rounded-top`, `rounded-end`, `rounded-bottom` and `rounded-start` take it. The numbered side classes keep their own step.
+
+```html
+<div class="border rounded-top rounded-size-8">1</div>
+<div class="border rounded-top">2</div>
+```
+
+<Example background="primary" centered hideCode>
+<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-top rounded-size-8">1</div>
+<div class="d-flex align-items-center justify-content-center fg-secondary w-6 h-6 bg-light border rounded-top">2</div>
 </Example>
 
 
