@@ -441,9 +441,7 @@ class Colorpicker extends BaseComponent {
       this._input.addEventListener(EVENT_NATIVE_CHANGE, this._onFieldChange)
     }
 
-    if (this._isInput) {
-      EventHandler.on(this._element, EVENT_KEYDOWN, (event: KeyboardEvent) => this._handleFieldKeydown(event))
-    }
+    EventHandler.on(this._element, EVENT_KEYDOWN, (event: KeyboardEvent) => this._handleTriggerKeydown(event))
 
     this._setupThemeObserver()
 
@@ -728,8 +726,9 @@ class Colorpicker extends BaseComponent {
     }
   }
 
-  _handleFieldKeydown(event: KeyboardEvent): void {
-    if (!this._isShown || event.key !== 'Tab' || event.shiftKey) {
+  // The panel sits at the end of `<body>` or of the dialog, so Tab has to be led into it
+  _handleTriggerKeydown(event: KeyboardEvent): void {
+    if (!this._isShown || event.key !== 'Tab' || event.shiftKey || this._panel?.contains(event.target as Node)) {
       return
     }
 
