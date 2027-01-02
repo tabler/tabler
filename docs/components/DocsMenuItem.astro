@@ -1,0 +1,43 @@
+---
+// One row of the sidebar menu: a page, or a group that folds its rows. A group
+// can hold another group, so the component renders itself.
+import Icon from '@ui/Icon.astro'
+import { docsMenu } from '@shared/lib/docs-menu'
+import type { DocsMenuGroup } from '@shared/lib/docs-menu'
+import { pathSlug } from '@shared/lib/string-format'
+
+interface Props {
+  item: DocsMenuGroup
+  /** Page URL in the docs namespace, e.g. "/ui/components/alert". */
+  url: string
+}
+
+const { item, url } = Astro.props
+const current = (page: DocsMenuGroup) => (url === page.url ? 'page' : undefined)
+const hasChildren = Boolean(item.children?.length)
+const expanded = docsMenu().isExpanded(item, url)
+/** Collapse target: from the group's url, or from its title when it has none. */
+const id = `collapse-${pathSlug(item.url ?? item.title)
+  .toLowerCase()
+  .replace(/[^a-z0-9-]+/g, '-')}`
+---
+
+<li>
+  {hasChildren ? (
+    <>
+      <div class="docs-menu-group">
+        {item.url ? <a class="nav-link" href={item.url} aria-current={current(item)}><span class="nav-link-title">{item.title}</span></a> : <span class="nav-link"><span class="nav-link-title">{item.title}</span></span>}
+        <button type="button" class="nav-link docs-menu-toggle" data-bs-toggle="collapse" data-bs-target={`#${id}`} aria-controls={id} aria-expanded={expanded ? 'true' : 'false'} aria-label={`${item.title} pages`}>
+          <Icon name="chevron-right" />
+        </button>
+      </div>
+      <ul class:list={['nav nav-vertical list-unstyled collapse', expanded && 'show']} id={id}>
+        {item.children!.map((child) => (
+          <Astro.self item={child} url={url} />
+        ))}
+      </ul>
+    </>
+  ) : (
+    <a class="nav-link" href={item.url} aria-current={current(item)}><span class="nav-link-title">{item.title}</span></a>
+  )}
+</li>

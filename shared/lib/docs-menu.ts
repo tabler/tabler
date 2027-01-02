@@ -17,7 +17,8 @@ export interface DocsMenuGroup {
   title: string
   /** omitted for a group that only labels a set of pages, with no index page of its own */
   url?: string
-  children?: DocsMenuPage[]
+  /** pages, or a nested group such as "Frameworks" under "Getting started" */
+  children?: DocsMenuGroup[]
 }
 
 export interface DocsMenuSection {
@@ -43,8 +44,8 @@ export interface DocsMenu {
   isExpanded(group: DocsMenuGroup, url: string): boolean
   /**
    * The pages under one heading each: a group with children gets a heading of
-   * its own ("Tabler UI — Components"), the pages listed straight under a
-   * section share the section's.
+   * its own ("Tabler UI — Components"), and so does a group nested in it. The
+   * pages listed straight under a section share the section's.
    */
   headings(): DocsMenuHeading[]
 }
@@ -59,9 +60,9 @@ const isInternal = (url: string | undefined): url is string => typeof url === 's
 
 function build(sections: DocsMenuSection[]): DocsMenu {
   const titles = new Map<string, string>()
-  const siblings = new Map<string, { list: (DocsMenuGroup | DocsMenuPage)[]; index: number }>()
+  const siblings = new Map<string, { list: DocsMenuGroup[]; index: number }>()
 
-  const visit = (list: (DocsMenuGroup | DocsMenuPage)[]) => {
+  const visit = (list: DocsMenuGroup[]) => {
     list.forEach((node, index) => {
       if (isInternal(node.url)) {
         if (normalizeDocsUrl(node.url) !== node.url) throw new Error(`Docs menu: "${node.url}" is not in its canonical form "${normalizeDocsUrl(node.url)}"`)
@@ -69,13 +70,19 @@ function build(sections: DocsMenuSection[]): DocsMenu {
         titles.set(node.url, node.title)
         siblings.set(node.url, { list, index })
       }
-      if ('children' in node && node.children) visit(node.children)
+      if (node.children) visit(node.children)
     })
   }
   for (const section of sections) visit(section.children ?? [])
 
-  const asPage = (node: DocsMenuGroup | DocsMenuPage | undefined): DocsMenuPage | null => (node?.url ? { title: node.title, url: node.url } : null)
-  const pageUrls = (groups: DocsMenuGroup[]) => groups.flatMap((group) => [group.url, ...(group.children ?? []).map((child) => child.url)]).filter(isInternal)
+  const asPage = (node: DocsMenuGroup | undefined): DocsMenuPage | null => (node?.url ? { title: node.title, url: node.url } : null)
+  const hasPages = (group: DocsMenuGroup) => Boolean(group.children?.length)
+  const urlsOf = (groups: DocsMenuGroup[]) => groups.map((group) => group.url).filter(isInternal)
+  /** A group's own heading, then one for every group nested in it. */
+  const groupHeadings = (section: DocsMenuSection, group: DocsMenuGroup): DocsMenuHeading[] => {
+    const children = group.children ?? []
+    return [{ title: `${section.title} — ${group.title}`, urls: urlsOf([group, ...children.filter((child) => !hasPages(child))]) }, ...children.filter(hasPages).flatMap((child) => groupHeadings(section, child))]
+  }
 
   return {
     sections,
@@ -92,9 +99,8 @@ function build(sections: DocsMenuSection[]): DocsMenu {
     headings() {
       return sections.flatMap((section) => {
         const groups = section.children ?? []
-        const withChildren = groups.filter((group) => group.children?.length)
-        const loose = groups.filter((group) => !group.children?.length)
-        return [...withChildren.map((group) => ({ title: `${section.title} — ${group.title}`, urls: pageUrls([group]) })), { title: section.title, urls: pageUrls(loose) }].filter((heading) => heading.urls.length > 0)
+        const loose = groups.filter((group) => !hasPages(group))
+        return [...groups.filter(hasPages).flatMap((group) => groupHeadings(section, group)), { title: section.title, urls: urlsOf(loose) }].filter((heading) => heading.urls.length > 0)
       })
     },
   }
