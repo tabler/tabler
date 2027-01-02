@@ -53,11 +53,13 @@ Five sentences that describe the look. Everything in later sections derives from
 
 ## 2. Colour
 
-- Components read roles: `--body-color`, `--secondary`, `--bg-surface*`, `--fill-*`, `--border-*`,
+- Components read roles: `--body-color`, `--secondary-color`, `--bg-surface*`, `--fill-*`, `--border-*`,
   `--hover-bg`, `--active-bg`. They never read a gray directly, except in the token definitions themselves.
 - No new colour literal outside `_colors.scss` / `_theme.scss`. `DESIGN.md` lists the exceptions
   under "Values outside the system", such as the `--card-gradient-*` palettes: they are artwork,
   nobody rethemes them.
+- Secondary text and its icons are `--secondary-color`, in a component and through `.fg-secondary`. `--secondary` is the
+  neutral theme colour, for badges and lines: as text it drops below 4.5:1 on a hovered row.
 - Colour carries meaning. A coloured badge, dot or text says success/warning/danger; colour is
   not used to decorate. Categorical colour (mail labels, calendar categories, tags) is the one
   exception: every item in the set gets a colour, as a dot or a soft `.theme-subtle` badge, never solid,
@@ -161,7 +163,7 @@ Every interactive component expresses the same states with the same tokens:
 | Hover (button, input) | border to `--border-active-color` |
 | Active / selected | background `var(--active-bg)`, text `--primary-text` |
 | Focus | `@include focus-ring()` from `mixins/_mixins.scss`: an outline, not a shadow. Pass `true` when the element has its own border, to set the ring off from it. Add `focus-ring-transition()` for the fade |
-| Disabled | text `--disabled-color`, background `--disabled-bg`; a button or a check dims with its own `*-disabled-opacity` variable |
+| Disabled | text `--disabled-color`, background `--disabled-bg`; a button, a check and its label dim to `--control-disabled-opacity` (0.5); the close button and the carousel controls, already faded at rest, to 0.25 |
 
 - The `.btn` default is a surface with a gray border and the control shadow; `btn-primary` is
   the only filled button on a normal screen. A quiet icon button is `btn btn-action`.
@@ -194,7 +196,7 @@ Every interactive component expresses the same states with the same tokens:
 - A stand-alone icon is `--icon-color`. A menu item icon is `--tertiary`.
 - Nav-link icons are a faded version of the link colour, stronger on hover.
 - The filled variant comes only from `.icon-filled`.
-- A toggle's two faces are `.switch-icon-a` (rest, inherits or `--secondary`) and `.switch-icon-b`
+- A toggle's two faces are `.switch-icon-a` (rest, inherits or `--secondary-color`) and `.switch-icon-b`
   (on, a state colour — `SwitchIcon` takes it as `activeColor`).
 
 ---
@@ -207,7 +209,7 @@ Places where the code contradicts its own rules, and what the maintainer decided
 | --- | --- | --- | --- | --- |
 | 1 | `$min-contrast-ratio: 2` picks the auto foreground, so white on a light palette colour can fail WCAG 4.5:1. | `_config.scss` | **Keep for now.** Was to be decided with the high-contrast theme, PR #2895, which was closed. | open, needs a new decision |
 | 2 | Sass `$spacer` is step 3 but CSS `--spacer` is step 2. Headings use the CSS one, the popover header the Sass one. | `_config.scss`, `layout/_root.scss` | **Fix in 2.0.** `--spacer` becomes equal to `$spacer`; headings get an explicit `--spacer-2`. Remap of the shipped `--tblr-spacer`: section 5 entry + upgrade guide. | planned 2.0 |
-| 7 | The header colour of a menu is its own pair of grays, and the `$menu-dark-*` Sass variables are not `light-dark()` pairs. | `bootstrap/_menu.scss` | **Fix in 2.0.** Header colour → `--secondary`. The `$menu-dark-*` Sass variables go; `.menu-dark` keeps emitting through the menu tokens. | planned 2.0 |
+| 7 | The `$menu-dark-*` Sass variables are not `light-dark()` pairs. | `bootstrap/_menu.scss` | **Fix in 2.0.** The `$menu-dark-*` Sass variables go; `.menu-dark` keeps emitting through the menu tokens. | planned 2.0 |
 | 8 | Tooltip, popover, dialog and toast widths are in pixels. | `bootstrap/_tooltip.scss`, `_popover.scss`, `_dialog.scss`, `_toasts.scss` | **Fix in 2.0.** Move to `rem`, so overlays scale with the user's font size. Section 5 entry. | planned 2.0 |
 | 13 | Demo pages nest example cards inside a section card (`SectionCard` > `SectionCardBody` > `Card`), and `cards.astro` documents "Cards inside card"; rule 12 forbids a card in a card body. | `preview/pages/cards.astro` and every `SectionCard` page | **Intended.** The demo section wrapper is exempt from rule 12: it frames the examples, it is not product markup. The "cards inside card" demo stays. | closed, exception |
 | 15 | Brand colour as UI chrome: the sponsor heart is pink. | `shared/components/**` | **Intended, for the brand only.** Everything else obeys rule 21. A toggle's on-state (`.switch-icon-b`) is a separate, allowed pattern: it carries a state colour, not decoration. | closed, exception |

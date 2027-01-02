@@ -21,6 +21,7 @@ export const COLOR_ROLES = [
   'fill-tertiary',
   'fill-quaternary',
   'body-color',
+  'secondary-color',
   'secondary',
   'tertiary',
   'text-inverted',

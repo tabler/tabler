@@ -198,6 +198,8 @@ $alert-border-color: var(--border-color-translucent) !default;
 // scss-docs-end alert-variables
 
 // Buttons + Forms
+// One opacity for every disabled control, read through `--control-disabled-opacity`
+$control-disabled-opacity: 0.5 !default;
 $input-btn-border-width: var(--border-width) !default;
 
 // The radius grows by 4px per size (6, 10, 14, 18px). Control heights grow by
@@ -248,7 +250,7 @@ $btn-shade-color: color-mix(in oklab, var(--btn-variant), var(--black) 4%) !defa
 $btn-gradient: linear-gradient(180deg, transparent, color-transparent(var(--black), 0.1)) !default;
 // Border of the filled color variants: the variant shaded a little towards black.
 $btn-variant-border-color: color-mix(in oklab, var(--btn-variant), var(--black) 10%) !default;
-$btn-disabled-opacity: 0.4 !default;
+$btn-disabled-opacity: var(--control-disabled-opacity) !default;
 $btn-active-box-shadow: inset 0 3px 5px shadow-color(0.125) !default;
 
 $btn-link-color: var(--link-color) !default;
@@ -595,7 +597,7 @@ $form-check-input-checked-border-color: $input-border-color-translucent !default
 
 $form-check-radio-checked-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle r='3' fill='black' cx='8' cy='8' /></svg>") !default;
 
-$form-check-input-disabled-opacity: 0.5 !default;
+$form-check-input-disabled-opacity: $control-disabled-opacity !default;
 
 $form-check-margin-bottom: 0.75rem !default;
 $form-check-padding-start: 2rem !default;
@@ -605,7 +607,7 @@ $form-check-mark-transition-timing: var(--control-transition-timing), var(--cont
 $form-check-input-active-filter: brightness(90%) !default;
 $form-check-input-focus-border: $input-focus-border-color !default;
 $form-check-input-indeterminate-bg-color: var(--primary) !default;
-$form-check-label-disabled-opacity: $text-secondary-opacity !default;
+$form-check-label-disabled-opacity: var(--control-disabled-opacity) !default;
 $form-switch-width: 2rem !default;
 $form-check-sm-font-size: var(--btn-input-sm-font-size) !default;
 $form-check-sm-line-height: var(--btn-input-sm-line-height) !default;
@@ -685,7 +687,7 @@ $form-feedback-tooltip-line-height: $small-line-height !default;
 $form-feedback-tooltip-opacity: $tooltip-opacity !default;
 $form-feedback-tooltip-border-radius: $tooltip-border-radius !default;
 
-$form-secondary-color: var(--secondary) !default;
+$form-secondary-color: var(--secondary-color) !default;
 
 $form-valid-color: $form-feedback-valid-color !default;
 $form-valid-border-color: $form-feedback-valid-color !default;

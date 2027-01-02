@@ -124,7 +124,8 @@ $menu-compact-item-padding-x: 0.625rem !default;
   }
 
   .menu-header {
-    @include subheader();
+    // The color comes from `--menu-header-color`, which `.menu-dark` changes
+    @include subheader($include-color: false);
     padding-bottom: var(--menu-header-padding-bottom);
     pointer-events: none;
   }

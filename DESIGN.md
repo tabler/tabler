@@ -40,6 +40,7 @@ colors:
     fill-tertiary: color-mix(in oklab, oklch(26.86% 0 0deg) 4%, transparent)
     fill-quaternary: color-mix(in oklab, oklch(26.86% 0 0deg) 2%, transparent)
     body-color: "{colors.gray-800}"
+    secondary-color: color-mix(in oklab, oklch(26.86% 0 0deg) 75%, transparent)
     secondary: "{colors.gray-500}"
     tertiary: color-mix(in oklab, oklch(43.86% 0 0deg) 20%, oklch(55.55% 0 0deg))
     text-inverted: "{colors.gray-100}"
@@ -61,6 +62,7 @@ colors:
     fill-tertiary: color-mix(in oklab, oklch(92.19% 0 0deg) 6%, transparent)
     fill-quaternary: color-mix(in oklab, oklch(92.19% 0 0deg) 2%, transparent)
     body-color: "{colors.gray-200}"
+    secondary-color: color-mix(in oklab, oklch(92.19% 0 0deg) 75%, transparent)
     secondary: "{colors.gray-400}"
     tertiary: "{colors.gray-400}"
     text-inverted: "{colors.gray-800}"
@@ -181,15 +183,18 @@ A fill is the text color over a transparent background, so it shows on any surfa
 
 - **body-color**: Text people read.
   - Use: Paragraphs, table values, labels.
-- **secondary**: Supporting text.
-  - Use: Descriptions, metadata, timestamps. The class is `fg-secondary`.
+- **secondary-color**: Supporting text.
+  - Use: Descriptions, metadata, timestamps, and the icons next to them. The class is `fg-secondary`.
   - Avoid: `fg-muted`. It is the old name for the same color, use `fg-secondary`.
+- **secondary**: The neutral theme color.
+  - Use: Neutral badges and lines, the text of a disabled field.
+  - Avoid: As a text color. It drops below 4.5:1 on a hovered row, use `secondary-color`.
 - **tertiary**: Hints inside a control.
   - Use: Placeholders, icons in a menu item.
 - **text-inverted**: Text on `bg-surface-inverted`.
   - Use: Tooltip text.
 
-`secondary` has 4.7:1 contrast on `bg-surface` and 4.5:1 on `body-bg` in light mode. On `hover-bg` it drops to 4.4:1 on a card and 4.2:1 on the page, below the 4.5:1 that body text needs.
+`secondary-color` has 6.7:1 contrast on `bg-surface`, 6.5:1 on `body-bg` and 6.4:1 on a hovered row of a card in light mode. `secondary` has 4.7:1, 4.5:1 and 4.4:1 in the same places, and body text needs 4.5:1.
 
 ### Borders
 

@@ -21,7 +21,7 @@ $radio-tokens: defaults(
     --radio-active-filter: $form-check-input-active-filter,
     --radio-checked-bg: #{var-if-default($form-check-input-checked-bg-color, var(--primary), '--control-checked-bg')},
     --radio-checked-border-color: #{var-if-default($form-check-input-checked-border-color, var(--border-color-translucent), '--control-checked-border-color')},
-    --radio-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, 0.5, '--control-disabled-opacity')},
+    --radio-disabled-opacity: #{var-if-default($form-check-input-disabled-opacity, $control-disabled-opacity, '--control-disabled-opacity')},
     --radio-transition: $form-check-transition,
   ),
   $radio-tokens
@@ -123,7 +123,8 @@ $radio-selector: ".radio, .form-check-input:where([type='radio']:not(.form-switc
     }
   }
 
-  .radio:disabled ~ label {
+  .radio:disabled ~ label,
+  .radio:disabled ~ .form-field-content {
     cursor: default;
     opacity: $form-check-label-disabled-opacity;
   }

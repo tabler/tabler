@@ -7,9 +7,11 @@ $page-item-subtitle-font-size: 12px !default;
 
 @layer components {
   .pagination {
+    // A phone is too narrow for a longer list in one row
+    flex-wrap: wrap;
     gap: var(--pagination-gap);
     margin: 0;
-    line-height: var(--body-line-height);
+    line-height: var(--pagination-line-height);
     user-select: none;
 
     @include media-print() {
@@ -17,15 +19,14 @@ $page-item-subtitle-font-size: 12px !default;
     }
   }
 
+  // A numbered link stays square at every size: at least as wide as it is tall.
   .page-link {
     min-width: var(--pagination-link-min-width);
     @include border-radius(var(--pagination-border-radius));
-  }
 
-  // A numbered link stays square at every size: at least as wide as it is tall.
-  .pagination-sm,
-  .pagination-lg {
-    --pagination-link-min-width: calc(1lh + 2 * (var(--pagination-padding-y) + var(--pagination-border-width)));
+    .icon {
+      --icon-size: var(--pagination-icon-size);
+    }
   }
 
   .page-item:not(.active) .page-link:hover {
@@ -54,6 +55,12 @@ $page-item-subtitle-font-size: 12px !default;
       text-align: start;
     }
 
+    // The two lines of text, not one centered row
+    &.page-prev .page-link,
+    &.page-next .page-link {
+      display: block;
+    }
+
     &.page-next {
       margin-inline-start: auto;
       text-align: end;
@@ -65,7 +72,8 @@ $page-item-subtitle-font-size: 12px !default;
     --page-item-subtitle-font-size: #{$page-item-subtitle-font-size};
     margin-bottom: var(--page-item-subtitle-margin-bottom);
     font-size: var(--page-item-subtitle-font-size);
-    color: var(--secondary);
+    line-height: $small-line-height;
+    color: var(--secondary-color);
     text-transform: uppercase;
 
     .page-item.disabled & {
@@ -76,6 +84,7 @@ $page-item-subtitle-font-size: 12px !default;
   .page-item-title {
     font-size: $h3-font-size;
     font-weight: var(--font-weight-normal);
+    line-height: $h3-line-height;
     color: var(--body-color);
 
     .page-link:hover & {
