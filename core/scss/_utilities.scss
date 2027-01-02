@@ -14,16 +14,61 @@ $border-values: (
   0: 0,
 ) !default;
 
-$rounded-values: (
-  null: var(--border-radius),
+// `.rounded-*` reads `--tblr-rounded-size`, so `.rounded-size-*` on the same
+// element sets the size. Without it the step is the fallback, which is how
+// Bootstrap 6 composes the two: `.rounded-N` writes the custom property and
+// applies it, `.rounded-size-N` only writes it.
+$rounded-steps: (
   0: 0,
   1: var(--border-radius-sm),
   2: var(--border-radius),
   3: var(--border-radius-lg),
   4: var(--border-radius-xl),
   5: var(--border-radius-xxl),
+  6: var(--radius-6),
+  7: var(--radius-7),
+  8: var(--radius-8),
+  9: var(--radius-9),
   circle: 50%,
   pill: var(--border-radius-pill),
+) !default;
+
+$rounded-values: map.merge(
+  (
+    null: var(--border-radius),
+  ),
+  $rounded-steps
+) !default;
+
+// The border radius reads the custom property; the step stays as its fallback.
+$rounded-utility-values: map.merge(
+  (
+    null: var(--tblr-rounded-size, var(--border-radius)),
+  ),
+  (
+    0: var(--tblr-rounded-size, 0),
+    1: var(--tblr-rounded-size, var(--border-radius-sm)),
+    2: var(--tblr-rounded-size, var(--border-radius)),
+    3: var(--tblr-rounded-size, var(--border-radius-lg)),
+    4: var(--tblr-rounded-size, var(--border-radius-xl)),
+    5: var(--tblr-rounded-size, var(--border-radius-xxl)),
+    6: var(--tblr-rounded-size, var(--radius-6)),
+    7: var(--tblr-rounded-size, var(--radius-7)),
+    8: var(--tblr-rounded-size, var(--radius-8)),
+    9: var(--tblr-rounded-size, var(--radius-9)),
+    circle: var(--tblr-rounded-size, 50%),
+    pill: var(--tblr-rounded-size, var(--border-radius-pill)),
+  )
+) !default;
+
+// A side class sets the corners it names. Only the plain one follows
+// `--tblr-rounded-size`; the numbered ones keep their own step, as in
+// Bootstrap 6.
+$rounded-side-values: map.merge(
+  (
+    null: var(--tblr-rounded-size, var(--border-radius)),
+  ),
+  $rounded-steps
 ) !default;
 
 $utilities-border-colors: map-loop(
@@ -1086,30 +1131,42 @@ $utilities: map.merge(
       class: pe,
       values: none auto,
     ),
+    'rounded-var': (
+      css-var: true,
+      css-variable-name: tblr-rounded-size,
+      class: rounded,
+      values: $rounded-values,
+    ),
     'rounded': (
       property: border-radius,
       class: rounded,
+      values: $rounded-utility-values,
+    ),
+    'rounded-size': (
+      css-var: true,
+      css-variable-name: tblr-rounded-size,
+      class: rounded-size,
       values: $rounded-values,
     ),
     'rounded-top': (
       property: border-start-start-radius border-start-end-radius,
       class: rounded-top,
-      values: $rounded-values,
+      values: $rounded-side-values,
     ),
     'rounded-end': (
       property: border-end-end-radius border-start-end-radius,
       class: rounded-end,
-      values: $rounded-values,
+      values: $rounded-side-values,
     ),
     'rounded-bottom': (
       property: border-end-end-radius border-end-start-radius,
       class: rounded-bottom,
-      values: $rounded-values,
+      values: $rounded-side-values,
     ),
     'rounded-start': (
       property: border-start-start-radius border-end-start-radius,
       class: rounded-start,
-      values: $rounded-values,
+      values: $rounded-side-values,
     ),
     'visibility': (
       property: visibility,
