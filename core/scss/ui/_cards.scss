@@ -1006,6 +1006,12 @@ Card list group
     &:is(.card-active, .card-borderless, .card-dashed, .card-transparent)::before {
       content: none;
     }
+
+    // `--active-bg` is translucent, and the gradient needs an opaque background
+    // to fade into. The same tint, mixed with the surface.
+    &.card-active {
+      --card-bg: #{light-dark(color-transparent(var(--primary), 0.04, var(--bg-surface)), color-transparent(var(--primary), 0.12, var(--bg-surface)))};
+    }
   }
 
   @each $name, $color in map.merge($colors, $theme-colors) {
