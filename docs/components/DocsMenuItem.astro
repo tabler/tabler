@@ -1,5 +1,6 @@
 ---
-// One row of the sidebar menu: a page, or a nested group that folds its pages.
+// One row of the sidebar menu: a page, or a group that folds its rows. A group
+// can hold another group, so the component renders itself.
 import Icon from '@ui/Icon.astro'
 import { docsMenu } from '@shared/lib/docs-menu'
 import type { DocsMenuGroup } from '@shared/lib/docs-menu'
@@ -31,9 +32,9 @@ const id = `collapse-${pathSlug(item.url ?? item.title)
         </button>
       </div>
       <ul class:list={['nav nav-vertical list-unstyled collapse', expanded && 'show']} id={id}>
-        {item.children!.map((page) => <li>
-          <a class="nav-link" href={page.url} aria-current={current(page)}><span class="nav-link-title">{page.title}</span></a>
-        </li>)}
+        {item.children!.map((child) => (
+          <Astro.self item={child} url={url} />
+        ))}
       </ul>
     </>
   ) : (
