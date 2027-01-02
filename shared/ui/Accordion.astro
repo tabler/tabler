@@ -4,8 +4,10 @@ interface Props {
   id: string
   /** accordion-flush — no outer border, to sit edge to edge in a card */
   flush?: boolean | undefined
-  /** accordion-tabs — each item as a separate rounded box */
-  tabs?: boolean | undefined
+  /** accordion-gap — each item as a separate rounded box */
+  gap?: boolean | undefined
+  /** accordion-sm — smaller paddings and text */
+  size?: 'sm' | undefined
   /** accordion-inverted — the toggle on the left of the title */
   inverted?: boolean | undefined
   class?: string | undefined
@@ -13,9 +15,9 @@ interface Props {
   [key: string]: unknown
 }
 
-const { id, flush, tabs, inverted, class: className, ...rest } = Astro.props
+const { id, flush, gap, size, inverted, class: className, ...rest } = Astro.props
 
-const classes = ['accordion', flush && 'accordion-flush', tabs && 'accordion-tabs', inverted && 'accordion-inverted', className]
+const classes = ['accordion', flush && 'accordion-flush', gap && 'accordion-gap', size && `accordion-${size}`, inverted && 'accordion-inverted', className]
 ---
 
 <div class:list={classes} id={id} {...rest}>

@@ -286,11 +286,11 @@ The habits below produce markup that works but does not look like Tabler. Check 
 | a date field with placeholder "DD/MM/YYYY" or "Select a date" | the placeholder is an instruction | the datepicker in the browser format, no placeholder |
 | "N/A", "None" or an empty cell | each missing value looks different | `<span class="fg-secondary">—</span>` |
 | an accordion for the sections of a form | required fields hide behind a click | sections with `card-title` or `subheader` headings |
-| `accordion-tabs` or `accordion-inverted` | a second and third accordion look | `accordion-flush` in a card, the default outside one |
+| `accordion-gap` or `accordion-inverted` | a second and third accordion look | `accordion-flush` in a card, the default outside one |
 | a plus toggle or an icon before each accordion title | extra marks that say nothing | the default chevron, text only |
-| `data-bs-parent` on accordion items | opening one answer closes the other and the page jumps | independent items |
+| the same `name` on every accordion item | opening one answer closes the other and the page jumps | independent items |
 | the first accordion item open on load | hides that the list is a list of questions | all items closed |
-| `details` and `summary` for an FAQ | the questions are not headings | `accordion-header` heading with a `button` |
+| `accordion-button` with `data-bs-toggle="collapse"` | the class is gone in 2.0, so the header has no style | `details` with `summary class="accordion-header"` |
 | "Home" or the current page in a breadcrumb | repeats the navigation and the title | only the parents, at most three |
 | `breadcrumb-arrows`, `breadcrumb-dots` | a second divider style | the default "/" |
 | a breadcrumb in the link colour | competes with the title and the primary button | `breadcrumb-muted` |

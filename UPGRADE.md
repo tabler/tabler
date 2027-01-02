@@ -95,13 +95,25 @@ The accordion is now built on the native `<details>` and `<summary>` elements. I
 | Changed | Use instead |
 | --- | --- |
 | `<div class="accordion-item">` | `<details class="accordion-item">`. Add `open` to the item that starts open. |
-| `.accordion-header` with a `<button class="accordion-button">` | Removed. Use `<summary class="accordion-button">` as the first child of the item. |
+| `.accordion-header` with a `<button class="accordion-button">` | `<summary class="accordion-header">` as the first child of the item. `.accordion-button` is removed. |
 | `.accordion-collapse.collapse` | Removed. Put `.accordion-body` right after the summary. |
 | `.collapsed` on the button, `.show` on the panel | The `open` attribute of the item. |
 | `data-bs-parent` | The same `name` attribute on every item of the group. |
 | `data-bs-toggle`, `data-bs-target`, `aria-expanded`, `aria-controls` | Removed. The browser handles them. |
 | `show.bs.collapse`, `shown.bs.collapse`, `hide.bs.collapse`, `hidden.bs.collapse` | The native `toggle` event of the item. |
-| `--tblr-accordion-header-gap`, `$accordion-header-gap` | Removed. `--tblr-accordion-btn-gap` sets the gap inside the button. |
+| `.accordion-button-toggle` | `.accordion-icon`. The old name works until 3.0. |
+| `.accordion-tabs` | `.accordion-gap`. The old name works until 3.0. |
+| `--tblr-accordion-btn-toggle-width` | `--tblr-accordion-btn-icon-width`. The old name works until 3.0. |
+| `--tblr-accordion-gap` on an accordion without `.accordion-tabs` | Add `.accordion-gap`. The space shows only with this class. |
+| `--tblr-accordion-header-gap`, `$accordion-header-gap` | Removed. `--tblr-accordion-btn-gap` sets the gap inside the header. |
+| `$accordion-btn-toggle-width` | `$accordion-btn-icon-width` |
+| `$accordion-button-font-size`, `$accordion-button-line-height`, `$accordion-button-bg` | `$accordion-btn-font-size`, `$accordion-btn-line-height`, `$accordion-btn-bg` |
+| `$accordion-button-padding-y` | `$accordion-padding-y`, or `--tblr-accordion-btn-padding-y` for the header only. |
+| `$accordion-body-padding-x`, `$accordion-body-padding-y` | `$accordion-padding-x` and `$accordion-padding-y`, or `--tblr-accordion-body-padding-x` and `-y` for the body only. |
+| `$accordion-button-active-color` | `--tblr-accordion-active-color` |
+| `$accordion-inner-border-radius` | Removed. It follows `$accordion-border-radius`. |
+| `$accordion-tabs-gap` | `$accordion-gap` |
+| `$transition-accordion-details` | `$accordion-panel-transition-property`, `-duration` and `-timing`, or the `--tblr-accordion-panel-transition-*` custom properties. |
 
 ```diff
 - <div class="accordion" id="faq">
@@ -116,7 +128,7 @@ The accordion is now built on the native `<details>` and `<summary>` elements. I
 - </div>
 + <div class="accordion">
 +   <details class="accordion-item" name="faq" open>
-+     <summary class="accordion-button">Question</summary>
++     <summary class="accordion-header">Question</summary>
 +     <div class="accordion-body">Answer</div>
 +   </details>
 + </div>

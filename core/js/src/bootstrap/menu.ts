@@ -190,6 +190,8 @@ const getRootMenu = (element: HTMLElement): HTMLElement => {
 // The toggle of each open menu. In `container`, or with the `menu` option, the two are not siblings.
 const openToggles = new WeakMap<Element, HTMLElement>()
 
+const getToggle = (menu: HTMLElement): HTMLElement | null => openToggles.get(menu) || SelectorEngine.prev(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, menu.parentNode as Element)
+
 // The menus that are in `container` now
 const movedMenus = new Set<Menu>()
 
@@ -857,7 +859,7 @@ class Menu extends BaseComponent {
     // A key pressed in a submenu belongs to the menu the submenu is part of
     const menu = getRootMenu(this)
 
-    const getToggleButton = menu.matches(SELECTOR_DATA_TOGGLE) ? menu : openToggles.get(menu) || SelectorEngine.prev(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.next(menu, SELECTOR_DATA_TOGGLE)[0] || SelectorEngine.findOne(SELECTOR_DATA_TOGGLE, menu.parentNode as Element)
+    const getToggleButton = menu.matches(SELECTOR_DATA_TOGGLE) ? menu : getToggle(menu)
 
     if (!getToggleButton) {
       return
@@ -906,6 +908,20 @@ class Menu extends BaseComponent {
     }
   }
 
+  // A menu written open in the markup, as in a sidebar, has no instance until its
+  // toggle is used: the first click on one of its submenus creates it. Delegated
+  // listeners run in the capture phase, so the new listener of the menu still gets
+  // this click and opens the submenu.
+  static dataApiSubmenuHandler(event: DelegatedEvent<MouseEvent>): void {
+    const parentMenu = event.delegateTarget.closest<HTMLElement>(SELECTOR_MENU)
+    const menu = parentMenu && getRootMenu(parentMenu)
+    const toggle = menu?.classList.contains(CLASS_NAME_SHOW) ? getToggle(menu) : null
+
+    if (toggle) {
+      Menu.getOrCreateInstance(toggle)
+    }
+  }
+
   static jQueryInterface(this: JQueryCollectionLike, config?: unknown): unknown {
     return this.each(function (this: HTMLElement) {
       const data = Menu.getOrCreateInstance(this, config as BaseComponentConfig) as unknown as Record<string, (arg?: unknown) => unknown>
@@ -926,6 +942,7 @@ class Menu extends BaseComponent {
 EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_DATA_TOGGLE, Menu.dataApiKeydownHandler)
 EventHandler.on(document, EVENT_KEYDOWN_DATA_API, SELECTOR_MENU, Menu.dataApiKeydownHandler)
 EventHandler.on(document, EVENT_CLICK_DATA_API, Menu.clearMenus)
+EventHandler.on<MouseEvent>(document, EVENT_CLICK_DATA_API, SELECTOR_SUBMENU_TOGGLE, (event) => Menu.dataApiSubmenuHandler(event as DelegatedEvent<MouseEvent>))
 EventHandler.on(document, EVENT_KEYUP_DATA_API, Menu.clearMenus)
 
 registerPlugin(Menu, {

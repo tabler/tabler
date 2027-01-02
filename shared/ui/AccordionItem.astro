@@ -22,12 +22,12 @@ const { title, id, group, open = false, icon, plus = false, class: className } =
 ---
 
 <details class:list={['accordion-item', className]} id={id} name={group} open={open}>
-  <summary class="accordion-button">
+  <summary class="accordion-header">
     {icon && <span class="accordion-button-icon">
       <Icon name={icon} />
     </span>}
     {title}
-    <span class:list={['accordion-button-toggle', plus && 'accordion-button-toggle-plus']}>
+    <span class:list={['accordion-icon', plus && 'accordion-button-toggle-plus']}>
       <Icon name={plus ? 'plus' : 'chevron-down'} />
     </span>
   </summary>

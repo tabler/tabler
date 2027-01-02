@@ -75,6 +75,35 @@ describe('Menu submenu', () => {
     vi.restoreAllMocks()
   })
 
+  describe('menu written open in the markup', () => {
+    const OPEN_MARKUP = MARKUP.replace('class="menu" id="root"', 'class="menu show" id="root"')
+
+    it('should open and close a submenu by click before the toggle was used', () => {
+      fixtureEl.innerHTML = OPEN_MARKUP
+      expect(Menu.getInstance(toggle())).toBeNull()
+
+      trigger('file').click()
+      expect(isOpen('file')).toBe(true)
+      expect(trigger('file').getAttribute('aria-expanded')).toBe('true')
+      expect(get('#root').classList.contains('show')).toBe(true)
+
+      trigger('edit').click()
+      expect(isOpen('file')).toBe(false)
+      expect(isOpen('edit')).toBe(true)
+
+      trigger('edit').click()
+      expect(isOpen('edit')).toBe(false)
+    })
+
+    it('should ignore a submenu whose menu has no toggle', () => {
+      fixtureEl.innerHTML = OPEN_MARKUP.replace(' data-bs-toggle="menu"', '')
+
+      trigger('file').click()
+
+      expect(isOpen('file')).toBe(false)
+    })
+  })
+
   describe('config', () => {
     it('should open on click and on hover by default, and wait 100 ms', () => {
       expect(Menu.Default.submenuTrigger).toBe('both')
