@@ -25,7 +25,7 @@ which is not committed.
 | `ScreenshotAppLayout` | 1708×1281 screen (4:3), reduced to a 1280 px picture | whole app screens: sidebar, navbar, theme panel |
 
 `ScreenshotLayout` props: `title`, `columns` (caps the subject at `columns * 310px`), `zoom`,
-`pageLibs` (third-party libs from `libs.json`, e.g. `['apexcharts']`), `cssPlugins`, `rtl`,
+`pageLibs` (third-party libs from `libs.json`, e.g. `['tabler-charts']`), `cssPlugins`, `rtl`,
 `showLogo`, `class`.
 
 Do not reach for `zoom` to fit more of a screen in — that is what `ScreenshotAppLayout` is for.

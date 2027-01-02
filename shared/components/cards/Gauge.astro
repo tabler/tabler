@@ -3,7 +3,7 @@ import CardFooter from '@ui/CardFooter.astro'
 import CardTitle from '@ui/CardTitle.astro'
 import CardBody from '@ui/CardBody.astro'
 import Card from '@ui/Card.astro'
-import CaptureScript from '../CaptureScript.astro'
+import { chartAttributes, reservedHeight } from '@shared/lib/charts'
 
 interface Props {
   id: string
@@ -19,17 +19,17 @@ interface Props {
 
 const { id, title, description, value, label, count, total, countLabel = 'of', color = 'neutral' } = Astro.props
 
-// Needs the `apexcharts` lib on the page (pageLibs / docs-libs).
-const chartId = `chart-gauge-${id}`
+// Needs the `tabler-charts` lib on the page (pageLibs / docs-libs).
 const chartColor = color === 'neutral' ? 'var(--tblr-body-color)' : `var(--tblr-${color})`
-// The `min-height` on the chart element matches `chart.height` below, so the page does not jump when the gauge is drawn.
+const height = 160
+const attributes = chartAttributes('gauge', { height, title: `${title}: ${value}%`, data: { name: label, value, color: chartColor } })
 const format = (n: number) => n.toLocaleString('en-US')
 ---
 
 <Card>
   <CardBody>
     <CardTitle as="h3">{title}</CardTitle>
-    <div id={chartId} class="position-relative mx-auto" style="width: 10rem; max-width: 100%; min-height: 160px" role="img" aria-label={`${title}: ${value}%`}></div>
+    <div id={`chart-gauge-${id}`} class="mx-auto" style={{ 'width': '10rem', 'max-width': '100%', ...reservedHeight(height) }} {...attributes}></div>
     <p class="fg-secondary mt-3 mb-0" style="min-height: 2lh">{description}</p>
   </CardBody>
   <CardFooter class="d-flex fg-secondary">
@@ -37,60 +37,3 @@ const format = (n: number) => n.toLocaleString('en-US')
     <div class="ms-auto">{format(total - count)} remaining</div>
   </CardFooter>
 </Card>
-<CaptureScript>
-  <!-- BEGIN GAUGE -->
-  <script is:inline define:vars={{ chartId, value, label, chartColor }}>
-    function initGauge() {
-      window.tabler_chart ??= {}
-
-      window.ApexCharts &&
-        (window.tabler_chart[chartId] = new ApexCharts(document.getElementById(chartId), {
-          series: [value],
-          chart: {
-            type: 'radialBar',
-            height: 160,
-            sparkline: {
-              enabled: true,
-            },
-          },
-          plotOptions: {
-            radialBar: {
-              hollow: {
-                size: '64%',
-              },
-              track: {
-                background: 'var(--tblr-border-color)',
-              },
-              dataLabels: {
-                name: {
-                  show: true,
-                  offsetY: 18,
-                  fontSize: '12px',
-                  fontFamily: 'inherit',
-                  fontWeight: 400,
-                  color: 'var(--tblr-secondary)',
-                },
-                value: {
-                  show: true,
-                  offsetY: -12,
-                  fontSize: '24px',
-                  fontFamily: 'inherit',
-                  fontWeight: 500,
-                  color: 'var(--tblr-body-color)',
-                  formatter: (val) => `${val}%`,
-                },
-              },
-            },
-          },
-          colors: [chartColor],
-          stroke: {
-            lineCap: 'round',
-          },
-          labels: [label],
-        })).render()
-    }
-
-    document.readyState !== 'loading' ? initGauge() : document.addEventListener('DOMContentLoaded', initGauge, { once: true })
-  </script>
-  <!-- END GAUGE -->
-</CaptureScript>

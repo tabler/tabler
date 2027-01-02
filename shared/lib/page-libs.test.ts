@@ -84,8 +84,8 @@ describe('resolvePageLibs', () => {
 
   describe('core/libs.json', () => {
     it('resolves every library in it', () => {
-      const result = resolvePageLibs({ ...base, libs: ['apexcharts', 'vector-map', 'maplibre-gl'] })
-      expect(result.libJs).toEqual(['/dist/libs/apexcharts/dist/apexcharts.min.js'])
+      const result = resolvePageLibs({ ...base, libs: ['tabler-charts', 'vector-map', 'maplibre-gl'] })
+      expect(result.libJs).toEqual(['/dist/libs/@tabler/charts-bootstrap/dist/tabler-charts-bootstrap.min.js'])
       expect(result.addons).toEqual(['/dist/js/tabler-vector-map.js', '/dist/js/tabler-map.js'])
       expect(result.maps).toEqual(['/dist/js/maps/world.js'])
     })

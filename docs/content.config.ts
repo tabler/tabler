@@ -13,7 +13,7 @@ const classnameEntry = z.object({
   default: z.boolean().default(false),
 })
 
-/** Accepts both `docs-libs: apexcharts` and `docs-libs: [apexcharts]`. */
+/** Accepts both `docs-libs: tabler-charts` and `docs-libs: [tabler-charts]`. */
 const stringList = z.union([z.string(), z.array(z.string())]).transform((value) => (Array.isArray(value) ? value : [value]))
 
 const docs = defineCollection({

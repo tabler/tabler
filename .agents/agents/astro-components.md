@@ -49,9 +49,9 @@ additively instead of creating parallel variants.
 - `@ui/Icon.astro` — `<Icon name="eye" size="sm" class="..." />`.
 - `@ui/Button.astro` — full button API (color, outline, subtle, text,
   size, icon, iconOnly, dismiss, loading, dialogId, ...).
-- `@ui/Chart.astro` + `@shared/lib/chart-script.ts` — ApexCharts
-  engine driven by `@data/charts.json`. Never hand-write chart configs; add
-  fields to `chart-script.ts` if a new chart needs them.
+- `@shared/components/demo/Chart.astro` + `@shared/lib/charts.ts` — charts of
+  `@tabler/charts`, driven by `@data/charts.json`. An entry has a `type`, the
+  `options` and the `data` of the library, so a new chart needs no new code.
 - `@ui/*` — Avatar, Badge, Progress, Pagination, Flag,
   Menu, Table, Steps, Nav, Spinner, and ~45 more.
 - `@shared/components/cards/*` — dashboard/demo cards.
