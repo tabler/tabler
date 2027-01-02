@@ -143,8 +143,10 @@ An element inside a rounded surface has a smaller radius than the surface (rule 
 - Use the roles: `--shadow-card`, `--shadow-input`, `--shadow-dropdown`, `--shadow-card-hover`,
   `--shadow-border`. The `--box-shadow-*` steps are primitives.
 - A flat surface gets the `xs` shadow through its role. A menu, date picker or colour picker gets
-  `--shadow-dropdown`. Dialogs and drawers share `$dialog-box-shadow`.
+  `--shadow-dropdown`. A dialog gets `$dialog-box-shadow`.
 - Every shadow goes through `shadow-color()`, so one token sets the colour and the strength.
+- One edge per surface: a border or a shadow ring, never both. Popovers and drawers have a border, so they take
+  the shadow of a menu and of a dialog without the ring.
 - A borderless floating surface needs the dark-mode ring (`$box-shadow-ring-dark`), or its edge is lost.
 
 ---

@@ -709,6 +709,14 @@ The sidebar has its own color and size variables, `$sidebar-bg`, `$sidebar-color
 
 ## Visual changes
 
-The renamed classes change no styles. A page looks the same with the old names and with the new ones. There are two exceptions, which keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).
+The renamed classes change no styles. A page looks the same with the old names and with the new ones. Two sets of classes keep their names and work differently: [`.hstack`](#horizontal-stack), and [`.space-*` and `.divide-*`](#space-and-divide).
+
+Overlays follow one pattern:
+
+- A popover has 12px and 16px of padding around its body, so the text lines up with the title. Its border and shadow match a menu.
+- A drawer has the header and footer of a dialog. The header is lower, and the footer has a top border, a light background and its buttons at the end of the row. Add `w-100` to a button to make it fill the row.
+- `--tblr-drawer-padding-y` only sets the padding of the drawer body now. The header and the footer have `--tblr-drawer-header-padding-y` and `--tblr-drawer-footer-padding-y`.
+
+The titles of dialogs and drawers have a 24px line, as card titles do. The 12px text of popovers, tooltips, form hints and validation messages has a 16px line.
 
 [Charts](#apexcharts-is-now-tabler-charts) have a new look. Bars have rounded corners, areas have a gradient, gridlines are solid, and the built-in legend is above the chart.

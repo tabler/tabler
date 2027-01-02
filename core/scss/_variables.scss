@@ -15,6 +15,8 @@ $line-height-base: divide(1.25rem, $font-size-base) !default;
 $line-height-sm: divide(1rem, $font-size-base) !default;
 $line-height-lg: divide(1.5rem, $font-size-base) !default;
 $line-height-xl: divide(1.75rem, $font-size-base) !default;
+// For 12px text, absolute or relative: a 16px line instead of the 17.14px of the body ratio
+$small-line-height: divide($h5-line-height, $h5-font-size) !default;
 
 $line-heights: (
   h1: $h1-line-height,
@@ -439,7 +441,7 @@ $tooltip-arrow-height: 0.4rem !default;
 $dialog-padding: 1.5rem !default;
 $dialog-margin: 0.5rem !default;
 
-$dialog-title-line-height: $line-height-base !default;
+$dialog-title-line-height: $h3-line-height !default;
 
 $dialog-border-width: var(--border-width) !default;
 $dialog-border-radius: var(--border-radius-lg) !default;
@@ -679,7 +681,7 @@ $form-validation-states: (
 $form-feedback-tooltip-padding-y: $tooltip-padding-y !default;
 $form-feedback-tooltip-padding-x: $tooltip-padding-x !default;
 $form-feedback-tooltip-font-size: $tooltip-font-size !default;
-$form-feedback-tooltip-line-height: null !default;
+$form-feedback-tooltip-line-height: $small-line-height !default;
 $form-feedback-tooltip-opacity: $tooltip-opacity !default;
 $form-feedback-tooltip-border-radius: $tooltip-border-radius !default;
 
@@ -699,7 +701,8 @@ $legend-font-weight: null !default;
 // scss-docs-end legend-variables
 
 // scss-docs-start drawer-variables
-$drawer-box-shadow: $dialog-box-shadow !default;
+// The shadow of a dialog without its dark-mode ring: a drawer has a border
+$drawer-box-shadow: var(--box-shadow-xl) !default;
 $drawer-backdrop-bg: $backdrop-bg !default;
 $drawer-backdrop-opacity: $backdrop-opacity !default;
 $drawer-backdrop-blur: 0px !default;

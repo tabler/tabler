@@ -45,7 +45,17 @@ $drawer-sheet-width: 760px !default;
   }
 
   .drawer-footer {
-    padding: var(--drawer-padding-y) var(--drawer-padding-x);
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: var(--drawer-footer-gap);
+    align-items: center;
+    justify-content: flex-end;
+    padding: var(--drawer-footer-padding-y) var(--drawer-padding-x);
+    background-color: var(--drawer-footer-bg);
+    border-top: var(--border-width) var(--border-style) var(--border-color);
+    // Set by the variants with rounded bottom corners, which the background would cover
+    @include border-bottom-radius(var(--drawer-footer-border-radius, 0));
   }
 
   .drawer-title {
@@ -95,6 +105,7 @@ $drawer-floating-attr: "html[data-bs-drawer-style='floating']";
     margin: var(--drawer-inset);
     border: var(--drawer-border-width) solid var(--drawer-border-color);
     border-radius: var(--drawer-border-radius);
+    --drawer-footer-border-radius: calc(var(--drawer-border-radius) - var(--drawer-border-width));
   }
 }
 
@@ -108,6 +119,7 @@ $drawer-floating-attr: "html[data-bs-drawer-style='floating']";
   dialog.drawer-sheet[open] {
     // Nothing to keep away from the edge, also for the floating variant.
     --drawer-inset: 0px;
+    --drawer-footer-border-radius: 0;
     // The home indicator of a phone covers the bottom of the viewport.
     padding-bottom: env(safe-area-inset-bottom);
     margin: 0 auto;
