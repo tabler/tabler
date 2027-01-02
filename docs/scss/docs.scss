@@ -381,18 +381,47 @@ body {
     }
   }
 
-  // Section subheaders line up with the link text, not the pill edge.
+  // Product names, on pages outside every section. They line up with the link
+  // text, not the pill edge.
   .subheader {
     padding-inline: 0.625rem;
+  }
+
+  // A group's pages are always visible, so its name is a heading, not a toggle:
+  // stronger than the links below it, with more space above than under it.
+  .docs-menu-heading {
+    display: block;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: var(--tblr-font-weight-semibold);
+    line-height: 1.25rem;
+    color: var(--tblr-body-color);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-radius: var(--tblr-border-radius);
+  }
+
+  a.docs-menu-heading {
+    &:hover,
+    &[aria-current='page'] {
+      color: var(--tblr-link-color);
+      text-decoration: none;
+    }
+
+    &:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 var(--tblr-focus-ring-width, 0.25rem) var(--tblr-focus-ring-color);
+    }
   }
 
   .nav-link {
     border-radius: var(--tblr-border-radius);
     padding: 0.375rem 0.625rem;
-    color: var(--tblr-body-color);
+    color: var(--tblr-secondary);
 
     &:hover,
     &:focus-visible {
+      color: var(--tblr-body-color);
       background-color: color-mix(in srgb, var(--tblr-body-color) 6%, transparent);
     }
 
@@ -412,17 +441,44 @@ body {
     white-space: nowrap;
   }
 
-  .nav-link-toggle {
+  // A nested group: its name opens the index page, the chevron beside it folds
+  // the list, so the two never compete for one click.
+  .docs-menu-group {
+    display: flex;
+    gap: 0.125rem;
+
+    > .nav-link:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .docs-menu-toggle {
     flex-shrink: 0;
+    justify-content: center;
+    width: 2rem;
+    padding-inline: 0;
+    background: none;
+    border: 0;
+
+    .icon {
+      width: 1rem;
+      height: 1rem;
+      transition: transform 0.15s ease-out;
+    }
+
+    &[aria-expanded='true'] .icon {
+      transform: rotate(90deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .icon {
+        transition: none;
+      }
+    }
   }
 
-  // Hierarchy comes from weight, not size: a group that opens a section reads
-  // stronger than the pages inside it.
-  #menu .nav-link[data-bs-toggle='collapse'] {
-    font-weight: var(--tblr-font-weight-medium);
-  }
-
-  // Pages inside a group hang on a rail, drawn like the one of the table of
+  // Pages inside a nested group hang on a rail, drawn like the one of the table of
   // contents: quiet text, and a colored piece of the rail at the current page.
   .nav-vertical .nav {
     padding-inline-start: 0;
@@ -445,15 +501,6 @@ body {
         background-color: transparent;
       }
     }
-  }
-
-  // Expanded groups only switch weight; the color marks the current page.
-  #menu .nav-link.active {
-    background-color: transparent;
-  }
-
-  #menu > div > .nav > div > .nav-link.active {
-    color: var(--tblr-body-color);
   }
 
   #menu .nav-link[aria-current='page'] {

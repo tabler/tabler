@@ -128,6 +128,29 @@ describe('a broken tree', () => {
   })
 })
 
+describe('a group nested in a group', () => {
+  const frameworks = { title: 'Frameworks', url: '/ui/start/frameworks', children: [{ title: 'React', url: '/ui/start/frameworks/react' }] }
+  const start = { title: 'Getting started', url: '/ui/start', children: [{ title: 'Install', url: '/ui/start/install' }, frameworks] }
+  const nested = docsMenu([{ title: 'UI', children: [start] }])
+
+  it('is listed in reading order and is a sibling of the pages around it', () => {
+    expect(nested.urls).toEqual(['/ui/start', '/ui/start/install', '/ui/start/frameworks', '/ui/start/frameworks/react'])
+    expect(nested.neighbours('/ui/start/install')?.next).toEqual({ title: 'Frameworks', url: '/ui/start/frameworks' })
+  })
+
+  it('is expanded on its own pages only', () => {
+    expect(nested.isExpanded(frameworks, '/ui/start/frameworks/react')).toBe(true)
+    expect(nested.isExpanded(frameworks, '/ui/start/install')).toBe(false)
+  })
+
+  it('has a heading of its own', () => {
+    expect(nested.headings()).toEqual([
+      { title: 'UI — Getting started', urls: ['/ui/start', '/ui/start/install'] },
+      { title: 'UI — Frameworks', urls: ['/ui/start/frameworks', '/ui/start/frameworks/react'] },
+    ])
+  })
+})
+
 describe('the shipped menu', () => {
   it('loads and lists every page once', () => {
     const { urls } = docsMenu()

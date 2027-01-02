@@ -1,10 +1,12 @@
 ---
-// Menu tree from shared/data/docs.json.
+// Menu tree from shared/data/docs.json. Inside a section every group is open:
+// its name is a heading and its pages are listed below it, so the whole section
+// can be scanned without a click. Only a group nested in a group folds.
 import Subheader from '@ui/Subheader.astro'
 import { docsMenu } from '@shared/lib/docs-menu'
 import type { DocsMenuGroup } from '@shared/lib/docs-menu'
-import { pathSlug as slug } from '@shared/lib/string-format'
 import { getDocsSection } from '@lib/docs-sections'
+import DocsMenuItem from './DocsMenuItem.astro'
 
 interface Props {
   /** Page URL in the docs namespace, e.g. "/ui/components/alert". */
@@ -14,63 +16,89 @@ interface Props {
 const { url } = Astro.props
 // Inside a section the sidebar shows that section only - the tabs in the
 // header switch between them. The homepage and the 404 page belong to no
-// section and list them all, each under its own subheader.
-const section = getDocsSection(url)
-const menu = docsMenu()
-const sections = section ? menu.sections.filter((item) => item.title === section.title) : menu.sections
+// section and list them all, each under its own subheader with folded groups.
+const active = getDocsSection(url)
+const { sections } = docsMenu()
+const section = active && sections.find((item) => item.title === active.title)
 
-/** Collapse target: from the group's url, or from its title when it has none. */
-const groupId = (group: DocsMenuGroup) =>
-  `collapse-${slug(group.url ?? group.title)
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')}`
+/** Consecutive pages without a group share one list; a group is a block of its own. */
+const blocks: { group?: DocsMenuGroup; items: DocsMenuGroup[] }[] = []
+for (const item of section?.children ?? []) {
+  const last = blocks.at(-1)
+  if (item.children?.length) blocks.push({ group: item, items: item.children })
+  else if (last && !last.group) last.items.push(item)
+  else blocks.push({ items: [item] })
+}
 ---
 
 <!-- BEGIN DOCS MENU -->
-<nav class="space-y space-y-5" id="menu" aria-label="Documentation">
-  {sections.map((level1) => <div>
-    {!section && <Subheader class="mb-2">{level1.title}</Subheader>}
-    {level1.children && level1.children.length > 0 && <div class="nav nav-vertical">
-      {level1.children.map((level2) => {
-        const hasChildren = Boolean(level2.children && level2.children.length > 0)
-        const expanded = menu.isExpanded(level2, url)
+<nav class="space-y space-y-4" id="menu" aria-label="Documentation">
+  {section
+    ? blocks.map(({ group, items }, index) => {
+        const headingId = `docs-menu-heading-${index}`
         return <div>
-          {/* href/data-bs-* only when the element has children; a group
-                      without an index page toggles from a button instead */}
-          {hasChildren && level2.url ? (
-            <a class={`nav-link${expanded ? ' active' : ''}`} href={level2.url} data-bs-toggle="collapse" data-bs-target={`#${groupId(level2)}`} aria-expanded={expanded ? 'true' : 'false'} aria-current={url === level2.url ? 'page' : undefined}>
-              <span class="nav-link-title">{level2.title}</span> <span class="nav-link-toggle" />
-            </a>
-          ) : hasChildren ? (
-            <button type="button" class="nav-link w-100 bg-transparent border-0 text-start" data-bs-toggle="collapse" data-bs-target={`#${groupId(level2)}`} aria-expanded={expanded ? 'true' : 'false'}><span class="nav-link-title">{level2.title}</span> <span class="nav-link-toggle" /></button>
-          ) : (
-            <a class={`nav-link${expanded ? ' active' : ''}`} href={level2.url} aria-current={url === level2.url ? 'page' : undefined}>
-              <span class="nav-link-title">{level2.title}</span>
-            </a>
-          )}
-
-          {hasChildren && <div class={`nav nav-vertical collapse${expanded ? ' show' : ''}`} id={groupId(level2)}>
-            {level2.children!.map((level3) => <div>
-              <a class={`nav-link${url === level3.url ? ' active' : ''}`} href={level3.url} aria-current={url === level3.url ? 'page' : undefined}>
-                <span class="nav-link-title">{level3.title}</span>
-              </a>
-            </div>)}
-          </div>}
+          {group && (group.url ? <a class="docs-menu-heading" id={headingId} href={group.url} aria-current={url === group.url ? 'page' : undefined}>{group.title}</a> : <div class="docs-menu-heading" id={headingId}>{group.title}</div>)}
+          <ul class="nav nav-vertical list-unstyled" aria-labelledby={group ? headingId : undefined}>
+            {items.map((item) => (
+              <DocsMenuItem item={item} url={url} />
+            ))}
+          </ul>
         </div>
-      })}
-    </div>}
-  </div>)}
+      })
+    : sections.map((item) => <div>
+        <Subheader class="mb-2">{item.title}</Subheader>
+        <ul class="nav nav-vertical list-unstyled">
+          {item.children?.map((child) => (
+            <DocsMenuItem item={child} url={url} />
+          ))}
+        </ul>
+      </div>)}
 </nav>
 <!-- END DOCS MENU -->
 
 <script is:inline>
-  // The menu scrolls on its own and is longer than the screen, so a page far down
-  // the list would open with its own entry out of sight. Runs before first paint.
+  // The menu is longer than the screen and scrolls on its own. Keep its position
+  // from page to page, so the list does not jump under the pointer, and bring the
+  // current entry into view when it would be out of sight. Runs before first paint.
   ;(() => {
     const pane = document.getElementById('docs-menu-offcanvas')
-    const current = pane?.querySelector('[aria-current="page"]')
-    if (!pane || !current) return
-    const offset = current.getBoundingClientRect().top - pane.getBoundingClientRect().top
-    if (offset > pane.clientHeight * 0.75) pane.scrollTop = offset - pane.clientHeight / 2
+    const menu = document.getElementById('menu')
+    if (!pane || !menu) return
+    // Below `lg` the menu is an offcanvas, and its body scrolls instead.
+    const scroller = () => (window.matchMedia('(min-width: 992px)').matches ? pane : pane.querySelector('.offcanvas-body'))
+    const offsetOf = (link) => link.getBoundingClientRect().top - scroller().getBoundingClientRect().top
+    const key = 'docs-menu-scroll'
+    const section = location.pathname.split('/')[1]
+    let clicked = null
+
+    const box = scroller()
+    const current = menu.querySelector('[aria-current="page"]')
+    let saved = null
+    try {
+      saved = JSON.parse(sessionStorage.getItem(key) || 'null')
+    } catch {
+      // Storage is blocked: the menu only loses its position.
+    }
+    if (saved && saved.section === section) {
+      box.scrollTop = saved.top
+      // A group above the clicked link can fold on the new page, which moves the link.
+      if (current && saved.clicked && saved.clicked.href === current.getAttribute('href')) box.scrollTop += offsetOf(current) - saved.clicked.offset
+    }
+    if (current) {
+      const offset = offsetOf(current)
+      if (offset < 0 || offset > box.clientHeight - current.offsetHeight) box.scrollTop += offset - box.clientHeight / 2
+    }
+
+    menu.addEventListener('click', (event) => {
+      const link = event.target.closest('a')
+      if (link) clicked = { href: link.getAttribute('href'), offset: offsetOf(link) }
+    })
+    window.addEventListener('pagehide', () => {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ section, top: scroller().scrollTop, clicked }))
+      } catch {
+        // Storage is blocked: the menu only loses its position.
+      }
+    })
   })()
 </script>
