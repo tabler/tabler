@@ -4,6 +4,20 @@ icon: shadow
 summary: Shadow utilities add or remove a box shadow in one of six sizes, with a color and a strength you can change in one place.
 description: Add box shadows in six sizes with utility classes, tint them with a theme color, change their strength, or remove a shadow with shadow-none.
 related: [/ui/utilities/borders]
+classnames:
+  size:
+    - class: shadow
+      desc: Default shadow, the same as shadow-md
+    - class: shadow-{size}
+      desc: Shadow in another size; xs, sm, md, lg, xl or 2xl
+    - class: shadow-none
+      desc: Removes the shadow
+  color:
+    - class: shadow-{color}
+      desc: Tints the shadow, for example shadow-primary, shadow-black or shadow-current
+  style:
+    - class: shadow-opacity-{opacity}
+      desc: Strength of the shadow, 10 to 100 in tens, and 25 and 75; 50 is the default strength
 ---
 import Example from '@components/Example.astro';
 
@@ -35,13 +49,13 @@ The color classes only work together with a size class on the same element. They
 
 ## Opacity
 
-Use `.shadow-opacity-*` next to a size class to make one shadow lighter or stronger. `.shadow-opacity-50` is the default strength and `.shadow-opacity-100` is twice as strong.
+Use `.shadow-opacity-*` next to a size class to make one shadow lighter or stronger. The steps are 10 to 100 in tens, and 25 and 75. `.shadow-opacity-50` is the default strength and `.shadow-opacity-100` is twice as strong.
 
 <Example centered>
 <div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-10">10</div>
-<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-25">25</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-30">30</div>
 <div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-50">50</div>
-<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-75">75</div>
+<div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-70">70</div>
 <div class="p-3 bg-surface rounded shadow-lg shadow-primary shadow-opacity-100">100</div>
 </Example>
 

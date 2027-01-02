@@ -4,6 +4,21 @@ icon: palette
 summary: The Tabler color palette with base colors, light variants, neutral fills and the gray scale, each with background and text utilities.
 description: The Tabler color palette, with base and light shades, neutral fills and the gray scale.
 related: [/ui/base/typography, /ui/utilities/gradients, /ui/getting-started/color-modes]
+classnames:
+  color:
+    - class: bg-{color}
+      desc: Background in any base or theme color, for example bg-primary
+    - class: fg-{color}
+      desc: Text in any base or theme color, for example fg-primary
+    - class: fg-contrast-{color}
+      desc: Readable text on a solid bg-{color}
+    - class: link-{color}
+      desc: Link in any base or theme color, with a hover color
+  style:
+    - class: bg-opacity-{opacity}
+      desc: Opacity of a background color, 10 to 100 in tens, and 25 and 75
+    - class: fg-opacity-{opacity}
+      desc: Opacity of a text color, with the same steps
 ---
 
 import Colors from '@components/Colors.astro'
@@ -68,6 +83,18 @@ Add `fg-opacity-*` next to a text color to make it lighter. The steps are 10 to 
   <span class="fg-primary">fg-primary</span>
   <span class="fg-primary fg-opacity-75">fg-opacity-75</span>
   <span class="fg-primary fg-opacity-50">fg-opacity-50</span>
+</div>
+</Example>
+
+### Background opacity
+
+Add `bg-opacity-*` next to a background color to make it transparent. The steps are the same as for the text. Only the background fades, not the text on it.
+
+<Example>
+<div class="d-flex flex-wrap gap-2">
+  <span class="bg-primary fg-contrast-primary px-2 py-1 rounded">bg-primary</span>
+  <span class="bg-primary bg-opacity-40 px-2 py-1 rounded">bg-opacity-40</span>
+  <span class="bg-primary bg-opacity-20 px-2 py-1 rounded">bg-opacity-20</span>
 </div>
 </Example>
 
