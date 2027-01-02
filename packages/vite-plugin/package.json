@@ -1,0 +1,62 @@
+{
+  "name": "@tabler/vite-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vite plugin that removes the unused rules from the Tabler stylesheets at build time.",
+  "homepage": "https://tabler.io",
+  "type": "module",
+  "scripts": {
+    "build": "shx rm -rf dist && tsc -p tsconfig.build.json",
+    "clean": "shx rm -rf dist",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tabler/tabler.git",
+    "directory": "packages/vite-plugin"
+  },
+  "keywords": [
+    "vite-plugin",
+    "tabler",
+    "css",
+    "purge"
+  ],
+  "author": "codecalm",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/tabler/tabler/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "postcss": "^8.5.35",
+    "postcss-load-config": "^6.0.1",
+    "postcss-selector-parser": "^7.2.1",
+    "tinyglobby": "^0.2.17"
+  },
+  "peerDependencies": {
+    "@tabler/core": "workspace:^",
+    "vite": "^6.0.0 || ^7.0.0 || ^8.0.0"
+  },
+  "devDependencies": {
+    "@tabler/core": "workspace:*",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "5.1.2"
+  }
+}
