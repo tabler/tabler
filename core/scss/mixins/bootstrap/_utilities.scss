@@ -8,6 +8,19 @@
 @use 'sass:map';
 @use 'sass:meta';
 
+// The declarations of one utility class
+@mixin utility-declarations($properties, $value, $property-map: (), $local-vars: null) {
+  @if $local-vars {
+    @each $local-var, $variable in $local-vars {
+      --#{$local-var}: #{$variable};
+    }
+  }
+  @each $property in $properties {
+    $own-value: map.get($property-map, $property);
+    #{$property}: if(sass($own-value == null): $value; else: $own-value);
+  }
+}
+
 // Utility generator
 // Used to generate utilities & print utilities
 @mixin generate-utility($utility, $prefix: '') {
@@ -24,6 +37,13 @@
     // Multiple properties are possible, for example with vertical or horizontal margins or paddings
     @if meta.type-of($properties) == 'string' {
       $properties: list.append((), $properties);
+    }
+
+    // A map gives each property its own value, as in Bootstrap 6: `null` is the
+    // value of the key, for example `('--fg': null, 'color': var(--fg))`.
+    $property-map: if(sass(meta.type-of($properties) == 'map'): $properties; else: ());
+    @if meta.type-of($properties) == 'map' {
+      $properties: map.keys($properties);
     }
 
     // Use custom class if present
@@ -67,28 +87,14 @@
         }
       } @else {
         .#{$prefix + $property-class + $property-class-modifier} {
-          @each $property in $properties {
-            @if $is-local-vars {
-              @each $local-var, $variable in $is-local-vars {
-                --#{$local-var}: #{$variable};
-              }
-            }
-            #{$property}: $value;
-          }
+          @include utility-declarations($properties, $value, $property-map, $is-local-vars);
         }
 
         @each $pseudo in $state {
           $state-prefix: '#{$pseudo}\\:';
 
           .#{$prefix + $state-prefix + $property-class + $property-class-modifier}:#{$pseudo} {
-            @each $property in $properties {
-              @if $is-local-vars {
-                @each $local-var, $variable in $is-local-vars {
-                  --#{$local-var}: #{$variable};
-                }
-              }
-              #{$property}: $value;
-            }
+            @include utility-declarations($properties, $value, $property-map, $is-local-vars);
           }
         }
       }

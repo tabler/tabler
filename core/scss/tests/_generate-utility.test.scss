@@ -113,6 +113,41 @@
     }
   }
 
+  @include it('gives each property of a map its own value, with the local variables once') {
+    @include assert() {
+      @include output() {
+        @include generate-utility(
+          (
+            property: (
+              '--underline-color': null,
+              'text-decoration-color': var(--underline-color),
+            ),
+            class: underline,
+            local-vars: (
+              'underline-opacity': 1,
+            ),
+            state: hover,
+            values: (
+              red: var(--red),
+            ),
+          )
+        );
+      }
+      @include expect() {
+        .underline-red {
+          --underline-opacity: 1;
+          --underline-color: var(--red);
+          text-decoration-color: var(--underline-color);
+        }
+        .hover\:underline-red:hover {
+          --underline-opacity: 1;
+          --underline-color: var(--red);
+          text-decoration-color: var(--underline-color);
+        }
+      }
+    }
+  }
+
   @include it('adds a pseudo-class variant for each declared state') {
     @include assert() {
       @include output() {
