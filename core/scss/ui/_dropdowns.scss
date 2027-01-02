@@ -1,17 +1,62 @@
 @use '../config' as *;
 
+@keyframes dropdown-enter {
+  from {
+    opacity: 0;
+    scale: var(--dropdown-enter-scale);
+  }
+}
+
+@keyframes dropdown-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .dropdown-menu {
-  --dropdown-item-gap: #{$dropdown-item-gap};
-  --dropdown-item-icon-size: #{$icon-size};
-  --dropdown-item-icon-color: var(--tertiary);
-  --dropdown-header-padding-bottom: #{$dropdown-header-padding-bottom};
-  --dropdown-menu-columns-gap: #{$dropdown-menu-columns-gap};
-  --dropdown-arrow-offset: #{$dropdown-arrow-offset};
-  --dropdown-arrow-inset: #{$dropdown-arrow-inset};
-  --dropdown-dropend-offset: #{$dropdown-dropend-offset};
-  --dropdown-menu-card-min-width: #{$dropdown-menu-card-min-width};
   user-select: none;
   background-clip: border-box;
+
+  &.show[data-popper-placement]:not(.combobox-menu) {
+    animation: dropdown-fade var(--dropdown-enter-duration) var(--dropdown-enter-timing);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation-name: dropdown-enter;
+    }
+  }
+
+  @each $side, $origin in (top: bottom, bottom: top) {
+    &[data-popper-placement='#{$side}'] {
+      transform-origin: $origin;
+    }
+
+    &[data-popper-placement='#{$side}-start'] {
+      /* rtl:ignore */
+      transform-origin: $origin left;
+    }
+
+    &[data-popper-placement='#{$side}-end'] {
+      /* rtl:ignore */
+      transform-origin: $origin right;
+    }
+  }
+
+  @each $side, $origin in (left: right, right: left) {
+    &[data-popper-placement='#{$side}'] {
+      /* rtl:ignore */
+      transform-origin: $origin;
+    }
+
+    &[data-popper-placement='#{$side}-start'] {
+      /* rtl:ignore */
+      transform-origin: $origin top;
+    }
+
+    &[data-popper-placement='#{$side}-end'] {
+      /* rtl:ignore */
+      transform-origin: $origin bottom;
+    }
+  }
 
   &.card {
     display: none;
@@ -32,9 +77,28 @@
   display: flex;
   gap: var(--dropdown-item-gap, #{$dropdown-item-gap});
   align-items: center;
-  min-width: var(--dropdown-min-width, #{$dropdown-min-width});
+  // Less the menu padding, so the items do not widen a menu at its minimum width.
+  min-width: calc(var(--dropdown-min-width, #{$dropdown-min-width}) - 2 * var(--dropdown-padding-x, 0rem));
   margin: 0;
   line-height: $line-height-base;
+
+  &:focus-visible {
+    @include focus-ring();
+    // Inside the item: a menu that scrolls would cut the ring off
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+}
+
+// An item with a submenu sits in a `.dropend` or `.dropstart` wrapper, which takes the same gap.
+.dropdown-menu :is(.dropdown-item, .dropend, .dropstart) + :is(.dropdown-item, .dropend, .dropstart),
+.dropdown-menu li + li > .dropdown-item {
+  margin-top: var(--dropdown-item-spacing);
+}
+
+// A leading icon, control, avatar or flag gets the same gap on the side as above and below,
+// so the start padding reads the vertical padding on purpose.
+.dropdown-item:has(> :is(.dropdown-item-icon, .form-check-input, .avatar, .flag):first-child) {
+  padding-inline-start: var(--dropdown-item-leading-padding, var(--dropdown-item-padding-y, #{$dropdown-item-padding-y}));
 }
 
 .dropdown-item-icon {
@@ -82,6 +146,28 @@
   gap: var(--dropdown-menu-columns-gap);
 }
 
+// Short rows and dividers that start and end with the labels, as in a native context menu.
+// A submenu declares the tokens again, so it is listed here to match its parent.
+.dropdown-menu-compact,
+.dropdown-menu-compact .dropdown-menu {
+  --dropdown-padding-x: #{$dropdown-compact-padding};
+  --dropdown-padding-y: #{$dropdown-compact-padding};
+  --dropdown-divider-margin-y: #{$dropdown-compact-padding};
+  --dropdown-item-padding-y: #{$dropdown-compact-item-padding-y};
+  --dropdown-item-padding-x: #{$dropdown-compact-item-padding-x};
+  --dropdown-header-padding-x: #{$dropdown-compact-item-padding-x};
+  // Lines a leading icon or control up with the labels of the items that have none
+  --dropdown-item-leading-padding: var(--dropdown-item-padding-x);
+
+  .dropdown-divider {
+    margin-inline: var(--dropdown-item-padding-x);
+  }
+
+  .form-check-input {
+    --form-check-input-width: #{$form-check-sm-input-width};
+  }
+}
+
 .dropdown-menu-arrow {
   &::before {
     position: absolute;
@@ -99,6 +185,8 @@
     border: var(--border-width) var(--border-style) var(--dropdown-border-color);
     // clip-path + border + rotate renders garbled edges on Firefox; only the
     // top/left border survives the clip anyway, so drop the rest.
+
+    /* rtl:ignore */
     border-width: var(--border-width) 0 0 var(--border-width);
 
     /* rtl:ignore */
@@ -120,7 +208,8 @@
     margin-top: calc(-1 * var(--dropdown-padding-y) - 1px);
   }
 
-  .dropdown-toggle {
+  // Only a menu item pushes its caret to the end. A button keeps the caret next to its label.
+  .dropdown-item.dropdown-toggle {
     &::after {
       margin-inline-start: auto;
     }

@@ -33,7 +33,6 @@ classnames:
       desc: Raises the card, adds a primary border and puts it first on small screens. Set it on pricing-card
 ---
 import Example from '@components/Example.astro';
-import Icon from '@ui/Icon.astro';
 
 ## Default markup
 
@@ -52,10 +51,10 @@ Add `.featured` to the main plan. The card gets a primary border and a shadow, a
         <div>per month</div>
       </div>
     </div>
-    <ul class="pricing-features my-4">
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Up to 3 users</li>
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Basic components</li>
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Community support</li>
+    <ul class="pricing-features list-marker list-marker-green my-4">
+      <li>Up to 3 users</li>
+      <li>Basic components</li>
+      <li>Community support</li>
     </ul>
     <div class="pricing-btn"><a href="#" class="btn w-100">Get started</a></div>
   </div>
@@ -69,11 +68,11 @@ Add `.featured` to the main plan. The card gets a primary border and a shadow, a
         <div>per month</div>
       </div>
     </div>
-    <ul class="pricing-features my-4">
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Up to 10 users</li>
-      <li><Icon name="check" color="green" class="icon-inline me-1" />All components</li>
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Figma UI kit</li>
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Priority support</li>
+    <ul class="pricing-features list-marker list-marker-green my-4">
+      <li>Up to 10 users</li>
+      <li>All components</li>
+      <li>Figma UI kit</li>
+      <li>Priority support</li>
     </ul>
     <div class="pricing-btn"><a href="#" class="btn btn-primary w-100">Get started</a></div>
   </div>
@@ -86,10 +85,10 @@ Add `.featured` to the main plan. The card gets a primary border and a shadow, a
         <div>per month</div>
       </div>
     </div>
-    <ul class="pricing-features my-4">
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Unlimited users</li>
-      <li><Icon name="check" color="green" class="icon-inline me-1" />All components</li>
-      <li><Icon name="check" color="green" class="icon-inline me-1" />Dedicated support</li>
+    <ul class="pricing-features list-marker list-marker-green my-4">
+      <li>Unlimited users</li>
+      <li>All components</li>
+      <li>Dedicated support</li>
     </ul>
     <div class="pricing-btn"><a href="#" class="btn w-100">Contact us</a></div>
   </div>
@@ -112,13 +111,13 @@ The `.pricing-price` row holds the amount. Put the currency sign in a `.pricing-
 
 ## Features
 
-`.pricing-features` is a plain list with no bullets, aligned to the start of the card. Put an icon in front of each item to show what the plan includes. Use a margin utility such as `.my-4` to space the list from the price and the button.
+`.pricing-features` is a plain list with no bullets, aligned to the start of the card. Add [`.list-marker`](/ui/components/icon-list#css-markers) and a color class to put a check in front of each item, and `.list-marker-x` on an item the plan does not include. Use a margin utility such as `.my-4` to space the list from the price and the button.
 
 <Example centered>
-<ul class="pricing-features">
-  <li><Icon name="check" color="green" class="icon-inline me-1" />Up to 10 users</li>
-  <li><Icon name="check" color="green" class="icon-inline me-1" />All components</li>
-  <li><Icon name="x" color="red" class="icon-inline me-1" />Dedicated support</li>
+<ul class="pricing-features list-marker list-marker-green">
+  <li>Up to 10 users</li>
+  <li>All components</li>
+  <li class="list-marker-x list-marker-red">Dedicated support</li>
 </ul>
 </Example>
 

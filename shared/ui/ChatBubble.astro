@@ -1,0 +1,35 @@
+---
+// One message of a conversation (.chat-bubble). The default slot is the message; `typing` shows
+// an animated "typing" line in its place.
+interface Props {
+  /** the name in the title line; leave it and `time` out for a bubble without a title */
+  author?: string | undefined
+  time?: string | undefined
+  /** chat-bubble-me — a message of the current user, in the accent color */
+  me?: boolean | undefined
+  /** "typing" with animated dots, for a message that is being written */
+  typing?: boolean | undefined
+  class?: string | undefined
+}
+
+const { author, time, me, typing, class: className } = Astro.props
+---
+
+<div class:list={['chat-bubble', me && 'chat-bubble-me', className]}>
+  {(author || time) && <div class="chat-bubble-title">
+    <div class="row">
+      <div class="col chat-bubble-author">{author}</div>
+      <div class="col-auto chat-bubble-date">{time}</div>
+    </div>
+  </div>}
+  <div class="chat-bubble-body">
+    {typing ? (
+      <p class="text-secondary fst-italic">
+        typing
+        <span class="animated-dots" />
+      </p>
+    ) : (
+      <slot />
+    )}
+  </div>
+</div>

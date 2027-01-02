@@ -4,13 +4,23 @@
 
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start datagrid-css-vars
+$datagrid-tokens: () !default;
+$datagrid-tokens: defaults(
+  (
+    --datagrid-padding: $datagrid-padding,
+    --datagrid-item-width: $datagrid-item-width,
+    --datagrid-title-margin-bottom: $datagrid-title-margin-bottom,
+    --datagrid-title-width: $datagrid-title-width,
+  ),
+  $datagrid-tokens
+);
+// scss-docs-end datagrid-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .datagrid {
-  // scss-docs-start datagrid-css-vars
-  --datagrid-padding: #{$datagrid-padding};
-  --datagrid-item-width: #{$datagrid-item-width};
-  --datagrid-title-margin-bottom: #{$datagrid-title-margin-bottom};
-  --datagrid-title-width: #{$datagrid-title-width};
-  // scss-docs-end datagrid-css-vars
+  @include tokens($datagrid-tokens);
 
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--datagrid-item-width), 1fr));

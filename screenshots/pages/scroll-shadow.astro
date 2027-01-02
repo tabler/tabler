@@ -1,0 +1,127 @@
+---
+// Scroll shadows on the two kinds of scroll container they are made for. The
+// activity list is scrolled to the middle, so both its top and bottom edges
+// fade; the wide orders table sits at its start, so only its end edge fades.
+// The fades are scroll-driven animations, which the layout turns off for every
+// capture, so this page turns them back on for its own containers: they follow
+// the scroll position, not the time, so the picture stays the same every run.
+// The fade is widened from the 1.5rem default so it reaches past the card
+// padding into the rows.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardTitle from '@ui/CardTitle.astro'
+
+const activity = [
+  { initials: 'PK', color: 'blue', name: 'Paweł Kuna', action: 'merged the pricing page', time: '2 min ago' },
+  { initials: 'JL', color: 'green', name: 'Jeffie Lewzey', action: 'closed 4 issues', time: '12 min ago' },
+  { initials: 'MH', color: 'orange', name: 'Mallory Hulme', action: 'left a review on #482', time: '25 min ago' },
+  { initials: 'DS', color: 'purple', name: 'Dunn Slane', action: 'uploaded 3 files', time: '41 min ago' },
+  { initials: 'EH', color: 'red', name: 'Emmy Levet', action: 'opened a new branch', time: '1 hour ago' },
+  { initials: 'MA', color: 'teal', name: 'Maryjo Lebarree', action: 'starred the repo', time: '1 hour ago' },
+  { initials: 'EG', color: 'pink', name: 'Egan Poetz', action: 'deployed to staging', time: '2 hours ago' },
+  { initials: 'KS', color: 'cyan', name: 'Kellie Skingley', action: 'invited 2 members', time: '3 hours ago' },
+  { initials: 'BR', color: 'yellow', name: 'Bob Rutt', action: 'updated the changelog', time: '4 hours ago' },
+  { initials: 'AN', color: 'indigo', name: 'Avivah Mugleston', action: 'archived the old project', time: 'Yesterday' },
+  { initials: 'AT', color: 'lime', name: 'Arlie Armstead', action: 'renamed the workspace', time: 'Yesterday' },
+  { initials: 'TL', color: 'azure', name: 'Tessie Curzon', action: 'exported the report', time: 'Yesterday' },
+]
+
+const orders = [
+  { id: '#4821', customer: 'Northwind Traders', product: 'Annual plan', country: 'Germany', payment: 'Visa •• 4242', status: 'Paid', date: 'Dec 2, 2026', total: '$1,240.00' },
+  { id: '#4820', customer: 'Blue Harbor Studio', product: 'Team seats ×5', country: 'Canada', payment: 'Mastercard •• 1881', status: 'Paid', date: 'Dec 2, 2026', total: '$389.50' },
+  { id: '#4819', customer: 'Juniper & Co.', product: 'Enterprise plan', country: 'United Kingdom', payment: 'Bank transfer', status: 'Pending', date: 'Dec 1, 2026', total: '$2,015.00' },
+  { id: '#4818', customer: 'Lumen Analytics', product: 'Monthly plan', country: 'France', payment: 'PayPal', status: 'Paid', date: 'Nov 30, 2026', total: '$129.00' },
+  { id: '#4817', customer: 'Oakridge Labs', product: 'Add-on storage', country: 'Poland', payment: 'Visa •• 0005', status: 'Refunded', date: 'Nov 29, 2026', total: '$49.00' },
+]
+
+const statusColor: Record<string, string> = { Paid: 'green', Pending: 'yellow', Refunded: 'secondary' }
+---
+
+<ScreenshotLayout title="Scroll shadow" columns={3}>
+  <div class="row row-cards shot-scroll-shadow" style="--tblr-scroll-shadow-size: 3rem">
+    <div class="col-5">
+      <Card style="height: 25rem">
+        <div class="card-header">
+          <CardTitle>Activity</CardTitle>
+        </div>
+        <div class="card-body card-body-scrollable scroll-shadow-y" id="shot-scroll-activity">
+          <div class="divide-y">
+            {activity.map((item) => <div class="d-flex align-items-center gap-3">
+              <span class={`avatar avatar-sm flex-shrink-0 bg-${item.color}-lt`}>{item.initials}</span>
+              <div>
+                <strong>{item.name}</strong> {item.action}
+                <div class="text-secondary">{item.time}</div>
+              </div>
+            </div>)}
+          </div>
+        </div>
+      </Card>
+    </div>
+    <div class="col-7">
+      <Card>
+        <div class="card-header">
+          <CardTitle>Recent orders</CardTitle>
+        </div>
+        <div class="table-responsive scroll-shadow-x">
+          <table class="table table-vcenter card-table text-nowrap">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Country</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((order) => <tr>
+                <td class="text-secondary">{order.id}</td>
+                <td>{order.customer}</td>
+                <td class="text-secondary">{order.product}</td>
+                <td class="text-secondary">{order.country}</td>
+                <td class="text-secondary">{order.payment}</td>
+                <td>
+                  <span class={`badge bg-${statusColor[order.status]}-lt`}>{order.status}</span>
+                </td>
+                <td class="text-secondary">{order.date}</td>
+                <td class="text-end">{order.total}</td>
+              </tr>)}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
+  </div>
+
+  <style is:inline>
+    html:not([data-motion]) .shot-scroll-shadow .scroll-shadow-y {
+      animation:
+        scroll-shadow-top linear both,
+        scroll-shadow-bottom linear both !important;
+      animation-timeline: scroll(self block) !important;
+      animation-range:
+        0 var(--tblr-scroll-shadow-size),
+        calc(100% - var(--tblr-scroll-shadow-size)) 100% !important;
+    }
+
+    html:not([data-motion]) .shot-scroll-shadow .scroll-shadow-x {
+      animation:
+        scroll-shadow-start linear both,
+        scroll-shadow-end linear both !important;
+      animation-timeline: scroll(self inline) !important;
+      animation-range:
+        0 var(--tblr-scroll-shadow-size),
+        calc(100% - var(--tblr-scroll-shadow-size)) 100% !important;
+    }
+  </style>
+
+  <!-- A scroll position cannot be written into the markup, so the list is
+  scrolled to its middle here, where both of its edges fade. -->
+  <script is:inline>
+    const activity = document.getElementById('shot-scroll-activity')
+    activity.scrollTop = (activity.scrollHeight - activity.clientHeight) / 2 + 36
+  </script>
+</ScreenshotLayout>

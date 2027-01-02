@@ -6,25 +6,23 @@ import CardTitle from '@ui/CardTitle.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import HoverGallery from '@ui/HoverGallery.astro'
-import photos from '@data/photos.json'
 import { staticPath } from '@shared/lib/assets'
+import { photoAt } from '@shared/lib/photos'
 
-const backpack = ['Black leather backpack, front view', 'Black leather backpack, view from the front left', 'Black leather backpack, side view', 'Black leather backpack, back view with the shoulder straps', 'Brass buckle and leather grain of the backpack'].map((alt, index) => ({
+const backpack = ['Green canvas backpack, front view', 'Green canvas backpack, view from the front left', 'Green canvas backpack, side view', 'Green canvas backpack, back view with the shoulder straps', 'Brass buckle and canvas weave of the backpack'].map((alt, index) => ({
   src: staticPath(`products/backpack-${index + 1}.jpg`),
   alt,
 }))
 
-const watch = ['Steel watch with a black dial, front view', 'Steel watch with a black dial, view from the front left', 'Steel watch, side view with the crown', 'Steel watch, back view with the case back and buckle', 'Close-up of the watch dial, bezel and crown'].map((alt, index) => ({
+const watch = ['Steel watch with a white dial, front view', 'Steel watch with a white dial, view from the front left', 'Steel watch, side view with the crown', 'Steel watch, back view with the case back and buckle', 'Close-up of the watch dial, bezel and crown'].map((alt, index) => ({
   src: staticPath(`products/watch-${index + 1}.jpg`),
   alt,
 }))
 
-const landscapeFiles = ['blue-sofa-with-pillows-in-a-designer-living-room-interior.jpg', 'city-lights-reflected-in-the-water-at-night.jpg', 'colorful-exotic-flowers-and-greenery.jpg']
-
-const landscapes = photos.filter((photo) => landscapeFiles.includes(photo.file)).map((photo) => ({ src: staticPath(`photos/${photo.file}`), alt: photo.title }))
+const landscapes = [6, 29, 31].map(photoAt).map((photo) => ({ src: photo.src, alt: photo.title }))
 ---
 
-<DefaultLayout title="Hover gallery" pageMenu="base.hover-gallery" description="Hover galleries show one image and switch to the next ones as the pointer moves across.">
+<DefaultLayout title="Hover gallery" description="Hover galleries show one image and switch to the next ones as the pointer moves across.">
   <DocsLink slot="page-header-actions" path="/ui/components/hover-gallery" />
 
   <div class="row row-cards">

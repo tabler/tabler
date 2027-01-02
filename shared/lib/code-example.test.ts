@@ -25,4 +25,13 @@ describe('highlightCode', () => {
     expect(html).toContain('<pre')
     expect(html).toContain('shiki')
   })
+  it('marks the added and removed lines of a diff', async () => {
+    const html = await highlightCode('--- a/x.css\n+++ b/x.css\n  a\n- b\n+ c', 'diff')
+    expect(html).toContain('class="docs-diff"')
+    expect(html.match(/class="line[^"]*"/g)).toEqual(['class="line"', 'class="line"', 'class="line"', 'class="line docs-diff-remove"', 'class="line docs-diff-add"'])
+  })
+
+  it('leaves a line that starts with a minus alone in other languages', async () => {
+    expect(await highlightCode('- item', 'yaml')).not.toContain('docs-diff')
+  })
 })

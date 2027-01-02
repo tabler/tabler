@@ -3,6 +3,7 @@
 // pages use this component instead of calling getDocsChildren() inline.
 // Renders bare cards — the caller supplies the surrounding `.row`.
 import DocsCard from '@components/DocsCard.astro'
+import MarkdownSource from '@components/MarkdownSource.astro'
 import { getDocsChildren } from '@lib/docs-pages'
 
 interface Props {
@@ -13,8 +14,13 @@ interface Props {
 const { url } = Astro.props
 
 const children = await getDocsChildren(url)
+
+// the cards as a list of links for the page's .md mirror
+const markdown = children.map((child) => `- [${child.title}](${child.url}): ${child.description}`).join('\n')
 ---
 
 {children.map((child) => (
   <DocsCard href={child.url} icon={child.icon} title={child.title} description={child.description} />
 ))}
+
+<MarkdownSource name="DocsChildrenCards" markdown={markdown} />

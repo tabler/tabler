@@ -102,3 +102,89 @@
     }
   }
 }
+
+// Container queries
+//
+// The same breakpoint scale applied to the width of the nearest query
+// container instead of the viewport. Mirrors the Bootstrap 6 API:
+//
+//    .sidebar { @include set-container(inline-size, sidebar); }
+//    .widget { @include container-breakpoint-up(md) { ... } }
+//    .widget { @include container-breakpoint-up(lg, sidebar) { ... } }
+//
+// Pass `$container-name` to query a named container instead of the nearest one.
+
+// scss-docs-start container-query-mixins
+// Turns the element into a query container, optionally named.
+@mixin set-container($type: inline-size, $name: null) {
+  @if $name {
+    container: #{$name} / #{$type};
+  } @else {
+    container-type: $type;
+  }
+}
+
+// Builds the `@container` prelude: an optional name followed by the condition.
+@function -container-prelude($condition, $container-name) {
+  @return if(sass($container-name): '#{$container-name} #{$condition}'; else: $condition);
+}
+
+// Container of at least the minimum breakpoint width. No query for the smallest breakpoint.
+@mixin container-breakpoint-up($name, $container-name: null, $breakpoints: $grid-breakpoints) {
+  $min: breakpoint-min($name, $breakpoints);
+  @if $min {
+    @container #{-container-prelude('(width >= #{$min})', $container-name)} {
+      @content;
+    }
+  } @else {
+    @content;
+  }
+}
+
+// Container narrower than the breakpoint width. No query for the zero breakpoint.
+@mixin container-breakpoint-down($name, $container-name: null, $breakpoints: $grid-breakpoints) {
+  $max: breakpoint-min($name, $breakpoints);
+  @if $max {
+    @container #{-container-prelude('(width < #{$max})', $container-name)} {
+      @content;
+    }
+  } @else {
+    @content;
+  }
+}
+
+// Container from the lower breakpoint's width up to (not including) the upper one's.
+@mixin container-breakpoint-between($lower, $upper, $container-name: null, $breakpoints: $grid-breakpoints) {
+  $min: breakpoint-min($lower, $breakpoints);
+  $max: breakpoint-min($upper, $breakpoints);
+
+  @if $min != null and $max != null {
+    @container #{-container-prelude('(width >= #{$min}) and (width < #{$max})', $container-name)} {
+      @content;
+    }
+  } @else if $max == null {
+    @include container-breakpoint-up($lower, $container-name, $breakpoints) {
+      @content;
+    }
+  } @else {
+    @include container-breakpoint-down($upper, $container-name, $breakpoints) {
+      @content;
+    }
+  }
+}
+
+// Container within the breakpoint's range, up to the next breakpoint.
+@mixin container-breakpoint-only($name, $container-name: null, $breakpoints: $grid-breakpoints) {
+  $next: breakpoint-next($name, $breakpoints);
+
+  @if $next {
+    @include container-breakpoint-between($name, $next, $container-name, $breakpoints) {
+      @content;
+    }
+  } @else {
+    @include container-breakpoint-up($name, $container-name, $breakpoints) {
+      @content;
+    }
+  }
+}
+// scss-docs-end container-query-mixins

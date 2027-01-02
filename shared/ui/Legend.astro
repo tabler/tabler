@@ -5,7 +5,7 @@
 interface Props {
   /** label text; the default slot is used instead when empty */
   text?: string
-  /** legend-value next to the label */
+  /** legend-value next to the label; the `value` slot takes other content, such as a placeholder */
   value?: string | number | undefined
   /** legend-unit after the value, e.g. "ms" or "GB" */
   unit?: string | undefined
@@ -36,8 +36,9 @@ const classes = ['legend', size && `legend-${size}`, color && `legend-${color}`,
 <Element class:list={classes} href={href} type={typeAttr} {...rest}>
   <span class="legend-dot"></span>
   {text ?? <slot />}
-  {value !== undefined && <span class="legend-value">
+  {(value !== undefined || Astro.slots.has('value')) && <span class="legend-value">
     {value}
+    <slot name="value" />
     {unit && <span class="legend-unit">{unit}</span>}
   </span>}
 </Element>

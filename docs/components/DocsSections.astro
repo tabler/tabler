@@ -1,6 +1,7 @@
 ---
-// Section tabs below the docs navbar: one per top-level section of the menu
+// Second navbar row below the docs navbar: one link per top-level section of the menu
 // (Tabler UI, Icons, Illustrations, ...). The sidebar shows the active one.
+// Links that do not fit move to a "More" dropdown; the active one always stays.
 import { docsSections, getDocsSection } from '@lib/docs-sections'
 
 interface Props {
@@ -13,15 +14,17 @@ const active = getDocsSection(url)
 ---
 
 <!-- BEGIN DOCS SECTIONS -->
-<nav class="docs-sections" aria-label="Tabler products">
-  <div class="container-fluid">
-    <ul class="docs-sections-list">
-      {docsSections.map((section) => <li>
-        <a href={section.url} class:list={['docs-sections-link', { active: section === active }]} aria-current={section === active ? 'true' : undefined}>
-          {section.label}
-        </a>
-      </li>)}
-    </ul>
+<div class="navbar navbar-expand">
+  <div class="container-xl">
+    <nav class="nav-overflow" data-bs-toggle="nav-overflow" aria-label="Tabler products">
+      <ul class="navbar-nav">
+        {docsSections.map((section) => <li class:list={['nav-item', section === active && 'active nav-overflow-keep']}>
+          <a href={section.url} class="nav-link" aria-current={section === active ? 'true' : undefined}>
+            <span class="nav-link-title">{section.label}</span>
+          </a>
+        </li>)}
+      </ul>
+    </nav>
   </div>
-</nav>
+</div>
 <!-- END DOCS SECTIONS -->

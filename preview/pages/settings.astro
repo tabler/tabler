@@ -1,5 +1,7 @@
 ---
+import CardFooter from '@ui/CardFooter.astro'
 import { people, personById } from '@shared/lib/people'
+import CardBody from '@ui/CardBody.astro'
 import CardSubtitle from '@ui/CardSubtitle.astro'
 import SettingsLayout from '@shared/layouts/SettingsLayout.astro'
 import Avatar from '@ui/Avatar.astro'
@@ -8,65 +10,64 @@ import ButtonList from '@ui/ButtonList.astro'
 import Check from '@ui/form/Check.astro'
 import FormGroup from '@ui/FormGroup.astro'
 import CardTitle from '@ui/CardTitle.astro'
+import Input from '@ui/form/Input.astro'
 import { requireIndex } from '@shared/lib/array'
 
 const person = requireIndex(people, 0)
 ---
 
 <SettingsLayout active="settings">
-  <div class="card-body">
-    <h2 class="mb-4">My Account</h2>
-
-    <CardTitle>Profile Details</CardTitle>
+  <CardBody>
+    <CardTitle>Profile details</CardTitle>
 
     <div class="row align-items-center">
       <div class="col-auto"><Avatar size="xl" person={personById(1)} /></div>
-      <div class="col-auto"><Button text="Change avatar" /></div>
-      <div class="col-auto"><Button text="Delete avatar" color="danger" variant="ghost" /></div>
+      <div class="col">
+        <ButtonList>
+          <Button text="Change avatar" />
+          <Button text="Delete avatar" color="danger" variant="ghost" />
+        </ButtonList>
+      </div>
     </div>
 
-    <CardTitle class="mt-4">Business Profile</CardTitle>
+    <CardTitle class="mt-4">Business profile</CardTitle>
 
     <div class="row g-3">
-      <FormGroup label="Business Name" for="business-name" class="col-md">
-        <input type="text" class="form-control" id="business-name" name="business-name" value={person.company} />
+      <FormGroup label="Business name" for="business-name" class="col-md">
+        <Input id="business-name" name="business-name" value={person.company} />
       </FormGroup>
       <FormGroup label="Business ID" for="business-id" class="col-md">
-        <input type="text" class="form-control" id="business-id" name="business-id" value="560afc32" />
+        <Input id="business-id" name="business-id" value="560afc32" />
       </FormGroup>
       <FormGroup label="Location" for="location" class="col-md">
-        <input type="text" class="form-control" id="location" name="location" value={`${person.city}, ${person.country}`} />
+        <Input id="location" name="location" value={`${person.city}, ${person.country}`} />
       </FormGroup>
     </div>
 
     <CardTitle class="mt-4">Email</CardTitle>
-    <CardSubtitle>This contact will be shown to others publicly, so choose it carefully.</CardSubtitle>
+    <CardSubtitle class="mb-3">This contact will be shown to others publicly, so choose it carefully.</CardSubtitle>
 
-    <div>
-      <div class="row g-2">
-        <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-auto">
-          <input type="email" class="form-control w-auto" id="email" name="email" value={person.email} autocomplete="email" />
-        </FormGroup>
-        <div class="col-auto"><Button text="Change" /></div>
-      </div>
+    <div class="row">
+      <FormGroup label="Email" for="email" labelClass="visually-hidden" class="col-12 col-md-5">
+        <Input type="email" id="email" name="email" value={person.email} autocomplete="email" />
+      </FormGroup>
     </div>
 
     <CardTitle class="mt-4">Password</CardTitle>
-    <CardSubtitle>You can set a permanent password if you don't want to use temporary login codes.</CardSubtitle>
+    <CardSubtitle class="mb-3">You can set a permanent password if you don't want to use temporary login codes.</CardSubtitle>
     <div>
       <Button text="Set new password" />
     </div>
 
     <CardTitle class="mt-4">Public profile</CardTitle>
-    <CardSubtitle> Making your profile public means that anyone on the Dashkit network will be able to find you. </CardSubtitle>
+    <CardSubtitle class="mb-3">Making your profile public means that anyone can find you.</CardSubtitle>
     <div>
-      <Check switch size="lg" titleOn="You're currently visible" titleOff="You're currently invisible" />
+      <Check name="public-profile" title="Make my profile public" />
     </div>
-  </div>
-  <div class="card-footer bg-transparent mt-auto">
+  </CardBody>
+  <CardFooter class="bg-transparent">
     <ButtonList class="justify-content-end">
-      <Button text="Cancel" />
-      <Button text="Submit" color="primary" />
+      <Button text="Save changes" color="primary" />
     </ButtonList>
-  </div>
+  </CardFooter>
 </SettingsLayout>

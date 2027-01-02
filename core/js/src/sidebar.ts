@@ -1,14 +1,15 @@
 import { Dropdown } from './bootstrap'
 import { onDOMContentLoaded } from './bootstrap/util/index'
+import Manipulator from './bootstrap/dom/manipulator'
 
-const SELECTOR_DROPDOWN_TOGGLE = ':is([data-bs-toggle="dropdown"], [data-tblr-toggle="dropdown"])'
+const SELECTOR_DROPDOWN_TOGGLE = Manipulator.dataSelector('toggle', 'dropdown')
 
 /*
 Folded sidebar toggle
  */
 // js-docs-start sidebar-folded-toggle
 const syncSidebarToggles = (folded: boolean): void => {
-  for (const toggle of document.querySelectorAll('[data-bs-toggle="sidebar-folded"], [data-tblr-toggle="sidebar-folded"]')) {
+  for (const toggle of document.querySelectorAll(Manipulator.dataSelector('toggle', 'sidebar-folded'))) {
     toggle.setAttribute('aria-pressed', String(folded))
   }
 }
@@ -18,7 +19,7 @@ const sidebarIsFolded = (): boolean => (document.documentElement.getAttribute('d
 const hideSidebarDropdowns = (except?: Element | null): void => {
   for (const toggle of document.querySelectorAll<HTMLElement>(`.navbar-vertical ${SELECTOR_DROPDOWN_TOGGLE}[aria-expanded="true"]`)) {
     if (toggle !== except) {
-      void (Dropdown.getInstance(toggle) as InstanceType<typeof Dropdown> | null)?.hide()
+      void Dropdown.getInstance(toggle)?.hide()
     }
   }
 }
@@ -78,7 +79,7 @@ onDOMContentLoaded(() => {
 })
 
 document.addEventListener('click', (event: MouseEvent) => {
-  const trigger = event.target instanceof Element ? event.target.closest('[data-bs-toggle="sidebar-folded"], [data-tblr-toggle="sidebar-folded"]') : null
+  const trigger = event.target instanceof Element ? event.target.closest(Manipulator.dataSelector('toggle', 'sidebar-folded')) : null
   if (!trigger) {
     return
   }

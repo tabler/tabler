@@ -1,0 +1,83 @@
+---
+// Small helpers for the article, added in the browser so the page stays plain
+// HTML for search, print and readers without JavaScript:
+// - a copy button on markdown code blocks (the docs components render their own)
+// - long code blocks fold behind an "Expand code" button
+// - a link on every section heading, to copy the address of a section
+import Icon from '@ui/Icon.astro'
+---
+
+<template id="docs-code-copy">
+  <button type="button" class="btn btn-action btn-sm docs-code-copy" data-bs-toggle="clipboard" aria-label="Copy code">
+    <Icon name="clipboard" class="clipboard-label" />
+    <Icon name="check" class="clipboard-feedback" />
+    <span class="clipboard-feedback visually-hidden">Copied</span>
+  </button>
+</template>
+
+<script>
+  // A block that is only a little too tall is not worth a click.
+  const FOLD_TOLERANCE = 80
+
+  const copyTemplate = document.getElementById('docs-code-copy')
+
+  document.querySelectorAll<HTMLElement>('.docs-code').forEach((block) => {
+    const pre = block.querySelector('pre')
+    if (!pre) return
+
+    if (!block.querySelector('.docs-code-copy') && copyTemplate instanceof HTMLTemplateElement) {
+      const button = copyTemplate.content.firstElementChild?.cloneNode(true)
+      if (button instanceof HTMLElement) {
+        button.dataset.bsText = pre.textContent ?? ''
+        block.prepend(button)
+      }
+    }
+  })
+
+  // Measured when a block comes near the screen: a block in a closed tab has no height yet.
+  const folding = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue
+        folding.unobserve(target)
+
+        const pre = target.querySelector('pre')
+        if (!pre) continue
+        const hidden = pre.scrollHeight - pre.clientHeight
+        if (hidden <= 1) continue
+        if (hidden <= FOLD_TOLERANCE) {
+          target.classList.add('docs-code-expanded')
+          continue
+        }
+
+        const toggle = document.createElement('button')
+        toggle.type = 'button'
+        toggle.className = 'btn btn-sm docs-code-toggle'
+        const setExpanded = (expanded: boolean) => {
+          target.classList.toggle('docs-code-folded', !expanded)
+          target.classList.toggle('docs-code-expanded', expanded)
+          toggle.setAttribute('aria-expanded', String(expanded))
+          toggle.textContent = expanded ? 'Collapse code' : 'Expand code'
+        }
+        toggle.addEventListener('click', () => {
+          const expand = toggle.getAttribute('aria-expanded') !== 'true'
+          setExpanded(expand)
+          pre.scrollTop = 0
+          if (!expand) target.scrollIntoView({ block: 'nearest' })
+        })
+        setExpanded(false)
+        target.append(toggle)
+      }
+    },
+    { rootMargin: '400px' },
+  )
+  document.querySelectorAll('.docs-code').forEach((block) => folding.observe(block))
+
+  document.querySelectorAll<HTMLElement>('.docs-article .prose > :is(h2, h3)[id]').forEach((heading) => {
+    const link = document.createElement('a')
+    link.className = 'docs-heading-link'
+    link.href = `#${heading.id}`
+    link.setAttribute('aria-label', `Link to “${heading.textContent?.trim()}”`)
+    heading.append(link)
+  })
+</script>

@@ -7,6 +7,10 @@ version, for example `1.5.0.md`, and it's optional. Write it before the
 `chore: update versions` pull request is merged, because the workflow reads it
 from the commit it publishes.
 
+A prerelease from `next`, such as `1.9.0-next.0`, uses the intro of its final
+version, `1.9.0.md`, in the version pull request. Add `1.9.0-next.0.md` only when
+that prerelease needs an intro of its own.
+
 The second part is the list of changes: the `## Core changes`, `## Demo changes`
 and `## Docs changes` sections. `pnpm run release-notes` builds them from the
 three `CHANGELOG.md` files. Don't write these by hand.

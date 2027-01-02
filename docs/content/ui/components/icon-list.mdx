@@ -6,20 +6,27 @@ description: Show a list with icon markers instead of bullets. Change the icon a
 added-in: '1.7.0'
 related: [/ui/components/list-group, /ui/components/icon]
 source: core/scss/ui/_lists.scss
-css-vars: list-icon
+css-vars: [list-icon, list-marker]
 classnames:
   component:
     - class: list-icon
       desc: The list, on a ul, ol or div
+    - class: list-marker
+      desc: A list whose markers are drawn with CSS, with no icon in the markup
   part:
     - class: icon
       desc: The first icon in an entry becomes its marker
+  modifier:
+    - class: list-marker-{icon}
+      desc: Icon of a list-marker list or of one entry; check, x, minus or arrow-right
   direction:
     - class: list-icon-inline
       desc: Lays the entries out in a row that wraps
   color:
     - class: text-{color}
       desc: Colors the marker of one entry, for example text-green on the icon
+    - class: list-marker-{color}
+      desc: Any base color for the markers of a list-marker list or of one entry, for example list-marker-green
 ---
 import Example from '@components/Example.astro';
 import Icon from '@ui/Icon.astro';
@@ -100,6 +107,39 @@ When an entry wraps to more lines, the marker stays on the first line. The marke
   <li><Icon name="headset" class="text-purple" /> Support answers within one business day.</li>
 </ul>
 </Example>
+
+In a `.list-icon` entry, bold text or a link inside a sentence becomes a separate column. Wrap the whole text in one `div`, or use a list with CSS markers.
+
+## CSS markers
+
+Use `.list-marker` when the entries hold only text, for example content from a CMS or Markdown. CSS draws the marker, so you add no icon to the markup. Bold text and links flow as a normal paragraph. The default marker is a check.
+
+<Example>
+<ul class="list-marker list-marker-blue">
+  <li><strong>The 4-hour pass</strong> is <strong>non-transferable</strong> and runs for 4 hours in a row from the first time you go through the gate.</li>
+  <li>Every passenger has to follow the transport rules, the price list and the <a href="#">safety code</a>.</li>
+  <li>There is no refund for a lost or forgotten pass.</li>
+</ul>
+</Example>
+
+Add `.list-marker-check`, `.list-marker-x`, `.list-marker-minus` or `.list-marker-arrow-right` to the list to change the icon of all entries. Add the class to one entry to change only that entry. The `.list-marker-{color}` classes work the same way and set any [base color](/ui/base/colors), for example `.list-marker-green`. For any other color, set the `--tblr-list-marker-color` variable.
+
+<Example>
+<ul class="list-marker list-marker-green">
+  <li><strong>The 5 out of 7 days pass</strong> is valid for evening skiing</li>
+  <li class="list-marker-x list-marker-red"><strong>The 3 out of 5 days pass</strong> is not valid for evening skiing</li>
+  <li class="list-marker-minus list-marker-orange"><strong>The season pass</strong> needs an evening add-on</li>
+  <li class="list-marker-arrow-right list-marker-blue">See the <a href="#">full price list</a></li>
+</ul>
+</Example>
+
+To use your own icon, set the `--tblr-list-marker-icon` variable to the URL of an SVG file. The icon is a mask, so it takes the marker color and ignores the colors in the file.
+
+```html
+<ul class="list-marker" style="--tblr-list-marker-icon: url('/icons/snowflake.svg')">
+  <li>Snow guns on all slopes</li>
+</ul>
+```
 
 ## Pros and cons
 

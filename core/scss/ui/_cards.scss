@@ -5,7 +5,7 @@
 
 @property --card-gradient-direction {
   syntax: '<angle>';
-  inherits: true;
+  inherits: false;
   initial-value: 180deg;
 }
 
@@ -79,7 +79,7 @@
   max-height: 100%;
   overflow: hidden;
   pointer-events: none;
-  border-start-end-radius: $border-radius;
+  border-start-end-radius: var(--card-border-radius, #{$card-border-radius});
   opacity: var(--card-stamp-opacity);
 }
 
@@ -99,7 +99,9 @@
   font-size: calc(var(--stamp-size) * 0.75);
   color: var(--card-bg, var(--bg-surface));
   background: var(--secondary);
-  transform: rotate(10deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(10deg));
   @include border-radius(var(--border-radius-pill));
 
   .icon {
@@ -107,6 +109,73 @@
     height: calc(var(--stamp-size) * 0.75);
     stroke-width: 2;
   }
+}
+
+// Card backdrop
+// A decoration under the content of the card: an image, an SVG or a
+// `.bg-pattern-*` class. It sits on one edge and fades towards the content.
+.card:has(> .card-backdrop) {
+  // With the negative `z-index` below, the backdrop stays above the background
+  // of the card and under its content.
+  isolation: isolate;
+}
+
+.card-backdrop {
+  // scss-docs-start card-backdrop-css-vars
+  --card-backdrop-width: #{$card-backdrop-width};
+  --card-backdrop-color: #{$card-backdrop-color};
+  --card-backdrop-fade: #{$card-backdrop-fade};
+  // scss-docs-end card-backdrop-css-vars
+  --card-backdrop-angle: -90deg;
+  --card-backdrop-position: #{dir-end()};
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: -1;
+  width: var(--card-backdrop-width);
+  overflow: hidden;
+  color: var(--card-backdrop-color);
+  pointer-events: none;
+
+  /* rtl:ignore */
+  mask-image: linear-gradient(calc(var(--dir) * var(--card-backdrop-angle)), #000, transparent var(--card-backdrop-fade));
+  @include border-radius(var(--card-inner-border-radius));
+
+  @include media-breakpoint-down($card-backdrop-breakpoint) {
+    display: none;
+  }
+
+  // Above the specificity of `.icon`, which sets the size of an icon
+  > img,
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    /* rtl:ignore */
+    object-position: var(--card-backdrop-position) 50%;
+  }
+}
+
+// A photo keeps its light colors in dark mode, so it is dimmed there
+@if $enable-dark-mode {
+  @include color-mode(dark) {
+    .card-backdrop > img {
+      opacity: $card-backdrop-image-opacity-dark;
+    }
+  }
+}
+
+// A pattern takes the color of the backdrop instead of the text color
+.card-backdrop[class*='bg-pattern-'] {
+  --pattern-color: var(--card-backdrop-color);
+}
+
+.card-backdrop-start {
+  --card-backdrop-angle: 90deg;
+  --card-backdrop-position: #{dir-start()};
+  inset-inline: 0 auto;
 }
 
 // Card image
@@ -205,7 +274,7 @@
 
   &:first-child,
   &:first-child::before {
-    @include border-radius($border-radius $border-radius 0 0);
+    @include border-radius(var(--card-border-radius, #{$card-border-radius}) var(--card-border-radius, #{$card-border-radius}) 0 0);
   }
 }
 
@@ -220,6 +289,15 @@
   padding-inline-start: var(--card-actions-gutter);
   margin-block: calc(-1 * var(--card-actions-gutter));
   margin-inline: auto calc(-1 * var(--card-actions-gutter));
+
+  // `.btn-list` and `.btn-actions` bring their own row and gap
+  &:where(:not(.btn-list, .btn-actions)) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--card-actions-gutter) / 2);
+    align-items: center;
+    justify-content: flex-end;
+  }
 
   a {
     text-decoration: none;
@@ -272,12 +350,14 @@
 // Card rotate
 .card-rotate-left,
 .card-rotate-start {
-  transform: rotate(-1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(-1.5deg));
 }
 
 .card-rotate-right,
 .card-rotate-end {
-  transform: rotate(1.5deg);
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 // Card link
@@ -287,13 +367,15 @@
   &:hover {
     color: inherit;
     text-decoration: none;
-    box-shadow: 0 1px 6px 0 color-transparent(var(--shadow-color), 0.2);
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
 .card-link-rotate:hover {
   opacity: 1;
-  transform: rotate(1.5deg);
+
+  /* rtl:ignore */
+  transform: rotate(dir-flip(1.5deg));
 }
 
 .card-link-pop:hover {
@@ -442,6 +524,85 @@
   }
 }
 
+// Card fullscreen
+.card-fullscreen {
+  --card-fullscreen-zindex: #{$card-fullscreen-zindex};
+  --card-border-radius: 0;
+  --card-inner-border-radius: 0;
+  position: fixed;
+  inset: 0;
+  z-index: var(--card-fullscreen-zindex);
+  margin: 0;
+
+  > .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+.card-fullscreen-open {
+  overflow: hidden;
+}
+
+[aria-pressed='true'] > .card-fullscreen-icon-expand,
+:not([aria-pressed='true']) > .card-fullscreen-icon-collapse {
+  display: none;
+}
+
+// Card toggle
+.card-toggle {
+  --card-toggle-size: #{$card-toggle-size};
+  --card-toggle-icon-size: #{$card-toggle-icon-size};
+  --card-toggle-color: var(--secondary);
+  --card-toggle-hover-color: var(--body-color);
+  --card-toggle-bg: var(--card-bg);
+  --card-toggle-hover-bg: color-mix(in oklab, var(--card-toggle-bg), var(--body-color) 6%);
+  --card-toggle-border-color: var(--card-border-color);
+  --card-toggle-hover-border-color: var(--border-active-color);
+  --card-toggle-focus-border-color: var(--primary);
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-toggle-size);
+  height: var(--card-toggle-size);
+  padding: 0;
+  margin-inline: auto;
+  color: var(--card-toggle-color);
+  cursor: pointer;
+  background: var(--card-toggle-bg);
+  border: var(--card-border-width) var(--border-style) var(--card-toggle-border-color);
+  translate: 0 50%;
+  @include border-radius(var(--border-radius-pill));
+  @include focus-ring-transition(color $transition-time, background-color $transition-time, border-color $transition-time);
+
+  &:hover {
+    color: var(--card-toggle-hover-color);
+    background: var(--card-toggle-hover-bg);
+    border-color: var(--card-toggle-hover-border-color);
+  }
+
+  &:focus-visible {
+    color: var(--card-toggle-hover-color);
+    border-color: var(--card-toggle-focus-border-color);
+    @include focus-ring(true);
+  }
+
+  .icon {
+    width: var(--card-toggle-icon-size);
+    height: var(--card-toggle-icon-size);
+    @include transition(transform $transition-time);
+  }
+
+  &[aria-expanded='true'] .icon {
+    transform: rotate(180deg);
+  }
+}
+
 // Card optinos
 .card-options {
   --card-options-top: #{$card-options-top};
@@ -582,6 +743,17 @@ $card-table-responsive: ();
 .card > .card-table:last-child,
 .card > :is(#{$card-table-responsive}):last-child > .card-table {
   --card-table-bottom-radius: calc(var(--card-border-radius) - var(--card-border-width));
+}
+
+// The cells of a sticky first column are opaque, so the wrapper has to clip them to the corners of the card.
+.card > .table-responsive:has(> .table-sticky-start) {
+  &:first-child {
+    @include border-top-radius(calc(var(--card-border-radius) - var(--card-border-width)));
+  }
+
+  &:last-child {
+    @include border-bottom-radius(calc(var(--card-border-radius) - var(--card-border-width)));
+  }
 }
 
 /*

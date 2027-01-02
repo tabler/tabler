@@ -28,7 +28,7 @@ metadata:
 | `vendor/` | overrides for third-party plugin CSS |
 | `tests/` | sass-true unit tests (see section 8) |
 
-Entry points: `tabler.scss` (which forwards `_core.scss`, then `_extends.scss` last), plus the standalone bundles `tabler-flags`, `tabler-marketing`, `tabler-payments`, `tabler-props`, `tabler-socials`, `tabler-themes`, `tabler-vendors`. A new partial is not compiled until it is `@forward`ed from `_core.scss` (or the bundle it belongs to).
+Entry points: `tabler.scss` (which forwards `_core.scss`, then `_extends.scss` last), plus the standalone bundles `tabler-flags`, `tabler-fonts`, `tabler-marketing`, `tabler-payments`, `tabler-props`, `tabler-socials`, `tabler-themes`, `tabler-vendors`. A new partial is not compiled until it is `@forward`ed from `_core.scss` (or the bundle it belongs to).
 
 The module graph uses `@use` / `@forward`: a partial starts with `@use '../config' as *`, which is the hub forwarding `settings`, `variables`, `variables-dark`, `maps`, `mixins` and `utilities`. Cross-module `@extend` rules must stay in `_extends.scss`, which loads last.
 
@@ -37,10 +37,20 @@ The module graph uses `@use` / `@forward`: a partial starts with `@use '../confi
 ```scss
 @use '../config' as *;
 
+// scss-docs-start badge-css-vars
+$badge-tokens: () !default;
+$badge-tokens: defaults(
+  (
+    --badge-padding-x: $badge-padding-x,
+    --badge-font-size: $badge-font-size,
+    --badge-line-height: 1,
+  ),
+  $badge-tokens
+);
+// scss-docs-end badge-css-vars
+
 .badge {
-  --badge-padding-x: #{$badge-padding-x};
-  --badge-font-size: #{$badge-font-size};
-  --badge-line-height: 1;
+  @include tokens($badge-tokens);
   display: inline-flex;
   padding: var(--badge-padding-y) var(--badge-padding-x);
   font-size: var(--badge-font-size);
@@ -48,14 +58,22 @@ The module graph uses `@use` / `@forward`: a partial starts with `@use '../confi
 }
 ```
 
-- Every themeable value becomes a **custom property declared at the top of the component's root rule**, seeded from a Sass variable (`#{$badge-font-size}`). Declarations below read `var(--badge-*)`, never the Sass variable directly — that is what lets users retheme without recompiling.
+- Every themeable value becomes a **custom property on the component's root rule**, seeded from a Sass variable (`$badge-font-size`). Declarations below read `var(--badge-*)`, never the Sass variable directly — that is what lets users retheme without recompiling.
+- The custom properties of the root rule live in **one token map**, `$<component>-tokens`, written out with `tokens()`. `defaults()` merges what a user passes with `@use 'tabler' with ($badge-tokens: (--badge-font-size: 1rem))`; a `null` there removes the property. Small components with one or two custom properties may still declare them inline.
+- **Only the root rule gets a map.** Put it directly above that rule. Modifiers and sub-elements set their custom properties inline.
+- When a component has rules in both `bootstrap/` and `ui/` (or `layout/`), keep one map with all custom properties above the rule in `bootstrap/`, as in `bootstrap/_modal.scss`. The size and color classes come after it and still win.
+- Do not set a custom property again on the same class in `ui/`: that rule comes later, so it would also beat the modifiers from `bootstrap/`, such as `.btn-link` and `.btn-sm`.
+- Keep a map value bare (`$badge-font-size`). Wrap it in `#{…}` only for a function call that needs it (`#{color-transparent(…)}`). One entry per line, because `docs/lib/scss-docs.ts` reads the map line by line for the docs.
+- A font size that went through `@include rfs($size, --x-font-size)` becomes `--x-font-size: #{rfs-token($size)}`: a map holds values, not media queries.
+- When a modifier in the same file sets one of the keys, `custom-property-no-missing-var-function` reports the key. Wrap the map in a `stylelint-disable` / `stylelint-enable` pair, as in `ui/_badges.scss`.
+- Moving existing custom properties into a map must not change the compiled CSS. Keep their order, build before and after and compare `dist/css`. Add the map to the list in `tests/token-maps.test.mjs` and in `docs/content/ui/getting-started/customize.mdx`.
 - A value with no reason to be overridden can be a literal (`--badge-line-height: 1`).
 - Modifiers set custom properties rather than redeclaring properties: `.badge-sm { --badge-font-size: … }`.
 - Sass variables go to `_variables.scss` with `!default`, dark-mode counterparts to `_variables-dark.scss`.
 
 ## 3. Custom properties are authored bare
 
-Write `--badge-bg`, not `--tblr-badge-bg`. The public `--tblr-` prefix is added at build time by `.build/css-var-prefix.ts` (a postcss pass in `build-css.ts`).
+Write `--badge-bg`, not `--tblr-badge-bg`. The public `--tblr-` prefix is added at build time by the stylesheet pipeline, `.build/stylesheet-pipeline.ts` (a postcss pass).
 
 The consequence to remember: **names owned by third-party libraries must not be prefixed.** `cssVarIgnore` lists them (`--bs-`, `--fc-`, `--gl-`, `--plyr-`, `--ts-`, …). Prefixing one detaches the theming with no error anywhere — the library keeps reading its own name and simply never sees the value. When a vendor override introduces a new foreign name, add it to `cssVarIgnore`; `core/scss/tests/css-var-prefix.test.mjs` snapshots every custom property of `tabler-vendors.scss`, so a missing entry shows up as a `--tblr-`-prefixed foreign name in the snapshot diff.
 
@@ -79,10 +97,26 @@ Since 1.5 every attribute a user writes works with `data-bs-*` and `data-tblr-*`
 
 ## 6. RTL
 
-RTL stylesheets are generated by `rtlcss` in `build-css.ts` (`--rtl`), so **do not hand-write RTL overrides**. Two rules:
+RTL stylesheets are generated by `rtlcss` in the stylesheet pipeline (`build-css.ts --rtl`), so **do not hand-write RTL overrides**. The goal is that `tabler.css` with `dir="rtl"` renders like `tabler.rtl.css`, because many users load only `tabler.css`. `--dir` is `1`, and `-1` under `[dir=rtl]` (`_props.scss`).
 
-- Prefer logical properties (`padding-inline-start`, `inset-inline-end`) — rtlcss then needs no help.
-- A physical transform that must flip uses the `--dir` multiplier (`translateX(calc(var(--dir) * -50%))`), and the declaration is marked `/* rtl:ignore */` so rtlcss does not negate an already-correct calc. Both patterns are in `_utilities.scss` and `ui/_steps.scss`.
+1. **Logical property first.** `margin-inline`, `padding-inline-start`, `inset-inline-end`, `border-start-start-radius`, `text-align: start`. Then rtlcss needs no help and nothing else is needed. The `border-*-radius` mixins already emit logical corners (`border-start-start-radius`), so use them instead of a four-value `border-radius`, and split a four-value `margin` into `margin-block` and `margin-inline`.
+2. **No logical form → `--dir` multiplier + `/* rtl:ignore */`.** rtlcss negates `calc()` too, so without the comment the value flips twice in `tabler.rtl.css`. Put the comment on the line before the declaration. Inside a Sass map or variable, append `#{'/*rtl:ignore*/'}` to the value instead (`_utilities.scss`, `$form-floating-label-transform`).
+
+Write the value with the helpers in `mixins/_functions.scss` (`dir-functions`), not a hand-written `calc()`:
+
+| Value | Helper | Output | Example |
+| --- | --- | --- | --- |
+| `translateX` / `translate` X, `rotate` angle, `box-shadow` X offset | `dir-flip(X)` | `calc(var(--dir) * X)` | `ui/_steps.scss`, caret mixin, `layout/_navbar.scss` |
+| `background-position` / `mask-position` X from the end (`right X` in LTR) | `dir-end(X)` | `calc(50% + var(--dir) * (50% - X))` | `ui/forms/_validation.scss`, `--control-select-bg-position` |
+| the same from the start (`left X` in LTR), `transform-origin` | `dir-start(X)` | `calc(50% - var(--dir) * (50% - X))` | `bootstrap/forms/_floating-labels.scss` |
+
+`dir-start()` and `dir-end()` with no argument give `0` and `100%` in LTR. Keep `/* rtl:ignore */` on the declaration: the helper returns a plain `calc()`, and rtlcss would negate it.
+
+A rotation paired with a logical border must use the multiplier: the border flips on its own with `dir`, and a fixed angle then points the shape the wrong way.
+
+**Leave alone:** rotations that look the same mirrored (`rotate(180deg)` toggles, the navbar toggler cross, spinners — mark a spinner `/* rtl:ignore */` so it keeps its spin direction) and decorative gradients (`.bg-pattern-*`, vertical `180deg` overlays).
+
+**Check:** build with `--rtl` and run `diff dist/css/tabler.css dist/css/tabler.rtl.css`. A converted declaration must not show up in the diff, except for the stripped comment.
 
 ## 7. Docs markers
 
@@ -113,18 +147,20 @@ Add a test when you write a mixin whose output is easy to break silently — the
 pnpm --filter @tabler/core lint:scss       # stylelint (twbs config; prettier owns formatting)
 pnpm run lint:scss                         # + find-unused-sass-variables (`lint:scss:vars` in core)
 pnpm run check:tokens             # shared/lib/tokens.ts must match the Sass maps
+pnpm run check:design             # the token values in DESIGN.md must match the compiled css
 pnpm run lint:prettier                     # formatting
 pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tabler.min.css 75 kB)
 ```
 
 - A new entry in `$theme-colors`, `$avatar-sizes` and friends must be regenerated into `shared/lib/tokens.ts` with `pnpm run generate:tokens` — the check gate fails otherwise.
+- A changed colour, radius, spacing, type or shadow token must be regenerated into `DESIGN.md` with `pnpm run generate:design`.
 - An unused Sass variable fails `lint:scss`; delete it or use it.
 - Growth past a bundlewatch limit is a decision, not an accident: raise the number in `core/package.json` deliberately and say so in the PR.
 
 ## 10. Checklist
 
 - [ ] Partial in the right directory and `@forward`ed from `_core.scss` or its bundle
-- [ ] Themeable values as custom properties at the top of the root rule, seeded from `!default` Sass variables
+- [ ] Themeable values as custom properties in the component's token map, seeded from `!default` Sass variables
 - [ ] Custom properties written bare; new foreign names added to `cssVarIgnore`
 - [ ] Dark mode via `light-dark()` or all three dark selectors, behind `$enable-dark-mode`
 - [ ] Selectors on user-written `data-bs-*` attributes also match `data-tblr-*`
@@ -133,4 +169,4 @@ pnpm run bundlewatch                       # size budgets (tabler.css 80 kB, tab
 - [ ] sass-true test for a mixin that can break silently
 - [ ] `lint:scss`, `check:tokens`, `lint:prettier`, `test:scss` clean
 - [ ] `check:compat` clean after a core build, with no new line in `.build/compat-baseline.txt`
-- [ ] Docs page and class table updated (`tabler-write-docs`, `tabler-class-reference`), changeset written
+- [ ] Docs page and Class reference updated (`tabler-write-docs`, `tabler-class-reference`), `check:class-reference` clean, changeset written

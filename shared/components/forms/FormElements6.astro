@@ -1,18 +1,19 @@
 ---
-// (noUiSlider), datepickers, progress bars, form buttons, and TomSelect variants.
+// (range slider), datepickers, progress bars, form buttons, and Combobox select variants.
 import flags from '@data/flags.json'
 import FormGroup from '@ui/FormGroup.astro'
 import Range from '@ui/Range.astro'
 import Datepicker from '@ui/Datepicker.astro'
 import Progress from '@ui/Progress.astro'
 import Button from '@ui/Button.astro'
+import Input from '@ui/form/Input.astro'
 import DataSelect from '@shared/components/demo/DataSelect.astro'
 
 const datalistCountries = (flags as { name: string }[]).slice(0, 10)
 ---
 
 <FormGroup label="Datalist example" for="fe6-datalist">
-  <input class="form-control" id="fe6-datalist" list="datalistOptions" placeholder="Type to search..." />
+  <Input id="fe6-datalist" list="datalistOptions" placeholder="Type to search..." />
   <datalist id="datalistOptions">
     {datalistCountries.map((country) => (
       <option value={country.name} />
@@ -24,7 +25,8 @@ const datalistCountries = (flags as { name: string }[]).slice(0, 10)
   <Range value={40} ariaLabel="Default range" />
   <Range value={20} id="simple" ariaLabel="Connected range" connect />
   <Range value={[60, 90]} id="connect" ariaLabel="Price range" />
-  <Range value={40} id="color" ariaLabel="Colored range" class="text-green" connect />
+  <Range value={40} id="color" ariaLabel="Colored range" color="green" connect />
+  <Range value={[20, 80]} id="tooltip" ariaLabel="Budget range" tooltip ticks={20} />
 </FormGroup>
 
 <FormGroup label="Datepicker" associate={false}>

@@ -1,0 +1,19 @@
+---
+// One section of the kitchen sink: a heading and a grid of cells with hairlines between them.
+
+interface Props {
+  id: string
+  title: string
+  description: string
+}
+
+const { id, title, description } = Astro.props
+---
+
+<section id={id} aria-labelledby={`${id}-title`}>
+  <h2 class="mb-1" id={`${id}-title`}>{title}</h2>
+  <p class="text-secondary">{description}</p>
+  <div class="row g-0 bg-surface border-top border-start">
+    <slot />
+  </div>
+</section>

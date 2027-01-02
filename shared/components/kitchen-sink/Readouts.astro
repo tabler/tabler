@@ -1,0 +1,130 @@
+---
+// Reads the numbers on the kitchen sink from the rendered elements and plays the motion tiles.
+import CaptureScript from '../CaptureScript.astro'
+---
+
+<CaptureScript>
+  <!-- BEGIN KITCHEN SINK -->
+  <script is:inline>
+    function initKitchenSink() {
+      const root = document.getElementById('kitchen-sink')
+      if (!root) return
+
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 1
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
+
+      // Paints the colors on top of each other and returns the resulting opaque pixel.
+      const flatten = (layers) => {
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(0, 0, 1, 1)
+        layers.forEach((color) => {
+          ctx.fillStyle = color
+          ctx.fillRect(0, 0, 1, 1)
+        })
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3))
+      }
+
+      const backgrounds = (element) => {
+        const layers = []
+        for (let node = element; node; node = node.parentElement) {
+          layers.unshift(getComputedStyle(node).backgroundColor)
+        }
+        return layers
+      }
+
+      const luminance = (rgb) => {
+        const [r, g, b] = rgb.map((value) => {
+          const channel = value / 255
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+
+      const hex = (rgb) => '#' + rgb.map((value) => value.toString(16).padStart(2, '0')).join('')
+
+      const measureColors = () => {
+        root.querySelectorAll('[data-ks-contrast]').forEach((sample) => {
+          const layers = backgrounds(sample)
+          const style = getComputedStyle(sample)
+          const pair = [luminance(flatten(layers)), luminance(flatten([...layers, style.color]))]
+          const ratio = Math.floor(((Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05)) * 10) / 10
+          const size = parseFloat(style.fontSize)
+          const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700)
+
+          sample.parentElement.querySelector('[data-ks-ratio]').textContent = ratio.toFixed(1)
+          sample.parentElement.querySelector('[data-ks-low]').classList.toggle('d-none', ratio >= (large ? 3 : 4.5))
+        })
+
+        root.querySelectorAll('[data-ks-swatch]').forEach((swatch) => {
+          swatch.parentElement.querySelector('[data-ks-hex]').textContent = hex(flatten(backgrounds(swatch)))
+        })
+
+        root.querySelectorAll('[data-ks-background]').forEach((surface) => {
+          surface.dataset.ksLabel ??= surface.textContent
+          surface.textContent = surface.dataset.ksLabel + ' ' + hex(flatten(backgrounds(surface)))
+        })
+      }
+
+      const measureType = () => {
+        root.querySelectorAll('[data-ks-type]').forEach((sample) => {
+          const style = getComputedStyle(sample)
+          const family = style.fontFamily.split(',')[0]
+          sample.closest('.row').querySelector('[data-ks-type-readout]').textContent = [family, parseFloat(style.fontSize) + 'px', style.fontWeight, 'line ' + parseFloat(style.lineHeight).toFixed(1).replace('.0', '') + 'px'].join(', ')
+        })
+
+        const faces = Array.from(document.fonts)
+        const textFamily = getComputedStyle(root).fontFamily.split(',')[0].replaceAll('"', '')
+        const textFace = faces.filter((face) => face.family.replaceAll('"', '') === textFamily)
+        const others = faces.filter((face) => !textFace.includes(face)).map((face) => face.family.replaceAll('"', '') + ' (' + face.status + ')')
+        root.querySelector('[data-ks-fonts]').textContent = [
+          textFace.length ? 'Text is set in ' + textFamily + ' (' + textFace.map((face) => face.status).join(', ') + ').' : 'Text is set in ' + textFamily + '. It is not a web font, so every visitor sees the font of their own system.',
+          others.length ? 'Other web fonts on the page: ' + others.join(', ') + '.' : '',
+        ].join(' ')
+      }
+
+      const radiusOf = (element) => getComputedStyle(element).borderTopLeftRadius
+
+      const measureShape = () => {
+        root.querySelectorAll('[data-ks-radius]').forEach((box) => {
+          box.parentElement.querySelector('[data-ks-radius-readout]').textContent = radiusOf(box)
+        })
+
+        root.querySelectorAll('[data-ks-nested]').forEach((cell) => {
+          const [outer, padded, inner] = cell.dataset.ksNested.split(', ').map((selector) => cell.querySelector(selector))
+          cell.querySelector('[data-ks-nested-readout]').textContent = 'outer ' + radiusOf(outer) + ', padding ' + getComputedStyle(padded).paddingLeft + ', inner ' + radiusOf(inner)
+        })
+      }
+
+      root.querySelectorAll('[data-ks-motion]').forEach((tile) => {
+        const track = tile.querySelector('[data-ks-track]')
+        const dot = tile.querySelector('[data-ks-dot]')
+        let end = false
+
+        tile.querySelector('button').addEventListener('click', () => {
+          const distance = track.clientWidth - dot.offsetWidth
+          const positions = end ? [distance, 0] : [0, distance]
+          end = !end
+          dot.animate(
+            positions.map((x) => ({ transform: 'translateX(' + x + 'px)' })),
+            { duration: Number(tile.dataset.ksDuration), easing: tile.dataset.ksEasing, fill: 'forwards' },
+          )
+        })
+      })
+
+      const measure = () => {
+        measureColors()
+        measureType()
+        measureShape()
+      }
+
+      measure()
+      document.fonts.ready.then(measureType)
+      document.fonts.addEventListener('loadingdone', measureType)
+      new MutationObserver(measure).observe(document.documentElement, { attributes: true })
+    }
+
+    document.readyState !== 'loading' ? initKitchenSink() : document.addEventListener('DOMContentLoaded', initKitchenSink, { once: true })
+  </script>
+  <!-- END KITCHEN SINK -->
+</CaptureScript>

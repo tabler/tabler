@@ -1,5 +1,5 @@
 // Minimal ambient typings for build-tool dependencies that ship no types.
-// Only the surface used by .build/build-css.ts is declared.
+// Only the surface used by .build/stylesheet-pipeline.ts is declared.
 declare module 'rtlcss' {
   import type { Plugin } from 'postcss'
   export default function rtlcss(config?: unknown): Plugin

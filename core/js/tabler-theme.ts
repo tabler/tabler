@@ -3,7 +3,7 @@
  * to ensure we switch to the chosen dark/light theme as fast as possible.
  * This will prevent any flashes of the light theme (default) before switching.
  */
-import { themeDefaults, type ThemeKey } from './src/theme-config'
+import { setInitialTheme, themeDefaults, type ThemeKey } from './src/theme-config'
 
 const params = new URLSearchParams(window.location.search)
 
@@ -65,6 +65,8 @@ for (const key in themeDefaults) {
     document.documentElement.removeAttribute('data-bs-' + key)
   }
 }
+
+setInitialTheme(initialTheme)
 
 // Banners the visitor closed (tabler.js keeps the list) are hidden before they
 // render. A constructed stylesheet is used because it needs no CSP exception.

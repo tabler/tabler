@@ -1,15 +1,25 @@
 @use 'sass:list';
 @use '../config' as *;
 
+// stylelint-disable custom-property-no-missing-var-function -- map keys are property names, not missing var() calls
+// scss-docs-start file-icon-css-vars
+$file-icon-tokens: () !default;
+$file-icon-tokens: defaults(
+  (
+    --file-icon-size: $file-icon-size,
+    --file-icon-color: $file-icon-color,
+    --file-icon-fg: #{contrast-color-css(var(--file-icon-color), $min-contrast-ratio: $fg-min-contrast-ratio)},
+    --file-icon-bg: var(--bg-surface),
+    --file-icon-outline: #{escape-svg($file-icon-outline)},
+    --file-icon-border-color: light-dark(var(--gray-300), var(--gray-600)),
+  ),
+  $file-icon-tokens
+);
+// scss-docs-end file-icon-css-vars
+// stylelint-enable custom-property-no-missing-var-function
+
 .file-icon {
-  // scss-docs-start file-icon-css-vars
-  --file-icon-size: #{$file-icon-size};
-  --file-icon-color: #{$file-icon-color};
-  --file-icon-fg: #{contrast-color-css(var(--file-icon-color), $min-contrast-ratio: $fg-min-contrast-ratio)};
-  --file-icon-bg: var(--bg-surface);
-  --file-icon-outline: #{escape-svg($file-icon-outline)};
-  --file-icon-border-color: light-dark(var(--gray-300), var(--gray-600));
-  // scss-docs-end file-icon-css-vars
+  @include tokens($file-icon-tokens);
   position: relative;
   display: inline-block;
   flex-shrink: 0;

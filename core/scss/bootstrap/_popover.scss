@@ -1,28 +1,36 @@
 @use '../config' as *;
 
+// scss-docs-start popover-css-vars
+$popover-tokens: () !default;
+$popover-tokens: defaults(
+  (
+    --popover-zindex: $zindex-popover,
+    --popover-max-width: $popover-max-width,
+    --popover-font-size: #{rfs-token($popover-font-size)},
+    --popover-bg: $popover-bg,
+    --popover-border-width: $popover-border-width,
+    --popover-border-color: $popover-border-color,
+    --popover-border-radius: $popover-border-radius,
+    --popover-inner-border-radius: $popover-inner-border-radius,
+    --popover-box-shadow: $popover-box-shadow,
+    --popover-header-padding-x: $popover-header-padding-x,
+    --popover-header-padding-y: $popover-header-padding-y,
+    --popover-header-font-size: #{rfs-token($popover-header-font-size)},
+    --popover-header-color: $popover-header-color,
+    --popover-header-bg: $popover-header-bg,
+    --popover-body-padding-x: $popover-body-padding-x,
+    --popover-body-padding-y: $popover-body-padding-y,
+    --popover-body-color: $popover-body-color,
+    --popover-arrow-width: $popover-arrow-width,
+    --popover-arrow-height: $popover-arrow-height,
+    --popover-arrow-border: var(--popover-border-color),
+  ),
+  $popover-tokens
+);
+// scss-docs-end popover-css-vars
+
 .popover {
-  // scss-docs-start popover-css-vars
-  --popover-zindex: #{$zindex-popover};
-  --popover-max-width: #{$popover-max-width};
-  @include rfs($popover-font-size, --popover-font-size);
-  --popover-bg: #{$popover-bg};
-  --popover-border-width: #{$popover-border-width};
-  --popover-border-color: #{$popover-border-color};
-  --popover-border-radius: #{$popover-border-radius};
-  --popover-inner-border-radius: #{$popover-inner-border-radius};
-  --popover-box-shadow: #{$popover-box-shadow};
-  --popover-header-padding-x: #{$popover-header-padding-x};
-  --popover-header-padding-y: #{$popover-header-padding-y};
-  @include rfs($popover-header-font-size, --popover-header-font-size);
-  --popover-header-color: #{$popover-header-color};
-  --popover-header-bg: #{$popover-header-bg};
-  --popover-body-padding-x: #{$popover-body-padding-x};
-  --popover-body-padding-y: #{$popover-body-padding-y};
-  --popover-body-color: #{$popover-body-color};
-  --popover-arrow-width: #{$popover-arrow-width};
-  --popover-arrow-height: #{$popover-arrow-height};
-  --popover-arrow-border: var(--popover-border-color);
-  // scss-docs-end popover-css-vars
+  @include tokens($popover-tokens);
 
   z-index: var(--popover-zindex);
   display: block;

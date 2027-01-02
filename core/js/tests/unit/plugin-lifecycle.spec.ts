@@ -108,6 +108,16 @@ describe('plugin lifecycle', () => {
       expect(document.querySelectorAll('.combobox-menu')).toHaveLength(1)
     })
 
+    it('replaces the saved controls of a clearable combobox', () => {
+      fixtureEl.innerHTML = '<select data-bs-toggle="combobox" data-bs-clearable="true"><option value="a">A</option></select>'
+      init(fixtureEl)
+      restore()
+
+      expect(fixtureEl.querySelectorAll('.combobox-control')).toHaveLength(1)
+      expect(fixtureEl.querySelectorAll('.combobox-toggle')).toHaveLength(1)
+      expect(fixtureEl.querySelectorAll('.combobox-menu')).toHaveLength(1)
+    })
+
     it('leaves the menu of a running combobox alone', () => {
       fixtureEl.innerHTML = '<div id="live"><select data-bs-toggle="combobox" data-bs-container="body"><option value="a">A</option></select></div><div id="copy"></div>'
       init(fixtureEl)

@@ -13,6 +13,15 @@ export type EventCallback<E extends Event = Event> = (this: HTMLElement, event: 
 
 export type DelegatedEvent<E extends Event = Event> = E & { delegateTarget: HTMLElement }
 
+// The event `trigger()` dispatched, with the keys of its payload
+export type BootstrapEvent<T extends object = object> = Event & T
+
+// A non-null target always dispatches, so the result is only nullable when the target is
+interface Trigger {
+  <T extends object = object>(element: EventTarget, event: string, args?: T): BootstrapEvent<T>
+  <T extends object = object>(element: EventTarget | null | undefined, event: string, args?: T): BootstrapEvent<T> | null
+}
+
 interface BootstrapHandler {
   (event: Event): void
   oneOff?: boolean
@@ -28,7 +37,7 @@ interface EventableElement extends EventTarget {
 const namespaceRegex = /[^.]*(?=\..*)\.|.*/
 const stripNameRegex = /\..*/
 const stripUidRegex = /::\d+$/
-const eventRegistry: Record<string | number, Record<string, Record<string | number, BootstrapHandler>>> = {}
+const eventRegistry = new WeakMap<EventableElement, Record<string, Record<string | number, BootstrapHandler>>>()
 let uidEvent = 1
 const customEvents: Record<string, string> = {
   mouseenter: 'mouseover',
@@ -90,12 +99,15 @@ function makeEventUid(element: EventableElement | EventCallback, uid?: string): 
 }
 
 function getElementEvents(element: EventableElement): Record<string, Record<string | number, BootstrapHandler>> {
-  const uid = makeEventUid(element)
+  element.uidEvent = makeEventUid(element)
 
-  element.uidEvent = uid
-  eventRegistry[uid] = eventRegistry[uid] || {}
+  let events = eventRegistry.get(element)
+  if (!events) {
+    events = {}
+    eventRegistry.set(element, events)
+  }
 
-  return eventRegistry[uid]
+  return events
 }
 
 function bootstrapHandler(element: EventTarget, fn: EventCallback): BootstrapHandler {
@@ -111,23 +123,24 @@ function bootstrapHandler(element: EventTarget, fn: EventCallback): BootstrapHan
 }
 
 function bootstrapDelegationHandler(element: EventTarget, selector: string, fn: EventCallback): BootstrapHandler {
+  // `:scope` means the delegation root, which `matches()` cannot express
+  const scoped = selector.includes(':scope')
+
   return function handler(this: EventTarget, event: Event) {
-    const domElements = (element as HTMLElement).querySelectorAll(selector)
+    const domElements = scoped ? (element as HTMLElement).querySelectorAll(selector) : null
 
     for (let { target } = event; target && target !== this; target = (target as HTMLElement).parentNode) {
-      for (const domElement of domElements) {
-        if (domElement !== target) {
-          continue
-        }
-
-        hydrateObj(event, { delegateTarget: target })
-
-        if ((handler as BootstrapHandler).oneOff) {
-          EventHandler.off(element, event.type, selector, fn)
-        }
-
-        return fn.apply(target as HTMLElement, [event])
+      if (!(target instanceof Element) || (domElements ? !Array.prototype.includes.call(domElements, target) : !target.matches(selector))) {
+        continue
       }
+
+      hydrateObj(event, { delegateTarget: target })
+
+      if ((handler as BootstrapHandler).oneOff) {
+        EventHandler.off(element, event.type, selector, fn)
+      }
+
+      return fn.apply(target as HTMLElement, [event])
     }
   }
 }
@@ -318,4 +331,4 @@ function hydrateObj<T extends object>(obj: T, meta: Record<string, unknown> = {}
   return obj
 }
 
-export default EventHandler
+export default EventHandler as Omit<typeof EventHandler, 'trigger'> & { trigger: Trigger }

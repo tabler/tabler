@@ -1,17 +1,25 @@
 @use '../config' as *;
 
+// scss-docs-start hover-gallery-css-vars
+$hover-gallery-tokens: () !default;
+$hover-gallery-tokens: defaults(
+  (
+    --hover-gallery-aspect-ratio: $hover-gallery-aspect-ratio,
+    --hover-gallery-indicator-size: $hover-gallery-indicator-size,
+    --hover-gallery-indicator-gap: $hover-gallery-indicator-gap,
+    --hover-gallery-indicator-padding: $hover-gallery-indicator-padding,
+    --hover-gallery-indicator-color: $hover-gallery-indicator-color,
+    --hover-gallery-indicator-scrim-height: $hover-gallery-indicator-scrim-height,
+    --hover-gallery-indicator-scrim-bg: $hover-gallery-indicator-scrim-bg,
+    --hover-gallery-indicator-inactive-opacity: $hover-gallery-indicator-inactive-opacity,
+  ),
+  $hover-gallery-tokens
+);
+// scss-docs-end hover-gallery-css-vars
+
 // Every item is an equal, invisible column; hovering a column shows its image over the whole gallery
 .hover-gallery {
-  // scss-docs-start hover-gallery-css-vars
-  --hover-gallery-aspect-ratio: #{$hover-gallery-aspect-ratio};
-  --hover-gallery-indicator-size: #{$hover-gallery-indicator-size};
-  --hover-gallery-indicator-gap: #{$hover-gallery-indicator-gap};
-  --hover-gallery-indicator-padding: #{$hover-gallery-indicator-padding};
-  --hover-gallery-indicator-color: #{$hover-gallery-indicator-color};
-  --hover-gallery-indicator-scrim-height: #{$hover-gallery-indicator-scrim-height};
-  --hover-gallery-indicator-scrim-bg: #{$hover-gallery-indicator-scrim-bg};
-  --hover-gallery-indicator-inactive-opacity: #{$hover-gallery-indicator-inactive-opacity};
-  // scss-docs-end hover-gallery-css-vars
+  @include tokens($hover-gallery-tokens);
   position: relative;
   display: flex;
   aspect-ratio: var(--hover-gallery-aspect-ratio);

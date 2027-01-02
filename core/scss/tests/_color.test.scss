@@ -1,6 +1,7 @@
 @use 'sass:color';
 @use 'sass:math';
 @use 'sass:meta';
+@use 'sass:string';
 @use '../mixins/functions' as *;
 
 @include describe('luminance') {
@@ -65,5 +66,15 @@
 
   @include it('tints when the weight is negative') {
     @include assert-equal(shift-color(#808080, -20%), tint-color(#808080, 20%));
+  }
+}
+
+@include describe('scrim-gradient') {
+  @include it('fades from transparent to the given alpha with eased stops') {
+    $gradient: meta.inspect(scrim-gradient(to bottom, #000, 0.6));
+    @include assert-equal(string.index($gradient, 'linear-gradient(to bottom, color-mix(in oklab, #000 0%, transparent) 0%') == 1, true);
+    @include assert-true(string.index($gradient, 'color-mix(in oklab, #000 30%, transparent) 52.9%') == null);
+    @include assert-true(string.index($gradient, 'color-mix(in oklab, #000 33%, transparent) 52.9%') != null);
+    @include assert-true(string.index($gradient, 'color-mix(in oklab, #000 60%, transparent) 100%') != null);
   }
 }

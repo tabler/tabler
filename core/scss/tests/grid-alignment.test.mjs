@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { compile } from 'sass'
+import { buildStylesheet } from '../../../.build/stylesheet-pipeline.ts'
 import postcss from 'postcss'
 
 const scssDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { css } = compile(path.join(scssDir, 'tabler.scss'), { loadPaths: ['node_modules'] })
+const { css } = (await buildStylesheet(path.join(scssDir, 'tabler.scss'))).ltr
 const rules = new Map()
 postcss.parse(css).walkRules((rule) => rules.set(rule.selector, rule))
 

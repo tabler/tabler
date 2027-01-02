@@ -1,21 +1,17 @@
 ---
-// Docs search: a native Tabler input that opens a search dialog.
-// Lives in the sidebar, above the menu. The results come from the Pagefind
+// Docs search: a button that looks like a search field and opens a search dialog.
+// Lives in the navbar, so it is one tap away on every screen size. The results come from the Pagefind
 // index that the build writes to /pagefind/ (docs/lib/pagefind-integration.ts),
 // so there is no external service, key or crawler.
 import Icon from '@ui/Icon.astro'
 ---
 
 <!-- BEGIN DOCS SEARCH -->
-<div class="input-icon docs-search">
-  <span class="input-icon-addon">
-    <Icon name="search" />
-  </span>
-  <input type="search" id="docs-search-input" class="form-control cursor-pointer" placeholder="Search…" aria-label="Search documentation" aria-haspopup="dialog" autocomplete="off" readonly data-docs-search-open />
-  <span class="input-icon-addon">
-    <span id="docs-search-kbd" class="fs-4">⌘K</span>
-  </span>
-</div>
+<button type="button" id="docs-search-input" class="docs-search" aria-label="Search documentation" aria-haspopup="dialog" data-docs-search-open>
+  <Icon name="search" />
+  <span class="docs-search-label">Search documentation…</span>
+  <kbd id="docs-search-kbd" class="docs-search-kbd">⌘K</kbd>
+</button>
 
 <dialog id="docs-search-dialog" class="docs-search-dialog" aria-label="Search documentation">
   <div class="docs-search-dialog-header">

@@ -1,17 +1,48 @@
 // stylelint-disable declaration-no-important
 
+@use 'sass:map';
 @use '../config' as *;
 
+@property --sc {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --so {
+  syntax: '*';
+  inherits: false;
+}
+
+// The size classes read `--box-shadow-*`, so a project that sets one of them keeps
+// its shadow. Those tokens are resolved on `:root`, where `--sc` and `--so` of one
+// element are not known, so a tinted element gets the layers written out.
+$shadow-tint-selector: "[class*='shadow-opacity-']";
+@each $name in map.keys($utilities-shadow-colors) {
+  $shadow-tint-selector: '.shadow-#{$name}, #{$shadow-tint-selector}';
+}
+
+@each $name, $value in ('': $box-shadow, '-xs': $box-shadow-xs, '-sm': $box-shadow-sm, '-md': $box-shadow-md, '-lg': $box-shadow-lg, '-xl': $box-shadow-xl, '-2xl': $box-shadow-2xl) {
+  .shadow#{$name}:is(#{$shadow-tint-selector}) {
+    box-shadow: if(
+      sass($name == '-xs'): shadow-layer($value);
+        else: (
+          shadow-layer($value),
+          $box-shadow-ring-dark,
+        )
+    ) !important;
+  }
+}
+
 .hover-shadow-sm:hover {
-  box-shadow: $box-shadow-sm !important;
+  box-shadow: var(--box-shadow-sm) !important;
 }
 
 .hover-shadow:hover {
-  box-shadow: $box-shadow !important;
+  box-shadow: var(--box-shadow) !important;
 }
 
 .hover-shadow-lg:hover {
-  box-shadow: $box-shadow-lg !important;
+  box-shadow: var(--box-shadow-lg) !important;
 }
 
 .hover-shadow-none:hover {

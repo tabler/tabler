@@ -1,4 +1,14 @@
 ---
+import Tracking from '@ui/Tracking.astro'
+import Legend from '@ui/Legend.astro'
+import LegendList from '@ui/LegendList.astro'
+import ListGroup from '@ui/ListGroup.astro'
+import ListGroupItem from '@ui/ListGroupItem.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardFooter from '@ui/CardFooter.astro'
+import CardActions from '@ui/CardActions.astro'
+import Card from '@ui/Card.astro'
 import CaptureScript from '../CaptureScript.astro'
 
 interface Props {
@@ -14,37 +24,37 @@ const { id, services = ['API', 'Dashboard', 'Webhooks', 'Email delivery'], days 
 const cardId = `system-status-${id}`
 ---
 
-<div class:list={['card', className]} id={cardId}>
-  <div class="card-header">
-    <h3 class="card-title">System status</h3>
-    <div class="card-actions">
+<Card class={className} id={cardId}>
+  <CardHeader>
+    <CardTitle as="h3">System status</CardTitle>
+    <CardActions>
       <span class="status status-green" data-status>
         <span class="status-dot status-dot-animated"></span>
         <span data-status-label>All systems operational</span>
       </span>
-    </div>
-  </div>
-  <div class="list-group list-group-flush">
-    {services.map((service) => <div class="list-group-item">
+    </CardActions>
+  </CardHeader>
+  <ListGroup flush>
+    {services.map((service) => <ListGroupItem>
       <div class="d-flex align-items-baseline mb-2">
         <div class="fw-medium">{service}</div>
         <div class="ms-auto text-secondary"><span data-uptime-value>–</span> uptime</div>
       </div>
-      <div class="tracking" data-uptime={service} />
-    </div>)}
-  </div>
-  <div class="card-footer">
+      <Tracking data-uptime={service} label={`${service} uptime`} />
+    </ListGroupItem>)}
+  </ListGroup>
+  <CardFooter>
     <div class="d-flex align-items-center text-secondary">
       <div>{days} days ago</div>
-      <div class="legend-list mx-auto">
-        <span class="legend legend-green"><span class="legend-dot"></span>Operational</span>
-        <span class="legend legend-yellow"><span class="legend-dot"></span>Degraded</span>
-        <span class="legend legend-red"><span class="legend-dot"></span>Outage</span>
-      </div>
+      <LegendList class="mx-auto">
+        <Legend color="green" text="Operational" />
+        <Legend color="yellow" text="Degraded" />
+        <Legend color="red" text="Outage" />
+      </LegendList>
       <div>Today</div>
     </div>
-  </div>
-</div>
+  </CardFooter>
+</Card>
 <CaptureScript>
   <!-- BEGIN SYSTEM STATUS -->
   <script is:inline define:vars={{ cardId, days, seed }}>
@@ -86,6 +96,11 @@ const cardId = `system-status-${id}`
           const bar = document.createElement('div')
           bar.className = 'tracking-block ' + STATUSES[status].color
           bar.title = date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' – ' + STATUSES[status].label
+          // The same hidden text the Tracking component writes, so a screen reader reads the day, not only the tooltip
+          const text = document.createElement('span')
+          text.className = 'visually-hidden'
+          text.textContent = bar.title
+          bar.appendChild(text)
           container.appendChild(bar)
 
           score += status === 'up' ? 1 : status === 'degraded' ? DEGRADED_WEIGHT : 0

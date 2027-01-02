@@ -77,7 +77,7 @@ const selector = `#wysiwyg-${id}`
 
 Two known snags:
 
-- **Astro wraps a `define:vars` script in an IIFE.** Anything the markup calls (`onclick="setPageListItems(this)"`) must be assigned to `window` explicitly — see `shared/components/demo/AdvancedTable.astro`. If several instances define the same global, make it stateless and resolve the instance from the clicked element.
+- **Astro wraps a `define:vars` script in an IIFE.** Anything the markup calls (`onclick="setPageSize(this)"`) must be assigned to `window` explicitly (`window.setPageSize = function setPageSize(el) { … }`). If several instances define the same global, make it stateless and resolve the instance from the clicked element.
 - The type checker does not see `define:vars` bindings used inside template literals. `shared/components/marketing/hero/Side.astro` carries a `// @ts-nocheck` for exactly that; copy the comment with its explanation rather than restructuring the script.
 
 ## 5. No caller-supplied JS
@@ -96,14 +96,14 @@ window.tabler_rating ??= {}
 window.tabler_rating[ratingKey] = new StarRating(ratingSelector, { … })
 ```
 
-`window.tabler_list`, `window.tabler_rating`, … follow the same shape. Never store an instance in a bare global.
+`window.tabler_chart`, `window.tabler_rating`, … follow the same shape. Never store an instance in a bare global.
 
 ## 7. Loading the library
 
 The library itself is not imported — it is a global loaded from `libs.json`:
 
-1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `head`); add an entry if it is missing.
-2. Preview pages declare it on the layout: `pageLibs={['nouislider', 'tom-select']}` on `DefaultLayout` / `BaseLayout`.
+1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `module`, `addon`, `maps`); add an entry if it is missing. `shared/lib/page-libs.ts` turns the entry into the urls every layout loads, so a new field is handled there, not in a layout.
+2. Preview pages declare it on the layout: `pageLibs={['vanilla-calendar-pro', 'tom-select']}` on `DefaultLayout` / `BaseLayout`.
 3. Docs pages declare it in front matter: `docs-libs: apexcharts` (and `css-plugins:` for extra `tabler-*.css`).
 
 A component that silently assumes a global is a broken page whenever someone forgets the prop — say which lib it needs in a frontmatter comment and in the docs page.

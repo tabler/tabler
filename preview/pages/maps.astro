@@ -1,6 +1,9 @@
 ---
+import BackgroundImage from '@ui/BackgroundImage.astro'
+import ButtonList from '@ui/ButtonList.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Map from '@components/demo/Map.astro'
+import Button from '@ui/Button.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
 import maps from '@data/maps.json'
@@ -11,6 +14,7 @@ import Avatar from '@ui/Avatar.astro'
 import Icon from '@ui/Icon.astro'
 import { staticPath } from '@shared/lib/assets'
 import CaptureScript from '@shared/components/CaptureScript.astro'
+import { photoAt } from '@shared/lib/photos'
 
 type MapData = { title?: string; card?: boolean }
 const mapEntries = Object.entries(maps as Record<string, MapData>)
@@ -70,13 +74,13 @@ const destinations = [
 ]
 
 const places = [
-  { name: 'Museum Island', text: 'Five museums on the Spree, open daily.', photo: 'a-visit-to-the-bookstore.jpg', lat: 52.5169, lng: 13.4019, open: true },
-  { name: 'Bellevue Palace', text: 'Residence by the Tiergarten park.', photo: 'book-on-the-grass.jpg', lat: 52.5176, lng: 13.3531, open: false },
-  { name: 'Weissensee', text: 'A lake with a beach in the north-east.', photo: 'brainstorming-session-with-creative-designers.jpg', lat: 52.5546, lng: 13.4633, open: false },
+  { name: 'Museum Island', text: 'Five museums on the Spree, open daily.', photo: photoAt(74).file, lat: 52.5169, lng: 13.4019, open: true },
+  { name: 'Bellevue Palace', text: 'Residence by the Tiergarten park.', photo: photoAt(28).file, lat: 52.5176, lng: 13.3531, open: false },
+  { name: 'Weissensee', text: 'A lake with a beach in the north-east.', photo: photoAt(2).file, lat: 52.5546, lng: 13.4633, open: false },
 ]
 ---
 
-<DefaultLayout title="Maps" pageMenu="plugins.maps" pageLibs={['maplibre-gl']} description="Interactive MapLibre maps — plain, styled, with custom markers and popups.">
+<DefaultLayout title="Maps" pageLibs={['maplibre-gl']} description="Interactive MapLibre maps — plain, styled, with custom markers and popups.">
   <DocsLink slot="page-header-actions" path="/ui/components/map" />
   <div class="row row-cards">
     {mapEntries.map(([mapId, data]) =>
@@ -126,11 +130,11 @@ const places = [
             {places.map((place) => <span class="map-marker map-marker-pin" data-bs-lng={place.lng} data-bs-lat={place.lat} data-bs-anchor="bottom" data-bs-popup-open={place.open ? 'true' : undefined}>
               <Icon name="map-pin" />
               <template class="map-popup-card" data-bs-close-button="true">
-                <div class="img-responsive img-responsive-21x9" style={`background-image: url(${staticPath(`photos/${place.photo}`)})`} />
+                <BackgroundImage src={staticPath(`photos/${place.photo}`)} ratio="21x9" />
                 <div class="p-3">
                   <div class="fw-medium">{place.name}</div>
                   <div class="text-secondary mb-3">{place.text}</div>
-                  <a href="#" class="btn btn-primary btn-sm"> View details </a>
+                  <Button href="#" text="View details" color="primary" size="sm" />
                 </div>
               </template>
             </span>)}
@@ -240,10 +244,12 @@ const places = [
           <CardTitle>City switcher</CardTitle>
           <CardSubtitle>Put buttons over the map and move it to a place with <code>flyTo</code>.</CardSubtitle>
           <Map mapId="cities" title="City switcher" center={[52.52, 13.405]} zoom={10}>
-            <div slot="overlay" class="btn-list position-absolute top-0 start-0 w-auto h-auto m-2" role="group" aria-label="City" id="map-cities-switcher">
-              {cities.slice(0, 4).map((city, index) => <button type="button" class:list={['btn btn-sm btn-pill', index === 0 && 'btn-primary']} aria-pressed={index === 0 ? 'true' : 'false'} data-lng={city.lng} data-lat={city.lat}>
-                {city.name}
-              </button>)}
+            <div slot="overlay" class="position-absolute top-0 start-0 w-auto h-auto m-2">
+              <ButtonList role="group" aria-label="City" id="map-cities-switcher">
+                {cities.slice(0, 4).map((city, index) => (
+                  <Button text={city.name} color={index === 0 ? 'primary' : undefined} size="sm" shape="pill" aria-pressed={index === 0 ? 'true' : 'false'} data-lng={city.lng} data-lat={city.lat} />
+                ))}
+              </ButtonList>
             </div>
           </Map>
           <CaptureScript>

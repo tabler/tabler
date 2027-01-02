@@ -1,0 +1,22 @@
+---
+// A list with an icon drawn by CSS before each entry (.list-marker). The entries are plain <li>, so bold
+// text and links need no wrapper. Use MarkerListItem for an entry with its own icon or color.
+export type ListMarker = 'check' | 'x' | 'minus' | 'arrow-right'
+
+interface Props {
+  /** list-marker-{marker} — the icon of every entry, from `$list-marker-icons` */
+  marker?: ListMarker | undefined
+  /** list-marker-{color} — the color of every icon */
+  color?: string | undefined
+  as?: 'ul' | 'ol' | undefined
+  class?: string | undefined
+  /** remaining attributes (id, aria-*, …) are forwarded to the element */
+  [key: string]: unknown
+}
+
+const { marker, color, as: Element = 'ul', class: className, slot: _slot, ...rest } = Astro.props
+---
+
+<Element class:list={['list-marker', marker && `list-marker-${marker}`, color && `list-marker-${color}`, className]} {...rest}>
+  <slot />
+</Element>

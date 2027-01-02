@@ -1,0 +1,17 @@
+---
+import type { HTMLTag } from 'astro/types'
+
+// The title of a modal that has no header (.modal-title). It goes inside ModalBody.
+
+type PolymorphicProps = { as?: HTMLTag }
+
+interface Props extends PolymorphicProps {
+  /** `modal-{modalId}-title`, the id the modal is labelled by */
+  id: string
+  class?: string | undefined
+}
+
+const { as: Tag = 'h2', id, class: className }: Props = Astro.props
+---
+
+<Tag class:list={['modal-title', className]} id={id}><slot /></Tag>

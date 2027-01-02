@@ -1,10 +1,11 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Button from '@ui/Button.astro'
 import Offcanvas from '@ui/Offcanvas.astro'
 import OffcanvasBody from '@ui/OffcanvasBody.astro'
 ---
 
-<DefaultLayout title="Cookie banner" pageMenu="extra.cookie-banner">
+<DefaultLayout title="Cookie banner">
   <Offcanvas direction="bottom" show class="h-auto" tabindex="-1" id="offcanvasBottom" aria-modal="true" role="dialog">
     <OffcanvasBody>
       <div class="container">
@@ -14,10 +15,11 @@ import OffcanvasBody from '@ui/OffcanvasBody.astro'
             <a href="./terms-of-service.html" target="_blank">Learn more</a>
           </div>
           <div class="col-auto">
-            <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas">Essential Cookies Only</button>
+            {/* design-rules-allow too-many: refusing cookies has to be as easy and as visible as accepting them */}
+            <Button text="Essential Cookies Only" color="primary" data-bs-dismiss="offcanvas" />
           </div>
           <div class="col-auto">
-            <button type="button" class="btn btn-primary" data-bs-dismiss="offcanvas">Allow All Cookies</button>
+            <Button text="Allow All Cookies" color="primary" data-bs-dismiss="offcanvas" />
           </div>
         </div>
       </div>

@@ -1,0 +1,84 @@
+---
+title: Overflow
+icon: arrows-vertical
+summary: Overflow utilities set whether content that doesn't fit inside an element is cut off, scrolls or stays visible.
+description: Control content that doesn't fit its container with overflow utility classes, on both axes or on one, and with scroll helpers.
+related: [/ui/utilities/scroll-shadows, /ui/utilities/sizing, /ui/utilities/position]
+---
+import Example from '@components/Example.astro';
+
+## Overflow values
+
+Use `.overflow-{value}` to set the `overflow` property on both axes.
+
+- `.overflow-auto` - shows a scrollbar only when the content doesn't fit
+- `.overflow-hidden` - cuts off the content that doesn't fit
+- `.overflow-visible` - the default, the content runs over the edge
+- `.overflow-scroll` - always makes the element a scroll container with scrollbars
+
+Overflow shows only when the element has a limited size, for example a set height.
+
+<Example background="primary">
+<div class="row g-3">
+  <div class="col-sm-6">
+    <div class="overflow-auto p-2 border rounded" style="height: 6rem" tabindex="0" role="region" aria-label="Scrolling text">This box has the overflow-auto class and a set height. The text is longer than the box, so you can scroll it to read the rest. A shorter text would show no scrollbar at all, because the browser adds it only when it is needed.</div>
+  </div>
+  <div class="col-sm-6">
+    <div class="overflow-hidden p-2 border rounded" style="height: 6rem">This box has the overflow-hidden class and a set height. The text is longer than the box, so the end of it is cut off and nobody can scroll to it. Use it for decoration, not for text that users have to read to the end.</div>
+  </div>
+</div>
+</Example>
+
+## Clip to rounded corners
+
+`.overflow-hidden` also cuts children to the rounded corners of their parent. Use it when a colored block or an image would cover the corners.
+
+<Example background="primary">
+<div class="border rounded-3 overflow-hidden">
+  <div class="p-2 bg-primary text-primary-fg">Header</div>
+  <div class="p-2">The header follows the rounded corners of the box.</div>
+</div>
+</Example>
+
+## One axis
+
+`.overflow-x-*` and `.overflow-y-*` set only the horizontal or the vertical axis. They take the same values: `auto`, `hidden`, `visible`, and `scroll`.
+
+<Example background="primary">
+<div class="overflow-x-auto p-2 border rounded" tabindex="0" role="region" aria-label="Project tags">
+  <div class="d-flex gap-2 w-max-content">
+    <div class="p-2 bg-primary-lt rounded">Design system</div>
+    <div class="p-2 bg-primary-lt rounded">Mobile application</div>
+    <div class="p-2 bg-primary-lt rounded">Customer research</div>
+    <div class="p-2 bg-primary-lt rounded">Marketing website</div>
+    <div class="p-2 bg-primary-lt rounded">Internal dashboard</div>
+    <div class="p-2 bg-primary-lt rounded">Payment integration</div>
+    <div class="p-2 bg-primary-lt rounded">Documentation</div>
+  </div>
+</div>
+</Example>
+
+`visible` can't be combined with a scrolling axis. When one axis is `auto`, `scroll` or `hidden`, the browser treats `visible` on the other one as `auto`. This is why a dropdown inside an `.overflow-x-auto` container is cut off at the bottom too.
+
+For a table that is wider than the page, use [`.table-responsive`](/ui/components/table).
+
+## Scroll helpers
+
+These classes set both axes at once, so the element scrolls in one direction only.
+
+- `.scroll-y` - scrolls vertically, the horizontal axis is hidden
+- `.scroll-x` - scrolls horizontally, the vertical axis is hidden
+- `.scrollable` - the same as `.scroll-y`
+- `.no-scroll` - hides the overflow on both axes
+
+```html
+<div class="scroll-y" style="max-height: 20rem" tabindex="0" role="region" aria-label="Activity">...</div>
+```
+
+To show users that there is more to scroll, add [scroll shadows](/ui/utilities/scroll-shadows).
+
+## Accessibility
+
+- Keyboard users have to be able to scroll. If a scroll container has no links, buttons or fields inside, add `tabindex="0"`, a `role="region"` and an `aria-label`.
+- `.overflow-hidden` cuts off text when the user zooms in or sets a larger text size. Don't combine it with a fixed height on an element with text.
+- `.overflow-hidden` can also cut off the focus ring of a link or a button near the edge. Check it with the keyboard.

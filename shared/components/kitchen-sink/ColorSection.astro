@@ -1,0 +1,117 @@
+---
+import Badge from '@ui/Badge.astro'
+import { grayUsage } from '@shared/lib/kitchen-sink'
+import { extraColors } from '@shared/lib/tokens'
+import Cell from './Cell.astro'
+import Section from './Section.astro'
+
+interface TextRole {
+  name: string
+  text: string
+  class?: string
+  style?: string
+}
+
+// `--tblr-tertiary` has no class of its own, so it is set inline from the variable.
+const textRoles: TextRole[] = [
+  { name: 'body-color', text: 'Invoice #364355 was paid on June 2.', class: 'text-body' },
+  { name: 'secondary', text: 'Sent to 3 people, last opened an hour ago.', class: 'text-secondary' },
+  { name: 'tertiary', text: 'Search invoices, customers or products', style: 'color: var(--tblr-tertiary)' },
+  { name: 'primary', text: 'View all invoices', class: 'text-primary' },
+  { name: 'success', text: 'Payment received', class: 'text-success' },
+  { name: 'warning', text: 'Expires in 3 days', class: 'text-warning' },
+  { name: 'danger', text: 'The card was declined', class: 'text-danger' },
+  { name: 'info', text: 'Your export is in progress', class: 'text-info' },
+]
+
+// The translucent ones sit on a card, because that is where the product uses them.
+const surfaces = [
+  { name: 'body-bg', class: 'bg-body' },
+  { name: 'bg-surface', class: 'bg-surface' },
+  { name: 'bg-surface-secondary', class: 'bg-surface-secondary' },
+  { name: 'fill-quaternary, on a card', class: 'bg-fill-quaternary' },
+  { name: 'hover-bg, on a card', style: 'background-color: var(--tblr-hover-bg)' },
+  { name: 'active-bg, on a card', style: 'background-color: var(--tblr-active-bg)' },
+]
+
+const borders = ['border-color', 'border-color-translucent', 'border-light-color', 'border-dark-color', 'border-active-color']
+
+const fills = [
+  { name: 'primary', text: 'Save changes' },
+  { name: 'secondary', text: 'Draft' },
+  { name: 'success', text: 'Delivered' },
+  { name: 'warning', text: 'Low stock' },
+  { name: 'danger', text: 'Delete account' },
+  { name: 'info', text: 'Shipped' },
+]
+
+const sources = [...Object.values(import.meta.glob<string>('../../../core/scss/**/*.scss', { query: '?raw', import: 'default', eager: true })), ...Object.values(import.meta.glob<string>(['../**/*.astro', '!./*.astro', '../../ui/**/*.astro', '../../layouts/*.astro'], { query: '?raw', import: 'default', eager: true }))]
+const grays = grayUsage(['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'], sources)
+---
+
+<Section id="color" title="Color" description="Every text role on every surface it is used on, with the contrast measured in the browser. “Low” marks text under 4.5:1.">
+  {surfaces.map((surface) => <Cell title={surface.name} class="col-md-6 col-xl-4">
+    <div class:list={['border rounded p-3', surface.class]} style={surface.style}>
+      {textRoles.map((role) => <div class="d-flex align-items-center gap-2 mb-1">
+        <span class:list={['me-auto', role.class]} style={role.style} data-ks-contrast title={role.name}>{role.text}</span>
+        <Badge text="Low" color="danger" light class="d-none" data-ks-low />
+        <span class="text-tabular small" data-ks-ratio></span>
+      </div>)}
+    </div>
+  </Cell>)}
+
+  <Cell title="Surfaces, nested" class="col-lg-6">
+    <div class="bg-body border rounded p-3">
+      <div class="mb-3" data-ks-background>Page</div>
+      <div class="bg-surface border rounded-3">
+        <div class="bg-fill-quaternary border-bottom rounded-top-3 p-3" data-ks-background>Card header</div>
+        <div class="p-3">
+          <div class="mb-3" data-ks-background>Card</div>
+          <div class="bg-surface-secondary rounded p-3" data-ks-background>Sunken area</div>
+        </div>
+      </div>
+    </div>
+  </Cell>
+
+  <Cell title="Borders" class="col-lg-6">
+    <div class="row g-2">
+      {['bg-body', 'bg-surface', 'bg-surface-secondary'].map((surface) => <div class="col-sm-4">
+        <div class:list={['p-3 rounded d-grid gap-2', surface]}>
+          {borders.map((border) => <div class="border rounded p-2 small" style={`border-color: var(--tblr-${border}) !important`}>{border}</div>)}
+        </div>
+      </div>)}
+    </div>
+  </Cell>
+
+  <Cell title="Accent and status, as a fill" class="col-lg-6">
+    <div class="row g-2">
+      {fills.map((fill) =>
+        [`bg-${fill.name} text-${fill.name}-fg`, `bg-${fill.name}-lt`].map((className) => <div class="col-6">
+          <div class:list={['rounded p-2 d-flex align-items-center gap-2', className]}>
+            <span class="me-auto" data-ks-contrast title={className}>{fill.text}</span>
+            <Badge text="Low" color="danger" class="d-none" data-ks-low />
+            <span class="text-tabular small" data-ks-ratio></span>
+          </div>
+        </div>),
+      )}
+    </div>
+  </Cell>
+
+  <Cell title="Scales" class="col-lg-6">
+    <div class="row row-cols-6 g-2 mb-3">
+      {grays.map(({ step, used }) => <div class="col">
+        <div class="border rounded p-3" style={`background-color: var(--tblr-gray-${step})`} data-ks-swatch></div>
+        <div class="small">gray-{step}</div>
+        <div class="small text-secondary" data-ks-hex></div>
+        {!used && <Badge text="Unused" color="warning" light />}
+      </div>)}
+    </div>
+    <div class="row row-cols-6 g-2">
+      {extraColors.map((color) => <div class="col">
+        <div class="rounded p-3" style={`background-color: var(--tblr-${color})`} data-ks-swatch></div>
+        <div class="small">{color}</div>
+        <div class="small text-secondary" data-ks-hex></div>
+      </div>)}
+    </div>
+  </Cell>
+</Section>

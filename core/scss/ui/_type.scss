@@ -221,11 +221,19 @@ a:hover:has(.icon) {
 
   @at-root a#{&} {
     cursor: pointer;
+    @include transition(background-color 0.15s ease-in-out);
 
+    // The chip already sits on `--fill-tertiary`, which is also `--hover-bg`,
+    // so the hover takes the next fill up.
     &:hover,
     &.hover {
-      text-decoration: underline;
-      background: var(--hover-bg);
+      text-decoration: none;
+      background: var(--fill-secondary);
+    }
+
+    &:active,
+    &.active {
+      background: var(--fill-primary);
     }
   }
 }
@@ -236,7 +244,8 @@ a:hover:has(.icon) {
   display: inline-flex;
   width: calc(14em / 12);
   height: calc(14em / 12);
-  margin: calc(-2em / 12) calc(4em / 12) 0 calc(-4em / 12);
+  margin-block: calc(-2em / 12) 0;
+  margin-inline: calc(-4em / 12) calc(4em / 12);
   text-align: center;
   vertical-align: middle;
   background: no-repeat center center/cover;
@@ -291,7 +300,7 @@ $text-variants: (
   margin-bottom: var(--steps-margin-bottom);
   overflow: visible;
   counter-reset: step;
-  border-inline-start: 1px solid var(--border-color);
+  border-inline-start: var(--border-width) solid var(--border-color);
 
   h3 {
     counter-increment: step;
@@ -325,14 +334,22 @@ $text-variants: (
   margin-bottom: 0;
 }
 
+$callout-tokens: () !default;
+$callout-tokens: defaults(
+  (
+    --callout-margin-bottom: $callout-margin-bottom,
+    --callout-padding-y: $callout-padding-y,
+    --callout-padding-x: $callout-padding-x,
+  ),
+  $callout-tokens
+);
+
 .callout {
-  --callout-margin-bottom: #{$callout-margin-bottom};
-  --callout-padding-y: #{$callout-padding-y};
-  --callout-padding-x: #{$callout-padding-x};
+  @include tokens($callout-tokens);
   padding: var(--callout-padding-y) var(--callout-padding-x);
   margin-bottom: var(--callout-margin-bottom);
   background: var(--primary-lt);
-  border: 1px solid var(--primary-200);
+  border: var(--border-width) solid var(--primary-200);
   @include border-radius(var(--border-radius));
 
   > :last-child {

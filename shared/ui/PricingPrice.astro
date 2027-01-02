@@ -1,0 +1,19 @@
+---
+// A large price with the currency before it and up to two short lines after it, such as "per user" and "per month".
+interface Props {
+  price: string | number
+  currency?: string | undefined
+  /** the short lines after the price */
+  period?: string[] | undefined
+  class?: string | undefined
+}
+
+const { price, currency = '$', period = [], class: className } = Astro.props
+---
+
+<div class:list={['pricing-price', className]}>
+  <span class="pricing-price-currency">{currency}</span>{price}
+  {period.length > 0 && <div class="pricing-price-description">
+    {period.map((line) => <div>{line}</div>)}
+  </div>}
+</div>

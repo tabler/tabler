@@ -61,7 +61,7 @@ hugeRTE.init({
 
 ## Dark mode
 
-HugeRTE ships its own light and dark skins, and it picks one when it starts. Read the current color mode from the `data-bs-theme` attribute and pass the matching skin:
+HugeRTE ships its own light and dark skins, and it picks one when it starts. Read the current color mode from the `data-bs-theme` attribute and pass the matching skin. Add the `form-control` class to the `textarea`, so the script can read the colors of a form field from it:
 
 ```js
 const options = { selector: '#editor', height: 300 };
@@ -69,6 +69,10 @@ const options = { selector: '#editor', height: 300 };
 if (document.documentElement.getAttribute('data-bs-theme') === 'dark') {
   options.skin = 'oxide-dark';
   options.content_css = 'dark';
+
+  // Give the text the colors of a form field, because the dark content CSS is blue
+  const { backgroundColor, color } = getComputedStyle(document.querySelector('#editor'));
+  options.content_style = `body { background-color: ${backgroundColor}; color: ${color}; }`;
 }
 
 hugeRTE.init(options);

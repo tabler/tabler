@@ -1,46 +1,44 @@
 ---
+import Button from '@ui/Button.astro'
 import Logo from '../navbar/Logo.astro'
+import NavbarToggler from '../navbar/NavbarToggler.astro'
 import { relativeBase } from '@shared/lib/url'
 
-const base = relativeBase(Astro.url.pathname)
+const { pathname } = Astro.url
+const base = relativeBase(pathname)
+const currentPage = pathname.replace(/(\.html|\/)$/, '')
+
+const links = [
+  { title: 'Home', page: '/marketing' },
+  { title: 'Testimonials', page: '/marketing/testimonials' },
+  { title: 'Pricing', page: '/marketing/pricing' },
+  { title: 'About', page: '/marketing/about' },
+  { title: 'Text', page: '/marketing/text' },
+  { title: 'App', page: '/marketing/hero' },
+  { title: 'Real estate', page: '/marketing/real-estate' },
+]
 ---
 
 <!-- BEGIN MARKETING NAVBAR -->
 <header class="navbar navbar-expand-lg navbar-transparent py-3">
   <div class="container">
     <Logo href={base} />
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo01" aria-controls="navbarTogglerDemo01" aria-expanded="false" aria-label="Toggle primary navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarTogglerDemo01">
-      <nav aria-label="Primary">
-        <ul class="navbar-nav ms-auto">
-          <li class="nav-item">
-            <a class="nav-link active" href={`${base}/marketing.html`}><span class="nav-link-title">Home</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href={`${base}/marketing/testimonials.html`}><span class="nav-link-title">Testimonials</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href={`${base}/marketing/pricing.html`}><span class="nav-link-title">Pricing</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href={`${base}/marketing/about.html`}><span class="nav-link-title">About</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href={`${base}/marketing/text.html`}><span class="nav-link-title">Text</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href={`${base}/marketing/hero.html`}><span class="nav-link-title">App</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href={`${base}/marketing/real-estate.html`}><span class="nav-link-title">Real estate</span></a>
-          </li>
-          <li class="nav-item ms-4">
-            <a href="#" class="btn btn-primary">Buy now</a>
-          </li>
+    <NavbarToggler target="marketing-navbar-menu" />
+    <div class="collapse navbar-collapse" id="marketing-navbar-menu">
+      <nav class="mx-lg-auto" aria-label="Primary">
+        <ul class="navbar-nav">
+          {links.map(({ title, page }) => {
+            const active = page === currentPage
+
+            return <li class:list={['nav-item', active && 'active']}>
+              <a class="nav-link" href={`${base}${page}.html`} aria-current={active ? 'page' : undefined}><span class="nav-link-title">{title}</span></a>
+            </li>
+          })}
         </ul>
       </nav>
+      <div class="d-grid px-2 px-lg-0 mt-3 mt-lg-0">
+        <Button href="#" text="Buy now" color="primary" />
+      </div>
     </div>
   </div>
 </header>

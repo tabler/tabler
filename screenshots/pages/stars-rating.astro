@@ -1,0 +1,44 @@
+---
+// A review card: the score of a product as a readonly rating that fills 4.7 stars, and a form
+// below it where a customer rates three parts of the order, one of them in half stars.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardTitle from '@ui/CardTitle.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import Rating from '@ui/Rating.astro'
+
+const criteria = [
+  { label: 'Quality', value: 5, half: false },
+  { label: 'Delivery', value: 4, half: false },
+  { label: 'Value for money', value: 3.5, half: true },
+]
+---
+
+<ScreenshotLayout title="Star rating" columns={2}>
+  <div class="space-y">
+    <Card>
+      <CardBody>
+        <div class="d-flex align-items-center gap-3">
+          <div class="display-6 fw-bold">4.7</div>
+          <div>
+            <Rating value={4.7} readonly size="lg" ariaLabel="Average rating" />
+            <div class="text-secondary">Based on 128 reviews</div>
+          </div>
+        </div>
+      </CardBody>
+    </Card>
+    <Card>
+      <CardBody>
+        <CardTitle>Rate your order</CardTitle>
+        <CardSubtitle>Tell us how it went. It takes less than a minute.</CardSubtitle>
+        <div class="space-y">
+          {criteria.map((item) => <div class="d-flex align-items-center justify-content-between">
+            <span>{item.label}</span>
+            <Rating value={item.value} half={item.half} ariaLabel={item.label} />
+          </div>)}
+        </div>
+      </CardBody>
+    </Card>
+  </div>
+</ScreenshotLayout>

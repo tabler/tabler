@@ -1,4 +1,5 @@
 ---
+import CloseButton from '@ui/CloseButton.astro'
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
 import Card from '@ui/Card.astro'
 import CardBody from '@ui/CardBody.astro'
@@ -7,6 +8,7 @@ import CardSubtitle from '@ui/CardSubtitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
 import FileIcon from '@ui/FileIcon.astro'
 import { extraColors } from '@shared/lib/tokens'
+import Table from '@ui/Table.astro'
 
 const formats = ['pdf', 'doc', 'txt', 'xls', 'csv', 'ppt', 'zip', 'jpg', 'png', 'svg', 'mp3', 'mp4', 'json', 'html']
 
@@ -25,7 +27,7 @@ const files = [
 ]
 ---
 
-<DefaultLayout title="File icon" pageMenu="base.file-icon" description="File icons show the format of a file as a sheet of paper with a colored label.">
+<DefaultLayout title="File icon" description="File icons show the format of a file as a sheet of paper with a colored label.">
   <DocsLink slot="page-header-actions" path="/ui/components/file-icon" />
 
   <div class="row row-cards">
@@ -97,7 +99,7 @@ const files = [
               <div class="fw-medium">Invoice 2026-11.pdf</div>
               <div class="text-secondary">320 KB</div>
             </div>
-            <button type="button" class="btn-close" aria-label="Remove file"></button>
+            <CloseButton label="Remove file" />
           </div>
         </CardBody>
       </Card>
@@ -105,24 +107,22 @@ const files = [
 
     <div class="col-12">
       <Card>
-        <div class="table-responsive">
-          <table class="table table-vcenter card-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Size</th>
-                <th>Modified</th>
-              </tr>
-            </thead>
-            <tbody>
-              {files.map((file) => <tr>
-                <td><FileIcon type={file.type} size="sm" class="me-2" /> {file.name}</td>
-                <td class="text-secondary">{file.size}</td>
-                <td class="text-secondary">{file.date}</td>
-              </tr>)}
-            </tbody>
-          </table>
-        </div>
+        <Table label="Files" card>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="text-end">Size</th>
+              <th>Modified</th>
+            </tr>
+          </thead>
+          <tbody>
+            {files.map((file) => <tr>
+              <td><FileIcon type={file.type} size="sm" class="me-2" /> {file.name}</td>
+              <td class="text-end text-secondary text-tabular">{file.size}</td>
+              <td class="text-secondary">{file.date}</td>
+            </tr>)}
+          </tbody>
+        </Table>
       </Card>
     </div>
   </div>

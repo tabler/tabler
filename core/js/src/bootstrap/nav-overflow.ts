@@ -13,6 +13,7 @@ import { registerPlugin } from './util/component-functions'
 import { defineJQueryPlugin } from './util/index'
 import { DefaultIconAllowlist, sanitizeHtml } from './util/sanitizer'
 import type { ComponentConfig as BaseComponentConfig, ElementSelector, JQueryCollectionLike } from './types'
+import Manipulator from './dom/manipulator'
 
 type MenuPlacement = 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start'
 
@@ -66,11 +67,11 @@ const SELECTOR_NAV_ITEM = '.nav-item'
 const SELECTOR_NAV_LINK = '.nav-link'
 const SELECTOR_OVERFLOW_TOGGLE = '.nav-overflow-toggle'
 const SELECTOR_OVERFLOW_MENU = '.nav-overflow-menu'
-const SELECTOR_CUSTOM_ICON = '[data-bs-overflow-icon], [data-tblr-overflow-icon]'
+const SELECTOR_CUSTOM_ICON = Manipulator.dataSelector('overflow-icon')
 const SELECTOR_MENU = '.dropdown-menu'
-const SELECTOR_MENU_TOGGLE = '[data-bs-toggle="dropdown"], [data-tblr-toggle="dropdown"]'
-const SELECTOR_ANY_TOGGLE = '[data-bs-toggle], [data-tblr-toggle]'
-const SELECTOR_DATA_TOGGLE = '[data-bs-toggle="nav-overflow"], [data-tblr-toggle="nav-overflow"]'
+const SELECTOR_MENU_TOGGLE = Manipulator.dataSelector('toggle', 'dropdown')
+const SELECTOR_ANY_TOGGLE = Manipulator.dataSelector('toggle')
+const SELECTOR_DATA_TOGGLE = Manipulator.dataSelector('toggle', 'nav-overflow')
 
 const ATTRIBUTES_TAB = ['role', 'aria-selected', 'aria-controls', 'tabindex']
 
@@ -116,6 +117,7 @@ class NavOverflow extends BaseComponent {
   _resizeObserver: ResizeObserver | null
   _resizeHandler: (() => void) | null
   _collapseBelow: number
+  _lastLayout = ''
   _itemMenus: Map<HTMLElement, HTMLElement>
   _relocatedMenus: Map<HTMLElement, RelocatedMenu>
   _onTabShown = (): void => this._syncStates()
@@ -164,6 +166,7 @@ class NavOverflow extends BaseComponent {
 
   // Public
   update(): void {
+    this._lastLayout = ''
     this._calculateOverflow()
     EventHandler.trigger(this._element, EVENT_UPDATE)
   }
@@ -285,8 +288,7 @@ class NavOverflow extends BaseComponent {
     }
 
     const iconClone = customIconElement.cloneNode(true) as HTMLElement
-    iconClone.removeAttribute('data-bs-overflow-icon')
-    iconClone.removeAttribute('data-tblr-overflow-icon')
+    Manipulator.removeDataAttribute(iconClone, 'overflow-icon')
     customIconElement.remove()
 
     return iconClone.outerHTML
@@ -339,6 +341,13 @@ class NavOverflow extends BaseComponent {
   }
 
   _calculateOverflow(): void {
+    // A resize that keeps the width and the direction, like a taller wrapper, changes nothing
+    const layout = `${this._availableWidth()}:${getComputedStyle(this._nav).flexDirection}`
+    if (layout === this._lastLayout) {
+      return
+    }
+
+    this._lastLayout = layout
     const overflowItem = this._overflowToggle?.closest<HTMLElement>(SELECTOR_NAV_ITEM) ?? null
 
     // Measure with every item shown, so widths never depend on the last pass
@@ -502,7 +511,7 @@ class NavOverflow extends BaseComponent {
 
   _removeDataAttributes(element: HTMLElement): void {
     for (const name of element.getAttributeNames()) {
-      if ((name.startsWith('data-bs-') || name.startsWith('data-tblr-')) && !name.endsWith('-theme')) {
+      if (Manipulator.isDataAttributeName(name) && !name.endsWith('-theme')) {
         element.removeAttribute(name)
       }
     }
@@ -679,3 +688,4 @@ registerPlugin(NavOverflow, { selector: SELECTOR_DATA_TOGGLE, when: 'ready' })
 defineJQueryPlugin(NavOverflow)
 
 export default NavOverflow
+export type { ComponentConfig as NavOverflowConfig, ComponentConfigInput as NavOverflowConfigInput }

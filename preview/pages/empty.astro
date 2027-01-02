@@ -1,9 +1,79 @@
 ---
 import DefaultLayout from '@shared/layouts/DefaultLayout.astro'
+import Card from '@ui/Card.astro'
+import CardBody from '@ui/CardBody.astro'
+import CardHeader from '@ui/CardHeader.astro'
+import CardSubtitle from '@ui/CardSubtitle.astro'
+import CardTitle from '@ui/CardTitle.astro'
 import DocsLink from '@ui/DocsLink.astro'
+import Empty from '@ui/Empty.astro'
 ---
 
-<DefaultLayout title="Empty page" pageMenu="extra.empty">
+<DefaultLayout title="Empty states" description="Empty states are placeholders shown when there is no content yet, a search has no results or a page fails to load.">
   <DocsLink slot="page-header-actions" path="/ui/components/empty" />
-  <!-- Content here -->
+
+  <div class="row row-cards">
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Basic</CardTitle>
+          <CardSubtitle>The <code>empty</code> block has an icon, a title, a short text and an action.</CardSubtitle>
+          <Empty icon="mood-sad" title="No results found" description="Try a shorter search or remove a filter." buttonText="Search again" buttonIcon="search" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Text only</CardTitle>
+          <CardSubtitle>Leave out the icon and the action when the text says enough.</CardSubtitle>
+          <Empty title="No messages" description="New messages from your team show up here." />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>With an illustration</CardTitle>
+          <CardSubtitle>Put a picture in <code>empty-img</code> when the empty state fills a whole page.</CardSubtitle>
+          <Empty illustration="boy-with-key" height={160} title="No invoices yet" description="Create the first invoice and send it to your client." buttonText="New invoice" buttonIcon="plus" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>With a header</CardTitle>
+          <CardSubtitle>The <code>empty-header</code> shows large muted text, such as an error code.</CardSubtitle>
+          <Empty iconText="404" title="Page not found" description="The page you are looking for was moved or deleted." buttonText="Take me home" buttonIcon="arrow-left" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>Bordered</CardTitle>
+          <CardSubtitle>Add <code>empty-bordered</code> for a border around the block, for example around a drop area.</CardSubtitle>
+          <Empty bordered icon="cloud-upload" title="No files uploaded" description="Drop a file here or choose one from your computer." buttonText="Choose a file" buttonIcon="upload" />
+        </CardBody>
+      </Card>
+    </div>
+
+    <div class="col-md-6">
+      <Card>
+        <CardBody>
+          <CardTitle>In a card</CardTitle>
+          <CardSubtitle>An empty state takes the place of a list or a table inside its card.</CardSubtitle>
+          <Card>
+            <CardHeader title="Notifications" as="h3" />
+            <Empty icon="bell-off" title="You are all caught up" description="New notifications show up here." />
+          </Card>
+        </CardBody>
+      </Card>
+    </div>
+  </div>
 </DefaultLayout>

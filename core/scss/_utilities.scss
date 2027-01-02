@@ -107,19 +107,57 @@ $utilities: map.merge(
       property: box-shadow,
       class: shadow,
       values: (
-        null: var(--box-shadow),
+        null: (
+          var(--box-shadow),
+          $box-shadow-ring-dark,
+        ),
         xs: var(--box-shadow-xs),
-        sm: var(--box-shadow-sm),
-        lg: var(--box-shadow-lg),
-        xl: var(--box-shadow-xl),
+        sm: (
+          var(--box-shadow-sm),
+          $box-shadow-ring-dark,
+        ),
+        md: (
+          var(--box-shadow-md),
+          $box-shadow-ring-dark,
+        ),
+        lg: (
+          var(--box-shadow-lg),
+          $box-shadow-ring-dark,
+        ),
+        xl: (
+          var(--box-shadow-xl),
+          $box-shadow-ring-dark,
+        ),
+        '2xl': (
+          var(--box-shadow-2xl),
+          $box-shadow-ring-dark,
+        ),
         none: none,
+      ),
+    ),
+    'shadow-color': (
+      css-var: true,
+      css-variable-name: sc,
+      class: shadow,
+      values: $utilities-shadow-colors,
+    ),
+    'shadow-opacity': (
+      css-var: true,
+      css-variable-name: so,
+      class: shadow-opacity,
+      values: (
+        10: 0.2,
+        25: 0.5,
+        50: 1,
+        75: 1.5,
+        100: 2,
       ),
     ),
     'focus-ring': (
       css-var: true,
       css-variable-name: focus-ring-color,
       class: focus-ring,
-      values: map-loop($theme-colors, rgba-css-var, '$key', 'focus-ring'),
+      values: map-loop($theme-colors, focus-ring-css-var, '$key'),
     ),
     'position': (
       property: position,
@@ -147,8 +185,8 @@ $utilities: map.merge(
       property: transform,
       class: translate-middle,
       values: (
-        null: translate(calc(var(--dir) * -50%), -50%) #{'/*rtl:ignore*/'},
-        x: translateX(calc(var(--dir) * -50%)) #{'/*rtl:ignore*/'},
+        null: translate(dir-flip(-50%), -50%) #{'/*rtl:ignore*/'},
+        x: translateX(dir-flip(-50%)) #{'/*rtl:ignore*/'},
         y: translateY(-50%),
       ),
     ),
@@ -794,8 +832,8 @@ $utilities: map.merge(
       property: text-align,
       class: text,
       values: (
-        start: left,
-        end: right,
+        start: start,
+        end: end,
         center: center,
       ),
     ),
@@ -807,6 +845,13 @@ $utilities: map.merge(
       property: text-transform,
       class: text,
       values: lowercase uppercase capitalize,
+    ),
+    'font-variant-numeric': (
+      property: font-variant-numeric,
+      class: text,
+      values: (
+        tabular: tabular-nums,
+      ),
     ),
     'white-space': (
       property: white-space,

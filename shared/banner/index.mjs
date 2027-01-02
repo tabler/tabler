@@ -23,6 +23,7 @@ function getBanner(pluginFilename) {
 // here (tabler, tabler-props, tabler-themes) gets the plain "Tabler" banner.
 const plugins = {
   'tabler-flags': 'Flags',
+  'tabler-fonts': 'Fonts',
   'tabler-marketing': 'Marketing',
   'tabler-payments': 'Payments',
   'tabler-socials': 'Socials',
