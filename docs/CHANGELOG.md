@@ -1,5 +1,11 @@
 # @tabler/docs
 
+## 1.9.1
+
+### Patch Changes
+
+- 1de175d: Updated the docs sidebar to list every page under visible group headings instead of collapsed groups.
+
 ## 1.9.0
 
 ### Minor Changes
