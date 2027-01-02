@@ -119,15 +119,20 @@ describe('feature flags', () => {
 })
 
 describe('variables', () => {
-  it('$primary reaches the root color and its rgb triplet', () => {
+  it.each(['tabler', 'tabler-props', 'tabler-themes'])('%s writes no rgb triplets', (entry) => {
+    const { css } = compileString(`@use '${entry}';`, { loadPaths: [scssDir, 'node_modules'] })
+
+    expect(countDecls(postcss.parse(css), /-rgb\b/)).toBe(0)
+  })
+
+  it('$primary reaches the root color', () => {
     const root = compileWith('$primary: #ff0000')
 
     expect(valuesOf(root, ':root', '--primary')).toContain('#ff0000')
-    expect(valuesOf(root, ':root', '--primary-rgb')).toEqual(['255, 0, 0'])
   })
 
   it('$body-bg reaches the root', () => {
-    expect(valuesOf(compileWith('$body-bg: #010203'), ':root', '--body-bg-rgb')).toEqual(['1, 2, 3'])
+    expect(valuesOf(compileWith('$body-bg: #010203'), ':root', '--body-bg').join()).toContain('#010203')
   })
 
   it('$font-family-sans-serif reaches the root', () => {
@@ -154,7 +159,6 @@ describe('variables', () => {
     const selectors = selectorsOf(root)
 
     expect(valuesOf(root, ':root', '--brand')).toContain('#123456')
-    expect(valuesOf(root, ':root', '--brand-rgb')).toEqual(['18, 52, 86'])
     for (const selector of ['.btn-brand', '.btn-outline-brand', '.bg-brand', '.fg-brand', '.border-brand']) {
       expect(selectors, selector).toContain(selector)
     }
