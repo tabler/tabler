@@ -1,0 +1,24 @@
+---
+// Credit card: four cards that show what the component can do. The default card with a
+// number and an expiry date, a custom color with rings, the glow background, and the back.
+import ScreenshotLayout from '../layouts/ScreenshotLayout.astro'
+import CreditCard from '@ui/CreditCard.astro'
+import CreditCardBack from '@ui/CreditCardBack.astro'
+---
+
+<ScreenshotLayout title="Credit card" columns={2} cssPlugins={['payments']}>
+  <div class="row g-3">
+    <div class="col-6">
+      <CreditCard network="visa" label="Card number" lastDigits="4242" expiry="12/29" pattern="facets" showChip showContactless />
+    </div>
+    <div class="col-6">
+      <CreditCard color="primary" network="mastercard" label="Available balance" value="$8,240.50" pattern="rings" showChip showContactless />
+    </div>
+    <div class="col-6">
+      <CreditCard background="#5b2a86" network="visa" label="Card number" lastDigits="1881" expiry="08/30" pattern="glow" showChip showContactless />
+    </div>
+    <div class="col-6">
+      <CreditCardBack color="primary" text="Lost your card? Block it in the app." />
+    </div>
+  </div>
+</ScreenshotLayout>

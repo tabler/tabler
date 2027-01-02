@@ -1,0 +1,19 @@
+---
+// Turns a payment card over on click (.credit-card-flip). Takes a CreditCard and a CreditCardBack, in this order.
+interface Props {
+  /** start with the back */
+  active?: boolean | undefined
+  /** name of the button that covers the card */
+  ariaLabel?: string | undefined
+  class?: string | undefined
+  /** remaining attributes (id, data-*, aria-*, …) are forwarded to the root element */
+  [key: string]: unknown
+}
+
+const { active, ariaLabel = 'Show the back of the card', class: className, ...rest } = Astro.props
+---
+
+<div class:list={['credit-card-flip', className]} {...rest}>
+  <button type="button" class:list={['credit-card-flip-toggle', active && 'active']} data-bs-toggle="button" aria-pressed={active ? 'true' : 'false'} aria-label={ariaLabel}></button>
+  <slot />
+</div>

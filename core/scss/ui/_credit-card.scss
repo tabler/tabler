@@ -1,0 +1,277 @@
+@use '../config' as *;
+
+// scss-docs-start credit-card-css-vars
+$credit-card-tokens: () !default;
+$credit-card-tokens: defaults(
+  (
+    --credit-card-bg: initial,
+    --credit-card-max-width: $credit-card-max-width,
+    --credit-card-aspect-ratio: $credit-card-aspect-ratio,
+    --credit-card-padding: $credit-card-padding,
+    --credit-card-gap: $credit-card-gap,
+    --credit-card-color: $credit-card-color,
+    --credit-card-muted-color: $credit-card-muted-color,
+    --credit-card-border-color: $credit-card-border-color,
+    --credit-card-border-radius: $credit-card-border-radius,
+    --credit-card-label-font-size: $credit-card-label-font-size,
+    --credit-card-value-font-size: $credit-card-value-font-size,
+    --credit-card-expiry-font-size: $credit-card-expiry-font-size,
+  ),
+  $credit-card-tokens
+);
+// scss-docs-end credit-card-css-vars
+
+// `--credit-card-bg` starts as `initial`, which makes the property invalid, and so
+// is everything made from it (`--credit-card-contrast-color` and the two below it).
+// Each `var()` that reads them then falls back to the color of the theme.
+.credit-card {
+  @include tokens($credit-card-tokens);
+  // Near black or white text. The large factor makes it a switch: a color close
+  // to the threshold never gets gray text.
+  --credit-card-contrast-color: oklch(from var(--credit-card-bg) clamp(0.2, (#{$credit-card-contrast-threshold} - l) * 1000000, 1) 0 0);
+  --credit-card-line-color: #{color-transparent(var(--credit-card-contrast-color), 0.2)};
+  --credit-card-mark-color: #{color-transparent(var(--credit-card-contrast-color), 0.55)};
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--credit-card-max-width);
+  aspect-ratio: var(--credit-card-aspect-ratio);
+  overflow: hidden;
+  color: var(--credit-card-contrast-color, var(--credit-card-color));
+  background: var(--credit-card-bg, var(--bg-surface));
+  isolation: isolate;
+  border: var(--border-width) solid var(--credit-card-line-color, var(--credit-card-border-color));
+  container-type: inline-size; // the sizes inside are in cqw, so they follow the width of the card
+  @include border-radius(var(--credit-card-border-radius));
+}
+
+.credit-card-header {
+  display: flex;
+  gap: var(--credit-card-gap);
+  align-items: center;
+  padding: var(--credit-card-padding) var(--credit-card-padding) 0;
+}
+
+.credit-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding: 0 var(--credit-card-padding) var(--credit-card-padding);
+  margin-top: auto;
+
+  > * {
+    grid-column: 1;
+  }
+}
+
+.credit-card-label {
+  font-size: var(--credit-card-label-font-size);
+  line-height: 1.4;
+  color: var(--credit-card-contrast-color, var(--credit-card-muted-color));
+}
+
+.credit-card-value {
+  font-size: var(--credit-card-value-font-size);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  @include text-truncate();
+}
+
+// A card number reads from left to right in every language
+.credit-card-number {
+  width: fit-content;
+  max-width: 100%;
+  direction: ltr #{'/*rtl:ignore*/'};
+}
+
+// Second column of the body; the subgrid keeps its label and date in line with
+// the label and the value next to them
+.credit-card-body > .credit-card-expiry {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-items: baseline;
+  margin-inline-start: var(--credit-card-gap);
+
+  .credit-card-value {
+    font-size: var(--credit-card-expiry-font-size);
+  }
+}
+
+.credit-card-issuer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 9cqw;
+  height: 9cqw;
+  overflow: hidden;
+  color: var(--credit-card-bg, var(--primary-fg));
+  background: var(--credit-card-contrast-color, var(--primary));
+  border-radius: 50%;
+
+  .icon {
+    width: 60%;
+    height: 60%;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.credit-card-chip {
+  flex-shrink: 0;
+  width: 9.5cqw;
+  aspect-ratio: 4 / 3;
+  background: escape-svg($credit-card-chip-image) center / contain no-repeat;
+}
+
+.credit-card-contactless {
+  display: flex;
+  flex-shrink: 0;
+  width: 6.5cqw;
+  height: 6.5cqw;
+  color: var(--credit-card-contrast-color, var(--credit-card-muted-color));
+  transform: rotate(90deg);
+
+  .icon {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+//
+// Backgrounds
+//
+
+// An empty element, so the fade never touches the content. Takes one of the
+// classes below or any `.bg-pattern-*`.
+.credit-card-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom left, $black, transparent 65%);
+
+  // Above the values that `.bg-pattern-*` sets on the same element
+  .credit-card & {
+    --pattern-color: currentColor;
+    --pattern-opacity-factor: 2;
+  }
+
+  @media (forced-colors: active) {
+    display: none;
+  }
+}
+
+.credit-card-pattern-rings {
+  background: repeating-radial-gradient(circle at 100% 0, transparent 0 calc(9cqw - 1.5px), var(--credit-card-line-color, var(--credit-card-border-color)) calc(9cqw - 1px) calc(9cqw - 0.5px), transparent 9cqw);
+  mask-image: radial-gradient(circle at 100% 0, $black, transparent 55cqw);
+}
+
+// Two soft lights in the color of the card, with the hue moved to both sides
+.credit-card-pattern-glow {
+  --credit-card-glow-color: var(--credit-card-bg, var(--primary));
+  background: radial-gradient(circle at 100% 0, oklch(from var(--credit-card-glow-color) max(l, 0.6) max(c, 0.15) calc(h + 50) / 0.55), transparent 55cqw), radial-gradient(circle at 60% 110%, oklch(from var(--credit-card-glow-color) max(l, 0.55) max(c, 0.15) calc(h - 50) / 0.4), transparent 45cqw);
+  mask-image: none;
+}
+
+.credit-card-pattern-facets {
+  --credit-card-facet-color: #{color-transparent(currentColor, 0.04)};
+  background: linear-gradient(115deg, transparent 58%, var(--credit-card-facet-color) 58.2%), linear-gradient(65deg, transparent 70%, var(--credit-card-facet-color) 70.2%);
+  mask-image: none;
+}
+
+//
+// Back
+//
+
+.credit-card-stripe {
+  flex-shrink: 0;
+  height: 12cqw;
+  margin-top: 6cqw;
+  background: $credit-card-stripe-bg;
+  forced-color-adjust: none;
+}
+
+// The strip for the signature, with the security code at its end
+.credit-card-signature {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  height: 10cqw;
+  padding-inline: var(--credit-card-gap);
+  margin: 5cqw var(--credit-card-padding) 0;
+  font-size: 4.5cqw;
+  font-variant-numeric: tabular-nums;
+  color: $credit-card-signature-color;
+  background: $credit-card-signature-bg;
+  forced-color-adjust: none;
+  border-radius: 1cqw;
+}
+
+//
+// Flip
+//
+
+// Holds `.credit-card-flip-toggle`, the front and `.credit-card-back`. The toggle
+// is a `data-bs-toggle="button"`, which sets `.active` and `aria-pressed`.
+.credit-card-flip {
+  --credit-card-flip-duration: #{$credit-card-flip-duration};
+  --credit-card-flip-perspective: #{$credit-card-flip-perspective};
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: var(--credit-card-max-width, #{$credit-card-max-width});
+
+  > .credit-card {
+    grid-area: 1 / 1;
+    max-width: none;
+    transform: perspective(var(--credit-card-flip-perspective)) rotateY(0deg);
+    backface-visibility: hidden;
+    @include transition(transform var(--credit-card-flip-duration) ease-in-out, visibility var(--credit-card-flip-duration));
+  }
+
+  // `visibility` takes the side that faces away from screen readers and the keyboard
+  > .credit-card-back {
+    visibility: hidden;
+    transform: perspective(var(--credit-card-flip-perspective)) rotateY(-180deg);
+  }
+
+  > .credit-card-flip-toggle.active ~ .credit-card {
+    visibility: hidden;
+    transform: perspective(var(--credit-card-flip-perspective)) rotateY(180deg);
+  }
+
+  > .credit-card-flip-toggle.active ~ .credit-card-back {
+    visibility: visible;
+    transform: perspective(var(--credit-card-flip-perspective)) rotateY(0deg);
+  }
+}
+
+// Covers the card, so a click anywhere turns it
+.credit-card-flip-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  background: transparent;
+  border: 0;
+
+  // The ring is on the side in view, so it follows the corners of the card
+  &:focus-visible {
+    outline: 0;
+
+    ~ .credit-card {
+      @include focus-ring($offset: true);
+    }
+  }
+}

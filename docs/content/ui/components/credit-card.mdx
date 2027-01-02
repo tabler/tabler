@@ -1,0 +1,285 @@
+---
+title: Credit card
+icon: credit-card
+summary: A picture of a payment card with its network, balance, holder, last digits, or expiry date.
+description: Show a payment card in your app with the credit card component, with custom colors, backgrounds and card network logos.
+added-in: '1.10.0'
+related: [/ui/components/card, /ui/utilities/background-patterns, /payments]
+source: core/scss/ui/_credit-card.scss
+css-plugins: [payments]
+css-vars: credit-card
+classnames:
+  component:
+    - class: credit-card
+      desc: Container element with the proportions of a real card
+  part:
+    - class: credit-card-header
+      desc: Top row for the chip, the icons, a badge and the network
+    - class: credit-card-body
+      desc: Bottom block for the label and the value
+    - class: credit-card-label
+      desc: Small text above the value
+    - class: credit-card-value
+      desc: Large text, cut with an ellipsis when it does not fit
+    - class: credit-card-number
+      desc: Keeps a card number left to right on right-to-left pages
+    - class: credit-card-expiry
+      desc: Expiry date at the end of the body, with its own label and value
+    - class: credit-card-issuer
+      desc: Circle for the icon or the logo of the bank
+    - class: credit-card-chip
+      desc: Picture of the chip
+    - class: credit-card-contactless
+      desc: Turns a wifi icon into the contactless symbol
+    - class: credit-card-network
+      desc: Logo of the card network, at the end of the header
+    - class: credit-card-network-{network}
+      desc: Picks the logo, for example credit-card-network-visa
+    - class: credit-card-pattern
+      desc: Decoration under the content; also takes any bg-pattern class
+    - class: credit-card-back
+      desc: Back of the card, next to the front in credit-card-flip
+    - class: credit-card-stripe
+      desc: Magnetic stripe on the back
+    - class: credit-card-signature
+      desc: Signature strip on the back, with the security code at its end
+    - class: credit-card-flip
+      desc: Wrapper that holds the toggle, the front and the back
+    - class: credit-card-flip-toggle
+      desc: Button over the card that turns it
+  style:
+    - class: credit-card-pattern-rings
+      desc: Thin rings from the top corner
+    - class: credit-card-pattern-glow
+      desc: Two soft lights made from the color of the card
+    - class: credit-card-pattern-facets
+      desc: Large planes that overlap
+---
+import Example from '@components/Example.astro';
+import Icon from '@ui/Icon.astro';
+
+## Overview
+
+A credit card is a picture of a payment card. Use it on an account page, in a wallet, or next to a saved payment method. It does not collect card data.
+
+## Basic example
+
+Put the chip, the icons and the network in `.credit-card-header`. Put the text in `.credit-card-body`. For the expiry date, add `.credit-card-expiry` after the label and the value. It is optional.
+
+<Example centered>
+<div class="credit-card">
+  <div class="credit-card-pattern credit-card-pattern-rings"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-chip"></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="credit-card-network credit-card-network-visa" role="img" aria-label="Visa"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Card number</div>
+    <div class="credit-card-value credit-card-number"><span aria-hidden="true">•••• 4242</span><span class="visually-hidden">ending in 4242</span></div>
+    <div class="credit-card-expiry">
+      <div class="credit-card-label">Expires</div>
+      <div class="credit-card-value">12/29</div>
+    </div>
+  </div>
+</div>
+</Example>
+
+The card fills its container, up to `24rem`. It keeps the proportions of a real card, and everything inside scales with the width.
+
+## Dark card
+
+Add `data-bs-theme="dark"` to the card.
+
+<Example centered>
+<div class="credit-card" data-bs-theme="dark">
+  <div class="credit-card-pattern credit-card-pattern-rings"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-chip"></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="credit-card-network credit-card-network-mastercard" role="img" aria-label="Mastercard"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Cardholder name</div>
+    <div class="credit-card-value">Business card</div>
+  </div>
+</div>
+</Example>
+
+## Issuer and balance
+
+Use `.credit-card-issuer` for the icon or the logo of the bank. You can add a badge after the icons.
+
+<Example centered>
+<div class="credit-card">
+  <div class="credit-card-pattern credit-card-pattern-rings"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-issuer"><Icon name="bolt" /></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="badge bg-green-lt">Active</span>
+    <span class="credit-card-network credit-card-network-mastercard" role="img" aria-label="Mastercard"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Available balance</div>
+    <div class="credit-card-value">$8,240.50</div>
+  </div>
+</div>
+</Example>
+
+## Custom color
+
+Set `--tblr-credit-card-bg` to any color. The text turns dark or white to match it, and so do the lines and the one-color logos.
+
+<Example centered vertical>
+<div class="credit-card" style="--tblr-credit-card-bg: var(--tblr-primary)">
+  <div class="credit-card-pattern credit-card-pattern-rings"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-chip"></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="credit-card-network credit-card-network-visa" role="img" aria-label="Visa"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Card number</div>
+    <div class="credit-card-value credit-card-number"><span aria-hidden="true">•••• 4242</span><span class="visually-hidden">ending in 4242</span></div>
+  </div>
+</div>
+<div class="credit-card" style="--tblr-credit-card-bg: #f4d9d0">
+  <div class="credit-card-pattern credit-card-pattern-rings"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-chip"></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="credit-card-network credit-card-network-mastercard" role="img" aria-label="Mastercard"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Card number</div>
+    <div class="credit-card-value credit-card-number"><span aria-hidden="true">•••• 4242</span><span class="visually-hidden">ending in 4242</span></div>
+  </div>
+</div>
+</Example>
+
+Use a solid color, not a gradient. The text color is calculated from it. For a gradient look, add `.credit-card-pattern-glow`.
+
+On colors of medium lightness, such as `#339900`, the contrast of the small label can be below 4.5:1. Pick a darker or a lighter shade there.
+
+## Backgrounds
+
+Add an empty `.credit-card-pattern` as the first element of the card. Use `.credit-card-pattern-rings`, `.credit-card-pattern-glow` or `.credit-card-pattern-facets` with it.
+
+<Example centered vertical>
+<div class="credit-card" style="--tblr-credit-card-bg: #5b2a86">
+  <div class="credit-card-pattern credit-card-pattern-glow"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-chip"></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="credit-card-network credit-card-network-visa" role="img" aria-label="Visa"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Card number</div>
+    <div class="credit-card-value credit-card-number"><span aria-hidden="true">•••• 4242</span><span class="visually-hidden">ending in 4242</span></div>
+  </div>
+</div>
+<div class="credit-card">
+  <div class="credit-card-pattern credit-card-pattern-facets"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-chip"></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="credit-card-network credit-card-network-visa" role="img" aria-label="Visa"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Card number</div>
+    <div class="credit-card-value credit-card-number"><span aria-hidden="true">•••• 4242</span><span class="visually-hidden">ending in 4242</span></div>
+  </div>
+</div>
+</Example>
+
+The [background patterns](/ui/utilities/background-patterns) work too. They take the color of the text and fade toward the bottom corner.
+
+<Example centered>
+<div class="credit-card">
+  <div class="credit-card-pattern bg-pattern-dots"></div>
+  <div class="credit-card-header">
+    <span class="credit-card-chip"></span>
+    <span class="credit-card-contactless"><Icon name="wifi" /></span>
+    <span class="credit-card-network credit-card-network-visa" role="img" aria-label="Visa"></span>
+  </div>
+  <div class="credit-card-body">
+    <div class="credit-card-label">Card number</div>
+    <div class="credit-card-value credit-card-number"><span aria-hidden="true">•••• 4242</span><span class="visually-hidden">ending in 4242</span></div>
+  </div>
+</div>
+</Example>
+
+## Flip
+
+Wrap the front and the back in `.credit-card-flip`. Put a button with `.credit-card-flip-toggle` and `data-bs-toggle="button"` before them. A click anywhere on the card turns it.
+
+<Example centered>
+<div class="credit-card-flip">
+  <button type="button" class="credit-card-flip-toggle" data-bs-toggle="button" aria-pressed="false" aria-label="Show the back of the card"></button>
+  <div class="credit-card" style="--tblr-credit-card-bg: var(--tblr-primary)">
+    <div class="credit-card-pattern credit-card-pattern-rings"></div>
+    <div class="credit-card-header">
+      <span class="credit-card-chip"></span>
+      <span class="credit-card-contactless"><Icon name="wifi" /></span>
+      <span class="credit-card-network credit-card-network-visa" role="img" aria-label="Visa"></span>
+    </div>
+    <div class="credit-card-body">
+      <div class="credit-card-label">Card number</div>
+      <div class="credit-card-value credit-card-number"><span aria-hidden="true">•••• 4242</span><span class="visually-hidden">ending in 4242</span></div>
+      <div class="credit-card-expiry">
+        <div class="credit-card-label">Expires</div>
+        <div class="credit-card-value">12/29</div>
+      </div>
+    </div>
+  </div>
+  <div class="credit-card credit-card-back" style="--tblr-credit-card-bg: var(--tblr-primary)">
+    <div class="credit-card-stripe"></div>
+    <div class="credit-card-signature"><span aria-hidden="true">•••</span><span class="visually-hidden">Security code hidden</span></div>
+    <div class="credit-card-body">
+      <div class="credit-card-label">Lost your card? Block it in the app.</div>
+    </div>
+  </div>
+</div>
+</Example>
+
+Add `.active` and `aria-pressed="true"` to the button to start with the back. Set the color on both sides. The maximum width goes on the wrapper: set `--tblr-credit-card-max-width` there.
+
+To turn the card from your code, for example when a security code field gets focus, call the button plugin:
+
+```js
+const toggle = document.querySelector('.credit-card-flip-toggle')
+
+tabler.Button.getOrCreateInstance(toggle).toggle()
+```
+
+The button covers the card, so do not put links or buttons on a card that turns. With reduced motion turned on, the sides change without animation.
+
+## Networks
+
+The logos are in a separate file, `tabler-payments.css`. Load it after `tabler.css`, as shown in [payment icons](/payments/css). The card itself works without it.
+
+Add one of these classes next to `.credit-card-network`:
+
+Network|Class|On a custom color
+---|---|---
+Visa|`.credit-card-network-visa`|Color of the text
+Mastercard|`.credit-card-network-mastercard`|Color of the text
+Maestro|`.credit-card-network-maestro`|Brand colors
+American Express|`.credit-card-network-americanexpress`|Brand colors
+Discover|`.credit-card-network-discover`|Color of the text, with an orange dot
+Diners Club|`.credit-card-network-dinersclub`|Brand colors
+JCB|`.credit-card-network-jcb`|Brand colors
+UnionPay|`.credit-card-network-unionpay`|Brand colors
+
+The logos are trademarks of their owners. Check the brand rules of a network before you use its logo in your product.
+
+For a small logo outside a card, use the [payment icons](/payments).
+
+## Accessibility
+
+- Give the network `role="img"` and an `aria-label` with its name. The logo is a background, so screen readers cannot see it.
+- Never print a full card number. Show the last four digits, hide the dots with `aria-hidden="true"`, and add text such as "ending in 4242" in a `.visually-hidden` element.
+- Give the flip button an `aria-label`. Keep the same label on both sides: `aria-pressed` already says which side is shown.
+- Screen readers read only the side that is visible.
+- Never show a real security code. Hide it with dots.
+- The chip, the contactless symbol and the pattern are decoration. They need no label.

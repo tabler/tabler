@@ -1,0 +1,108 @@
+@use '../config' as *;
+
+// Logos for `.credit-card` (ui/_credit-card.scss). They are in `tabler-payments`,
+// because some are image files and `tabler.css` references none.
+
+.credit-card-network {
+  flex-shrink: 0;
+  height: var(--credit-card-network-height);
+  margin-inline-start: auto;
+  background: center / contain no-repeat;
+
+  // The marks are masks and backgrounds, which forced colors would remove
+  @media (forced-colors: active) {
+    --credit-card-contrast-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+// One-color wordmarks: brand color on a light card, white on a dark one, the
+// text color on a custom background
+.credit-card-network-visa {
+  --credit-card-network-height: 4.6cqw;
+  aspect-ratio: 63.4 / 19.8;
+  background: var(--credit-card-contrast-color, light-dark($credit-card-visa-color, $white));
+  mask: escape-svg($credit-card-visa-mask) center / contain no-repeat;
+}
+
+.credit-card-network-discover {
+  --credit-card-network-height: 3.4cqw;
+  --credit-card-network-color: var(--credit-card-contrast-color, light-dark(#{$credit-card-discover-color}, #{$white}));
+  aspect-ratio: 76 / 12.1;
+  background: linear-gradient(to right, var(--credit-card-network-color) 44.3%, $credit-card-discover-accent-color 44.3% 61.4%, var(--credit-card-network-color) 61.4%) #{'/*rtl:ignore*/'};
+  mask: escape-svg($credit-card-discover-mask) center / contain no-repeat;
+}
+
+// Two circles; the second one also paints the part they share. Mastercard has one
+// color on a custom background. Maestro keeps its own: in one color the two match.
+.credit-card-network-mastercard,
+.credit-card-network-maestro {
+  --credit-card-network-height: 6.2cqw;
+  position: relative;
+  aspect-ratio: 58.7 / 36;
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset-block: 0;
+    aspect-ratio: 1;
+    content: '';
+    border-radius: 50%;
+  }
+
+  &::before {
+    left: 0 #{'/*rtl:ignore*/'};
+    background: var(--credit-card-network-start);
+  }
+
+  &::after {
+    right: 0 #{'/*rtl:ignore*/'};
+    background: radial-gradient(50% 50% at -13% 50%, var(--credit-card-network-shared) 98%, transparent) var(--credit-card-network-end);
+  }
+}
+
+.credit-card-network-mastercard {
+  --credit-card-network-start: var(--credit-card-mark-color, #ed0006);
+  --credit-card-network-end: var(--credit-card-mark-color, #f9a000);
+  --credit-card-network-shared: var(--credit-card-contrast-color, #ff5e00);
+
+  // Forced colors drop the custom background, so the brand colors fit again
+  @media (forced-colors: active) {
+    --credit-card-contrast-color: initial;
+    --credit-card-mark-color: initial;
+  }
+}
+
+.credit-card-network-maestro {
+  --credit-card-network-start: #ed0006;
+  --credit-card-network-end: #0099df;
+  --credit-card-network-shared: #6c6bbd;
+}
+
+// Marks with a shape and colors of their own, the same on every background
+.credit-card-network-americanexpress {
+  --credit-card-network-height: 7.5cqw;
+  aspect-ratio: 100 / 60;
+  border-radius: 1cqw;
+}
+
+.credit-card-network-dinersclub {
+  --credit-card-network-height: 7cqw;
+  aspect-ratio: 45 / 36;
+}
+
+.credit-card-network-jcb {
+  --credit-card-network-height: 7cqw;
+  aspect-ratio: 53.4 / 40;
+}
+
+.credit-card-network-unionpay {
+  --credit-card-network-height: 7cqw;
+  aspect-ratio: 67.9 / 43.7;
+}
+
+@each $network, $file in $credit-card-network-images {
+  .credit-card-network-#{$network} {
+    background-image: url('#{$assets-base}/img/#{$file}.svg');
+  }
+}
