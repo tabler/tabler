@@ -85,7 +85,7 @@ Two known snags:
 Never accept JavaScript as a string — no raw-JS props, no expressions in data files turned into code with `new Function` or `set:html`. They are `eval` sinks and block a strict CSP. Instead:
 
 - Page-specific behaviour goes in the page's own `<CaptureScript>` and reaches the plugin instance through its `window.tabler_*` registry (see `preview/pages/signatures.astro`).
-- Behaviour picked from data uses a whitelist of names mapped to real functions inside the script (see the chart `x-formatter` / `y-formatter` in `shared/components/demo/Chart.astro`).
+- Behaviour picked from data uses a whitelist of names mapped to real functions inside the script.
 
 ## 6. Instance registries
 
@@ -96,15 +96,15 @@ window.tabler_rating ??= {}
 window.tabler_rating[ratingKey] = new StarRating(ratingSelector, { … })
 ```
 
-`window.tabler_chart`, `window.tabler_rating`, … follow the same shape. Never store an instance in a bare global.
+Other plugins follow the same shape. Charts are the exception: `TablerCharts.getChart(element)` returns the instance. Never store an instance in a bare global.
 
 ## 7. Loading the library
 
 The library itself is not imported — it is a global loaded from `libs.json`:
 
 1. Check `core/libs.json` for the plugin (`npm`, `js`, `css`, `module`, `addon`, `maps`); add an entry if it is missing. `shared/lib/page-libs.ts` turns the entry into the urls every layout loads, so a new field is handled there, not in a layout.
-2. Preview pages declare it on the layout: `pageLibs={['vanilla-calendar-pro', 'apexcharts']}` on `DefaultLayout` / `BaseLayout`.
-3. Docs pages declare it in front matter: `docs-libs: apexcharts` (and `css-plugins:` for extra `tabler-*.css`).
+2. Preview pages declare it on the layout: `pageLibs={['vanilla-calendar-pro', 'tabler-charts']}` on `DefaultLayout` / `BaseLayout`.
+3. Docs pages declare it in front matter: `docs-libs: tabler-charts` (and `css-plugins:` for extra `tabler-*.css`).
 
 A component that silently assumes a global is a broken page whenever someone forgets the prop — say which lib it needs in a frontmatter comment and in the docs page.
 

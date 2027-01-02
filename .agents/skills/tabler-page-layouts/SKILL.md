@@ -40,7 +40,7 @@ Docs pages do not choose a layout — `docs/pages/[...slug].astro` renders the c
 | `pretitle` | small line above the title (`page-pretitle`) |
 | `description` | line under the title *and* `<meta name="description">` |
 | `pageMenu` | override for the highlighted menu entry, e.g. `extra.settings`. Leave it out: the entry with the page's url in `shared/data/menu.json` is highlighted by itself |
-| `pageLibs` | third-party libs to load, keyed into `core/libs.json` (`['apexcharts']`) |
+| `pageLibs` | third-party libs to load, keyed into `core/libs.json` (`['tabler-charts']`) |
 | `pageHeaderFile` | swaps the title block for a prebuilt header (`"profile"`, `"uptime"`) |
 
 Do not pass `pageHeader` when it repeats `title` — the fallback already covers it.

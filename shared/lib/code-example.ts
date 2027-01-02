@@ -39,6 +39,14 @@ export function beautifyHtml(code: string): string {
   })
 }
 
+/**
+ * Write an attribute that holds JSON the way people write it by hand:
+ * `data-x='{ "a": 1 }'` in place of `data-x="{&quot;a&quot;:1}"`.
+ */
+export function quoteJsonAttributes(html: string): string {
+  return html.replace(/="([^"]*&quot;[^"]*)"/g, (match, value: string) => (value.includes("'") ? match : `='${value.replace(/&quot;/g, '"')}'`))
+}
+
 export async function highlightCode(code: string, lang = 'html'): Promise<string> {
   const highlighter = await getHighlighter()
   return highlighter.codeToHtml(code, { lang, themes: SHIKI_THEME_NAMES, defaultColor: false, transformers: SHIKI_TRANSFORMERS })

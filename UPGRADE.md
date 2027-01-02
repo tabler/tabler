@@ -536,6 +536,7 @@ A column class outside a row, for example `.placeholder.col-6`, keeps its plain 
 | `h6`, `.h6` and `.fs-6` are 12px, the same as `h5`. In 1.x they were 10px. | Use `.text-2xs` for 10px text. |
 | `.display-1` to `.display-6` have a fixed line height, for example 88px for `.display-1`. In 1.x it was `1.2` times the font size. | Set `--tblr-line-height-display-1` to `1.2` to get the old one back, and the same for the other levels. |
 | `--tblr-line-height-sm`, `--tblr-line-height-lg` and `--tblr-line-height-xl` have the values of Bootstrap 6: `1.5`, `1.5` and `1.4286`. In 1.x they were `1.1429`, `1.7143` and `2`. | Write the number in your CSS if you need the old value. `.lh-sm` and `.lh-lg` did not change. |
+| The Sass variable `$line-height-xl` is removed. Only `--tblr-line-height-xl` used it. | Delete it from your Sass config. To change the line height of `.text-xl`, set `--tblr-line-height-xl` in your CSS. |
 
 ### Collapse and toast transitions
 

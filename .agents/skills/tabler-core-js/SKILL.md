@@ -54,7 +54,7 @@ switchesTriggerList.map(function (switchTriggerEl: HTMLElement) {
 - Every attribute a module reads must also work with the `data-tblr-*` prefix. See section 4.
 - Keep the accessible state in sync with the class (`aria-pressed`, `aria-expanded`), as above.
 - A new module must be imported from `js/tabler.ts`, or it never ships.
-- There is no shared colour helper: demo charts resolve `--tblr-*` colours to hex in `shared/components/demo/Chart.astro`.
+- There is no shared colour helper. Charts take `var(--tblr-*)` as it is, so they need none.
 
 ## 4. `data-bs-*` and the `data-tblr-*` alias
 

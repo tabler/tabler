@@ -48,7 +48,7 @@ const storage = [
 ]
 ---
 
-<DefaultLayout title="Legend" pageLibs={['apexcharts']} description="Legends label the series of a chart or a progress bar with a colored marker, a name and an optional value.">
+<DefaultLayout title="Legend" pageLibs={['tabler-charts']} description="Legends label the series of a chart or a progress bar with a colored marker, a name and an optional value.">
   <DocsLink slot="page-header-actions" path="/ui/components/legend" />
 
   <div class="row row-cards">
@@ -273,11 +273,10 @@ const storage = [
             <script is:inline>
               /*
               Toggles a chart series when its legend item is clicked.
-              The chart is exposed by the demo Chart component as window.tabler_chart['chart-legend-page-chart'].
               */
               document.querySelectorAll('#legend-page-list .legend').forEach((item) => {
                 item.addEventListener('click', () => {
-                  const chart = window.tabler_chart && window.tabler_chart['chart-legend-page-chart']
+                  const chart = window.TablerCharts?.getChart(document.getElementById('chart-legend-page-chart'))
                   if (!chart) return
                   chart.toggleSeries(item.dataset.series)
                   item.classList.toggle('legend-off')

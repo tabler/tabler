@@ -101,7 +101,7 @@ The navigation of the preview site, from `shared/data/menu.json`. The entry whos
 _Avoid_: navbar menu, sidebar menu (both render the same Preview menu), nav
 
 **Page library**:
-A third-party library from `core/libs.json` that a page asks for by name, such as `apexcharts`. The layout loads its files; the page never writes the tags itself.
+A third-party library from `core/libs.json` that a page asks for by name, such as `fullcalendar`. The layout loads its files; the page never writes the tags itself.
 _Avoid_: vendor, plugin (a Plugin is a Tabler JavaScript class), dependency
 
 **Docs menu**:
