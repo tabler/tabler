@@ -21,10 +21,14 @@ $fg-colors: (
   'black': var(--black),
 );
 
-// The steps of Bootstrap 6, with 25 and 75 of Tabler's other opacity utilities
-$fg-opacity-levels: (10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100);
-
 @layer utilities {
+  // The color of `.underline-{color}` stays on its element, so `.underline-opacity-*`
+  // on a link inside fades the color of the link.
+  @property --underline-color {
+    syntax: '*';
+    inherits: false;
+  }
+
   @each $color,
     $value
       in map.merge(
@@ -164,9 +168,9 @@ $fg-opacity-levels: (10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 100);
   }
 
   // Last, to win over the color class on the same element
-  @each $level in $fg-opacity-levels {
+  @each $level, $opacity in $util-opacity {
     .fg-opacity-#{$level} {
-      color: color-transparent(var(--fg, currentColor), $level * 1%);
+      color: color-transparent(var(--fg, currentColor), $opacity * 100%);
     }
   }
 }

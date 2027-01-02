@@ -4,6 +4,24 @@ icon: border-all
 summary: Border utilities set the sides, width, color, radius and opacity of an element's border with a class.
 description: Style borders with utility classes. Control sides, colors, width, and radius without writing any custom CSS.
 related: [/ui/base/colors]
+classnames:
+  component:
+    - class: border
+      desc: Border on all sides
+  direction:
+    - class: border-{side}
+      desc: Border on one side or two; top, end, bottom, start, x or y
+  size:
+    - class: border-0
+      desc: No border
+    - class: border-wide
+      desc: Wider border
+  color:
+    - class: border-{color}
+      desc: Border in any theme color, for example border-success
+  style:
+    - class: border-opacity-{opacity}
+      desc: Opacity of a colored border, 10 to 100 in tens, and 25 and 75
 ---
 import Example from '@components/Example.astro';
 
@@ -135,7 +153,7 @@ The `rounded-*` classes set the border radius, from square corners through three
 
 ## Border opacity
 
-The `border-opacity-*` classes make a colored border partly transparent. Use them to soften a border without picking a lighter color.
+The `border-opacity-*` classes make a colored border partly transparent. Use them to soften a border without picking a lighter color. The steps are 10 to 100 in tens, and 25 and 75.
 
 ```html
 <div class="border border-success border-opacity-50">This is 50% opacity success border</div>
@@ -143,10 +161,10 @@ The `border-opacity-*` classes make a colored border partly transparent. Use the
 
 <Example background="primary" hideCode>
 <div class="border border-success p-2 mb-2">This is default success border</div>
-<div class="border border-success p-2 mb-2 border-opacity-75">This is 75% opacity success border</div>
-<div class="border border-success p-2 mb-2 border-opacity-50">This is 50% opacity success border</div>
-<div class="border border-success p-2 mb-2 border-opacity-25">This is 25% opacity success border</div>
-<div class="border border-success p-2 border-opacity-10">This is 10% opacity success border</div>
+<div class="border border-success p-2 mb-2 border-opacity-80">This is 80% opacity success border</div>
+<div class="border border-success p-2 mb-2 border-opacity-60">This is 60% opacity success border</div>
+<div class="border border-success p-2 mb-2 border-opacity-40">This is 40% opacity success border</div>
+<div class="border border-success p-2 border-opacity-20">This is 20% opacity success border</div>
 </Example>
 
 ## Accessibility

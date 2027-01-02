@@ -5,6 +5,31 @@ summary: How Tabler styles headings, paragraphs, semantic text elements, horizon
 description: How Tabler styles headings, paragraphs and text elements to keep content readable.
 css-vars: kbd
 related: [/ui/base/prose]
+classnames:
+  color:
+    - class: underline
+      desc: Underline in the link color
+    - class: underline-{color}
+      desc: Underline in any theme color, for example underline-primary or underline-red
+  style:
+    - class: link-{opacity}
+      desc: Link color at 10 to 100 percent in tens, and 25 and 75
+    - class: underline-opacity-{opacity}
+      desc: Opacity of the underline, with the same steps
+  size:
+    - class: underline-offset-{1-3}
+      desc: Distance between the text and the underline
+    - class: underline-thickness-{1-5}
+      desc: Thickness of the underline, from 1px to 5px
+  behavior:
+    - class: "hover:link-{opacity}"
+      desc: Opacity of the link on hover
+    - class: "hover:underline-opacity-{opacity}"
+      desc: Opacity of the underline on hover
+    - class: "hover:underline-offset-{1-3}"
+      desc: Offset of the underline on hover
+    - class: "hover:underline-thickness-{1-5}"
+      desc: Thickness of the underline on hover
 ---
 import Example from '@components/Example.astro';
 
@@ -216,9 +241,23 @@ Control the leading (line height) of an element using the `.lh-*` classes. The l
 <p class="lh-lg">This is the long text with large line height.<br />Lorem ipsum dolor sit amet.<br />Dolor sit amet.</p>
 </Example>
 
+## Link opacity
+
+Use `.link-10` to `.link-100` to fade a link. The steps are 10 to 100 in tens, and 25 and 75. Add a color class such as `.link-danger` to fade that color. Add the `hover:` prefix to set the opacity on hover.
+
+<Example>
+<p><a href="#" class="link-80">Link at 80% opacity</a></p>
+<p><a href="#" class="link-danger link-90">Danger link at 90% opacity</a></p>
+<p><a href="#" class="hover:link-80">Fades on hover</a></p>
+</Example>
+
+A faded link has less contrast. Keep the text of a link at a contrast ratio of 4.5:1 or more against its background. On white, every step under `100` takes the default link color below that ratio.
+
+The `.link-opacity-*` classes still work. They only change a link or an element with a `.link-{color}` class.
+
 ## Underline thickness
 
-Set the thickness of an underline with `.underline-thickness-1` to `.underline-thickness-5`, from `1px` to `5px`. Combine them with `.text-decoration-underline` or a link, and with the `.underline-*` color, opacity and offset classes.
+Set the thickness of an underline with `.underline-thickness-1` to `.underline-thickness-5`, from `1px` to `5px`. Combine them with `.text-decoration-underline` or a link, and with the `.underline-*` color, opacity and offset classes. Add the `hover:` prefix to change the thickness on hover.
 
 <Example>
 <p><a href="#" class="text-decoration-underline underline-thickness-1">Underline thickness 1</a></p>
@@ -228,15 +267,23 @@ Set the thickness of an underline with `.underline-thickness-1` to `.underline-t
 
 ## Underline color, opacity and offset
 
-Style the underline of a link with the `.underline-*` classes. `.underline` and `.underline-{color}` set the color, `.underline-{0|10|25|50|75|100}` set the opacity and `.underline-offset-{1-3}` set the distance from the text. Add the `-hover` suffix to the opacity and offset classes to apply them on hover.
+Style the underline of a link with the `.underline-*` classes. `.underline` and `.underline-{color}` set the color, `.underline-opacity-10` to `.underline-opacity-100` set the opacity and `.underline-offset-{1-3}` set the distance from the text. Without a color class, the opacity applies to the color of the text. Add the `hover:` prefix to the opacity and offset classes to apply them on hover.
 
 <Example>
-<p><a href="#" class="underline-primary underline-50 underline-offset-2 hover:underline-50">Primary underline with 50% opacity</a></p>
-<p><a href="#" class="underline-danger underline-offset-3 underline-thickness-2">Danger underline with offset 3</a></p>
-<p><a href="#" class="underline-offset-1 hover:underline-offset-3">Underline offset changes on hover</a></p>
+<p><a href="#" class="text-decoration-underline underline-primary underline-opacity-50 underline-offset-2 hover:underline-opacity-100">Primary underline with 50% opacity</a></p>
+<p><a href="#" class="text-decoration-underline underline-danger underline-offset-3 underline-thickness-2">Danger underline with offset 3</a></p>
+<p><a href="#" class="text-decoration-underline underline-offset-1 hover:underline-offset-3">Underline offset changes on hover</a></p>
 </Example>
 
-The `.link-underline`, `.link-underline-{color}`, `.link-underline-opacity-*` and `.link-offset-*` classes still work and do the same.
+The `.underline-{0|10|25|50|75|100}`, `.link-underline`, `.link-underline-{color}`, `.link-underline-opacity-*` and `.link-offset-*` classes still work.
+
+To move the underline of every link, set `--tblr-link-underline-offset` on the root element. The default is `auto`.
+
+```css
+:root {
+  --tblr-link-underline-offset: 0.2em;
+}
+```
 
 ## Antialiasing
 

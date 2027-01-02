@@ -54,6 +54,21 @@ $utilities-colors-overridden: list.join(map.keys($theme-colors), ('white'), comm
   @return $map;
 }
 
+// `.shadow-opacity-50` is the normal strength of a shadow, so each step counts twice.
+@function utilities-shadow-opacity() {
+  $map: ();
+  @each $level, $opacity in $util-opacity {
+    $map: map.merge($map, (#{$level}: $opacity * 2));
+  }
+  @return $map;
+}
+
+// The underline color goes to `--underline-color`, where `.underline-opacity-*` reads it.
+$utilities-underline-properties: (
+  '--underline-color': null,
+  'text-decoration-color': color-transparent(var(--underline-color), calc(var(--link-underline-opacity) * 100%)),
+);
+
 // Utilities
 
 $utilities: () !default;
@@ -158,13 +173,7 @@ $utilities: map.merge(
       css-var: true,
       css-variable-name: so,
       class: shadow-opacity,
-      values: (
-        10: 0.2,
-        25: 0.5,
-        50: 1,
-        75: 1.5,
-        100: 2,
-      ),
+      values: utilities-shadow-opacity(),
     ),
     'focus-ring': (
       css-var: true,
@@ -297,13 +306,7 @@ $utilities: map.merge(
     'border-opacity': (
       css-var: true,
       class: border-opacity,
-      values: (
-        10: 0.1,
-        25: 0.25,
-        50: 0.5,
-        75: 0.75,
-        100: 1,
-      ),
+      values: $util-opacity,
     ),
     'width': (
       property: width,
@@ -936,6 +939,16 @@ $utilities: map.merge(
         100: 1,
       ),
     ),
+    // Sets `--link-opacity` too, so it also fades `.link-{color}` and its hover color
+    'link': (
+      property: (
+        '--link-opacity': null,
+        'color': color-transparent(var(--link-color), calc(var(--link-opacity) * 100%)),
+      ),
+      class: link,
+      state: hover,
+      values: $util-opacity,
+    ),
     'link-offset': (
       property: text-underline-offset,
       class: link-offset,
@@ -959,6 +972,7 @@ $utilities: map.merge(
     'underline-thickness': (
       property: text-decoration-thickness,
       class: underline-thickness,
+      state: hover,
       values: (
         1: 1px,
         2: 2px,
@@ -968,7 +982,7 @@ $utilities: map.merge(
       ),
     ),
     'link-underline': (
-      property: text-decoration-color,
+      property: $utilities-underline-properties,
       class: link-underline,
       local-vars: (
         'link-underline-opacity': 1,
@@ -976,7 +990,7 @@ $utilities: map.merge(
       values: map.merge(
           $utilities-links-underline,
           (
-            null: color-transparent(var(--link-color), calc(var(--link-underline-opacity, 1) * 100%)),
+            null: var(--link-color),
           )
         ),
     ),
@@ -994,7 +1008,7 @@ $utilities: map.merge(
       ),
     ),
     'underline': (
-      property: text-decoration-color,
+      property: $utilities-underline-properties,
       class: underline,
       local-vars: (
         'link-underline-opacity': 1,
@@ -1002,7 +1016,7 @@ $utilities: map.merge(
       values: map.merge(
           $utilities-links-underline,
           (
-            null: color-transparent(var(--link-color), calc(var(--link-underline-opacity, 1) * 100%)),
+            null: var(--link-color),
           )
         ),
     ),
@@ -1019,6 +1033,17 @@ $utilities: map.merge(
         75: 0.75,
         100: 1,
       ),
+    ),
+    // Fades the color of `.underline-{color}`, or the color of the text without one.
+    // Sets `--link-underline-opacity` too, for the hover color of `.link-{color}`.
+    'underline-color-opacity': (
+      property: (
+        '--link-underline-opacity': null,
+        'text-decoration-color': color-transparent(var(--underline-color, currentColor), calc(var(--link-underline-opacity) * 100%)),
+      ),
+      class: underline-opacity,
+      state: hover,
+      values: $util-opacity,
     ),
     'background-color': (
       property: background-color,
@@ -1047,13 +1072,7 @@ $utilities: map.merge(
     'bg-opacity': (
       css-var: true,
       class: bg-opacity,
-      values: (
-        10: 0.1,
-        25: 0.25,
-        50: 0.5,
-        75: 0.75,
-        100: 1,
-      ),
+      values: $util-opacity,
     ),
     'subtle-background-color': (
       property: background-color,

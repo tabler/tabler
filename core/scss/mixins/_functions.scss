@@ -159,6 +159,11 @@ $scrim-gradient-stops: (
   @return color-transparent(var(--#{$identifier}), calc(var(--#{$target}-opacity) * 100%));
 }
 
+// The custom property of a color, from its name
+@function color-css-var($identifier) {
+  @return var(--#{$identifier});
+}
+
 // The color of a `.focus-ring-*` helper, from the name of a theme color
 @function focus-ring-css-var($identifier) {
   @return focus-ring-color(var(--#{$identifier}));
